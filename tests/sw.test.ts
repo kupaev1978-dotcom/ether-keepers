@@ -9,7 +9,7 @@ describe('Service worker generator', () => {
   it('embeds the app version and every precache entry', () => {
     expect(sw).toContain(`const VERSION = "v${pkg.version}"`);
     for (const entry of precache) expect(sw).toContain(JSON.stringify(entry));
-    expect(sw).toContain('"ether-keepers-" + VERSION');
+    expect(sw).toContain("'ether-keepers-' + VERSION");
   });
 
   it('precaches on install, cleans old caches and takes control', () => {
