@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
+    />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Хранители" />
+    <meta name="theme-color" content="#120c33" />
+    <meta name="format-detection" content="telephone=no" />
+    <meta name="description" content="Хранители Эфира — сказочная match-3 игра про дракончика Искру и погасшие летающие острова." />
+    <title>Хранители Эфира</title>
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="icon" type="image/png" href="./favicon.png" />
+    <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+  </head>
+  <body>
+    <div id="app">
+      <!-- ГЛАВНОЕ МЕНЮ -->
+      <section id="screen-menu" class="screen active">
+        <div class="stars-bg" aria-hidden="true"></div>
+        <div class="menu-inner safe">
+          <div class="logo">
+            <div class="logo-crystal" aria-hidden="true">◆</div>
+            <h1>Хранители<br /><span>Эфира</span></h1>
+            <p class="tagline">Верни свет летающим островам</p>
+          </div>
+          <div id="menu-spark" class="menu-spark" aria-hidden="true"></div>
+          <div class="menu-actions">
+            <button id="btn-play" class="btn btn-primary btn-big">Играть</button>
+            <div class="menu-row">
+              <button id="btn-roadmap" class="btn btn-ghost">Дорожная карта</button>
+              <button id="btn-settings" class="btn btn-ghost">Настройки</button>
+            </div>
+            <button id="btn-install" class="btn btn-link">Как установить на iPhone</button>
+          </div>
+          <div class="menu-footer">
+            <span id="menu-stars">★ 0</span>
+            <span id="menu-version">v0.1.0</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- КАРТА ОСТРОВА -->
+      <section id="screen-map" class="screen">
+        <header class="topbar safe-top">
+          <button id="map-back" class="icon-btn" aria-label="Назад">‹</button>
+          <div class="topbar-title">
+            <div class="eyebrow">Остров 1 · 30 уровней</div>
+            <h2 id="map-title">Изумрудный мыс</h2>
+          </div>
+          <div class="pill" id="map-stars">★ 0</div>
+        </header>
+        <div class="map-body safe-bottom">
+          <div id="map-island" class="map-island" aria-hidden="true"></div>
+          <div id="level-grid" class="level-grid"></div>
+          <p class="map-hint">Проходи уровни и собирай звёзды. Совсем скоро здесь появится восстановление острова.</p>
+        </div>
+      </section>
+
+      <!-- ИГРА -->
+      <section id="screen-game" class="screen">
+        <header class="game-top safe-top">
+          <button id="game-back" class="icon-btn" aria-label="Пауза">‹</button>
+          <div class="hud-goals" id="hud-goals"></div>
+          <div class="hud-right">
+            <div class="moves" id="hud-moves"><span class="moves-num">0</span><span class="moves-label">ходов</span></div>
+          </div>
+        </header>
+        <div class="game-sub safe-x">
+          <div class="level-name" id="hud-level">Уровень 1</div>
+          <div class="score" id="hud-score">0</div>
+        </div>
+        <div class="board-wrap" id="board-wrap">
+          <div id="board" class="board"></div>
+          <div id="spark" class="spark" aria-hidden="true"></div>
+        </div>
+        <div class="game-bottom safe-bottom">
+          <div id="tip" class="tip"></div>
+        </div>
+      </section>
+
+      <!-- ДОРОЖНАЯ КАРТА -->
+      <section id="screen-roadmap" class="screen">
+        <header class="topbar safe-top">
+          <button id="roadmap-back" class="icon-btn" aria-label="Назад">‹</button>
+          <div class="topbar-title">
+            <div class="eyebrow">Развитие игры</div>
+            <h2>Дорожная карта</h2>
+          </div>
+        </header>
+        <div class="roadmap-body safe-bottom" id="roadmap-list"></div>
+      </section>
+
+      <!-- НАСТРОЙКИ -->
+      <div id="modal-settings" class="overlay" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+        <div class="sheet">
+          <h2 id="settings-title">Настройки</h2>
+          <label class="toggle"><span>Звук</span><input id="opt-sound" type="checkbox" /><i></i></label>
+          <label class="toggle"><span>Музыка</span><input id="opt-music" type="checkbox" /><i></i></label>
+          <label class="toggle"><span>Уменьшить анимации</span><input id="opt-motion" type="checkbox" /><i></i></label>
+          <label class="toggle"><span>Режим для дальтоников</span><input id="opt-colorblind" type="checkbox" /><i></i></label>
+          <label class="toggle"><span>Жизни</span><input id="opt-lives" type="checkbox" /><i></i></label>
+          <div class="save-row">
+            <button id="btn-export" class="btn btn-ghost">Экспорт сохранения</button>
+            <button id="btn-import" class="btn btn-ghost">Импорт</button>
+            <input id="file-import" type="file" accept="application/json,.json" hidden />
+          </div>
+          <button id="settings-close" class="btn btn-primary">Готово</button>
+        </div>
+      </div>
+
+      <!-- ИНСТРУКЦИЯ УСТАНОВКИ -->
+      <div id="modal-install" class="overlay" role="dialog" aria-modal="true" aria-labelledby="install-title">
+        <div class="sheet">
+          <h2 id="install-title">Установка на iPhone</h2>
+          <ol class="steps">
+            <li>Открой игру в <b>Safari</b>.</li>
+            <li>Нажми кнопку <b>«Поделиться»</b> <span class="share-glyph">⬆︎</span> внизу экрана.</li>
+            <li>Выбери <b>«На экран "Домой"»</b>.</li>
+            <li>Нажми <b>«Добавить»</b> — иконка появится на экране «Домой».</li>
+          </ol>
+          <p class="muted">После первого запуска игра работает офлайн.</p>
+          <button id="install-close" class="btn btn-primary">Понятно</button>
+        </div>
+      </div>
+
+      <!-- РЕЗУЛЬТАТ УРОВНЯ -->
+      <div id="modal-result" class="overlay" role="dialog" aria-modal="true">
+        <div class="sheet result-sheet">
+          <div id="result-spark" class="result-spark" aria-hidden="true"></div>
+          <h2 id="result-title">Победа!</h2>
+          <div class="result-stars" id="result-stars"><span>★</span><span>★</span><span>★</span></div>
+          <div class="result-score" id="result-score">0 очков</div>
+          <div class="result-goals" id="result-goals"></div>
+          <div class="result-actions">
+            <button id="result-retry" class="btn btn-ghost">Заново</button>
+            <button id="result-next" class="btn btn-primary">Дальше</button>
+          </div>
+          <button id="result-map" class="btn btn-link">К карте</button>
+        </div>
+      </div>
+
+      <!-- ПАУЗА -->
+      <div id="modal-pause" class="overlay" role="dialog" aria-modal="true">
+        <div class="sheet">
+          <h2>Пауза</h2>
+          <button id="pause-resume" class="btn btn-primary">Продолжить</button>
+          <button id="pause-restart" class="btn btn-ghost">Начать заново</button>
+          <button id="pause-map" class="btn btn-link">Выйти к карте</button>
+        </div>
+      </div>
+
+      <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

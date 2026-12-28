@@ -1,0 +1,157 @@
+{
+  "version": 1,
+  "levels": [
+    {
+      "id": 1,
+      "island": 1,
+      "name": "Первый луч",
+      "width": 8,
+      "height": 8,
+      "moves": 24,
+      "colors": 5,
+      "seed": 1001,
+      "goals": [{ "type": "collect", "color": 0, "count": 8 }],
+      "tip": "Собери 3 одинаковые фишки в ряд"
+    },
+    {
+      "id": 2,
+      "island": 1,
+      "name": "Роса на листьях",
+      "width": 8,
+      "height": 8,
+      "moves": 24,
+      "colors": 5,
+      "seed": 1002,
+      "goals": [
+        { "type": "collect", "color": 2, "count": 10 },
+        { "type": "collect", "color": 1, "count": 8 }
+      ],
+      "tip": "Свайпни фишку или тапни две соседние"
+    },
+    {
+      "id": 3,
+      "island": 1,
+      "name": "Солнечная поляна",
+      "width": 8,
+      "height": 8,
+      "moves": 24,
+      "colors": 6,
+      "seed": 1003,
+      "goals": [
+        { "type": "collect", "color": 3, "count": 10 },
+        { "type": "collect", "color": 0, "count": 10 }
+      ],
+      "tip": "4 в ряд рождают ракету"
+    },
+    {
+      "id": 4,
+      "island": 1,
+      "name": "Лунная тропа",
+      "width": 8,
+      "height": 8,
+      "moves": 24,
+      "colors": 6,
+      "seed": 1004,
+      "goals": [
+        { "type": "collect", "color": 4, "count": 12 },
+        { "type": "collect", "color": 2, "count": 8 }
+      ],
+      "tip": "Квадрат 2×2 призывает дракончика"
+    },
+    {
+      "id": 5,
+      "island": 1,
+      "name": "Аметистовая жила",
+      "width": 8,
+      "height": 8,
+      "moves": 24,
+      "colors": 6,
+      "seed": 1005,
+      "goals": [
+        { "type": "collect", "color": 5, "count": 12 },
+        { "type": "collect", "color": 1, "count": 10 }
+      ],
+      "tip": "Форма буквы Г или Т — это бомба"
+    },
+    {
+      "id": 6,
+      "island": 1,
+      "name": "Эфирный вихрь",
+      "width": 8,
+      "height": 8,
+      "moves": 24,
+      "colors": 6,
+      "seed": 1006,
+      "goals": [
+        { "type": "collect", "color": 0, "count": 12 },
+        { "type": "collect", "color": 3, "count": 10 },
+        { "type": "collect", "color": 4, "count": 8 }
+      ],
+      "tip": "5 в ряд — сфера, убирающая целый цвет"
+    },
+    {
+      "id": 7,
+      "island": 1,
+      "name": "Искры в ночи",
+      "width": 8,
+      "height": 8,
+      "moves": 24,
+      "colors": 6,
+      "seed": 1007,
+      "goals": [
+        { "type": "collect", "color": 0, "count": 12 },
+        { "type": "collect", "color": 5, "count": 12 }
+      ],
+      "tip": "Поменяй два бонуса местами — вспыхнет комбо"
+    },
+    {
+      "id": 8,
+      "island": 1,
+      "name": "Танец стихий",
+      "width": 8,
+      "height": 8,
+      "moves": 24,
+      "colors": 6,
+      "seed": 1008,
+      "goals": [
+        { "type": "collect", "color": 1, "count": 8 },
+        { "type": "collect", "color": 2, "count": 8 },
+        { "type": "collect", "color": 3, "count": 8 },
+        { "type": "collect", "color": 4, "count": 8 }
+      ],
+      "tip": "Дракончик летит к цели и бьёт по площади"
+    },
+    {
+      "id": 9,
+      "island": 1,
+      "name": "Сердце острова",
+      "width": 8,
+      "height": 8,
+      "moves": 24,
+      "colors": 6,
+      "seed": 1009,
+      "goals": [
+        { "type": "collect", "color": 0, "count": 12 },
+        { "type": "collect", "color": 2, "count": 10 },
+        { "type": "collect", "color": 5, "count": 12 }
+      ],
+      "tip": "Ракета плюс бомба выжигают крест из линий"
+    },
+    {
+      "id": 10,
+      "island": 1,
+      "name": "Пробуждение Искры",
+      "width": 8,
+      "height": 8,
+      "moves": 24,
+      "colors": 6,
+      "seed": 1010,
+      "goals": [
+        { "type": "collect", "color": 5, "count": 12 },
+        { "type": "collect", "color": 3, "count": 10 },
+        { "type": "collect", "color": 0, "count": 8 }
+      ],
+      "tip": "Искра верит в тебя!"
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "name": "ether-keepers",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Хранители Эфира — сказочная match-3 PWA для iPhone",
+  "scripts": {
+    "dev": "vite --host",
+    "typecheck": "tsc --noEmit",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --host",
+    "test": "vitest run",
+    "simulate": "vite-node tools/simulate.ts",
+    "generate-levels": "node tools/generate-levels.mjs"
+  },
+  "dependencies": {
+    "pixi.js": "^8.6.6"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.3",
+    "vite": "^6.0.11",
+    "vite-node": "^2.1.8",
+    "vitest": "^2.1.8"
+  }
+}
