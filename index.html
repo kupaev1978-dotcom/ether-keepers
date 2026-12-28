@@ -32,6 +32,7 @@
           <div id="menu-spark" class="menu-spark" aria-hidden="true"></div>
           <div class="menu-actions">
             <button id="btn-play" class="btn btn-primary btn-big">Играть</button>
+            <button id="btn-rewards" class="btn btn-rewards">🎁 Награды и лавка<span id="menu-rewards-badge" class="badge-dot" hidden></span></button>
             <div class="menu-row">
               <button id="btn-roadmap" class="btn btn-ghost">Дорожная карта</button>
               <button id="btn-settings" class="btn btn-ghost">Настройки</button>
@@ -40,7 +41,7 @@
           </div>
           <div class="menu-footer">
             <span id="menu-stars">★ 0</span>
-            <span id="menu-version">v0.2.3</span>
+            <span id="menu-version">v0.3.0</span>
           </div>
         </div>
       </section>
@@ -63,6 +64,19 @@
         </div>
       </section>
 
+      <!-- НАГРАДЫ И ЛАВКА -->
+      <section id="screen-rewards" class="screen">
+        <header class="topbar safe-top">
+          <button id="rewards-back" class="icon-btn" aria-label="Назад">‹</button>
+          <div class="topbar-title">
+            <div class="eyebrow">Подарки, задания и бустеры</div>
+            <h2>Награды и лавка</h2>
+          </div>
+          <div class="pill" id="rewards-coins">🪙 0</div>
+        </header>
+        <div class="rewards-body safe-bottom" id="rewards-body"></div>
+      </section>
+
       <!-- ИГРА -->
       <section id="screen-game" class="screen">
         <header class="game-top safe-top">
@@ -79,6 +93,20 @@
         <div class="board-wrap" id="board-wrap">
           <div id="board" class="board"></div>
           <div id="spark" class="spark" aria-hidden="true"></div>
+        </div>
+        <div class="booster-bar" id="booster-bar">
+          <button class="booster-btn" id="booster-hammer" type="button" aria-label="Молот — разбить фишку или препятствие">
+            <span class="booster-icon" aria-hidden="true">🔨</span><span class="booster-name">Молот</span><span class="booster-count" id="booster-hammer-count">0</span>
+          </button>
+          <button class="booster-btn" id="booster-shuffle" type="button" aria-label="Перемешать фишки">
+            <span class="booster-icon" aria-hidden="true">🔀</span><span class="booster-name">Смешать</span><span class="booster-count" id="booster-shuffle-count">0</span>
+          </button>
+          <button class="booster-btn" id="booster-moves" type="button" aria-label="Добавить 5 ходов">
+            <span class="booster-icon" aria-hidden="true">➕</span><span class="booster-name">+5 ходов</span><span class="booster-count" id="booster-moves-count">0</span>
+          </button>
+          <button class="booster-btn" id="booster-starter" type="button" aria-label="Стартовый бонус на поле">
+            <span class="booster-icon" aria-hidden="true">✨</span><span class="booster-name">Старт</span><span class="booster-count" id="booster-starter-count">0</span>
+          </button>
         </div>
         <div class="game-bottom safe-bottom">
           <div id="tip" class="tip"></div>
@@ -138,6 +166,7 @@
           <div class="result-stars" id="result-stars"><span>★</span><span>★</span><span>★</span></div>
           <div class="result-score" id="result-score">0 очков</div>
           <div class="result-goals" id="result-goals"></div>
+          <div class="result-rewards" id="result-rewards"></div>
           <div class="result-actions">
             <button id="result-retry" class="btn btn-ghost">Заново</button>
             <button id="result-next" class="btn btn-primary">Дальше</button>

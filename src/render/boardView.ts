@@ -108,6 +108,7 @@ export class BoardView {
   private destroyed = false;
 
   private selected: Pos | null = null;
+  private pickCallback: ((pos: Pos) => void) | null = null;
   private selG: Graphics | null = null;
   private hintG: Graphics | null = null;
 
@@ -156,6 +157,7 @@ export class BoardView {
   setBoard(board: Board): void {
     if (!this.app || !this.textures) return;
     this.board = board;
+    this.pickCallback = null;
     this.clearSelection();
     this.clearHint();
     for (const v of [...this.views.values()]) this.releaseView(v);
@@ -531,7 +533,7 @@ export class BoardView {
     });
 
     el.addEventListener('pointermove', (e) => {
-      if (!startCell || swiped) return;
+      if (!startCell || swiped || this.pickCallback) return;
       const p = pointToPos(e.clientX, e.clientY);
       const dx = p.x - startX;
       const dy = p.y - startY;
@@ -575,6 +577,13 @@ export class BoardView {
 
 
   private handleTap(cell: Pos): void {
+    if (this.pickCallback) {
+      const cb = this.pickCallback;
+      this.pickCallback = null;
+      this.clearSelection();
+      cb(cell);
+      return;
+    }
     if (!this.board?.get(cell.r, cell.c)) {
       // A blocker or an artifact is not a piece: ignore the tap instead of selecting it.
       this.clearSelection();
@@ -605,6 +614,27 @@ export class BoardView {
   clearSelection(): void {
     this.selected = null;
     this.drawSelection();
+  }
+
+  /** The next tap on the board goes to the callback (hammer booster target pick). */
+  pickCellOnce(cb: (pos: Pos) => void): void {
+    this.pickCallback = cb;
+    this.clearSelection();
+  }
+
+  cancelPick(): void {
+    this.pickCallback = null;
+  }
+
+  /** Shows a special created outside a match (starter booster). */
+  applyCreatedSpecial(pos: Pos, special: Special): void {
+    if (!this.app) return;
+    const v = this.viewAt(pos.r, pos.c);
+    if (!v) return;
+    v.special = special;
+    this.applyBadge(v);
+    this.sparkle(this.sx(pos.c), this.sy(pos.r));
+    audio.playSpecial(special);
   }
 
   private drawSelection(): void {
@@ -1188,5 +1218,6 @@ export class BoardView {
     this.particlePool = [];
     this.host = null;
     this.board = null;
+    this.pickCallback = null;
   }
 }

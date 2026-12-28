@@ -41,6 +41,16 @@ interface GravityOutcome {
   collected: Pos[];
 }
 
+/** Accumulator of one player action (swap, hammer): steps plus goal counters. */
+interface MoveAcc {
+  steps: Step[];
+  collected: number[];
+  breaks: ObstacleCounts;
+  points: number;
+  cascades: number;
+  dropped: number;
+}
+
 const keyOf = (p: Pos, width: number): number => p.r * width + p.c;
 
 /**
@@ -534,22 +544,16 @@ export class Board {
     }
 
     const W = this.width;
-    const H = this.height;
-    const steps: Step[] = [{ kind: 'swap', a, b }];
-    const collected = new Array<number>(this.colors).fill(0);
-    const breaks: ObstacleCounts = emptyObstacleCounts();
-    let dropped = 0;
-    let cascades = 0;
-    let points = 0;
+    const acc: MoveAcc = {
+      steps: [{ kind: 'swap', a, b }],
+      collected: new Array<number>(this.colors).fill(0),
+      breaks: emptyObstacleCounts(),
+      points: 0,
+      cascades: 0,
+      dropped: 0,
+    };
     let comboSource: { pa: Pos; pb: Pos; ta: Tile; tb: Tile } | null = bothSpecial ? { pa: b, pb: a, ta, tb } : null;
     let beltsDone = this.belts.length === 0;
-
-    const flushGravity = (): void => {
-      const g = this.settleGravity();
-      if (g.moves.length === 0 && g.spawns.length === 0 && g.artifactMoves.length === 0 && g.collected.length === 0) return;
-      dropped += g.collected.length;
-      steps.push({ kind: 'fall', moves: g.moves, spawns: g.spawns, artifactMoves: g.artifactMoves, collected: g.collected });
-    };
 
     // Safety valve: a broken cascade must never freeze the board.
     for (let guard = 0; guard < 80; guard++) {
@@ -557,22 +561,21 @@ export class Board {
       const blastSet = new Set<number>();
       const matchSet = new Set<number>();
       const protectedKeys = new Set<number>();
-      const created: CreatedSpecial[] = [];
-      let comboName: string | null = null;
 
       if (comboSource) {
-        cascades++;
+        acc.cascades++;
         const { pa, pb, ta: cta, tb: ctb } = comboSource;
         protectedKeys.add(keyOf(pa, W));
         protectedKeys.add(keyOf(pb, W));
         const area = new Set<number>();
-        comboName = this.applyCombo(pa, pb, cta, ctb, area);
+        const comboName = this.applyCombo(pa, pb, cta, ctb, area);
         comboSource = null;
         for (const k of area) {
           blastSet.add(k);
           if (this.grid[k]) clearSet.add(k);
         }
         this.expandSpecials(clearSet, blastSet, protectedKeys);
+        this.clearIteration(acc, clearSet, blastSet, matchSet, [], comboName);
       } else {
         const groups = firstGroups ?? this.findMatches();
         firstGroups = null;
@@ -581,179 +584,317 @@ export class Board {
             beltsDone = true;
             const beltMoves = this.applyBelts();
             if (beltMoves.length > 0) {
-              steps.push({ kind: 'belt', moves: beltMoves });
-              flushGravity();
+              acc.steps.push({ kind: 'belt', moves: beltMoves });
+              this.gravityInto(acc);
               continue;
             }
           }
           break;
         }
-        cascades++;
-        const pivots = new Set<number>();
-        for (const g of groups) {
-          for (const p of g.cells) {
-            const k = keyOf(p, W);
-            clearSet.add(k);
-            matchSet.add(k);
-          }
-        }
-        for (const g of groups) {
-          if (g.special === 'none') continue;
-          const key = keyOf(g.pivot, W);
-          const tile = this.get(g.pivot.r, g.pivot.c);
-          if (!tile || pivots.has(key)) continue;
-          pivots.add(key);
-          protectedKeys.add(key);
-          clearSet.delete(key);
-          // Upgrading an existing special keeps the placement rule of the new shape.
-          tile.special = g.special;
-          created.push({ id: tile.id, pos: g.pivot, special: g.special, color: tile.color });
-        }
+        acc.cascades++;
+        const created = this.collectGroups(groups, clearSet, matchSet, protectedKeys);
         this.expandSpecials(clearSet, blastSet, protectedKeys);
+        this.clearIteration(acc, clearSet, blastSet, matchSet, created, null);
       }
-
-      const removedKeys: number[] = [];
-      for (const key of clearSet) if (this.grid[key]) removedKeys.push(key);
-      const removedSet = new Set(removedKeys);
-      const inB = (r: number, c: number): boolean => this.inBounds(r, c);
-      const removedAt = (r: number, c: number): boolean => inB(r, c) && removedSet.has(keyOf({ r, c }, W));
-      const matchAt = (r: number, c: number): boolean => inB(r, c) && matchSet.has(keyOf({ r, c }, W));
-      const touchesRemoved = (r: number, c: number): boolean => removedAt(r - 1, c) || removedAt(r + 1, c) || removedAt(r, c - 1) || removedAt(r, c + 1);
-      const touchesMatch = (r: number, c: number): boolean => matchAt(r - 1, c) || matchAt(r + 1, c) || matchAt(r, c - 1) || matchAt(r, c + 1);
-
-      const hits: ObstacleHit[] = [];
-
-      // Key tiles that are being cleared hand over their keys.
-      let keysHeld = 0;
-      for (const key of removedKeys) {
-        const t = this.grid[key];
-        if (t && t.key) keysHeld++;
-      }
-
-      // Blockers: crate / vine / stone take damage by their own rules.
-      for (let r = 0; r < H; r++) {
-        for (let c = 0; c < W; c++) {
-          const i = r * W + c;
-          const blocker = this.blockers[i];
-          if (!blocker || blocker.kind === 'lock') continue;
-          let damage = 0;
-          if (blocker.kind === 'crate') damage = blastSet.has(i) || touchesRemoved(r, c) ? 1 : 0;
-          else if (blocker.kind === 'vine') damage = touchesMatch(r, c) ? 1 : 0;
-          else if (blocker.kind === 'stone') damage = blastSet.has(i) ? 1 : 0;
-          if (damage <= 0) continue;
-          blocker.hp -= damage;
-          if (blocker.hp <= 0) {
-            this.blockers[i] = null;
-            breaks[blocker.kind]++;
-            hits.push({ r, c, kind: blocker.kind, hp: 0, destroyed: true });
-          } else {
-            hits.push({ r, c, kind: blocker.kind, hp: blocker.hp, destroyed: false });
-          }
-        }
-      }
-
-      // Ice loses a layer when its tile is cleared or the cell is hit by a blast.
-      for (let i = 0; i < this.ice.length; i++) {
-        if (this.ice[i]! <= 0) continue;
-        if (!removedSet.has(i) && !blastSet.has(i)) continue;
-        this.ice[i] = this.ice[i]! - 1;
-        breaks.ice++;
-        hits.push({ r: Math.floor(i / W), c: i % W, kind: 'ice', hp: this.ice[i]!, destroyed: this.ice[i] === 0 });
-      }
-
-      // Chains on tiles that survive this clear.
-      for (let i = 0; i < this.grid.length; i++) {
-        const tile = this.grid[i];
-        if (!tile || !tile.chain || tile.chain <= 0 || removedSet.has(i)) continue;
-        const r = Math.floor(i / W);
-        const c = i % W;
-        if (touchesMatch(r, c) || touchesRemoved(r, c) || blastSet.has(i)) {
-          tile.chain -= 1;
-          breaks.chain++;
-          hits.push({ r, c, kind: 'chain', hp: tile.chain, destroyed: tile.chain <= 0 });
-          if (tile.chain <= 0) delete tile.chain;
-        }
-      }
-      // Chains that disappear together with their cleared tile.
-      for (const key of removedKeys) {
-        const tile = this.grid[key]!;
-        if (!tile.chain || tile.chain <= 0) continue;
-        breaks.chain += tile.chain;
-        hits.push({ r: Math.floor(key / W), c: key % W, kind: 'chain', hp: 0, destroyed: true });
-      }
-
-      // Fog and darkness clear when a tile disappears in the cell or a blast hits it.
-      for (let i = 0; i < this.fog.length; i++) {
-        if (this.fog[i]! <= 0) continue;
-        if (!removedSet.has(i) && !blastSet.has(i)) continue;
-        this.fog[i] = 0;
-        breaks.fog++;
-        hits.push({ r: Math.floor(i / W), c: i % W, kind: 'fog', hp: 0, destroyed: true });
-      }
-      for (let i = 0; i < this.dark.length; i++) {
-        if (this.dark[i]! <= 0) continue;
-        if (!removedSet.has(i) && !blastSet.has(i)) continue;
-        this.dark[i] = 0;
-        breaks.dark++;
-        hits.push({ r: Math.floor(i / W), c: i % W, kind: 'dark', hp: 0, destroyed: true });
-      }
-
-      // Keys unlock locked cells in reading order, one layer per key.
-      while (keysHeld > 0) {
-        let target = -1;
-        for (let i = 0; i < this.blockers.length; i++) {
-          const b = this.blockers[i];
-          if (b && b.kind === 'lock' && b.hp > 0) {
-            target = i;
-            break;
-          }
-        }
-        if (target < 0) {
-          keysHeld--;
-          points += 100;
-          continue;
-        }
-        const lock = this.blockers[target]!;
-        lock.hp -= 1;
-        keysHeld--;
-        const lr = Math.floor(target / W);
-        const lc = target % W;
-        if (lock.hp <= 0) {
-          this.blockers[target] = null;
-          breaks.lock++;
-          points += 80;
-          hits.push({ r: lr, c: lc, kind: 'lock', hp: 0, destroyed: true });
-        } else {
-          hits.push({ r: lr, c: lc, kind: 'lock', hp: lock.hp, destroyed: false });
-        }
-      }
-
-      const cells: Pos[] = [];
-      for (const key of removedKeys) {
-        const tile = this.grid[key]!;
-        this.grid[key] = null;
-        const r = Math.floor(key / W);
-        const c = key % W;
-        collected[tile.color] = (collected[tile.color] ?? 0) + 1;
-        cells.push({ r, c });
-      }
-      cells.sort((p, q) => p.r - q.r || p.c - q.c);
-      points += cells.length * 30 * cascades;
-      points += created.length * 60;
-      points += hits.length * 20;
-      steps.push({ kind: 'clear', cells, created, combo: comboName, hits });
-
-      flushGravity();
     }
 
     let shuffled = false;
     if (!this.hasValidMove()) {
       const layout = this.shuffleLayout();
-      steps.push({ kind: 'shuffle', layout });
+      acc.steps.push({ kind: 'shuffle', layout });
       shuffled = true;
     }
 
-    return { steps, cascades, points, collected, breaks, dropped, shuffled };
+    return {
+      steps: acc.steps,
+      cascades: acc.cascades,
+      points: acc.points,
+      collected: acc.collected,
+      breaks: acc.breaks,
+      dropped: acc.dropped,
+      shuffled,
+    };
+  }
+
+  /**
+   * Booster «Молот»: ударяет по одной клетке. Блокер (включая замок) теряет слой
+   * прочности, фишка убирается вместе со льдом/туманом/тьмой/цепями этой клетки.
+   * Ход не тратится; упавшие фишки могут дать каскад.
+   */
+  applyHammer(r: number, c: number): MoveResult | null {
+    if (!this.inBounds(r, c)) return null;
+    const i = r * this.width + c;
+    const blocker = this.blockers[i];
+    const tile = this.grid[i];
+    if (!blocker && !tile) return null;
+    const acc: MoveAcc = {
+      steps: [],
+      collected: new Array<number>(this.colors).fill(0),
+      breaks: emptyObstacleCounts(),
+      points: 20,
+      cascades: 1,
+      dropped: 0,
+    };
+    const clearSet = new Set<number>();
+    const blastSet = new Set<number>();
+    const matchSet = new Set<number>();
+    const direct = new Set<number>();
+    if (blocker) direct.add(i);
+    if (tile) clearSet.add(i);
+    this.clearIteration(acc, clearSet, blastSet, matchSet, [], null, direct);
+
+    // Cascades caused by tiles that fell in after the strike.
+    for (let guard = 0; guard < 40; guard++) {
+      const groups = this.findMatches();
+      if (groups.length === 0) break;
+      acc.cascades++;
+      const cs = new Set<number>();
+      const bs = new Set<number>();
+      const ms = new Set<number>();
+      const pk = new Set<number>();
+      const created = this.collectGroups(groups, cs, ms, pk);
+      this.expandSpecials(cs, bs, pk);
+      this.clearIteration(acc, cs, bs, ms, created, null);
+    }
+
+    let shuffled = false;
+    if (!this.hasValidMove()) {
+      const layout = this.shuffleLayout();
+      acc.steps.push({ kind: 'shuffle', layout });
+      shuffled = true;
+    }
+    return {
+      steps: acc.steps,
+      cascades: acc.cascades,
+      points: acc.points,
+      collected: acc.collected,
+      breaks: acc.breaks,
+      dropped: acc.dropped,
+      shuffled,
+    };
+  }
+
+  /** Booster «Стартовый бонус»: случайная обычная фишка получает случайный бонус. */
+  addStartingSpecial(): { pos: Pos; special: Special } | null {
+    const candidates: Pos[] = [];
+    for (let r = 0; r < this.height; r++) {
+      for (let c = 0; c < this.width; c++) {
+        const t = this.get(r, c);
+        if (t && t.special === 'none') candidates.push({ r, c });
+      }
+    }
+    if (candidates.length === 0) return null;
+    const pos = this.rng.pick(candidates);
+    const tile = this.get(pos.r, pos.c);
+    if (!tile) return null;
+    const kinds: Special[] = ['rocketH', 'rocketV', 'bomb', 'dragon'];
+    const special = this.rng.pick(kinds);
+    tile.special = special;
+    return { pos, special };
+  }
+
+  /** Booster «Перемешивание» as a ready-to-play result with a single shuffle step. */
+  reshuffleResult(): MoveResult {
+    const layout = this.shuffleLayout();
+    return {
+      steps: [{ kind: 'shuffle', layout }],
+      cascades: 0,
+      points: 0,
+      collected: new Array<number>(this.colors).fill(0),
+      breaks: emptyObstacleCounts(),
+      dropped: 0,
+      shuffled: true,
+    };
+  }
+
+  /** Appends a gravity step to the accumulator when anything moved. */
+  private gravityInto(acc: MoveAcc): void {
+    const g = this.settleGravity();
+    if (g.moves.length === 0 && g.spawns.length === 0 && g.artifactMoves.length === 0 && g.collected.length === 0) return;
+    acc.dropped += g.collected.length;
+    acc.steps.push({ kind: 'fall', moves: g.moves, spawns: g.spawns, artifactMoves: g.artifactMoves, collected: g.collected });
+  }
+
+  /** Marks the specials born from the matched groups and fills the clear/match sets. */
+  private collectGroups(
+    groups: MatchGroup[],
+    clearSet: Set<number>,
+    matchSet: Set<number>,
+    protectedKeys: Set<number>,
+  ): CreatedSpecial[] {
+    const W = this.width;
+    const created: CreatedSpecial[] = [];
+    const pivots = new Set<number>();
+    for (const g of groups) {
+      for (const p of g.cells) {
+        const k = keyOf(p, W);
+        clearSet.add(k);
+        matchSet.add(k);
+      }
+    }
+    for (const g of groups) {
+      if (g.special === 'none') continue;
+      const key = keyOf(g.pivot, W);
+      const tile = this.get(g.pivot.r, g.pivot.c);
+      if (!tile || pivots.has(key)) continue;
+      pivots.add(key);
+      protectedKeys.add(key);
+      clearSet.delete(key);
+      // Upgrading an existing special keeps the placement rule of the new shape.
+      tile.special = g.special;
+      created.push({ id: tile.id, pos: g.pivot, special: g.special, color: tile.color });
+    }
+    return created;
+  }
+
+  /**
+   * Applies every consequence of one clear: blockers, ice, chains, fog, darkness,
+   * keys and locks, then removes the tiles and runs gravity.
+   */
+  private clearIteration(
+    acc: MoveAcc,
+    clearSet: Set<number>,
+    blastSet: Set<number>,
+    matchSet: Set<number>,
+    created: CreatedSpecial[],
+    comboName: string | null,
+    directBlockers?: Set<number>,
+  ): void {
+    const W = this.width;
+    const H = this.height;
+    const removedKeys: number[] = [];
+    for (const key of clearSet) if (this.grid[key]) removedKeys.push(key);
+    const removedSet = new Set(removedKeys);
+    const inB = (r: number, c: number): boolean => this.inBounds(r, c);
+    const removedAt = (r: number, c: number): boolean => inB(r, c) && removedSet.has(keyOf({ r, c }, W));
+    const matchAt = (r: number, c: number): boolean => inB(r, c) && matchSet.has(keyOf({ r, c }, W));
+    const touchesRemoved = (r: number, c: number): boolean => removedAt(r - 1, c) || removedAt(r + 1, c) || removedAt(r, c - 1) || removedAt(r, c + 1);
+    const touchesMatch = (r: number, c: number): boolean => matchAt(r - 1, c) || matchAt(r + 1, c) || matchAt(r, c - 1) || matchAt(r, c + 1);
+
+    const hits: ObstacleHit[] = [];
+
+    // Key tiles that are being cleared hand over their keys.
+    let keysHeld = 0;
+    for (const key of removedKeys) {
+      const t = this.grid[key];
+      if (t && t.key) keysHeld++;
+    }
+
+    // Blockers: crate / vine / stone take damage by their own rules; the hammer hits any blocker directly.
+    for (let r = 0; r < H; r++) {
+      for (let c = 0; c < W; c++) {
+        const i = r * W + c;
+        const blocker = this.blockers[i];
+        if (!blocker) continue;
+        let damage = 0;
+        if (blocker.kind === 'crate') damage = directBlockers?.has(i) || blastSet.has(i) || touchesRemoved(r, c) ? 1 : 0;
+        else if (blocker.kind === 'vine') damage = directBlockers?.has(i) || touchesMatch(r, c) ? 1 : 0;
+        else if (blocker.kind === 'stone') damage = directBlockers?.has(i) || blastSet.has(i) ? 1 : 0;
+        else if (blocker.kind === 'lock') damage = directBlockers?.has(i) ? 1 : 0;
+        if (damage <= 0) continue;
+        blocker.hp -= damage;
+        if (blocker.hp <= 0) {
+          this.blockers[i] = null;
+          acc.breaks[blocker.kind]++;
+          hits.push({ r, c, kind: blocker.kind, hp: 0, destroyed: true });
+        } else {
+          hits.push({ r, c, kind: blocker.kind, hp: blocker.hp, destroyed: false });
+        }
+      }
+    }
+
+    // Ice loses a layer when its tile is cleared or the cell is hit by a blast.
+    for (let i = 0; i < this.ice.length; i++) {
+      if (this.ice[i]! <= 0) continue;
+      if (!removedSet.has(i) && !blastSet.has(i)) continue;
+      this.ice[i] = this.ice[i]! - 1;
+      acc.breaks.ice++;
+      hits.push({ r: Math.floor(i / W), c: i % W, kind: 'ice', hp: this.ice[i]!, destroyed: this.ice[i] === 0 });
+    }
+
+    // Chains on tiles that survive this clear.
+    for (let i = 0; i < this.grid.length; i++) {
+      const tile = this.grid[i];
+      if (!tile || !tile.chain || tile.chain <= 0 || removedSet.has(i)) continue;
+      const r = Math.floor(i / W);
+      const c = i % W;
+      if (touchesMatch(r, c) || touchesRemoved(r, c) || blastSet.has(i)) {
+        tile.chain -= 1;
+        acc.breaks.chain++;
+        hits.push({ r, c, kind: 'chain', hp: tile.chain, destroyed: tile.chain <= 0 });
+        if (tile.chain <= 0) delete tile.chain;
+      }
+    }
+    // Chains that disappear together with their cleared tile.
+    for (const key of removedKeys) {
+      const tile = this.grid[key]!;
+      if (!tile.chain || tile.chain <= 0) continue;
+      acc.breaks.chain += tile.chain;
+      hits.push({ r: Math.floor(key / W), c: key % W, kind: 'chain', hp: 0, destroyed: true });
+    }
+
+    // Fog and darkness clear when a tile disappears in the cell or a blast hits it.
+    for (let i = 0; i < this.fog.length; i++) {
+      if (this.fog[i]! <= 0) continue;
+      if (!removedSet.has(i) && !blastSet.has(i)) continue;
+      this.fog[i] = 0;
+      acc.breaks.fog++;
+      hits.push({ r: Math.floor(i / W), c: i % W, kind: 'fog', hp: 0, destroyed: true });
+    }
+    for (let i = 0; i < this.dark.length; i++) {
+      if (this.dark[i]! <= 0) continue;
+      if (!removedSet.has(i) && !blastSet.has(i)) continue;
+      this.dark[i] = 0;
+      acc.breaks.dark++;
+      hits.push({ r: Math.floor(i / W), c: i % W, kind: 'dark', hp: 0, destroyed: true });
+    }
+
+    // Keys unlock locked cells in reading order, one layer per key.
+    while (keysHeld > 0) {
+      let target = -1;
+      for (let i = 0; i < this.blockers.length; i++) {
+        const b = this.blockers[i];
+        if (b && b.kind === 'lock' && b.hp > 0) {
+          target = i;
+          break;
+        }
+      }
+      if (target < 0) {
+        keysHeld--;
+        acc.points += 100;
+        continue;
+      }
+      const lock = this.blockers[target]!;
+      lock.hp -= 1;
+      keysHeld--;
+      const lr = Math.floor(target / W);
+      const lc = target % W;
+      if (lock.hp <= 0) {
+        this.blockers[target] = null;
+        acc.breaks.lock++;
+        acc.points += 80;
+        hits.push({ r: lr, c: lc, kind: 'lock', hp: 0, destroyed: true });
+      } else {
+        hits.push({ r: lr, c: lc, kind: 'lock', hp: lock.hp, destroyed: false });
+      }
+    }
+
+    const cells: Pos[] = [];
+    for (const key of removedKeys) {
+      const tile = this.grid[key]!;
+      this.grid[key] = null;
+      const r = Math.floor(key / W);
+      const c = key % W;
+      acc.collected[tile.color] = (acc.collected[tile.color] ?? 0) + 1;
+      cells.push({ r, c });
+    }
+    cells.sort((p, q) => p.r - q.r || p.c - q.c);
+    acc.points += cells.length * 30 * acc.cascades;
+    acc.points += created.length * 60;
+    acc.points += hits.length * 20;
+    acc.steps.push({ kind: 'clear', cells, created, combo: comboName, hits });
+
+    this.gravityInto(acc);
   }
 
   private expandSpecials(clearSet: Set<number>, blastSet: Set<number>, protectedKeys: Set<number>): void {

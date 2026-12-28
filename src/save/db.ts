@@ -1,6 +1,18 @@
+import {
+  QUEST_KINDS,
+  WEEKLY_CHEST_TARGET,
+  type DailyState,
+  type QuestItemState,
+  type QuestKind,
+  type QuestsState,
+  type StreakState,
+  type Wallet,
+  type WheelState,
+} from '../core/economy';
+
 /** IndexedDB persistence with explicit schema versioning and pure migrations. */
 
-export const SCHEMA_VERSION = 1;
+export const SCHEMA_VERSION = 2;
 const DB_NAME = 'ether-keepers';
 const DB_VERSION = 1;
 const STORE = 'kv';
@@ -32,6 +44,11 @@ export interface SaveData {
   progress: Progress;
   settings: Settings;
   stats: Stats;
+  wallet: Wallet;
+  streak: StreakState;
+  daily: DailyState;
+  wheel: WheelState;
+  quests: QuestsState;
 }
 
 export function defaultSave(): SaveData {
@@ -40,6 +57,11 @@ export function defaultSave(): SaveData {
     progress: { unlocked: 1, stars: {}, best: {} },
     settings: { sound: true, music: true, reduceMotion: false, colorblind: false, lives: false },
     stats: { wins: 0, losses: 0, totalScore: 0 },
+    wallet: { coins: 0, hammer: 0, shuffle: 0, moves: 0, starter: 0 },
+    streak: { current: 0, best: 0 },
+    daily: { lastClaimDay: null, cycleDay: 0 },
+    wheel: { lastSpinDay: null },
+    quests: { day: null, items: [], weekly: { weekKey: null, progress: 0, claimed: false } },
   };
 }
 
@@ -55,6 +77,14 @@ function booleanOf(v: unknown, fallback: boolean): boolean {
   return typeof v === 'boolean' ? v : fallback;
 }
 
+function nonNegInt(v: unknown, fallback = 0): number {
+  return Math.max(0, Math.floor(numberOf(v, fallback)));
+}
+
+function dayKeyOf(v: unknown): string | null {
+  return typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : null;
+}
+
 function numberMap(v: unknown): Record<string, number> {
   const out: Record<string, number> = {};
   if (!isRecord(v)) return out;
@@ -62,6 +92,28 @@ function numberMap(v: unknown): Record<string, number> {
     if (typeof val === 'number' && Number.isFinite(val)) out[k] = val;
   }
   return out;
+}
+
+function questItemsOf(v: unknown): QuestItemState[] {
+  if (!Array.isArray(v)) return [];
+  const items: QuestItemState[] = [];
+  for (const raw of v) {
+    if (!isRecord(raw)) continue;
+    const kind = raw.kind;
+    if (typeof kind !== 'string' || !QUEST_KINDS.includes(kind as QuestKind)) continue;
+    const id = typeof raw.id === 'string' ? raw.id : null;
+    const target = nonNegInt(raw.target);
+    if (!id || target < 1) continue;
+    items.push({
+      id,
+      kind: kind as QuestKind,
+      target,
+      progress: Math.min(target, nonNegInt(raw.progress)),
+      reward: nonNegInt(raw.reward, 30),
+      claimed: booleanOf(raw.claimed, false),
+    });
+  }
+  return items.slice(0, 3);
 }
 
 /**
@@ -89,13 +141,24 @@ export function migrateSave(raw: unknown): SaveData {
     version = 1;
   }
 
+  // v1 -> v2: economy fields (wallet, streak, daily, wheel, quests) are added
+  // with defaults below; old saves keep all of their progress and stars.
+
   const progressSrc = isRecord(data.progress) ? data.progress : {};
   const settingsSrc = isRecord(data.settings) ? data.settings : {};
   const statsSrc = isRecord(data.stats) ? data.stats : {};
+  const walletSrc = isRecord(data.wallet) ? data.wallet : {};
+  const streakSrc = isRecord(data.streak) ? data.streak : {};
+  const dailySrc = isRecord(data.daily) ? data.daily : {};
+  const wheelSrc = isRecord(data.wheel) ? data.wheel : {};
+  const questsSrc = isRecord(data.quests) ? data.quests : {};
+  const weeklySrc = isRecord(questsSrc.weekly) ? questsSrc.weekly : {};
 
   const unlocked = Math.max(1, Math.floor(numberOf(progressSrc.unlocked, base.progress.unlocked)));
   const stars = numberMap(progressSrc.stars);
   for (const [k, v] of Object.entries(stars)) stars[k] = Math.max(0, Math.min(3, Math.round(v)));
+
+  const streakCurrent = nonNegInt(streakSrc.current);
 
   return {
     version: SCHEMA_VERSION,
@@ -115,6 +178,33 @@ export function migrateSave(raw: unknown): SaveData {
       wins: Math.max(0, Math.floor(numberOf(statsSrc.wins, 0))),
       losses: Math.max(0, Math.floor(numberOf(statsSrc.losses, 0))),
       totalScore: Math.max(0, Math.floor(numberOf(statsSrc.totalScore, 0))),
+    },
+    wallet: {
+      coins: nonNegInt(walletSrc.coins),
+      hammer: nonNegInt(walletSrc.hammer),
+      shuffle: nonNegInt(walletSrc.shuffle),
+      moves: nonNegInt(walletSrc.moves),
+      starter: nonNegInt(walletSrc.starter),
+    },
+    streak: {
+      current: streakCurrent,
+      best: Math.max(nonNegInt(streakSrc.best), streakCurrent),
+    },
+    daily: {
+      lastClaimDay: dayKeyOf(dailySrc.lastClaimDay),
+      cycleDay: Math.min(7, nonNegInt(dailySrc.cycleDay)) % 8,
+    },
+    wheel: {
+      lastSpinDay: dayKeyOf(wheelSrc.lastSpinDay),
+    },
+    quests: {
+      day: dayKeyOf(questsSrc.day),
+      items: questItemsOf(questsSrc.items),
+      weekly: {
+        weekKey: dayKeyOf(weeklySrc.weekKey),
+        progress: Math.min(WEEKLY_CHEST_TARGET, nonNegInt(weeklySrc.progress)),
+        claimed: booleanOf(weeklySrc.claimed, false),
+      },
     },
   };
 }
