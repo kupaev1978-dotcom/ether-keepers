@@ -308,10 +308,60 @@ export class Board {
     if (ta.special !== 'none' && tb.special !== 'none') return true;
     this.set(a.r, a.c, tb);
     this.set(b.r, b.c, ta);
-    const ok = this.findMatches([b, a]).length > 0;
+    const ok = this.isMatchAt(a.r, a.c) || this.isMatchAt(b.r, b.c) || this.isSquareAt(a.r, a.c) || this.isSquareAt(b.r, b.c);
     this.set(a.r, a.c, ta);
     this.set(b.r, b.c, tb);
     return ok;
+  }
+
+  /** Fast local check: is there a run of 3+ through (r, c)? */
+  private isMatchAt(r: number, c: number): boolean {
+    const tile = this.get(r, c);
+    if (!tile) return false;
+    const color = tile.color;
+    let count = 1;
+    for (let cc = c - 1; cc >= 0; cc--) {
+      const t = this.get(r, cc);
+      if (t && t.color === color) count++;
+      else break;
+    }
+    for (let cc = c + 1; cc < this.width; cc++) {
+      const t = this.get(r, cc);
+      if (t && t.color === color) count++;
+      else break;
+    }
+    if (count >= 3) return true;
+    count = 1;
+    for (let rr = r - 1; rr >= 0; rr--) {
+      const t = this.get(rr, c);
+      if (t && t.color === color) count++;
+      else break;
+    }
+    for (let rr = r + 1; rr < this.height; rr++) {
+      const t = this.get(rr, c);
+      if (t && t.color === color) count++;
+      else break;
+    }
+    return count >= 3;
+  }
+
+  /** Fast local check: is (r, c) part of a monochrome 2x2 square? */
+  private isSquareAt(r: number, c: number): boolean {
+    const tile = this.get(r, c);
+    if (!tile) return false;
+    const color = tile.color;
+    for (const dr of [-1, 0]) {
+      for (const dc of [-1, 0]) {
+        const r0 = r + dr;
+        const c0 = c + dc;
+        const a = this.get(r0, c0);
+        const b = this.get(r0, c0 + 1);
+        const d = this.get(r0 + 1, c0);
+        const e = this.get(r0 + 1, c0 + 1);
+        if (a && b && d && e && a.color === color && b.color === color && d.color === color && e.color === color) return true;
+      }
+    }
+    return false;
   }
 
   /**

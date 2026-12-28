@@ -145,6 +145,15 @@ describe('Special creation', () => {
     expect(b.findMatches()).toHaveLength(0);
     const clear = firstClear(b, { r: 1, c: 1 }, { r: 2, c: 1 });
     expect(clear.created.some((c) => c.special === 'dragon')).toBe(true);
+    // The fast validity check must recognise square moves too.
+    const b2 = B([
+      [0, 0, 1, 2, 0],
+      [0, 2, 1, 0, 1],
+      [1, 0, 2, 1, 2],
+      [0, 1, 2, 0, 1],
+      [2, 0, 1, 2, 0],
+    ]);
+    expect(b2.isValidSwap({ r: 1, c: 1 }, { r: 2, c: 1 })).toBe(true);
   });
 
   it('L/T shape creates a bomb', () => {
