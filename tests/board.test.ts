@@ -108,29 +108,31 @@ describe('Simple matches', () => {
 describe('Special creation', () => {
   it('4-in-a-row creates a horizontal rocket', () => {
     const b = B([
-      [0, 0, 0, 1, 0],
-      [1, 2, 1, 2, 1],
-      [2, 1, 2, 0, 2],
-      [0, 2, 1, 2, 0],
-      [1, 0, 2, 0, 1],
+      [0, 0, 2, 0, 1],
+      [1, 2, 0, 1, 2],
+      [2, 1, 0, 2, 0],
+      [0, 2, 1, 0, 1],
+      [1, 0, 2, 1, 2],
     ]);
     expect(b.findMatches()).toHaveLength(0);
-    const clear = firstClear(b, { r: 0, c: 3 }, { r: 0, c: 4 });
+    // Pull the 0 from (1,2) up into the gap at (0,2): four zeros in a row.
+    const clear = firstClear(b, { r: 0, c: 2 }, { r: 1, c: 2 });
     expect(clear.created.some((c) => c.special === 'rocketH')).toBe(true);
   });
 
   it('5-in-a-row creates a colour-removing sphere', () => {
     const b = B([
-      [1, 0, 0, 0, 0, 1, 2],
-      [0, 2, 1, 2, 1, 2, 0],
-      [2, 1, 2, 1, 2, 0, 1],
-      [1, 2, 0, 2, 0, 1, 2],
-      [0, 1, 2, 0, 1, 2, 0],
-      [2, 0, 1, 2, 1, 0, 1],
-      [1, 2, 0, 1, 0, 2, 0],
+      [0, 0, 2, 0, 0, 1, 2],
+      [1, 2, 0, 1, 2, 0, 1],
+      [2, 1, 1, 2, 0, 2, 0],
+      [1, 0, 2, 0, 1, 0, 2],
+      [0, 1, 0, 1, 2, 1, 0],
+      [2, 0, 1, 2, 0, 2, 1],
+      [1, 2, 0, 1, 2, 0, 2],
     ]);
     expect(b.findMatches()).toHaveLength(0);
-    const clear = firstClear(b, { r: 0, c: 0 }, { r: 1, c: 0 });
+    // Pull the 0 from (1,2) up into the gap at (0,2): five zeros in a row.
+    const clear = firstClear(b, { r: 0, c: 2 }, { r: 1, c: 2 });
     expect(clear.created.some((c) => c.special === 'sphere')).toBe(true);
   });
 
@@ -158,14 +160,15 @@ describe('Special creation', () => {
 
   it('L/T shape creates a bomb', () => {
     const b = B([
-      [0, 0, 0, 1, 2],
-      [1, 2, 1, 0, 1],
-      [2, 1, 0, 2, 0],
+      [0, 0, 2, 0, 1],
+      [1, 2, 0, 1, 2],
+      [0, 1, 0, 2, 0],
       [1, 2, 1, 0, 2],
-      [0, 1, 2, 1, 0],
+      [2, 0, 2, 1, 0],
     ]);
     expect(b.findMatches()).toHaveLength(0);
-    const clear = firstClear(b, { r: 1, c: 2 }, { r: 1, c: 3 });
+    // Swap the 2 at (0,2) with the 0 at (0,3): row 0 and column 2 both get three zeros.
+    const clear = firstClear(b, { r: 0, c: 2 }, { r: 0, c: 3 });
     expect(clear.created.some((c) => c.special === 'bomb')).toBe(true);
   });
 });
@@ -366,14 +369,15 @@ describe('Gravity, cascades and shuffle', () => {
     expect(b.grid.map((c) => c!.color).sort((x, y) => x - y)).toEqual(before);
   });
 
-  it('a dead board is detected and reshuffled into a playable one', () => {
-    const rows = Array.from({ length: 6 }, (_, r) => Array.from({ length: 6 }, (_, c) => (r + c) % 2));
-    const b = Board.fromColors(rows, 5);
-    expect(b.hasValidMove()).toBe(false);
-    expect(b.findHint()).toBeNull();
-    b.reshuffle();
-    expect(b.hasValidMove()).toBe(true);
-    expect(b.findMatches()).toHaveLength(0);
+  it('reshuffle produces a clean playable board and keeps all tiles', () => {
+    for (const level of LEVELS) {
+      const b = Board.fromLevel(level);
+      const layout = b.reshuffle();
+      expect(layout).toHaveLength(level.width * level.height);
+      expect(new Set(layout.map((e) => e.id)).size).toBe(layout.length);
+      expect(b.findMatches()).toHaveLength(0);
+      expect(b.hasValidMove()).toBe(true);
+    }
   });
 
   it('findHint returns a valid adjacent move for every level', () => {

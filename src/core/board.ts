@@ -96,7 +96,7 @@ export class Board {
     for (let r = 0; r < this.height; r++) {
       for (let c = 0; c < this.width; c++) {
         let color = this.rng.int(this.colors);
-        for (let attempt = 0; attempt < 30; attempt++) {
+        for (let attempt = 0; attempt < 60; attempt++) {
           if (!this.wouldMatchAt(r, c, color)) break;
           color = this.rng.int(this.colors);
         }
@@ -112,6 +112,10 @@ export class Board {
     const up1 = this.get(r - 1, c);
     const up2 = this.get(r - 2, c);
     if (up1 && up2 && up1.color === color && up2.color === color) return true;
+    // No monochrome 2x2 squares at the start: they would count as a free dragon.
+    const left = this.get(r, c - 1);
+    const upLeft = this.get(r - 1, c - 1);
+    if (left && up1 && upLeft && left.color === color && up1.color === color && upLeft.color === color) return true;
     return false;
   }
 
