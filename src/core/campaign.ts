@@ -87,9 +87,10 @@ export function tierForLevel(id: number): Tier {
 
 function plan(id: number, name: string, o: Partial<LevelPlan>): LevelPlan {
   const tier = tierForLevel(id);
+  const island = Math.min(5, Math.max(1, Math.ceil(id / LEVELS_PER_ISLAND)));
   return {
     id,
-    island: id <= LEVELS_PER_ISLAND ? 1 : 2,
+    island,
     name,
     tier,
     colors: o.colors ?? 6,

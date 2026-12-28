@@ -50,7 +50,8 @@ describe('Island restoration for stars', () => {
 
   it('restores a whole island in order and reports completion', () => {
     const save = defaultSave();
-    save.progress.stars = { '5': 3, '6': 3, '7': 3 };
+    for (let i = 1; i <= 15; i++) save.progress.stars[String(i)] = 3;
+    expect(totalStarsEarned(save)).toBe(45);
     let last: ReturnType<typeof restoreNextBuilding> = null;
     let completions = 0;
     for (let i = 0; i < 6; i++) {
@@ -64,7 +65,7 @@ describe('Island restoration for stars', () => {
     expect(totalRestored(save)).toBe(6);
     expect(restoreNextBuilding(save, 1)).toBeNull();
     expect(spentStars(save)).toBe(27);
-    expect(availableStars(save)).toBe(9);
+    expect(availableStars(save)).toBe(18);
     // Rewards went to the wallet: coins from the coin buildings and boosters.
     expect(save.wallet.coins).toBe(40 + 60 + 150);
     expect(save.wallet.hammer).toBe(1);
