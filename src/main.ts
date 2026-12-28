@@ -14,7 +14,7 @@ import {
   type SaveData,
 } from './save/db';
 
-const VERSION = '0.1.0';
+const VERSION = '0.1.1';
 const $ = <T extends HTMLElement>(id: string): T => {
   const el = document.getElementById(id);
   if (!el) throw new Error(`Элемент #${id} не найден`);
@@ -30,6 +30,7 @@ interface Session {
   score: number;
   collected: number[];
   busy: boolean;
+  paused: boolean;
   finished: boolean;
   lastActionAt: number;
 }
@@ -106,8 +107,10 @@ function renderMap(): void {
   const unlockedMax = Math.min(save.progress.unlocked, LEVELS.length);
   const island = islandOfLevel(unlockedMax);
   $('map-title').textContent = island.name;
+  $('map-eyebrow').textContent = `Остров ${island.id} · ${LEVELS.length} уровней`;
   const islandEl = $('map-island');
   islandEl.style.background = `radial-gradient(circle at 30% 20%, ${island.accent}66, transparent 60%), linear-gradient(160deg, ${island.bg[0]}, ${island.bg[1]})`;
+  $('map-island-caption').textContent = `${island.name} · свет возвращается`;
 
   const grid = $('level-grid');
   grid.innerHTML = '';
@@ -176,6 +179,7 @@ function startLevel(levelId: number): void {
       score: 0,
       collected: new Array<number>(board.colors).fill(0),
       busy: false,
+      paused: false,
       finished: false,
       lastActionAt: performance.now(),
     };
@@ -239,7 +243,7 @@ function scheduleHint(): void {
   if (hintTimer !== null) clearTimeout(hintTimer);
   hintTimer = window.setTimeout(() => {
     hintTimer = null;
-    if (!session || session.busy || session.finished || !view) return;
+    if (!session || session.busy || session.paused || session.finished || !view) return;
     const hint = session.board.findHint();
     if (hint) view.showHint(hint.a, hint.b);
   }, 6000);
@@ -255,7 +259,7 @@ function cancelHint(): void {
 
 async function handleSwap(a: Pos, b: Pos): Promise<void> {
   const s = session;
-  if (!s || s.busy || s.finished || !view) return;
+  if (!s || s.busy || s.paused || s.finished || !view) return;
   const board = s.board;
   const ta = board.get(a.r, a.c);
   const tb = board.get(b.r, b.c);
@@ -434,7 +438,9 @@ function pauseGame(): void {
     showScreen('map');
     return;
   }
-  session.busy = true;
+  // Pausing must not look like an animation in progress: «busy» stays reserved
+  // for an actually running move so restart/exit work as soon as it finishes.
+  session.paused = true;
   cancelHint();
   openOverlay('modal-pause');
 }
@@ -442,7 +448,7 @@ function pauseGame(): void {
 function resumeGame(): void {
   closeOverlay('modal-pause');
   if (session && !session.finished) {
-    session.busy = false;
+    session.paused = false;
     scheduleHint();
   }
 }
