@@ -1281,7 +1281,6 @@ html[data-reduce-motion='1'] *::after {
   gap: 12px;
 }
 .ach-item { align-items: center; gap: 10px; }
-.ach-item[class] { border-top: 1px solid rgba(255, 255, 255, 0.08); }
 .ach-item:first-of-type { border-top: none; }
 .ach-icon { flex: 0 0 42px; font-size: 21px; }
 .ach-item .quest-title { font-size: 13.5px; }

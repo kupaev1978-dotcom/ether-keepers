@@ -128,7 +128,7 @@ import {
   type SaveData,
 } from './save/db';
 
-const VERSION = '0.6.0';
+const VERSION = '0.6.1';
 const $ = <T extends HTMLElement>(id: string): T => {
   const el = document.getElementById(id);
   if (!el) throw new Error(`Элемент #${id} не найден`);
@@ -1650,10 +1650,14 @@ function buildEventCard(today: string): HTMLElement {
   const card = document.createElement('section');
   card.className = 'reward-card event-card';
   card.style.borderColor = `${view.season.accent}66`;
-  const next = view.milestones.find((m) => !m.claimed);
-  const nextText = next
-    ? `До следующей награды осталось ${Math.max(0, next.def.points - view.points)} очк.`
-    : 'Все награды сезона собраны!';
+  const unclaimed = view.milestones.filter((m) => !m.claimed);
+  const upcoming = unclaimed.find((m) => !m.claimable);
+  const nextText =
+    unclaimed.length === 0
+      ? 'Все награды сезона собраны!'
+      : upcoming
+        ? `До следующей награды осталось ${upcoming.def.points - view.points} очк.`
+        : 'Награды сезона готовы — забери их!';
   card.innerHTML =
     `<div class="reward-head"><h3>🎉 Сезонное событие</h3><span class="streak-line">${view.points} очк.</span></div>` +
     `<div class="event-head"><span class="event-icon" aria-hidden="true">${view.season.icon}</span>` +
