@@ -1,6 +1,6 @@
 export const COLOR_COUNT = 6;
 
-export const COLOR_NAMES = ['Рубин', 'Капля', 'Лист', 'Солнце', 'Луна', 'Аметист'] as const;
+export const COLOR_NAMES = ['Рубин', 'Капля', 'Лист', 'Молния', 'Снежинка', 'Аметист'] as const;
 
 export type Special = 'none' | 'rocketH' | 'rocketV' | 'dragon' | 'bomb' | 'sphere';
 

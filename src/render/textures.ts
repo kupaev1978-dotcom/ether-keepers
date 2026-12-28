@@ -8,13 +8,18 @@ export interface Palette {
   glow: string;
 }
 
+/**
+ * Шесть стихий-самоцветов Эфира: огонь (рубин), вода (капля), жизнь (лист),
+ * гроза (молния), стужа (снежинка), эфир (аметист). Одна тема — дары стихий,
+ * у каждой фишки свой цвет и свой силуэт.
+ */
 export const TOKEN_PALETTE: Palette[] = [
-  { base: '#ff4d6d', light: '#ffc2cf', dark: '#9f1239', glow: 'rgba(255,77,109,0.9)' }, // рубин
-  { base: '#38bdf8', light: '#bae6fd', dark: '#075985', glow: 'rgba(56,189,248,0.9)' }, // капля
-  { base: '#34d399', light: '#a7f3d0', dark: '#065f46', glow: 'rgba(52,211,153,0.9)' }, // лист
-  { base: '#fbbf24', light: '#fde68a', dark: '#92400e', glow: 'rgba(251,191,36,0.9)' }, // солнце
-  { base: '#c7d2fe', light: '#f5f7ff', dark: '#6366f1', glow: 'rgba(199,210,254,0.95)' }, // луна
-  { base: '#c084fc', light: '#f0d9ff', dark: '#6b21a8', glow: 'rgba(192,132,252,0.9)' }, // аметист
+  { base: '#ff4d6d', light: '#ffc2cf', dark: '#9f1239', glow: 'rgba(255,77,109,0.9)' }, // рубин — огонь
+  { base: '#38bdf8', light: '#bae6fd', dark: '#075985', glow: 'rgba(56,189,248,0.9)' }, // капля — вода
+  { base: '#34d399', light: '#a7f3d0', dark: '#065f46', glow: 'rgba(52,211,153,0.9)' }, // лист — жизнь
+  { base: '#fbbf24', light: '#fde68a', dark: '#92400e', glow: 'rgba(251,191,36,0.9)' }, // молния — гроза
+  { base: '#c7d2fe', light: '#f5f7ff', dark: '#6366f1', glow: 'rgba(199,210,254,0.95)' }, // снежинка — стужа
+  { base: '#c084fc', light: '#f0d9ff', dark: '#6b21a8', glow: 'rgba(192,132,252,0.9)' }, // аметист — эфир
 ];
 
 export interface TokenTextures {
@@ -26,7 +31,7 @@ export interface TokenTextures {
 }
 
 const SIZE = 160;
-const BADGE = 96;
+const BADGE = 128;
 
 function makeCanvas(size: number): { canvas: HTMLCanvasElement; ctx: CanvasRenderingContext2D } {
   const canvas = document.createElement('canvas');
@@ -142,74 +147,97 @@ function paintLeaf(ctx: CanvasRenderingContext2D, p: Palette): void {
   highlight(ctx, 56, 58, 12, 7, -0.8);
 }
 
-function paintSun(ctx: CanvasRenderingContext2D, p: Palette): void {
+function paintBolt(ctx: CanvasRenderingContext2D, p: Palette): void {
+  const pts: [number, number][] = [
+    [100, 8],
+    [26, 94],
+    [66, 94],
+    [52, 152],
+    [134, 58],
+    [92, 58],
+  ];
+  glow(ctx, p.glow, 18);
+  ctx.beginPath();
+  pts.forEach(([x, y], i) => (i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y)));
+  ctx.closePath();
+  const g = ctx.createLinearGradient(40, 10, 120, 150);
+  g.addColorStop(0, p.light);
+  g.addColorStop(0.45, p.base);
+  g.addColorStop(1, p.dark);
+  ctx.fillStyle = g;
+  ctx.fill();
+  ctx.shadowBlur = 0;
+  ctx.lineJoin = 'round';
+  ctx.strokeStyle = 'rgba(70,35,0,0.65)';
+  ctx.lineWidth = 5;
+  ctx.stroke();
+  // bright facet edges, like the other gemstones
+  ctx.strokeStyle = 'rgba(255,255,255,0.55)';
+  ctx.lineWidth = 3.5;
+  ctx.beginPath();
+  ctx.moveTo(96, 20);
+  ctx.lineTo(72, 64);
+  ctx.lineTo(88, 66);
+  ctx.moveTo(66, 104);
+  ctx.lineTo(60, 136);
+  ctx.stroke();
+  highlight(ctx, 58, 74, 10, 5, -0.9);
+}
+
+function paintSnow(ctx: CanvasRenderingContext2D, p: Palette): void {
   glow(ctx, p.glow, 18);
   ctx.save();
   ctx.translate(80, 80);
-  for (let i = 0; i < 8; i++) {
-    ctx.save();
-    ctx.rotate((i * Math.PI) / 4);
-    ctx.beginPath();
-    ctx.moveTo(0, -46);
-    ctx.lineTo(11, -70);
-    ctx.quadraticCurveTo(0, -78, -11, -70);
-    ctx.closePath();
-    ctx.fillStyle = p.base;
-    ctx.fill();
-    ctx.restore();
-  }
-  ctx.restore();
-  ctx.beginPath();
-  ctx.arc(80, 80, 42, 0, Math.PI * 2);
-  ctx.fillStyle = radial(ctx, 80, 80, 52, p);
-  ctx.fill();
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  const arms = (style: string | CanvasGradient, width: number): void => {
+    ctx.strokeStyle = style;
+    ctx.lineWidth = width;
+    for (let i = 0; i < 6; i++) {
+      ctx.save();
+      ctx.rotate((i * Math.PI) / 3);
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(0, -64);
+      ctx.moveTo(0, -42);
+      ctx.lineTo(-19, -60);
+      ctx.moveTo(0, -42);
+      ctx.lineTo(19, -60);
+      ctx.moveTo(0, -25);
+      ctx.lineTo(-12, -38);
+      ctx.moveTo(0, -25);
+      ctx.lineTo(12, -38);
+      ctx.stroke();
+      ctx.restore();
+    }
+  };
+  // dark rim first, then the icy fill on top: the crystal stays readable on any background
+  arms('rgba(43,45,125,0.7)', 16);
   ctx.shadowBlur = 0;
-  ctx.strokeStyle = 'rgba(90,50,5,0.55)';
+  const g = ctx.createRadialGradient(-16, -20, 4, 0, 0, 70);
+  g.addColorStop(0, '#ffffff');
+  g.addColorStop(0.45, p.base);
+  g.addColorStop(1, p.dark);
+  arms(g, 10);
+  ctx.beginPath();
+  ctx.arc(0, 0, 15, 0, Math.PI * 2);
+  ctx.fillStyle = '#ffffff';
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(43,45,125,0.75)';
   ctx.lineWidth = 4;
   ctx.stroke();
   ctx.beginPath();
-  ctx.arc(80, 80, 22, 0, Math.PI * 2);
-  ctx.fillStyle = 'rgba(255,255,255,0.32)';
-  ctx.fill();
-  highlight(ctx, 66, 66, 14, 8, -0.7);
-}
-
-function paintMoon(ctx: CanvasRenderingContext2D, p: Palette): void {
-  glow(ctx, p.glow, 18);
-  ctx.beginPath();
-  ctx.arc(80, 80, 56, 0, Math.PI * 2);
-  ctx.fillStyle = radial(ctx, 80, 80, 64, p);
-  ctx.fill();
-  ctx.shadowBlur = 0;
-  // Cut out the crescent
-  ctx.save();
-  ctx.globalCompositeOperation = 'destination-out';
-  ctx.beginPath();
-  ctx.arc(102, 64, 46, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.restore();
-  // Soft inner shade on the crescent
-  ctx.save();
-  ctx.globalCompositeOperation = 'source-atop';
-  const shade = ctx.createLinearGradient(20, 20, 110, 130);
-  shade.addColorStop(0, 'rgba(255,255,255,0.35)');
-  shade.addColorStop(1, 'rgba(60,70,160,0.35)');
-  ctx.fillStyle = shade;
-  ctx.fillRect(0, 0, SIZE, SIZE);
-  ctx.restore();
-  // Little star in the hollow
-  ctx.beginPath();
-  for (let i = 0; i < 8; i++) {
-    const r = i % 2 === 0 ? 12 : 4;
-    const a = (i * Math.PI) / 4;
-    const x = 100 + Math.cos(a) * r;
-    const y = 60 + Math.sin(a) * r;
+  for (let i = 0; i < 6; i++) {
+    const a = (i * Math.PI) / 3 - Math.PI / 6;
+    const x = Math.cos(a) * 8;
+    const y = Math.sin(a) * 8;
     if (i === 0) ctx.moveTo(x, y);
     else ctx.lineTo(x, y);
   }
   ctx.closePath();
-  ctx.fillStyle = 'rgba(255,255,255,0.9)';
+  ctx.fillStyle = p.base;
   ctx.fill();
+  ctx.restore();
 }
 
 function paintAmethyst(ctx: CanvasRenderingContext2D, p: Palette): void {
@@ -246,7 +274,7 @@ function paintAmethyst(ctx: CanvasRenderingContext2D, p: Palette): void {
   highlight(ctx, 64, 46, 9, 22, 0.25);
 }
 
-const PAINTERS = [paintRuby, paintDrop, paintLeaf, paintSun, paintMoon, paintAmethyst];
+const PAINTERS = [paintRuby, paintDrop, paintLeaf, paintBolt, paintSnow, paintAmethyst];
 
 function drawBase(color: number, colorblind: boolean): HTMLCanvasElement {
   const p = TOKEN_PALETTE[color] ?? TOKEN_PALETTE[0]!;
@@ -276,190 +304,326 @@ function drawBase(color: number, colorblind: boolean): HTMLCanvasElement {
   return canvas;
 }
 
+/** Dark round backplate with a bright rim: the same frame for every bonus emblem. */
+function badgePlate(ctx: CanvasRenderingContext2D, rim: string, glowColor: string): void {
+  const c = BADGE / 2;
+  ctx.save();
+  ctx.shadowColor = glowColor;
+  ctx.shadowBlur = 16;
+  const pg = ctx.createRadialGradient(c, c, 4, c, c, 60);
+  pg.addColorStop(0, 'rgba(16,10,48,0.88)');
+  pg.addColorStop(0.7, 'rgba(16,10,48,0.72)');
+  pg.addColorStop(1, 'rgba(16,10,48,0)');
+  ctx.beginPath();
+  ctx.arc(c, c, 60, 0, Math.PI * 2);
+  ctx.fillStyle = pg;
+  ctx.fill();
+  ctx.shadowBlur = 0;
+  ctx.beginPath();
+  ctx.arc(c, c, 52, 0, Math.PI * 2);
+  ctx.strokeStyle = 'rgba(255,255,255,0.85)';
+  ctx.lineWidth = 3;
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(c, c, 48, 0, Math.PI * 2);
+  ctx.strokeStyle = rim;
+  ctx.lineWidth = 5;
+  ctx.stroke();
+  ctx.restore();
+}
+
+function drawRocket(ctx: CanvasRenderingContext2D): void {
+  const c = BADGE / 2;
+  ctx.save();
+  ctx.lineJoin = 'round';
+  ctx.lineCap = 'round';
+  // flame
+  glow(ctx, 'rgba(255,150,40,0.95)', 14);
+  ctx.beginPath();
+  ctx.moveTo(8, c);
+  ctx.lineTo(36, c - 16);
+  ctx.lineTo(30, c);
+  ctx.lineTo(36, c + 16);
+  ctx.closePath();
+  ctx.fillStyle = '#fb923c';
+  ctx.fill();
+  ctx.beginPath();
+  ctx.moveTo(20, c);
+  ctx.lineTo(36, c - 8);
+  ctx.lineTo(33, c);
+  ctx.lineTo(36, c + 8);
+  ctx.closePath();
+  ctx.fillStyle = '#fde047';
+  ctx.fill();
+  ctx.shadowBlur = 0;
+  // fins
+  ctx.beginPath();
+  ctx.moveTo(44, c - 14);
+  ctx.lineTo(24, c - 32);
+  ctx.lineTo(64, c - 15);
+  ctx.closePath();
+  ctx.moveTo(44, c + 14);
+  ctx.lineTo(24, c + 32);
+  ctx.lineTo(64, c + 15);
+  ctx.closePath();
+  ctx.fillStyle = '#ef4444';
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(127,29,29,0.9)';
+  ctx.lineWidth = 4;
+  ctx.stroke();
+  // nose cone
+  ctx.beginPath();
+  ctx.moveTo(86, c - 18);
+  ctx.lineTo(124, c);
+  ctx.lineTo(86, c + 18);
+  ctx.closePath();
+  ctx.fillStyle = '#f87171';
+  ctx.fill();
+  ctx.stroke();
+  // body
+  ctx.beginPath();
+  ctx.roundRect(30, c - 18, 62, 36, 16);
+  const bg = ctx.createLinearGradient(0, c - 18, 0, c + 18);
+  bg.addColorStop(0, '#fff7c2');
+  bg.addColorStop(0.5, '#fbbf24');
+  bg.addColorStop(1, '#f59e0b');
+  ctx.fillStyle = bg;
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(120,53,15,0.95)';
+  ctx.lineWidth = 5;
+  ctx.stroke();
+  ctx.strokeStyle = 'rgba(255,255,255,0.85)';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.roundRect(36, c - 13, 50, 26, 11);
+  ctx.stroke();
+  // porthole
+  ctx.beginPath();
+  ctx.arc(66, c, 11, 0, Math.PI * 2);
+  ctx.fillStyle = '#38bdf8';
+  ctx.fill();
+  ctx.strokeStyle = '#ffffff';
+  ctx.lineWidth = 4;
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(62, c - 3, 4, 0, Math.PI * 2);
+  ctx.fillStyle = 'rgba(255,255,255,0.85)';
+  ctx.fill();
+  ctx.restore();
+}
+
+function drawBomb(ctx: CanvasRenderingContext2D): void {
+  const c = BADGE / 2;
+  ctx.save();
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  glow(ctx, 'rgba(251,191,36,0.95)', 14);
+  const bg = ctx.createRadialGradient(c - 16, c - 26, 4, c, c + 10, 58);
+  bg.addColorStop(0, '#94a3b8');
+  bg.addColorStop(0.5, '#1e293b');
+  bg.addColorStop(1, '#020617');
+  ctx.beginPath();
+  ctx.arc(c, c + 10, 42, 0, Math.PI * 2);
+  ctx.fillStyle = bg;
+  ctx.fill();
+  ctx.shadowBlur = 0;
+  ctx.strokeStyle = '#fbbf24';
+  ctx.lineWidth = 6;
+  ctx.stroke();
+  // cap
+  ctx.beginPath();
+  ctx.roundRect(c - 13, c - 40, 26, 16, 6);
+  ctx.fillStyle = '#64748b';
+  ctx.fill();
+  ctx.strokeStyle = '#0f172a';
+  ctx.lineWidth = 4;
+  ctx.stroke();
+  // fuse
+  ctx.strokeStyle = '#e2e8f0';
+  ctx.lineWidth = 6;
+  ctx.beginPath();
+  ctx.moveTo(c, c - 38);
+  ctx.quadraticCurveTo(c + 18, c - 58, c + 36, c - 48);
+  ctx.stroke();
+  // spark
+  glow(ctx, 'rgba(253,224,71,1)', 16);
+  ctx.beginPath();
+  for (let i = 0; i < 10; i++) {
+    const r = i % 2 ? 6 : 17;
+    const a = (i * Math.PI) / 5;
+    const x = c + 36 + Math.cos(a) * r;
+    const y = c - 48 + Math.sin(a) * r;
+    if (i === 0) ctx.moveTo(x, y);
+    else ctx.lineTo(x, y);
+  }
+  ctx.closePath();
+  ctx.fillStyle = '#fde047';
+  ctx.fill();
+  ctx.shadowBlur = 0;
+  ctx.beginPath();
+  ctx.arc(c + 36, c - 48, 5, 0, Math.PI * 2);
+  ctx.fillStyle = '#fffbe6';
+  ctx.fill();
+  highlight(ctx, c - 16, c - 6, 12, 7, -0.7);
+  ctx.restore();
+}
+
+function drawDragon(ctx: CanvasRenderingContext2D): void {
+  const c = BADGE / 2;
+  ctx.save();
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  const wing = (side: number): void => {
+    ctx.save();
+    ctx.translate(c, c + 16);
+    ctx.scale(side, 1);
+    glow(ctx, 'rgba(253,224,71,0.9)', 12);
+    ctx.beginPath();
+    ctx.moveTo(4, 2);
+    ctx.quadraticCurveTo(24, -46, 60, -42);
+    ctx.quadraticCurveTo(48, -24, 54, -4);
+    ctx.quadraticCurveTo(34, -8, 26, 10);
+    ctx.closePath();
+    ctx.fillStyle = '#fde68a';
+    ctx.fill();
+    ctx.shadowBlur = 0;
+    ctx.strokeStyle = 'rgba(146,64,14,0.95)';
+    ctx.lineWidth = 5;
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(16, 0);
+    ctx.quadraticCurveTo(30, -22, 48, -30);
+    ctx.strokeStyle = 'rgba(251,191,36,0.9)';
+    ctx.lineWidth = 3.5;
+    ctx.stroke();
+    ctx.restore();
+  };
+  wing(-1);
+  wing(1);
+  // body and belly
+  ctx.beginPath();
+  ctx.ellipse(c, c + 38, 18, 20, 0, 0, Math.PI * 2);
+  ctx.fillStyle = '#f59e0b';
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(120,53,15,0.95)';
+  ctx.lineWidth = 5;
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.ellipse(c, c + 42, 9, 12, 0, 0, Math.PI * 2);
+  ctx.fillStyle = '#fef3c7';
+  ctx.fill();
+  // head
+  ctx.beginPath();
+  ctx.arc(c, c + 8, 19, 0, Math.PI * 2);
+  ctx.fillStyle = '#fde68a';
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(120,53,15,0.95)';
+  ctx.lineWidth = 5;
+  ctx.stroke();
+  // horns
+  ctx.strokeStyle = '#b45309';
+  ctx.lineWidth = 6;
+  ctx.beginPath();
+  ctx.moveTo(c - 11, c - 6);
+  ctx.lineTo(c - 20, c - 24);
+  ctx.moveTo(c + 11, c - 6);
+  ctx.lineTo(c + 20, c - 24);
+  ctx.stroke();
+  // eyes and smile
+  ctx.fillStyle = '#1e1b4b';
+  ctx.beginPath();
+  ctx.arc(c - 7, c + 5, 3.6, 0, Math.PI * 2);
+  ctx.arc(c + 7, c + 5, 3.6, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#ffffff';
+  ctx.beginPath();
+  ctx.arc(c - 8, c + 4, 1.3, 0, Math.PI * 2);
+  ctx.arc(c + 6, c + 4, 1.3, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(120,53,15,0.9)';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.arc(c, c + 13, 6, 0.2, Math.PI - 0.2);
+  ctx.stroke();
+  ctx.restore();
+}
+
+function drawSphere(ctx: CanvasRenderingContext2D): void {
+  const c = BADGE / 2;
+  ctx.save();
+  glow(ctx, 'rgba(255,255,255,0.9)', 14);
+  ctx.beginPath();
+  ctx.arc(c, c, 50, 0, Math.PI * 2);
+  const bg = ctx.createRadialGradient(c - 16, c - 18, 6, c, c, 52);
+  bg.addColorStop(0, '#c7d2fe');
+  bg.addColorStop(0.5, '#6366f1');
+  bg.addColorStop(1, '#1e1b4b');
+  ctx.fillStyle = bg;
+  ctx.fill();
+  ctx.shadowBlur = 0;
+  ctx.strokeStyle = 'rgba(255,255,255,0.95)';
+  ctx.lineWidth = 4;
+  ctx.stroke();
+  const colors = ['#ff4d6d', '#fbbf24', '#34d399', '#38bdf8', '#6366f1', '#c084fc'];
+  ctx.lineWidth = 12;
+  colors.forEach((col, i) => {
+    ctx.strokeStyle = col;
+    ctx.beginPath();
+    ctx.arc(c, c, 38, (i * Math.PI) / 3 - Math.PI / 2 + 0.08, ((i + 1) * Math.PI) / 3 - Math.PI / 2 - 0.08);
+    ctx.stroke();
+  });
+  glow(ctx, 'rgba(255,255,255,1)', 12);
+  ctx.beginPath();
+  for (let i = 0; i < 8; i++) {
+    const r = i % 2 ? 8 : 24;
+    const a = (i * Math.PI) / 4;
+    const x = c + Math.cos(a) * r;
+    const y = c + Math.sin(a) * r;
+    if (i === 0) ctx.moveTo(x, y);
+    else ctx.lineTo(x, y);
+  }
+  ctx.closePath();
+  ctx.fillStyle = '#ffffff';
+  ctx.fill();
+  ctx.shadowBlur = 0;
+  ctx.strokeStyle = 'rgba(255,255,255,0.8)';
+  ctx.lineWidth = 5;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.arc(c, c, 44, Math.PI * 1.05, Math.PI * 1.35);
+  ctx.stroke();
+  ctx.restore();
+}
+
 function badgeCanvas(kind: Exclude<Special, 'none'>): HTMLCanvasElement {
   const { canvas, ctx } = makeCanvas(BADGE);
   ctx.lineJoin = 'round';
   ctx.lineCap = 'round';
-  const c = BADGE / 2;
-
-  const drawRocket = (): void => {
-    // Horizontal rocket pointing right.
-    ctx.save();
-    ctx.shadowColor = 'rgba(255,160,40,0.95)';
-    ctx.shadowBlur = 12;
-    // flame
-    ctx.beginPath();
-    ctx.moveTo(22, c);
-    ctx.lineTo(4, c - 12);
-    ctx.lineTo(10, c);
-    ctx.lineTo(4, c + 12);
-    ctx.closePath();
-    ctx.fillStyle = '#fb923c';
-    ctx.fill();
-    // nose
-    ctx.beginPath();
-    ctx.moveTo(62, c - 14);
-    ctx.lineTo(92, c);
-    ctx.lineTo(62, c + 14);
-    ctx.closePath();
-    ctx.fillStyle = '#ef4444';
-    ctx.fill();
-    // body
-    ctx.beginPath();
-    ctx.roundRect(20, c - 12, 46, 24, 10);
-    ctx.fillStyle = '#fde047';
-    ctx.fill();
-    // fins
-    ctx.beginPath();
-    ctx.moveTo(26, c - 12);
-    ctx.lineTo(18, c - 24);
-    ctx.lineTo(38, c - 12);
-    ctx.closePath();
-    ctx.moveTo(26, c + 12);
-    ctx.lineTo(18, c + 24);
-    ctx.lineTo(38, c + 12);
-    ctx.closePath();
-    ctx.fillStyle = '#ef4444';
-    ctx.fill();
-    ctx.restore();
-    // window
-    ctx.beginPath();
-    ctx.arc(48, c, 6, 0, Math.PI * 2);
-    ctx.fillStyle = '#38bdf8';
-    ctx.fill();
-    ctx.strokeStyle = '#ffffff';
-    ctx.lineWidth = 2.5;
-    ctx.stroke();
-    ctx.strokeStyle = 'rgba(255,255,255,0.9)';
-    ctx.lineWidth = 2.5;
-    ctx.beginPath();
-    ctx.roundRect(20, c - 12, 46, 24, 10);
-    ctx.stroke();
-  };
 
   switch (kind) {
     case 'rocketH':
-      drawRocket();
+      badgePlate(ctx, '#ffe082', 'rgba(255,220,120,0.8)');
+      drawRocket(ctx);
       break;
     case 'rocketV':
-      ctx.translate(c, c);
+      badgePlate(ctx, '#ffe082', 'rgba(255,220,120,0.8)');
+      ctx.translate(BADGE / 2, BADGE / 2);
       ctx.rotate(Math.PI / 2);
-      ctx.translate(-c, -c);
-      drawRocket();
+      ctx.translate(-BADGE / 2, -BADGE / 2);
+      drawRocket(ctx);
       break;
-    case 'bomb': {
-      ctx.shadowColor = 'rgba(251,191,36,0.9)';
-      ctx.shadowBlur = 12;
-      const g = ctx.createRadialGradient(c - 8, c - 6, 4, c, c + 2, 28);
-      g.addColorStop(0, '#64748b');
-      g.addColorStop(0.5, '#1e293b');
-      g.addColorStop(1, '#020617');
-      ctx.beginPath();
-      ctx.arc(c, c + 4, 26, 0, Math.PI * 2);
-      ctx.fillStyle = g;
-      ctx.fill();
-      ctx.shadowBlur = 0;
-      ctx.strokeStyle = '#fbbf24';
-      ctx.lineWidth = 3;
-      ctx.stroke();
-      // fuse
-      ctx.strokeStyle = '#e2e8f0';
-      ctx.lineWidth = 4;
-      ctx.beginPath();
-      ctx.moveTo(c + 12, c - 16);
-      ctx.quadraticCurveTo(c + 22, c - 30, c + 32, c - 26);
-      ctx.stroke();
-      // spark
-      ctx.fillStyle = '#fde047';
-      for (let i = 0; i < 8; i++) {
-        const a = (i * Math.PI) / 4;
-        const r = i % 2 === 0 ? 10 : 4;
-        const x = c + 32 + Math.cos(a) * r;
-        const y = c - 26 + Math.sin(a) * r;
-        if (i === 0) ctx.moveTo(x, y);
-        else ctx.lineTo(x, y);
-      }
-      ctx.closePath();
-      ctx.fill();
-      highlight(ctx, c - 9, c - 4, 8, 5, -0.6);
+    case 'bomb':
+      badgePlate(ctx, '#ffe082', 'rgba(255,220,120,0.8)');
+      drawBomb(ctx);
       break;
-    }
-    case 'dragon': {
-      ctx.shadowColor = 'rgba(253,224,71,0.95)';
-      ctx.shadowBlur = 12;
-      const wing = (side: number): void => {
-        ctx.save();
-        ctx.translate(c, c + 14);
-        ctx.scale(side, 1);
-        ctx.beginPath();
-        ctx.moveTo(2, 0);
-        ctx.quadraticCurveTo(18, -30, 46, -24);
-        ctx.quadraticCurveTo(34, -10, 40, 2);
-        ctx.quadraticCurveTo(24, 0, 14, 12);
-        ctx.closePath();
-        ctx.fillStyle = '#fde68a';
-        ctx.fill();
-        ctx.strokeStyle = '#b45309';
-        ctx.lineWidth = 3;
-        ctx.stroke();
-        ctx.restore();
-      };
-      wing(-1);
-      wing(1);
-      // body + head
-      ctx.beginPath();
-      ctx.arc(c, c + 16, 11, 0, Math.PI * 2);
-      ctx.fillStyle = '#fbbf24';
-      ctx.fill();
-      ctx.strokeStyle = '#b45309';
-      ctx.lineWidth = 3;
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.arc(c, c - 6, 10, 0, Math.PI * 2);
-      ctx.fillStyle = '#fde68a';
-      ctx.fill();
-      ctx.stroke();
-      // eyes and horns
-      ctx.fillStyle = '#1e1b4b';
-      ctx.beginPath();
-      ctx.arc(c - 4, c - 7, 2, 0, Math.PI * 2);
-      ctx.arc(c + 4, c - 7, 2, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.strokeStyle = '#f59e0b';
-      ctx.lineWidth = 3;
-      ctx.beginPath();
-      ctx.moveTo(c - 6, c - 15);
-      ctx.lineTo(c - 10, c - 24);
-      ctx.moveTo(c + 6, c - 15);
-      ctx.lineTo(c + 10, c - 24);
-      ctx.stroke();
+    case 'dragon':
+      badgePlate(ctx, '#ffe082', 'rgba(255,220,120,0.8)');
+      drawDragon(ctx);
       break;
-    }
-    case 'sphere': {
-      const colors = ['#ff4d6d', '#fbbf24', '#34d399', '#38bdf8', '#6366f1', '#c084fc'];
-      ctx.shadowColor = 'rgba(255,255,255,0.9)';
-      ctx.shadowBlur = 10;
-      ctx.lineWidth = 8;
-      colors.forEach((col, i) => {
-        ctx.strokeStyle = col;
-        ctx.beginPath();
-        ctx.arc(c, c, 30, (i * Math.PI) / 3 - Math.PI / 2 + 0.06, ((i + 1) * Math.PI) / 3 - Math.PI / 2 - 0.06);
-        ctx.stroke();
-      });
-      ctx.shadowBlur = 0;
-      ctx.fillStyle = 'rgba(255,255,255,0.95)';
-      for (let i = 0; i < 8; i++) {
-        const r = i % 2 === 0 ? 16 : 6;
-        const a = (i * Math.PI) / 4;
-        const x = c + Math.cos(a) * r;
-        const y = c + Math.sin(a) * r;
-        if (i === 0) ctx.moveTo(x, y);
-        else ctx.lineTo(x, y);
-      }
-      ctx.closePath();
-      ctx.fill();
+    case 'sphere':
+      badgePlate(ctx, '#c084fc', 'rgba(200,160,255,0.85)');
+      drawSphere(ctx);
       break;
-    }
   }
   return canvas;
 }

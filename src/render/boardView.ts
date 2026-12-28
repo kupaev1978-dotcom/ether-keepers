@@ -28,6 +28,8 @@ export interface BoardViewCallbacks {
 }
 
 const easeOutCubic = (t: number): number => 1 - Math.pow(1 - t, 3);
+/** Special badge diameter relative to a cell: big enough to read at a glance. */
+const BADGE_RATIO = 0.86;
 const easeOutBack = (t: number): number => {
   const c1 = 1.15;
   const c3 = c1 + 1;
@@ -187,7 +189,7 @@ export class BoardView {
     v.base.width = size;
     v.base.height = size;
     if (v.special !== 'none') {
-      const bs = this.cell * 0.52;
+      const bs = this.cell * BADGE_RATIO;
       v.badge.width = bs;
       v.badge.height = bs;
     }
@@ -578,7 +580,7 @@ export class BoardView {
     this.applySize(v);
     if (tex && !this.reduce) {
       v.badge.scale.set(0.2);
-      const target = this.cell * 0.52;
+      const target = this.cell * BADGE_RATIO;
       v.badge.width = target;
       v.badge.height = target;
       void tween(280, (t) => {
