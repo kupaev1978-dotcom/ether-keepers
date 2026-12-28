@@ -877,6 +877,7 @@ html[data-reduce-motion='1'] *::after {
 }
 .island-switch::-webkit-scrollbar { display: none; }
 .island-btn { flex: 0 0 auto; min-width: 108px; }
+#map-title { white-space: normal; overflow: visible; line-height: 1.12; }
 
 .map-island { justify-content: space-between; gap: 10px; }
 .island-caption { flex: 1; min-width: 0; font-size: 14px; line-height: 1.25; }

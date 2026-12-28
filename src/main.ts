@@ -82,7 +82,7 @@ import {
   type SaveData,
 } from './save/db';
 
-const VERSION = '0.4.0';
+const VERSION = '0.4.1';
 const $ = <T extends HTMLElement>(id: string): T => {
   const el = document.getElementById(id);
   if (!el) throw new Error(`Элемент #${id} не найден`);
@@ -375,7 +375,7 @@ function renderRestoreModal(): void {
     } else {
       const lock = document.createElement('span');
       lock.className = 'restore-lock';
-      lock.textContent = `⭐ ${building.cost}`;
+      lock.textContent = `🔒 ⭐ ${building.cost}`;
       row.appendChild(lock);
     }
     list.appendChild(row);
