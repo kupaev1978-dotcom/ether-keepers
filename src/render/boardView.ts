@@ -325,6 +325,17 @@ export class BoardView {
     const g = this.bgLayer;
     const seenPortal = new Set<number>();
     const portalColours = [0x38bdf8, 0xc084fc, 0xfbbf24];
+    const ring = (cx: number, cy: number, radius: number, width: number, color: number, alpha: number): void => {
+      // moveTo before arc: without it Pixi connects the new arc to the previous path with a long line.
+      g.moveTo(cx + radius, cy);
+      g.arc(cx, cy, radius, 0, Math.PI * 2);
+      g.stroke({ width, color, alpha });
+    };
+    const arc = (cx: number, cy: number, radius: number, a0: number, a1: number, width: number, color: number, alpha: number): void => {
+      g.moveTo(cx + Math.cos(a0) * radius, cy + Math.sin(a0) * radius);
+      g.arc(cx, cy, radius, a0, a1);
+      g.stroke({ width, color, alpha });
+    };
     for (let r = 0; r < H; r++) {
       for (let c = 0; c < W; c++) {
         const id = board.portal[r * W + c]!;
@@ -339,8 +350,8 @@ export class BoardView {
           const y = this.originY + this.cy(pr);
           const rad = this.cell * 0.36;
           g.circle(x, y, rad).fill({ color: 0x0b0824, alpha: 0.55 });
-          g.arc(x, y, rad, 0, Math.PI * 2).stroke({ width: Math.max(2, this.cell * 0.075), color: colour, alpha: 0.9 });
-          g.arc(x, y, rad * 0.55, 0.6, 3.9).stroke({ width: Math.max(2, this.cell * 0.055), color: 0xffffff, alpha: 0.75 });
+          ring(x, y, rad, Math.max(2, this.cell * 0.075), colour, 0.9);
+          arc(x, y, rad * 0.55, 0.6, 3.9, Math.max(2, this.cell * 0.055), 0xffffff, 0.75);
           g.circle(x, y, this.cell * 0.07).fill({ color: 0xffffff, alpha: 0.85 });
         }
       }
@@ -550,7 +561,13 @@ export class BoardView {
     return { r, c };
   }
 
+
   private handleTap(cell: Pos): void {
+    if (!this.board?.get(cell.r, cell.c)) {
+      // A blocker or an artifact is not a piece: ignore the tap instead of selecting it.
+      this.clearSelection();
+      return;
+    }
     if (!this.selected) {
       this.setSelection(cell);
       return;
