@@ -830,3 +830,22 @@ html[data-reduce-motion='1'] *::after {
 .result-rewards .note { font-size: 12.5px; font-weight: 700; color: var(--muted); }
 .result-rewards .note.good { color: #86f0c3; }
 .result-rewards .note.warn { color: #ffb1c0; }
+
+
+.wheel-disc { position: relative; }
+.wheel-label {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 34px;
+  margin: -10px 0 0 -17px;
+  text-align: center;
+  font-size: 14px;
+  font-weight: 900;
+  line-height: 20px;
+  color: #fff;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
+  transform-origin: 17px 10px;
+  pointer-events: none;
+  white-space: nowrap;
+}

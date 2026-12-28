@@ -59,7 +59,7 @@ import {
   type SaveData,
 } from './save/db';
 
-const VERSION = '0.3.0';
+const VERSION = '0.3.1';
 const $ = <T extends HTMLElement>(id: string): T => {
   const el = document.getElementById(id);
   if (!el) throw new Error(`Элемент #${id} не найден`);
@@ -105,6 +105,7 @@ let wheelBusy = false;
 const SCREENS: Screen[] = ['menu', 'map', 'game', 'roadmap', 'rewards'];
 
 function showScreen(name: Screen): void {
+  hideToast();
   for (const s of SCREENS) {
     const el = $(`screen-${s}`);
     el.classList.toggle('active', s === name);
@@ -159,6 +160,14 @@ function toast(text: string): void {
   el.classList.add('show');
   if (toastTimer !== null) clearTimeout(toastTimer);
   toastTimer = window.setTimeout(() => el.classList.remove('show'), 2200);
+}
+
+function hideToast(): void {
+  if (toastTimer !== null) {
+    clearTimeout(toastTimer);
+    toastTimer = null;
+  }
+  document.getElementById('toast')?.classList.remove('show');
 }
 
 // ------------------------------------------------------------------ map
@@ -459,6 +468,7 @@ async function handleSwap(a: Pos, b: Pos): Promise<void> {
     await view.animateSwap(a, b, false);
     audio.playInvalid();
     s.busy = false;
+    updateBoosterBar();
     scheduleHint();
     return;
   }
@@ -467,6 +477,7 @@ async function handleSwap(a: Pos, b: Pos): Promise<void> {
   if (!result) {
     await view.animateSwap(a, b, false);
     s.busy = false;
+    updateBoosterBar();
     scheduleHint();
     return;
   }
@@ -494,6 +505,7 @@ async function handleSwap(a: Pos, b: Pos): Promise<void> {
     return;
   }
   s.busy = false;
+  updateBoosterBar();
   scheduleHint();
 }
 
@@ -789,6 +801,7 @@ async function applyHammerAt(pos: Pos): Promise<void> {
     return;
   }
   s.busy = false;
+  updateBoosterBar();
   scheduleHint();
 }
 
@@ -887,9 +900,12 @@ function renderRewards(): void {
   const wheel = document.createElement('section');
   wheel.className = 'reward-card';
   const canSpin = wheelClaimable(save, today) && !wheelBusy;
+  const wheelLabels = WHEEL_SLICES.map(
+    (slice, i) => `<span class="wheel-label" style="transform: rotate(${(i * (360 / WHEEL_SLICES.length) + 360 / WHEEL_SLICES.length / 2).toFixed(1)}deg) translateY(-62px)">${escapeHtml(slice.short)}</span>`,
+  ).join('');
   wheel.innerHTML =
     `<h3>🎡 Колесо удачи</h3><p class="reward-sub">Один бесплатный поворот в день. Призы: монеты, молот, перемешивание и стартовый бонус.</p>` +
-    `<div class="wheel-wrap"><div class="wheel-pointer" aria-hidden="true"></div><div class="wheel-disc" id="wheel-disc" style="background:${wheelGradient()}; transform: rotate(${wheelRotation}deg)"></div><div class="wheel-result" id="wheel-result">${wheelClaimable(save, today) ? 'Крути колесо!' : 'Сегодня колесо уже крутили — ждём завтра'}</div></div>`;
+    `<div class="wheel-wrap"><div class="wheel-pointer" aria-hidden="true"></div><div class="wheel-disc" id="wheel-disc" style="background:${wheelGradient()}; transform: rotate(${wheelRotation}deg)">${wheelLabels}</div><div class="wheel-result" id="wheel-result">${wheelClaimable(save, today) ? 'Крути колесо!' : 'Сегодня колесо уже крутили — ждём завтра'}</div></div>`;
   const spinBtn = document.createElement('button');
   spinBtn.className = 'reward-action';
   spinBtn.id = 'wheel-spin';
