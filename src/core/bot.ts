@@ -107,9 +107,9 @@ export function pickBotMove(board: Board, rng: Rng, skill = 1): BotMove | null {
   if (rng.next() > skill) return rng.pick(moves);
   const scored = moves.map((m) => ({ m, s: scoreMove(board, m) }));
   scored.sort((x, y) => y.s - x.s);
-  const top = scored.slice(0, Math.min(3, scored.length));
-  const pick = top[rng.int(top.length)] ?? top[0]!;
-  return pick.m;
+  // Almost always take the best move; occasionally the second best for variety.
+  if (scored.length > 1 && rng.next() < 0.12) return scored[1]!.m;
+  return scored[0]!.m;
 }
 
 export interface SimResult {

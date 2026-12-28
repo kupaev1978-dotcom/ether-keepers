@@ -68,12 +68,12 @@ function buildLevel(plan: LevelPlan, scale: number): LevelDef {
     belts: [],
   };
 
-  // 1. Артефакты: разные колонки, нижняя половина поля; путь вниз в колонке остаётся свободным.
+  // 1. Артефакты: разные колонки, ближе к нижнему ряду; путь вниз в колонке остаётся свободным.
   const artifactCount = scaled(plan.artifacts, scale);
   if (artifactCount > 0) {
     for (const c of rng.shuffle(Array.from({ length: W }, (_, i) => i))) {
       if (layout.artifacts.length >= artifactCount) break;
-      const r = H - 4 + rng.int(2);
+      const r = H - 3 + rng.int(2);
       const i = idx(r, c);
       if (hard.has(i)) continue;
       layout.artifacts.push({ r, c });
@@ -299,6 +299,17 @@ function calibrate(plan: LevelPlan): { level: LevelDef; balance: BalanceRow } {
   for (let i = 0; i < 6 && sim.winRate < 0.55 && level.moves < 48; i++) {
     level = { ...level, moves: level.moves + 2 };
     sim = simulateLevel(level, FINAL_RUNS);
+  }
+  if (sim.winRate < 0.55) {
+    const light = buildLevel(plan, 0.3);
+    if (light.goals.length > 0) {
+      const fallback: LevelDef = { ...light, moves: 48 };
+      const fallbackSim = simulateLevel(fallback, FINAL_RUNS);
+      if (fallbackSim.winRate > sim.winRate) {
+        level = fallback;
+        sim = fallbackSim;
+      }
+    }
   }
   const errors = validateLevel(level);
   if (errors.length > 0) throw new Error(`Уровень ${plan.id} не прошёл проверку: ${errors.join(', ')}`);
