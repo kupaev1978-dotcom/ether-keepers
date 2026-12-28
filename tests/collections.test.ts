@@ -3,11 +3,11 @@ import { ARTIFACTS, ARTIFACT_IDS, CRYSTALS, CRYSTAL_IDS, refreshCollections } fr
 import { defaultSave, type SaveData } from '../src/save/db';
 
 describe('Collections of crystals and artifacts', () => {
-  it('has five island crystals and eight artifacts with unique ids', () => {
+  it('has five island crystals and ten artifacts with unique ids', () => {
     expect(CRYSTALS).toHaveLength(5);
-    expect(ARTIFACTS).toHaveLength(8);
+    expect(ARTIFACTS).toHaveLength(10);
     expect(new Set(CRYSTAL_IDS).size).toBe(5);
-    expect(new Set(ARTIFACT_IDS).size).toBe(8);
+    expect(new Set(ARTIFACT_IDS).size).toBe(10);
     expect(CRYSTALS.map((c) => c.island)).toEqual([1, 2, 3, 4, 5]);
     for (const item of [...CRYSTALS, ...ARTIFACTS]) {
       expect(item.name.length).toBeGreaterThan(0);
@@ -55,5 +55,17 @@ describe('Collections of crystals and artifacts', () => {
     // Weekly chest resets next week, but the artifact stays forever.
     save.quests.weekly.claimed = false;
     expect(save.collections.artifacts).toContain('artifact-chest');
+  });
+
+  it('unlocks the arena cup and the boss seal for duels and bosses', () => {
+    const save: SaveData = defaultSave();
+    save.duel.wins = 9;
+    expect(refreshCollections(save).artifacts).toEqual([]);
+    save.duel.wins = 10;
+    save.bosses.defeated = ['boss-roots', 'boss-tides', 'boss-sun', 'boss-moon'];
+    expect(refreshCollections(save).artifacts.map((a) => a.id)).toEqual(['artifact-champion']);
+    save.bosses.defeated.push('boss-amethyst');
+    expect(refreshCollections(save).artifacts.map((a) => a.id)).toEqual(['artifact-seal']);
+    expect(save.collections.artifacts).toEqual(['artifact-champion', 'artifact-seal']);
   });
 });

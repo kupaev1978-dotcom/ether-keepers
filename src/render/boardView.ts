@@ -154,7 +154,7 @@ export class BoardView {
     this.setBoard(board);
   }
 
-  setBoard(board: Board): void {
+  setBoard(board: Board, pop = true): void {
     if (!this.app || !this.textures) return;
     this.board = board;
     this.pickCallback = null;
@@ -169,12 +169,18 @@ export class BoardView {
     for (let r = 0; r < board.height; r++) {
       for (let c = 0; c < board.width; c++) {
         const tile = board.get(r, c);
-        if (tile) this.addView(tile.id, tile.color, tile.special, r, c, true, !!tile.key);
+        if (tile) this.addView(tile.id, tile.color, tile.special, r, c, pop, !!tile.key);
       }
     }
     this.buildOverlays();
     this.buildArtifacts();
     this.positionOverlays();
+  }
+
+  /** Rebuilds every sprite from the current Board state (used after a boss attack). */
+  refreshBoard(): void {
+    if (!this.app || !this.board) return;
+    this.setBoard(this.board, false);
   }
 
   private clearOverlays(): void {

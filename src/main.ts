@@ -2,7 +2,36 @@ import './style.css';
 import roadmapData from '../roadmap.json';
 import { audio } from './audio/audio';
 import { Board } from './core/board';
+import {
+  BOSS_LOSS_COINS,
+  BOSS_SPARK_XP,
+  bossAttack,
+  bossById,
+  bossDamage,
+  bossForIsland,
+  bossLevel,
+  bossRepeatCoins,
+  bossUnlocked,
+  type BossDef,
+} from './core/bosses';
+import { pickBotMove } from './core/bot';
 import { ARTIFACTS, CRYSTALS, refreshCollections } from './core/collections';
+import {
+  DUELISTS,
+  DUEL_MOVES_PER_SIDE,
+  DUEL_WIN_SPARK_XP,
+  LEAGUES,
+  applyDuelOutcome,
+  botWeightsFor,
+  duelCoinReward,
+  duelLevel,
+  leagueByTier,
+  leagueProgress,
+  leaderboardFor,
+  opponentUnlocked,
+  type DuelOutcomeResult,
+  type DuelistDef,
+} from './core/duel';
 import {
   BOOSTER_DEFS,
   DAILY_REWARDS,
@@ -10,6 +39,7 @@ import {
   WEEKLY_CHEST_TARGET,
   WHEEL_SLICES,
   addQuestProgress,
+  addReward,
   applyLevelOutcome,
   buyBooster,
   claimDaily,
@@ -48,6 +78,7 @@ import {
   totalStarsEarned,
 } from './core/islands';
 import { getIsland, getLevel, ISLANDS, LEVELS, LEVELS_PER_ISLAND, levelsOfIsland, validateLevel } from './core/levels';
+import { createRng, hashSeed, type Rng } from './core/rng';
 import {
   SPARK_SKINS,
   SPARK_STAGES,
@@ -65,6 +96,7 @@ import {
   COLOR_NAMES,
   OBSTACLE_NAMES,
   SPECIAL_LABELS,
+  type LevelDef,
   type LevelGoal,
   type MoveResult,
   type ObstacleKind,
@@ -82,17 +114,35 @@ import {
   type SaveData,
 } from './save/db';
 
-const VERSION = '0.4.1';
+const VERSION = '0.5.0';
 const $ = <T extends HTMLElement>(id: string): T => {
   const el = document.getElementById(id);
   if (!el) throw new Error(`Элемент #${id} не найден`);
   return el as T;
 };
+const delay = (ms: number): Promise<void> => new Promise((resolve) => window.setTimeout(resolve, ms));
 
-type Screen = 'menu' | 'map' | 'game' | 'roadmap' | 'rewards' | 'spark';
+type Screen = 'menu' | 'map' | 'game' | 'roadmap' | 'rewards' | 'spark' | 'duel';
+
+interface DuelRuntime {
+  opponent: DuelistDef;
+  opponentScore: number;
+  opponentMovesLeft: number;
+  turn: 'player' | 'opponent' | 'over';
+  botRng: Rng;
+}
+
+interface BossRuntime {
+  def: BossDef;
+  hp: number;
+  maxHp: number;
+  damage: number;
+  attacks: number;
+}
 
 interface Session {
   levelId: number;
+  level: LevelDef;
   board: Board;
   movesLeft: number;
   movesUsed: number;
@@ -104,6 +154,8 @@ interface Session {
   starterUsed: boolean;
   pendingStarters: { pos: Pos; special: Special }[];
   lastActionAt: number;
+  duel?: DuelRuntime;
+  boss?: BossRuntime;
 }
 
 interface LevelOutcome {
@@ -121,6 +173,21 @@ let hintTimer: number | null = null;
 let hammerPick = false;
 let lastOutcome: LevelOutcome | null = null;
 let lastWinNotes: string[] = [];
+let lastDuelInfo: {
+  opponent: DuelistDef;
+  playerScore: number;
+  opponentScore: number;
+  result: DuelOutcomeResult;
+  notes: string[];
+} | null = null;
+let lastBossInfo: {
+  boss: BossDef;
+  won: boolean;
+  first: boolean;
+  damage: number;
+  rewardLine: string;
+  notes: string[];
+} | null = null;
 let wheelRotation = 0;
 let wheelBusy = false;
 let mapIslandId = 1;
@@ -129,7 +196,7 @@ let sparkTimer: number | null = null;
 
 // ------------------------------------------------------------------ screens
 
-const SCREENS: Screen[] = ['menu', 'map', 'game', 'roadmap', 'rewards', 'spark'];
+const SCREENS: Screen[] = ['menu', 'map', 'game', 'roadmap', 'rewards', 'spark', 'duel'];
 
 function showScreen(name: Screen): void {
   hideToast();
@@ -142,6 +209,7 @@ function showScreen(name: Screen): void {
   if (name === 'roadmap') renderRoadmap();
   if (name === 'rewards') renderRewards();
   if (name === 'spark') renderSparkScreen();
+  if (name === 'duel') renderDuelScreen();
 }
 
 function applySettings(): void {
@@ -331,6 +399,36 @@ function renderMap(): void {
     });
     grid.appendChild(btn);
   }
+  renderMapBoss(islandId);
+}
+
+function renderMapBoss(islandId: number): void {
+  const card = $('map-boss');
+  const boss = bossForIsland(islandId);
+  if (!boss) {
+    card.hidden = true;
+    return;
+  }
+  card.hidden = false;
+  const unlocked = bossUnlocked(save, boss);
+  const defeated = save.bosses.defeated.includes(boss.id);
+  card.classList.toggle('locked', !unlocked);
+  card.classList.toggle('done', defeated);
+  $('map-boss-icon').textContent = boss.icon;
+  $('map-boss-name').textContent = `${boss.name} · ${boss.title}`;
+  $('map-boss-desc').textContent = !unlocked
+    ? `Победи уровень ${boss.island * LEVELS_PER_ISLAND} — и босс острова выйдет на бой.`
+    : defeated
+      ? 'Босс побеждён! Можно сразиться снова.'
+      : `Босс острова · Награда: ${rewardText(boss.reward)}`;
+  const btn = $<HTMLButtonElement>('map-boss-btn');
+  btn.disabled = !unlocked;
+  btn.textContent = !unlocked ? '🔒 Закрыто' : defeated ? 'Ещё раз' : 'Сразиться';
+  btn.onclick = () => {
+    audio.unlock();
+    audio.playUi();
+    startBoss(boss.id);
+  };
 }
 
 // ------------------------------------------------------------------ island restoration
@@ -522,12 +620,6 @@ const TIPS: Record<number, string> = {
   10: 'Искра верит в тебя!',
 };
 
-function goalText(levelId: number): string {
-  const level = getLevel(levelId);
-  if (!level) return '';
-  return `Уровень ${level.id} · ${level.name}`;
-}
-
 function startLevel(levelId: number): void {
   const level = getLevel(levelId);
   if (!level) {
@@ -541,6 +633,8 @@ function startLevel(levelId: number): void {
   }
   closeOverlay('modal-result');
   closeOverlay('modal-pause');
+  closeOverlay('modal-duel-result');
+  closeOverlay('modal-boss-result');
   hammerPick = false;
   lastOutcome = null;
   lastWinNotes = [];
@@ -548,7 +642,7 @@ function startLevel(levelId: number): void {
   showScreen('game');
 
   let starterNote = '';
-  if (!session || session.levelId !== levelId || session.finished) {
+  if (!session || session.levelId !== levelId || session.finished || session.duel || session.boss) {
     const board = Board.fromLevel(level);
     const sparkStage = currentSparkStage();
     // Серия побед и стадия Искры дарят стартовые бонусы: бонусные фишки появляются на поле сразу.
@@ -565,6 +659,7 @@ function startLevel(levelId: number): void {
     }
     session = {
       levelId,
+      level,
       board,
       movesLeft: level.moves + sparkMoveBonus(sparkStage),
       movesUsed: 0,
@@ -578,6 +673,7 @@ function startLevel(levelId: number): void {
       lastActionAt: performance.now(),
     };
   }
+  applyGameMode();
   updateHud();
   const tip = $('tip');
   let tipText = TIPS[levelId] ?? level.tip ?? '';
@@ -588,26 +684,171 @@ function startLevel(levelId: number): void {
   const theme = getIsland(level.island);
   applyIslandTheme(theme);
   audio.startMusic({ root: theme.root, tempo: theme.tempo, accent: theme.accent });
+  launchGameView();
+}
 
-  const host = $('board');
-  const initView = async (): Promise<void> => {
-    if (view) view.destroy();
-    const current = session!;
-    view = new BoardView();
-    await view.init(host, current.board, {
-      reduceMotion: () => save.settings.reduceMotion,
-      colorblind: () => save.settings.colorblind,
-      onSwapRequest: (a, b) => {
-        void handleSwap(a, b);
-      },
-    });
-    if (current.pendingStarters.length > 0) {
-      for (const starter of current.pendingStarters) view.applyCreatedSpecial(starter.pos, starter.special);
-      current.pendingStarters = [];
-    }
-    scheduleHint();
+function startDuel(opponent: DuelistDef): void {
+  if (!opponentUnlocked(opponent, save.duel.rating)) {
+    toast(`Соперник откроется в лиге «${leagueByTier(opponent.tier).name}»`);
+    return;
+  }
+  closeOverlay('modal-result');
+  closeOverlay('modal-pause');
+  closeOverlay('modal-duel-result');
+  closeOverlay('modal-boss-result');
+  hammerPick = false;
+  lastOutcome = null;
+  lastWinNotes = [];
+  ensureQuests(save, localDayKey());
+
+  // Новая встреча — новый детерминированный seed; номер встречи хранится в сохранении.
+  const matchIndex = save.duel.matches;
+  save.duel.matches = matchIndex + 1;
+  scheduleSave();
+
+  const level = duelLevel(opponent, matchIndex);
+  const board = Board.fromLevel(level);
+  session = {
+    levelId: 0,
+    level,
+    board,
+    movesLeft: DUEL_MOVES_PER_SIDE,
+    movesUsed: 0,
+    score: 0,
+    progress: emptyProgress(board.colors),
+    busy: false,
+    paused: false,
+    finished: false,
+    starterUsed: true,
+    pendingStarters: [],
+    lastActionAt: performance.now(),
+    duel: {
+      opponent,
+      opponentScore: 0,
+      opponentMovesLeft: DUEL_MOVES_PER_SIDE,
+      turn: 'player',
+      botRng: createRng(hashSeed('duel-bot', opponent.id, matchIndex)),
+    },
   };
-  void initView().catch((err) => {
+  showScreen('game');
+  applyGameMode();
+  updateHud();
+  const tip = $('tip');
+  tip.textContent = opponent.intro;
+  tip.classList.add('visible');
+  const theme = getIsland(level.island);
+  applyIslandTheme(theme);
+  audio.startMusic({ root: theme.root, tempo: theme.tempo, accent: theme.accent });
+  launchGameView();
+}
+
+function startBoss(bossId: string): void {
+  const boss = bossById(bossId);
+  if (!boss) return;
+  if (!bossUnlocked(save, boss)) {
+    toast(`Сначала победи уровень ${boss.island * LEVELS_PER_ISLAND}`);
+    return;
+  }
+  closeOverlay('modal-result');
+  closeOverlay('modal-pause');
+  closeOverlay('modal-duel-result');
+  closeOverlay('modal-boss-result');
+  hammerPick = false;
+  lastOutcome = null;
+  lastWinNotes = [];
+  ensureQuests(save, localDayKey());
+
+  const level = bossLevel(boss);
+  const board = Board.fromLevel(level);
+  session = {
+    levelId: 0,
+    level,
+    board,
+    movesLeft: level.moves + sparkMoveBonus(currentSparkStage()),
+    movesUsed: 0,
+    score: 0,
+    progress: emptyProgress(board.colors),
+    busy: false,
+    paused: false,
+    finished: false,
+    starterUsed: false,
+    pendingStarters: [],
+    lastActionAt: performance.now(),
+    boss: { def: boss, hp: boss.hp, maxHp: boss.hp, damage: 0, attacks: 0 },
+  };
+  showScreen('game');
+  applyGameMode();
+  updateHud();
+  const tip = $('tip');
+  tip.textContent = boss.intro;
+  tip.classList.add('visible');
+  const theme = getIsland(boss.island);
+  applyIslandTheme(theme);
+  audio.startMusic({ root: theme.root, tempo: theme.tempo, accent: theme.accent });
+  launchGameView();
+}
+
+/** Показывает нужные панели игрового экрана под текущий режим. */
+function applyGameMode(): void {
+  const s = session;
+  const duel = !!s?.duel;
+  const boss = !!s?.boss;
+  $('duel-bar').hidden = !duel;
+  $('boss-bar').hidden = !boss;
+  $('booster-bar').hidden = duel;
+  $('game-sub').hidden = duel;
+  $('screen-game').classList.toggle('mode-duel', duel);
+  $('screen-game').classList.toggle('mode-boss', boss);
+}
+
+function updateDuelBar(): void {
+  const s = session;
+  if (!s || !s.duel) return;
+  const d = s.duel;
+  $('duel-player-score').textContent = String(s.score);
+  $('duel-opp-name').textContent = d.opponent.name;
+  $('duel-opp-icon').textContent = d.opponent.icon;
+  $('duel-opp-score').textContent = String(d.opponentScore);
+  const turn = $('duel-turn');
+  turn.classList.toggle('foe', d.turn === 'opponent');
+  if (d.turn === 'player') turn.textContent = 'Твой ход';
+  else if (d.turn === 'opponent') turn.textContent = `${d.opponent.name} ходит…`;
+  else turn.textContent = 'Дуэль окончена';
+}
+
+function updateBossBar(): void {
+  const s = session;
+  if (!s || !s.boss) return;
+  const b = s.boss;
+  $('boss-icon').textContent = b.def.icon;
+  $('boss-name').textContent = `${b.def.name} · ${b.def.title}`;
+  $('boss-hp-text').textContent = `${b.hp} / ${b.maxHp}`;
+  $('boss-hp-fill').style.width = `${Math.max(0, Math.min(100, (b.hp / Math.max(1, b.maxHp)) * 100))}%`;
+}
+
+async function initGameView(): Promise<void> {
+  const current = session;
+  if (!current) return;
+  const host = $('board');
+  if (view) view.destroy();
+  const v = new BoardView();
+  view = v;
+  await v.init(host, current.board, {
+    reduceMotion: () => save.settings.reduceMotion,
+    colorblind: () => save.settings.colorblind,
+    onSwapRequest: (a, b) => {
+      void handleSwap(a, b);
+    },
+  });
+  if (current.pendingStarters.length > 0) {
+    for (const starter of current.pendingStarters) v.applyCreatedSpecial(starter.pos, starter.special);
+    current.pendingStarters = [];
+  }
+  if (session === current) scheduleHint();
+}
+
+function launchGameView(): void {
+  void initGameView().catch((err) => {
     console.error(err);
     toast('Не удалось запустить поле. Обнови страницу.');
     if (session) session.busy = false;
@@ -622,9 +863,12 @@ function applyIslandTheme(theme: { bg: [string, string]; accent: string }): void
 function updateHud(): void {
   const s = session;
   if (!s) return;
-  const level = getLevel(s.levelId);
-  if (!level) return;
-  $('hud-level').textContent = goalText(level.id);
+  const level = s.level;
+  $('hud-level').textContent = s.duel
+    ? `Дуэль · ${s.duel.opponent.name}`
+    : s.boss
+      ? `Босс · ${s.boss.def.name}`
+      : `Уровень ${level.id} · ${level.name}`;
   $('hud-score').textContent = String(s.score);
   const movesEl = $('hud-moves');
   movesEl.querySelector('.moves-num')!.textContent = String(Math.max(0, s.movesLeft));
@@ -641,6 +885,8 @@ function updateHud(): void {
     item.innerHTML = `${goalIcon(g)}<span class="goal-count">${done}/${g.count}</span>`;
     goals.appendChild(item);
   }
+  if (s.duel) updateDuelBar();
+  if (s.boss) updateBossBar();
   updateBoosterBar();
 }
 
@@ -719,6 +965,7 @@ function cancelHint(): void {
 async function handleSwap(a: Pos, b: Pos): Promise<void> {
   const s = session;
   if (!s || s.busy || s.paused || s.finished || !view) return;
+  if (s.duel && s.duel.turn !== 'player') return;
   const board = s.board;
   const ta = board.get(a.r, a.c);
   const tb = board.get(b.r, b.c);
@@ -769,8 +1016,36 @@ async function handleSwap(a: Pos, b: Pos): Promise<void> {
   s.score += result.points;
   s.lastActionAt = performance.now();
   trackMoveQuests(result);
-  updateHud();
 
+  if (s.duel) {
+    updateHud();
+    if (s.duel.opponentMovesLeft <= 0) {
+      await finishDuel();
+      return;
+    }
+    await botTurn(s);
+    return;
+  }
+
+  if (s.boss) {
+    applyBossDamage(result);
+    updateHud();
+    if (s.boss.hp <= 0) {
+      await finishBoss(true);
+      return;
+    }
+    if (s.movesLeft <= 0) {
+      await finishBoss(false);
+      return;
+    }
+    await bossCounterAttack(s);
+    s.busy = false;
+    updateBoosterBar();
+    scheduleHint();
+    return;
+  }
+
+  updateHud();
   if (checkWin()) {
     await finishLevel(true);
     return;
@@ -784,27 +1059,222 @@ async function handleSwap(a: Pos, b: Pos): Promise<void> {
   scheduleHint();
 }
 
+/** Ход соперника в дуэли: тот же жадный бот, но со своим характером и весами. */
+async function botTurn(s: Session): Promise<void> {
+  const d = s.duel;
+  const v = view;
+  if (!d || !v) {
+    s.busy = false;
+    return;
+  }
+  d.turn = 'opponent';
+  updateDuelBar();
+  await delay(save.settings.reduceMotion ? 140 : 620);
+  if (session !== s || s.finished) return;
+
+  const move = pickBotMove(s.board, d.botRng, d.opponent.skill, botWeightsFor(d.opponent));
+  if (move) {
+    const result = s.board.applySwap(move.a, move.b);
+    if (result) {
+      await v.animateSwap(move.a, move.b, true);
+      if (session !== s || s.finished) return;
+      await v.animateResult(result, (n) => {
+        if (n >= 2) toast(`Соперник собрал каскад ×${n}`);
+      });
+      if (session !== s || s.finished) return;
+      d.opponentScore += Math.max(0, Math.round(result.points * d.opponent.scoreMult));
+    }
+  }
+  d.opponentMovesLeft = Math.max(0, d.opponentMovesLeft - 1);
+  updateHud();
+  d.turn = d.opponentMovesLeft <= 0 || s.movesLeft <= 0 ? 'over' : 'player';
+  updateDuelBar();
+  if (d.opponentMovesLeft <= 0 || s.movesLeft <= 0) {
+    await finishDuel();
+    return;
+  }
+  s.busy = false;
+  updateBoosterBar();
+  scheduleHint();
+}
+
+function applyBossDamage(result: MoveResult): void {
+  const s = session;
+  if (!s || !s.boss) return;
+  const dmg = bossDamage(result);
+  if (dmg <= 0) return;
+  s.boss.hp = Math.max(0, s.boss.hp - dmg);
+  s.boss.damage += dmg;
+  const bar = $('boss-bar');
+  bar.classList.remove('hit');
+  void bar.offsetWidth;
+  bar.classList.add('hit');
+}
+
+async function bossCounterAttack(s: Session): Promise<void> {
+  const b = s.boss;
+  if (!b || b.hp <= 0 || s.movesLeft <= 0) return;
+  if (s.movesUsed % b.def.attackEvery !== 0) return;
+  const attack = bossAttack(s.board, b.def);
+  if (!attack) return;
+  b.attacks++;
+  toast(`${b.def.name} ${attack.text}!`);
+  audio.playSpecial('bomb');
+  view?.refreshBoard();
+  await delay(save.settings.reduceMotion ? 80 : 460);
+}
+
+async function finishDuel(): Promise<void> {
+  const s = session;
+  if (!s || !s.duel || s.finished) return;
+  s.finished = true;
+  s.busy = true;
+  cancelHint();
+  closeOverlay('modal-pause');
+  const d = s.duel;
+  d.turn = 'over';
+  updateDuelBar();
+
+  const result = applyDuelOutcome(save, d.opponent, s.score, d.opponentScore);
+  const notes: string[] = [];
+  if (result.promoted) notes.push(`🏅 Новая лига: ${result.league.name}!`);
+  if (result.outcome === 'win') {
+    const spark = addSparkXp(save, DUEL_WIN_SPARK_XP);
+    if (spark.stageUp) notes.push(`🐉 Искра выросла: ${spark.stageUp.name}!`);
+    notes.push(...collectUnlocks());
+    applySparkCosmetics();
+    audio.playWin();
+    sparkReact('win');
+  } else if (result.outcome === 'lose') {
+    audio.playLose();
+  } else {
+    audio.playUi();
+  }
+  scheduleSave();
+  lastDuelInfo = {
+    opponent: d.opponent,
+    playerScore: s.score,
+    opponentScore: d.opponentScore,
+    result,
+    notes,
+  };
+  showDuelResult();
+}
+
+function showDuelResult(): void {
+  const info = lastDuelInfo;
+  if (!info) return;
+  const title = $('duel-result-title');
+  title.textContent = info.result.outcome === 'win' ? 'Победа в дуэли!' : info.result.outcome === 'draw' ? 'Ничья' : 'Поражение';
+  title.classList.toggle('lose', info.result.outcome === 'lose');
+  $('duel-result-icon').textContent = info.opponent.icon;
+  $('duel-result-score').textContent = `${info.playerScore} : ${info.opponentScore} · ${info.opponent.name}`;
+  const ratingEl = $('duel-result-rating');
+  const sign = info.result.ratingDelta > 0 ? '+' : '';
+  ratingEl.textContent = `Рейтинг ${sign}${info.result.ratingDelta} → ${info.result.rating} · ${info.result.league.icon} ${info.result.league.name}`;
+  ratingEl.classList.toggle('down', info.result.ratingDelta < 0);
+  const rewards = $('duel-result-rewards');
+  rewards.innerHTML = '';
+  const coins = document.createElement('div');
+  coins.className = 'coins';
+  coins.textContent = `🪙 +${info.result.coins} монет`;
+  rewards.appendChild(coins);
+  for (const note of info.notes) {
+    const line = document.createElement('div');
+    line.className = 'note good';
+    line.textContent = note;
+    rewards.appendChild(line);
+  }
+  openOverlay('modal-duel-result');
+}
+
+async function finishBoss(won: boolean): Promise<void> {
+  const s = session;
+  if (!s || !s.boss || s.finished) return;
+  s.finished = true;
+  s.busy = true;
+  cancelHint();
+  closeOverlay('modal-pause');
+  const b = s.boss;
+  const def = b.def;
+  const first = won && !save.bosses.defeated.includes(def.id);
+  const notes: string[] = [];
+  let rewardLine: string;
+  if (won) {
+    if (first) {
+      save.bosses.defeated.push(def.id);
+      addReward(save.wallet, def.reward);
+      rewardLine = `🎁 ${rewardText(def.reward)}`;
+      const spark = addSparkXp(save, BOSS_SPARK_XP);
+      if (spark.stageUp) notes.push(`🐉 Искра выросла: ${spark.stageUp.name}!`);
+      notes.push(...collectUnlocks());
+      notes.push('Босс острова побеждён!');
+      applySparkCosmetics();
+    } else {
+      const coins = bossRepeatCoins(def);
+      save.wallet.coins += coins;
+      rewardLine = `🪙 +${coins} монет`;
+      notes.push('Босс снова повержен!');
+    }
+    audio.playWin();
+    sparkReact('win');
+    view?.celebrate();
+  } else {
+    save.wallet.coins += BOSS_LOSS_COINS;
+    rewardLine = `🪙 +${BOSS_LOSS_COINS} монет`;
+    notes.push('Нанеси ещё урона — попробуй снова!');
+    audio.playLose();
+  }
+  scheduleSave();
+  lastBossInfo = { boss: def, won, first, damage: b.damage, rewardLine, notes };
+  showBossResult();
+}
+
+function showBossResult(): void {
+  const info = lastBossInfo;
+  if (!info) return;
+  const title = $('boss-result-title');
+  title.textContent = info.won ? 'Босс повержен!' : 'Босс устоял';
+  title.classList.toggle('lose', !info.won);
+  $('boss-result-icon').textContent = info.boss.icon;
+  $('boss-result-score').textContent = `${info.boss.name} · урон ${info.damage} из ${info.boss.hp}`;
+  const rewards = $('boss-result-rewards');
+  rewards.innerHTML = '';
+  const line = document.createElement('div');
+  line.className = 'coins';
+  line.textContent = info.rewardLine;
+  rewards.appendChild(line);
+  for (const note of info.notes) {
+    const extra = document.createElement('div');
+    extra.className = 'note good';
+    extra.textContent = note;
+    rewards.appendChild(extra);
+  }
+  openOverlay('modal-boss-result');
+}
+
 function goalsMet(): boolean {
   const s = session;
   if (!s) return false;
-  const level = getLevel(s.levelId);
-  if (!level) return false;
-  return goalsComplete(level.goals, s.progress);
+  return goalsComplete(s.level.goals, s.progress);
 }
 
 function checkWin(): boolean {
-  return goalsMet();
+  const s = session;
+  if (!s) return false;
+  if (s.duel) return false;
+  if (s.boss) return s.boss.hp <= 0;
+  return goalsComplete(s.level.goals, s.progress);
 }
 
 async function finishLevel(won: boolean): Promise<void> {
   const s = session;
-  if (!s || s.finished) return;
+  if (!s || s.finished || s.duel || s.boss) return;
   s.finished = true;
   s.busy = true;
   cancelHint();
 
-  const level = getLevel(s.levelId);
-  if (!level) return;
+  const level = s.level;
 
   // Remaining moves turn into a fireworks of points (and extra stars).
   if (won && s.movesLeft > 0) {
@@ -859,7 +1329,7 @@ function computeStars(levelId: number, score: number, won: boolean, movesLeft: n
 
 async function showResult(won: boolean, stars: number): Promise<void> {
   const s = session;
-  const level = s ? getLevel(s.levelId) : undefined;
+  const level = s?.level;
   if (!s || !level) return;
 
   $('result-title').textContent = won
@@ -954,7 +1424,7 @@ async function showResult(won: boolean, stars: number): Promise<void> {
 
 function pauseGame(): void {
   if (!session || session.finished) {
-    showScreen('map');
+    showScreen(session?.duel ? 'duel' : 'map');
     return;
   }
   // Pausing must not look like an animation in progress: «busy» stays reserved
@@ -966,6 +1436,7 @@ function pauseGame(): void {
     updateBoosterBar();
   }
   cancelHint();
+  $('pause-map').textContent = session.duel ? 'Выйти из дуэли' : 'Выйти к карте';
   openOverlay('modal-pause');
 }
 
@@ -1081,10 +1552,12 @@ async function applyHammerAt(pos: Pos): Promise<void> {
   s.lastActionAt = performance.now();
   addQuestProgress(save, 'boosters', 1);
   trackMoveQuests(result);
+  if (s.boss) applyBossDamage(result);
   updateHud();
   scheduleSave();
   if (checkWin()) {
-    await finishLevel(true);
+    if (s.boss) await finishBoss(true);
+    else await finishLevel(true);
     return;
   }
   s.busy = false;
@@ -1320,6 +1793,84 @@ function spinWheelUi(today: string): void {
   );
 }
 
+// ------------------------------------------------------------------ duel screen
+
+function renderDuelScreen(): void {
+  const body = $('duel-body');
+  body.innerHTML = '';
+  const today = localDayKey();
+  const rating = save.duel.rating;
+  const progress = leagueProgress(rating);
+  $('duel-rating-pill').textContent = `${progress.league.icon} ${rating}`;
+
+  const leagueCard = document.createElement('section');
+  leagueCard.className = 'reward-card duel-league-card';
+  const nextText = progress.next
+    ? `До «${escapeHtml(progress.next.name)}»: ${progress.toNext} очк. рейтинга.`
+    : 'Высшая лига — ты на вершине!';
+  leagueCard.innerHTML =
+    `<div class="duel-league-head"><span class="duel-league-icon" aria-hidden="true">${progress.league.icon}</span>` +
+    `<div><h3>${escapeHtml(progress.league.name)}</h3>` +
+    `<p class="reward-sub">Рейтинг ${rating} · побед ${save.duel.wins}, ничьих ${save.duel.draws}, поражений ${save.duel.losses}</p></div></div>` +
+    `<p class="reward-sub">${nextText} Победа приносит очки рейтинга, поражение отнимает 10, ничья добавляет 5.</p>` +
+    `<div class="quest-bar"><i style="width:${progress.pct}%"></i></div>`;
+  body.appendChild(leagueCard);
+
+  const board = leaderboardFor(rating, today);
+  const rankCard = document.createElement('section');
+  rankCard.className = 'reward-card';
+  rankCard.innerHTML =
+    `<div class="reward-head"><h3>🏅 Рейтинг лиги</h3><span class="streak-line">Место ${board.position} из ${board.entries.length}</span></div>` +
+    `<p class="reward-sub">Соперники лиги обновляются каждую неделю. Побеждай — и поднимешься выше.</p>`;
+  const list = document.createElement('div');
+  list.className = 'leader-list';
+  board.entries.forEach((entry, index) => {
+    const row = document.createElement('div');
+    row.className = `leader-row${entry.isPlayer ? ' me' : ''}`;
+    row.innerHTML =
+      `<span class="leader-pos">${index + 1}</span>` +
+      `<span class="leader-icon" aria-hidden="true">${entry.icon}</span>` +
+      `<span class="leader-name">${escapeHtml(entry.name)}</span>` +
+      `<span class="leader-rating">${entry.rating}</span>`;
+    list.appendChild(row);
+  });
+  rankCard.appendChild(list);
+  body.appendChild(rankCard);
+
+  const oppCard = document.createElement('section');
+  oppCard.className = 'reward-card';
+  oppCard.innerHTML =
+    `<h3>⚔️ Соперники</h3>` +
+    `<p class="reward-sub">Дуэль идёт на общем поле: вы с соперником ходите по очереди, у каждого по ${DUEL_MOVES_PER_SIDE} ходов. У кого больше очков — тот победил. Бустеры в дуэли не используются.</p>`;
+  for (const opp of DUELISTS) {
+    const unlocked = opponentUnlocked(opp, rating);
+    const leagueName = leagueByTier(opp.tier).name;
+    const row = document.createElement('div');
+    row.className = `duelist${unlocked ? '' : ' locked'}`;
+    const meta = unlocked
+      ? `${'★'.repeat(opp.tier)}${'☆'.repeat(Math.max(0, LEAGUES.length - opp.tier))} · награда ${duelCoinReward('win', opp)} 🪙`
+      : `Откроется в лиге «${leagueName}»`;
+    row.innerHTML =
+      `<div class="duelist-icon" aria-hidden="true">${opp.icon}</div>` +
+      `<div class="duelist-main"><div class="duelist-name">${escapeHtml(opp.name)}<span class="duelist-title">${escapeHtml(opp.title)}</span></div>` +
+      `<div class="duelist-intro">${escapeHtml(opp.intro)}</div><div class="duelist-meta">${meta}</div></div>`;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'duelist-btn';
+    btn.disabled = !unlocked;
+    btn.textContent = unlocked ? 'Вызвать' : '🔒';
+    btn.setAttribute('aria-label', unlocked ? `Вызвать на дуэль: ${opp.name}` : `${opp.name} откроется в лиге ${leagueName}`);
+    btn.addEventListener('click', () => {
+      audio.unlock();
+      audio.playUi();
+      startDuel(opp);
+    });
+    row.appendChild(btn);
+    oppCard.appendChild(row);
+  }
+  body.appendChild(oppCard);
+}
+
 // ------------------------------------------------------------------ roadmap
 
 interface RoadmapStageItem {
@@ -1388,6 +1939,15 @@ function bindButtons(): void {
     audio.playUi();
     showScreen('spark');
   });
+  $('btn-duel').addEventListener('click', () => {
+    audio.unlock();
+    audio.playUi();
+    showScreen('duel');
+  });
+  $('duel-back').addEventListener('click', () => {
+    audio.playUi();
+    showScreen('menu');
+  });
   $('spark-back').addEventListener('click', () => {
     audio.playUi();
     renderMenu();
@@ -1435,7 +1995,7 @@ function bindButtons(): void {
     audio.unlock();
     audio.setMusic(save.settings.music);
     if (save.settings.music && session) {
-      const theme = getIsland(getLevel(session.levelId)?.island ?? 1);
+      const theme = getIsland(session.level?.island ?? 1);
       audio.startMusic({ root: theme.root, tempo: theme.tempo, accent: theme.accent });
     }
     scheduleSave();
@@ -1504,9 +2064,19 @@ function bindButtons(): void {
     audio.playUi();
     closeOverlay('modal-pause');
     if (session) {
-      const id = session.levelId;
-      session = null;
-      startLevel(id);
+      if (session.duel) {
+        const opponent = session.duel.opponent;
+        session = null;
+        startDuel(opponent);
+      } else if (session.boss) {
+        const bossId = session.boss.def.id;
+        session = null;
+        startBoss(bossId);
+      } else {
+        const id = session.levelId;
+        session = null;
+        startLevel(id);
+      }
     }
   });
   $('pause-map').addEventListener('click', () => {
@@ -1516,6 +2086,37 @@ function bindButtons(): void {
     }
     audio.playUi();
     closeOverlay('modal-pause');
+    const wasDuel = !!session?.duel;
+    session = null;
+    showScreen(wasDuel ? 'duel' : 'map');
+  });
+
+  $('duel-result-again').addEventListener('click', () => {
+    audio.playUi();
+    closeOverlay('modal-duel-result');
+    const opponent = lastDuelInfo?.opponent;
+    const canRematch = opponent ? opponentUnlocked(opponent, save.duel.rating) : false;
+    session = null;
+    if (opponent && canRematch) startDuel(opponent);
+    else showScreen('duel');
+  });
+  $('duel-result-back').addEventListener('click', () => {
+    audio.playUi();
+    closeOverlay('modal-duel-result');
+    session = null;
+    showScreen('duel');
+  });
+  $('boss-result-again').addEventListener('click', () => {
+    audio.playUi();
+    closeOverlay('modal-boss-result');
+    const bossId = lastBossInfo?.boss.id;
+    session = null;
+    if (bossId) startBoss(bossId);
+    else showScreen('map');
+  });
+  $('boss-result-back').addEventListener('click', () => {
+    audio.playUi();
+    closeOverlay('modal-boss-result');
     session = null;
     showScreen('map');
   });
@@ -1552,6 +2153,7 @@ function bindButtons(): void {
       ensureQuests(save, localDayKey());
       if (screenIsGame()) scheduleHint();
       if ($('screen-rewards').classList.contains('active')) renderRewards();
+      if ($('screen-duel').classList.contains('active')) renderDuelScreen();
       renderMenu();
     }
   });
@@ -1589,7 +2191,7 @@ async function boot(): Promise<void> {
   document.addEventListener('gesturestart', (e) => e.preventDefault());
   document.addEventListener('touchmove', (e) => {
     const target = e.target as HTMLElement | null;
-    if (target && target.closest('.roadmap-body, .rewards-body, .spark-body, .sheet, .level-grid')) return;
+    if (target && target.closest('.map-body, .roadmap-body, .rewards-body, .spark-body, .duel-body, .sheet, .level-grid')) return;
     e.preventDefault();
   }, { passive: false });
 

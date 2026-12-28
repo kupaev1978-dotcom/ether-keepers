@@ -26,6 +26,8 @@ export interface CollectionView {
   spark: SparkState;
   quests: QuestsState;
   streak: { best: number };
+  duel: { wins: number };
+  bosses: { defeated: string[] };
 }
 
 export interface ArtifactDef {
@@ -92,6 +94,20 @@ export const ARTIFACTS: ArtifactDef[] = [
     icon: '🏆',
     hint: 'Пройди уровень 60 «Сердце порогов»',
     achieved: (v) => Number(v.progress.stars['60'] ?? 0) >= 1,
+  },
+  {
+    id: 'artifact-champion',
+    name: 'Кубок арены',
+    icon: '🥇',
+    hint: 'Победи в 10 дуэлях',
+    achieved: (v) => v.duel.wins >= 10,
+  },
+  {
+    id: 'artifact-seal',
+    name: 'Печать боссов',
+    icon: '🛡️',
+    hint: 'Победи боссов всех пяти островов',
+    achieved: (v) => v.bosses.defeated.length >= 5,
   },
 ];
 

@@ -177,4 +177,39 @@ describe('Save schema and migrations', () => {
     expect(good.collections.crystals).toEqual(['crystal-azure']);
     expect(good.collections.artifacts).toEqual(['artifact-star']);
   });
+
+  it('migrates v3 saves into v4 with duel and boss defaults', () => {
+    const migrated = migrateSave({
+      version: 3,
+      progress: { unlocked: 31, stars: { '30': 3 } },
+      wallet: { coins: 45, hammer: 1 },
+      spark: { xp: 120, skin: 'amber' },
+      islands: { restored: { '1': 2 } },
+      collections: { crystals: [], artifacts: ['artifact-beacon'] },
+    });
+    expect(migrated.version).toBe(SCHEMA_VERSION);
+    expect(migrated.progress.unlocked).toBe(31);
+    expect(migrated.progress.stars['30']).toBe(3);
+    expect(migrated.wallet).toEqual({ coins: 45, hammer: 1, shuffle: 0, moves: 0, starter: 0 });
+    expect(migrated.spark).toEqual({ xp: 120, skin: 'amber' });
+    expect(migrated.islands.restored).toEqual({ '1': 2 });
+    expect(migrated.collections.artifacts).toEqual(['artifact-beacon']);
+    expect(migrated.duel).toEqual({ rating: 0, wins: 0, losses: 0, draws: 0, matches: 0 });
+    expect(migrated.bosses).toEqual({ defeated: [] });
+  });
+
+  it('sanitises duel and boss data and keeps it through export and import', () => {
+    const junk = migrateSave({
+      version: 4,
+      duel: { rating: -50, wins: 2.7, losses: 'x', draws: -1, matches: -3 },
+      bosses: { defeated: ['boss-roots', 'boss-roots', 'fake', 42, 'boss-tides'] },
+    });
+    expect(junk.duel).toEqual({ rating: 0, wins: 2, losses: 0, draws: 0, matches: 0 });
+    expect(junk.bosses.defeated).toEqual(['boss-roots', 'boss-tides']);
+    const save = defaultSave();
+    save.duel = { rating: 245, wins: 9, losses: 3, draws: 1, matches: 13 };
+    save.bosses.defeated = ['boss-roots', 'boss-tides'];
+    expect(importSaveText(exportSaveText(save))).toEqual(save);
+    expect(migrateSave(JSON.parse(exportSaveText(save))).duel.rating).toBe(245);
+  });
 });

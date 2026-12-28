@@ -37,16 +37,32 @@
               <button id="btn-spark" class="btn btn-spark">🐉 Искра</button>
             </div>
             <div class="menu-row">
-              <button id="btn-roadmap" class="btn btn-ghost">Дорожная карта</button>
+              <button id="btn-duel" class="btn btn-duel">⚔️ Дуэли</button>
               <button id="btn-settings" class="btn btn-ghost">Настройки</button>
             </div>
-            <button id="btn-install" class="btn btn-link">Как установить на iPhone</button>
+            <div class="menu-links">
+              <button id="btn-roadmap" class="btn btn-link">Дорожная карта</button>
+              <button id="btn-install" class="btn btn-link">Как установить</button>
+            </div>
           </div>
           <div class="menu-footer">
             <span id="menu-stars">★ 0</span>
-            <span id="menu-version">v0.4.1</span>
+            <span id="menu-version">v0.5.0</span>
           </div>
         </div>
+      </section>
+
+      <!-- ДУЭЛИ И ЛИГИ -->
+      <section id="screen-duel" class="screen">
+        <header class="topbar safe-top">
+          <button id="duel-back" class="icon-btn" aria-label="Назад">‹</button>
+          <div class="topbar-title">
+            <div class="eyebrow">Арена дуэлей</div>
+            <h2>Дуэли</h2>
+          </div>
+          <div class="pill" id="duel-rating-pill">🥉 0</div>
+        </header>
+        <div class="duel-body safe-bottom" id="duel-body"></div>
       </section>
 
       <!-- КАРТА ОСТРОВА -->
@@ -64,6 +80,14 @@
           <div id="map-island" class="map-island" aria-hidden="true">
             <span id="map-island-caption" class="island-caption"></span>
             <button id="btn-restore" class="island-restore-btn" type="button">Восстановить</button>
+          </div>
+          <div id="map-boss" class="map-boss" hidden>
+            <span class="map-boss-icon" id="map-boss-icon" aria-hidden="true">🌳</span>
+            <div class="map-boss-main">
+              <div class="map-boss-name" id="map-boss-name">Босс острова</div>
+              <div class="map-boss-desc" id="map-boss-desc"></div>
+            </div>
+            <button id="map-boss-btn" class="map-boss-btn" type="button">Сразиться</button>
           </div>
           <div id="level-grid" class="level-grid"></div>
           <p class="map-hint" id="map-hint">Проходи уровни и собирай звёзды. Лёд, ящики, туман и другие препятствия ждут на островах.</p>
@@ -105,9 +129,36 @@
             <div class="moves" id="hud-moves"><span class="moves-num">0</span><span class="moves-label">ходов</span></div>
           </div>
         </header>
-        <div class="game-sub safe-x">
+        <div class="game-sub safe-x" id="game-sub">
           <div class="level-name" id="hud-level">Уровень 1</div>
           <div class="score" id="hud-score">0</div>
+        </div>
+        <div id="duel-bar" class="duel-bar" hidden>
+          <div class="duel-side duel-side-you">
+            <span class="duel-avatar" aria-hidden="true">🐉</span>
+            <div class="duel-side-main">
+              <span class="duel-side-name">Ты</span>
+              <span class="duel-side-score" id="duel-player-score">0</span>
+            </div>
+          </div>
+          <div class="duel-turn" id="duel-turn">Твой ход</div>
+          <div class="duel-side duel-side-foe">
+            <div class="duel-side-main">
+              <span class="duel-side-name" id="duel-opp-name">Соперник</span>
+              <span class="duel-side-score" id="duel-opp-score">0</span>
+            </div>
+            <span class="duel-avatar" id="duel-opp-icon" aria-hidden="true">🦊</span>
+          </div>
+        </div>
+        <div id="boss-bar" class="boss-bar" hidden>
+          <span class="boss-avatar" id="boss-icon" aria-hidden="true">🌳</span>
+          <div class="boss-main">
+            <div class="boss-head">
+              <span class="boss-name" id="boss-name">Босс</span>
+              <span class="boss-hp-text" id="boss-hp-text">0 / 0</span>
+            </div>
+            <div class="boss-hp"><i id="boss-hp-fill"></i></div>
+          </div>
         </div>
         <div class="board-wrap" id="board-wrap">
           <div id="board" class="board"></div>
@@ -191,6 +242,35 @@
             <button id="result-next" class="btn btn-primary">Дальше</button>
           </div>
           <button id="result-map" class="btn btn-link">К карте</button>
+        </div>
+      </div>
+
+      <!-- РЕЗУЛЬТАТ ДУЭЛИ -->
+      <div id="modal-duel-result" class="overlay" role="dialog" aria-modal="true">
+        <div class="sheet result-sheet">
+          <div id="duel-result-icon" class="result-emblem" aria-hidden="true">🦊</div>
+          <h2 id="duel-result-title">Победа в дуэли!</h2>
+          <div class="duel-result-score" id="duel-result-score">0 : 0</div>
+          <div class="duel-result-rating" id="duel-result-rating"></div>
+          <div class="result-rewards" id="duel-result-rewards"></div>
+          <div class="result-actions">
+            <button id="duel-result-again" class="btn btn-ghost">Реванш</button>
+            <button id="duel-result-back" class="btn btn-primary">К дуэлям</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- РЕЗУЛЬТАТ БОЯ С БОССОМ -->
+      <div id="modal-boss-result" class="overlay" role="dialog" aria-modal="true">
+        <div class="sheet result-sheet">
+          <div id="boss-result-icon" class="result-emblem" aria-hidden="true">🌳</div>
+          <h2 id="boss-result-title">Босс повержен!</h2>
+          <div class="result-score" id="boss-result-score">0</div>
+          <div class="result-rewards" id="boss-result-rewards"></div>
+          <div class="result-actions">
+            <button id="boss-result-again" class="btn btn-ghost">Ещё раз</button>
+            <button id="boss-result-back" class="btn btn-primary">К карте</button>
+          </div>
         </div>
       </div>
 

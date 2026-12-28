@@ -1,4 +1,6 @@
+import { BOSS_IDS } from '../core/bosses';
 import { ARTIFACT_IDS, CRYSTAL_IDS } from '../core/collections';
+import { defaultDuelState, type DuelState } from '../core/duel';
 import {
   QUEST_KINDS,
   WEEKLY_CHEST_TARGET,
@@ -14,7 +16,7 @@ import { SPARK_SKINS, type SparkState } from '../core/spark';
 
 /** IndexedDB persistence with explicit schema versioning and pure migrations. */
 
-export const SCHEMA_VERSION = 3;
+export const SCHEMA_VERSION = 4;
 const DB_NAME = 'ether-keepers';
 const DB_VERSION = 1;
 const STORE = 'kv';
@@ -54,6 +56,8 @@ export interface SaveData {
   spark: SparkState;
   islands: { restored: Record<string, number> };
   collections: { crystals: string[]; artifacts: string[] };
+  duel: DuelState;
+  bosses: { defeated: string[] };
 }
 
 export function defaultSave(): SaveData {
@@ -70,6 +74,8 @@ export function defaultSave(): SaveData {
     spark: { xp: 0, skin: 'emerald' },
     islands: { restored: {} },
     collections: { crystals: [], artifacts: [] },
+    duel: defaultDuelState(),
+    bosses: { defeated: [] },
   };
 }
 
@@ -152,6 +158,7 @@ export function migrateSave(raw: unknown): SaveData {
   // v1 -> v2: economy fields (wallet, streak, daily, wheel, quests) are added
   // with defaults below; old saves keep all of their progress and stars.
   // v2 -> v3: spark growth, island restoration and collections are added below.
+  // v3 -> v4: duels (rating, league stats) and defeated island bosses are added below.
 
   const progressSrc = isRecord(data.progress) ? data.progress : {};
   const settingsSrc = isRecord(data.settings) ? data.settings : {};
@@ -166,6 +173,8 @@ export function migrateSave(raw: unknown): SaveData {
   const islandsSrc = isRecord(data.islands) ? data.islands : {};
   const restoredSrc = isRecord(islandsSrc.restored) ? islandsSrc.restored : {};
   const collectionsSrc = isRecord(data.collections) ? data.collections : {};
+  const duelSrc = isRecord(data.duel) ? data.duel : {};
+  const bossesSrc = isRecord(data.bosses) ? data.bosses : {};
 
   const unlocked = Math.max(1, Math.floor(numberOf(progressSrc.unlocked, base.progress.unlocked)));
   const stars = numberMap(progressSrc.stars);
@@ -236,6 +245,16 @@ export function migrateSave(raw: unknown): SaveData {
     collections: {
       crystals: collectionIds(collectionsSrc.crystals, CRYSTAL_IDS),
       artifacts: collectionIds(collectionsSrc.artifacts, ARTIFACT_IDS),
+    },
+    duel: {
+      rating: Math.min(999999, nonNegInt(duelSrc.rating)),
+      wins: nonNegInt(duelSrc.wins),
+      losses: nonNegInt(duelSrc.losses),
+      draws: nonNegInt(duelSrc.draws),
+      matches: nonNegInt(duelSrc.matches),
+    },
+    bosses: {
+      defeated: collectionIds(bossesSrc.defeated, BOSS_IDS),
     },
   };
 }
