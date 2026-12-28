@@ -18,11 +18,11 @@ import {
 import { defaultSave } from '../src/save/db';
 
 describe('Island bosses', () => {
-  it('defines one guardian for each of the five islands with valid data', () => {
-    expect(BOSS_DEFS).toHaveLength(5);
-    expect(new Set(BOSS_IDS).size).toBe(5);
-    expect(BOSS_DEFS.map((b) => b.island).sort((a, b) => a - b)).toEqual([1, 2, 3, 4, 5]);
-    expect(new Set(BOSS_DEFS.map((b) => b.name)).size).toBe(5);
+  it('defines one guardian for each of the ten islands with valid data', () => {
+    expect(BOSS_DEFS).toHaveLength(10);
+    expect(new Set(BOSS_IDS).size).toBe(10);
+    expect(BOSS_DEFS.map((b) => b.island).sort((a, b) => a - b)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
+    expect(new Set(BOSS_DEFS.map((b) => b.name)).size).toBe(10);
     for (const boss of BOSS_DEFS) {
       expect(validateBoss(boss), boss.id).toEqual([]);
       expect(boss.hp).toBeGreaterThan(0);
@@ -33,7 +33,7 @@ describe('Island bosses', () => {
       expect(bossAttack.length).toBeGreaterThan(0);
     }
     expect(bossById('nope')).toBeUndefined();
-    expect(bossForIsland(9)).toBeUndefined();
+    expect(bossForIsland(11)).toBeUndefined();
     expect(BOSS_SPARK_XP).toBeGreaterThan(0);
     expect(BOSS_LOSS_COINS).toBeGreaterThan(0);
   });

@@ -16,6 +16,7 @@ import { defaultSave } from '../src/save/db';
 
 describe('Island restoration for stars', () => {
   it('defines six buildings for every playable island', () => {
+    expect(ISLAND_IDS).toHaveLength(10);
     for (const island of ISLAND_IDS) {
       const buildings = buildingsOf(island);
       expect(buildings).toHaveLength(6);

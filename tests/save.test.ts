@@ -159,21 +159,21 @@ describe('Save schema and migrations', () => {
     const junk = migrateSave({
       version: 2,
       spark: { xp: -50, skin: 'rainbow' },
-      islands: { restored: { '1': 99, '2': -3, '7': 4 } },
+      islands: { restored: { '1': 99, '2': -3, '7': 4, '11': 9 } },
       collections: { crystals: ['crystal-emerald', 'crystal-emerald', 'fake'], artifacts: ['artifact-beacon', 42] },
     });
     expect(junk.spark).toEqual({ xp: 0, skin: 'emerald' });
-    expect(junk.islands.restored).toEqual({ '1': 6 });
+    expect(junk.islands.restored).toEqual({ '1': 6, '7': 4 });
     expect(junk.collections.crystals).toEqual(['crystal-emerald']);
     expect(junk.collections.artifacts).toEqual(['artifact-beacon']);
     const good = migrateSave({
       version: 3,
       spark: { xp: 210, skin: 'violet' },
-      islands: { restored: { '1': 4, '5': 1 } },
+      islands: { restored: { '1': 4, '5': 1, '10': 6 } },
       collections: { crystals: ['crystal-azure'], artifacts: ['artifact-star'] },
     });
     expect(good.spark).toEqual({ xp: 210, skin: 'violet' });
-    expect(good.islands.restored).toEqual({ '1': 4, '5': 1 });
+    expect(good.islands.restored).toEqual({ '1': 4, '5': 1, '10': 6 });
     expect(good.collections.crystals).toEqual(['crystal-azure']);
     expect(good.collections.artifacts).toEqual(['artifact-star']);
   });
@@ -211,5 +211,42 @@ describe('Save schema and migrations', () => {
     save.bosses.defeated = ['boss-roots', 'boss-tides'];
     expect(importSaveText(exportSaveText(save))).toEqual(save);
     expect(migrateSave(JSON.parse(exportSaveText(save))).duel.rating).toBe(245);
+  });
+
+  it('migrates v4 saves into v5 with event and achievement defaults', () => {
+    const migrated = migrateSave({
+      version: 4,
+      progress: { unlocked: 181, stars: { '180': 3 } },
+      wallet: { coins: 320, hammer: 2 },
+      duel: { rating: 245, wins: 9, losses: 3, draws: 1, matches: 13 },
+      bosses: { defeated: ['boss-roots', 'boss-wind'] },
+      islands: { restored: { '6': 2 } },
+    });
+    expect(migrated.version).toBe(SCHEMA_VERSION);
+    expect(migrated.progress.unlocked).toBe(181);
+    expect(migrated.progress.stars['180']).toBe(3);
+    expect(migrated.wallet.coins).toBe(320);
+    expect(migrated.duel.rating).toBe(245);
+    expect(migrated.bosses.defeated).toEqual(['boss-roots', 'boss-wind']);
+    expect(migrated.islands.restored).toEqual({ '6': 2 });
+    expect(migrated.events).toEqual({ season: '', points: 0, claimed: [], completed: [] });
+    expect(migrated.achievements).toEqual({ claimed: [] });
+  });
+
+  it('sanitises event and achievement data and keeps it through export and import', () => {
+    const junk = migrateSave({
+      version: 5,
+      events: { season: 'nope', points: -10, claimed: ['m1', 'm1', 'bad', 2], completed: ['winter', 'winter', 'fake'] },
+      achievements: { claimed: ['ach-first-win', 'ach-first-win', 'nope', 3] },
+    });
+    expect(junk.events).toEqual({ season: '', points: 0, claimed: ['m1'], completed: ['winter'] });
+    expect(junk.achievements.claimed).toEqual(['ach-first-win']);
+    const save = defaultSave();
+    save.events = { season: 'winter', points: 200, claimed: ['m1', 'm2'], completed: ['autumn'] };
+    save.achievements.claimed = ['ach-first-win', 'ach-ten-wins'];
+    expect(importSaveText(exportSaveText(save))).toEqual(save);
+    const migrated = migrateSave(JSON.parse(exportSaveText(save)));
+    expect(migrated.events).toEqual(save.events);
+    expect(migrated.achievements).toEqual(save.achievements);
   });
 });

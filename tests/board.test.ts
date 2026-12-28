@@ -402,9 +402,9 @@ describe('Gravity, cascades and shuffle', () => {
 });
 
 describe('Level data', () => {
-  it('has 150 unique valid levels', () => {
-    expect(LEVELS).toHaveLength(150);
-    expect(new Set(LEVELS.map((l) => l.id)).size).toBe(150);
+  it('has 300 unique valid levels', () => {
+    expect(LEVELS).toHaveLength(300);
+    expect(new Set(LEVELS.map((l) => l.id)).size).toBe(300);
     for (const level of LEVELS) expect(validateLevel(level)).toEqual([]);
   });
 

@@ -1,5 +1,6 @@
+import { BOSS_IDS } from './bosses';
 import type { QuestsState } from './economy';
-import { islandFullyRestored, totalRestored } from './islands';
+import { ISLAND_IDS, islandFullyRestored, totalRestored } from './islands';
 import { sparkStageForXp, type SparkState } from './spark';
 
 /** Коллекции кристаллов островов и артефактов-достижений. */
@@ -18,6 +19,11 @@ export const CRYSTALS: CrystalDef[] = [
   { id: 'crystal-amber', island: 3, name: 'Янтарный кристалл', icon: '💛', hint: 'Восстанови все постройки Солнечных террас' },
   { id: 'crystal-lunar', island: 4, name: 'Лунный кристалл', icon: '🤍', hint: 'Восстанови все постройки Лунного сада' },
   { id: 'crystal-amethyst', island: 5, name: 'Аметистовый кристалл', icon: '💜', hint: 'Восстанови все постройки Аметистовых шпилей' },
+  { id: 'crystal-wind', island: 6, name: 'Кристалл ветра', icon: '💨', hint: 'Восстанови все постройки Ветряных лугов' },
+  { id: 'crystal-forge', island: 7, name: 'Звёздный кристалл', icon: '🌟', hint: 'Восстанови все постройки Звёздной кузни' },
+  { id: 'crystal-temple', island: 8, name: 'Кристалл храма', icon: '💠', hint: 'Восстанови все постройки Кристального храма' },
+  { id: 'crystal-ruins', island: 9, name: 'Кристалл руин', icon: '🔮', hint: 'Восстанови все постройки Парящих руин' },
+  { id: 'crystal-ether', island: 10, name: 'Кристалл Эфира', icon: '❤️', hint: 'Восстанови все постройки Сердца Эфира' },
 ];
 
 export interface CollectionView {
@@ -72,7 +78,7 @@ export const ARTIFACTS: ArtifactDef[] = [
     name: 'Звезда острова',
     icon: '🌟',
     hint: 'Полностью восстанови любой остров',
-    achieved: (v) => [1, 2, 3, 4, 5].some((island) => islandFullyRestored(v, island)),
+    achieved: (v) => ISLAND_IDS.some((island) => islandFullyRestored(v, island)),
   },
   {
     id: 'artifact-chest',
@@ -106,8 +112,8 @@ export const ARTIFACTS: ArtifactDef[] = [
     id: 'artifact-seal',
     name: 'Печать боссов',
     icon: '🛡️',
-    hint: 'Победи боссов всех пяти островов',
-    achieved: (v) => v.bosses.defeated.length >= 5,
+    hint: 'Победи боссов всех десяти островов',
+    achieved: (v) => v.bosses.defeated.length >= BOSS_IDS.length,
   },
 ];
 

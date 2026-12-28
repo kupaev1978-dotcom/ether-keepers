@@ -72,6 +72,46 @@ const ISLAND_PLACES: Record<number, { icon: string; name: string }[]> = {
     { icon: '🔮', name: 'Мастерская' },
     { icon: '💜', name: 'Сердце шпилей' },
   ],
+  6: [
+    { icon: '🌬️', name: 'Ветряные качели' },
+    { icon: '🏕️', name: 'Стан пастухов' },
+    { icon: '🪁', name: 'Воздушный змей' },
+    { icon: '🌾', name: 'Луговой амбар' },
+    { icon: '🌳', name: 'Древо ветров' },
+    { icon: '💨', name: 'Сердце лугов' },
+  ],
+  7: [
+    { icon: '🔥', name: 'Горн' },
+    { icon: '⚒️', name: 'Наковальня' },
+    { icon: '💫', name: 'Звёздный плавильник' },
+    { icon: '⛓️', name: 'Кузнечные меха' },
+    { icon: '🗼', name: 'Башня кузнеца' },
+    { icon: '🌟', name: 'Сердце кузни' },
+  ],
+  8: [
+    { icon: '🏛️', name: 'Колоннада' },
+    { icon: '🪞', name: 'Зеркальный зал' },
+    { icon: '🧊', name: 'Ледяная часовня' },
+    { icon: '🕯️', name: 'Алтарь света' },
+    { icon: '🎐', name: 'Звонница' },
+    { icon: '💠', name: 'Сердце храма' },
+  ],
+  9: [
+    { icon: '🌉', name: 'Древний мост' },
+    { icon: '🗿', name: 'Каменные стражи' },
+    { icon: '🌀', name: 'Воронка Эфира' },
+    { icon: '🏚️', name: 'Забытая башня' },
+    { icon: '🌌', name: 'Звёздные врата' },
+    { icon: '🔮', name: 'Сердце руин' },
+  ],
+  10: [
+    { icon: '✨', name: 'Источник Эфира' },
+    { icon: '💎', name: 'Венец кристаллов' },
+    { icon: '🌠', name: 'Небесный свод' },
+    { icon: '🏯', name: 'Цитадель' },
+    { icon: '👁️', name: 'Око Эфира' },
+    { icon: '💖', name: 'Сердце Эфира' },
+  ],
 };
 
 export const ISLAND_BUILDINGS: Record<number, BuildingDef[]> = Object.fromEntries(
@@ -90,7 +130,7 @@ export const ISLAND_BUILDINGS: Record<number, BuildingDef[]> = Object.fromEntrie
   }),
 );
 
-export const ISLAND_IDS = [1, 2, 3, 4, 5];
+export const ISLAND_IDS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
 
 export function buildingsOf(islandId: number): BuildingDef[] {
   return ISLAND_BUILDINGS[islandId] ?? [];

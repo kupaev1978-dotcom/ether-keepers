@@ -1,14 +1,15 @@
 import { describe, expect, it } from 'vitest';
+import { BOSS_IDS } from '../src/core/bosses';
 import { ARTIFACTS, ARTIFACT_IDS, CRYSTALS, CRYSTAL_IDS, refreshCollections } from '../src/core/collections';
 import { defaultSave, type SaveData } from '../src/save/db';
 
 describe('Collections of crystals and artifacts', () => {
-  it('has five island crystals and ten artifacts with unique ids', () => {
-    expect(CRYSTALS).toHaveLength(5);
+  it('has ten island crystals and ten artifacts with unique ids', () => {
+    expect(CRYSTALS).toHaveLength(10);
     expect(ARTIFACTS).toHaveLength(10);
-    expect(new Set(CRYSTAL_IDS).size).toBe(5);
+    expect(new Set(CRYSTAL_IDS).size).toBe(10);
     expect(new Set(ARTIFACT_IDS).size).toBe(10);
-    expect(CRYSTALS.map((c) => c.island)).toEqual([1, 2, 3, 4, 5]);
+    expect(CRYSTALS.map((c) => c.island)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
     for (const item of [...CRYSTALS, ...ARTIFACTS]) {
       expect(item.name.length).toBeGreaterThan(0);
       expect(item.hint.length).toBeGreaterThan(0);
@@ -59,13 +60,22 @@ describe('Collections of crystals and artifacts', () => {
 
   it('unlocks the arena cup and the boss seal for duels and bosses', () => {
     const save: SaveData = defaultSave();
+    expect(BOSS_IDS).toHaveLength(10);
     save.duel.wins = 9;
     expect(refreshCollections(save).artifacts).toEqual([]);
     save.duel.wins = 10;
-    save.bosses.defeated = ['boss-roots', 'boss-tides', 'boss-sun', 'boss-moon'];
+    save.bosses.defeated = BOSS_IDS.slice(0, 9);
     expect(refreshCollections(save).artifacts.map((a) => a.id)).toEqual(['artifact-champion']);
-    save.bosses.defeated.push('boss-amethyst');
+    save.bosses.defeated = [...BOSS_IDS];
     expect(refreshCollections(save).artifacts.map((a) => a.id)).toEqual(['artifact-seal']);
     expect(save.collections.artifacts).toEqual(['artifact-champion', 'artifact-seal']);
+  });
+
+  it('grants the tenth island crystal for restoring the Heart of Ether', () => {
+    const save: SaveData = defaultSave();
+    save.islands.restored = { '10': 6 };
+    const unlocked = refreshCollections(save);
+    expect(unlocked.crystals.map((c) => c.id)).toEqual(['crystal-ether']);
+    expect(save.collections.crystals).toEqual(['crystal-ether']);
   });
 });

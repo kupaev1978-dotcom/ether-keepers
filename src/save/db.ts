@@ -1,3 +1,4 @@
+import { ACHIEVEMENT_IDS } from '../core/achievements';
 import { BOSS_IDS } from '../core/bosses';
 import { ARTIFACT_IDS, CRYSTAL_IDS } from '../core/collections';
 import { defaultDuelState, type DuelState } from '../core/duel';
@@ -12,11 +13,13 @@ import {
   type Wallet,
   type WheelState,
 } from '../core/economy';
+import { EVENT_MILESTONE_IDS, SEASON_IDS, defaultEventState, type EventState } from '../core/events';
+import { ISLAND_IDS } from '../core/islands';
 import { SPARK_SKINS, type SparkState } from '../core/spark';
 
 /** IndexedDB persistence with explicit schema versioning and pure migrations. */
 
-export const SCHEMA_VERSION = 4;
+export const SCHEMA_VERSION = 5;
 const DB_NAME = 'ether-keepers';
 const DB_VERSION = 1;
 const STORE = 'kv';
@@ -58,6 +61,8 @@ export interface SaveData {
   collections: { crystals: string[]; artifacts: string[] };
   duel: DuelState;
   bosses: { defeated: string[] };
+  events: EventState;
+  achievements: { claimed: string[] };
 }
 
 export function defaultSave(): SaveData {
@@ -76,6 +81,8 @@ export function defaultSave(): SaveData {
     collections: { crystals: [], artifacts: [] },
     duel: defaultDuelState(),
     bosses: { defeated: [] },
+    events: defaultEventState(),
+    achievements: { claimed: [] },
   };
 }
 
@@ -97,6 +104,10 @@ function nonNegInt(v: unknown, fallback = 0): number {
 
 function dayKeyOf(v: unknown): string | null {
   return typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : null;
+}
+
+function seasonIdOf(v: unknown): string {
+  return typeof v === 'string' && SEASON_IDS.includes(v) ? v : '';
 }
 
 function numberMap(v: unknown): Record<string, number> {
@@ -159,6 +170,7 @@ export function migrateSave(raw: unknown): SaveData {
   // with defaults below; old saves keep all of their progress and stars.
   // v2 -> v3: spark growth, island restoration and collections are added below.
   // v3 -> v4: duels (rating, league stats) and defeated island bosses are added below.
+  // v4 -> v5: seasonal events and claimed achievements are added below.
 
   const progressSrc = isRecord(data.progress) ? data.progress : {};
   const settingsSrc = isRecord(data.settings) ? data.settings : {};
@@ -175,6 +187,8 @@ export function migrateSave(raw: unknown): SaveData {
   const collectionsSrc = isRecord(data.collections) ? data.collections : {};
   const duelSrc = isRecord(data.duel) ? data.duel : {};
   const bossesSrc = isRecord(data.bosses) ? data.bosses : {};
+  const eventsSrc = isRecord(data.events) ? data.events : {};
+  const achievementsSrc = isRecord(data.achievements) ? data.achievements : {};
 
   const unlocked = Math.max(1, Math.floor(numberOf(progressSrc.unlocked, base.progress.unlocked)));
   const stars = numberMap(progressSrc.stars);
@@ -183,7 +197,7 @@ export function migrateSave(raw: unknown): SaveData {
   const streakCurrent = nonNegInt(streakSrc.current);
 
   const restored: Record<string, number> = {};
-  for (const islandId of [1, 2, 3, 4, 5]) {
+  for (const islandId of ISLAND_IDS) {
     const count = Math.min(6, nonNegInt(restoredSrc[String(islandId)]));
     if (count > 0) restored[String(islandId)] = count;
   }
@@ -255,6 +269,15 @@ export function migrateSave(raw: unknown): SaveData {
     },
     bosses: {
       defeated: collectionIds(bossesSrc.defeated, BOSS_IDS),
+    },
+    events: {
+      season: seasonIdOf(eventsSrc.season),
+      points: Math.min(999999, nonNegInt(eventsSrc.points)),
+      claimed: collectionIds(eventsSrc.claimed, EVENT_MILESTONE_IDS),
+      completed: collectionIds(eventsSrc.completed, SEASON_IDS),
+    },
+    achievements: {
+      claimed: collectionIds(achievementsSrc.claimed, ACHIEVEMENT_IDS),
     },
   };
 }

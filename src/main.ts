@@ -1,5 +1,6 @@
 import './style.css';
 import roadmapData from '../roadmap.json';
+import { achievementList, claimAchievement, claimableAchievements } from './core/achievements';
 import { audio } from './audio/audio';
 import { Board } from './core/board';
 import {
@@ -62,6 +63,19 @@ import {
   type Reward,
 } from './core/economy';
 import {
+  EVENT_POINTS_BOSS_REPEAT,
+  EVENT_POINTS_BOSS_WIN,
+  EVENT_POINTS_DUEL_DRAW,
+  EVENT_POINTS_DUEL_WIN,
+  activeSeason,
+  addEventPoints,
+  claimEventMilestone,
+  ensureSeason,
+  eventClaimableCount,
+  eventPointsForLevel,
+  eventView,
+} from './core/events';
+import {
   addResultToProgress,
   emptyProgress,
   goalCurrent,
@@ -114,7 +128,7 @@ import {
   type SaveData,
 } from './save/db';
 
-const VERSION = '0.5.1';
+const VERSION = '0.6.0';
 const $ = <T extends HTMLElement>(id: string): T => {
   const el = document.getElementById(id);
   if (!el) throw new Error(`Элемент #${id} не найден`);
@@ -122,7 +136,7 @@ const $ = <T extends HTMLElement>(id: string): T => {
 };
 const delay = (ms: number): Promise<void> => new Promise((resolve) => window.setTimeout(resolve, ms));
 
-type Screen = 'menu' | 'map' | 'game' | 'roadmap' | 'rewards' | 'spark' | 'duel';
+type Screen = 'menu' | 'map' | 'game' | 'roadmap' | 'rewards' | 'spark' | 'duel' | 'achievements';
 
 interface DuelRuntime {
   opponent: DuelistDef;
@@ -196,7 +210,7 @@ let sparkTimer: number | null = null;
 
 // ------------------------------------------------------------------ screens
 
-const SCREENS: Screen[] = ['menu', 'map', 'game', 'roadmap', 'rewards', 'spark', 'duel'];
+const SCREENS: Screen[] = ['menu', 'map', 'game', 'roadmap', 'rewards', 'spark', 'duel', 'achievements'];
 
 function showScreen(name: Screen): void {
   hideToast();
@@ -210,6 +224,7 @@ function showScreen(name: Screen): void {
   if (name === 'rewards') renderRewards();
   if (name === 'spark') renderSparkScreen();
   if (name === 'duel') renderDuelScreen();
+  if (name === 'achievements') renderAchievements();
 }
 
 function applySettings(): void {
@@ -279,7 +294,10 @@ function scheduleSave(): void {
 function renderMenu(): void {
   const totalStars = Object.values(save.progress.stars).reduce((a, b) => a + b, 0);
   $('menu-stars').textContent = `★ ${totalStars}`;
-  $('menu-rewards-badge').hidden = claimableCount(save, localDayKey()) === 0;
+  const today = localDayKey();
+  ensureSeason(save, today);
+  $('menu-rewards-badge').hidden = claimableCount(save, today) + eventClaimableCount(save, today) === 0;
+  $('menu-ach-badge').hidden = claimableAchievements(save) === 0;
 }
 
 function openOverlay(id: string): void {
@@ -1138,6 +1156,13 @@ async function finishDuel(): Promise<void> {
   const result = applyDuelOutcome(save, d.opponent, s.score, d.opponentScore);
   const notes: string[] = [];
   if (result.promoted) notes.push(`🏅 Новая лига: ${result.league.name}!`);
+  const duelDay = localDayKey();
+  const duelEventPts = addEventPoints(
+    save,
+    duelDay,
+    result.outcome === 'win' ? EVENT_POINTS_DUEL_WIN : result.outcome === 'draw' ? EVENT_POINTS_DUEL_DRAW : 0,
+  );
+  if (duelEventPts > 0) notes.push(`🎉 Событие «${activeSeason(duelDay).name}»: +${duelEventPts} очков`);
   if (result.outcome === 'win') {
     const spark = addSparkXp(save, DUEL_WIN_SPARK_XP);
     if (spark.stageUp) notes.push(`🐉 Искра выросла: ${spark.stageUp.name}!`);
@@ -1216,6 +1241,9 @@ async function finishBoss(won: boolean): Promise<void> {
       rewardLine = `🪙 +${coins} монет`;
       notes.push('Босс снова повержен!');
     }
+    const bossDay = localDayKey();
+    const bossEventPts = addEventPoints(save, bossDay, first ? EVENT_POINTS_BOSS_WIN : EVENT_POINTS_BOSS_REPEAT);
+    if (bossEventPts > 0) notes.push(`🎉 Событие «${activeSeason(bossDay).name}»: +${bossEventPts} очков`);
     audio.playWin();
     sparkReact('win');
     view?.celebrate();
@@ -1303,6 +1331,9 @@ async function finishLevel(won: boolean): Promise<void> {
     const sparkResult = addSparkXp(save, sparkXpForWin(stars));
     if (sparkResult.stageUp) lastWinNotes.push(`🐉 Искра выросла: ${sparkResult.stageUp.name}!`);
     lastWinNotes.push(...collectUnlocks());
+    const eventDay = localDayKey();
+    const eventPts = addEventPoints(save, eventDay, eventPointsForLevel(stars));
+    if (eventPts > 0) lastWinNotes.push(`🎉 Событие «${activeSeason(eventDay).name}»: +${eventPts} очков`);
     applySparkCosmetics();
     audio.playWin();
     if (completed.length > 0) {
@@ -1613,12 +1644,77 @@ function rerenderRewards(): void {
   renderMenu();
 }
 
+/** Карточка сезонного события для экрана наград. */
+function buildEventCard(today: string): HTMLElement {
+  const view = eventView(save, today);
+  const card = document.createElement('section');
+  card.className = 'reward-card event-card';
+  card.style.borderColor = `${view.season.accent}66`;
+  const next = view.milestones.find((m) => !m.claimed);
+  const nextText = next
+    ? `До следующей награды осталось ${Math.max(0, next.def.points - view.points)} очк.`
+    : 'Все награды сезона собраны!';
+  card.innerHTML =
+    `<div class="reward-head"><h3>🎉 Сезонное событие</h3><span class="streak-line">${view.points} очк.</span></div>` +
+    `<div class="event-head"><span class="event-icon" aria-hidden="true">${view.season.icon}</span>` +
+    `<div><div class="event-name">${escapeHtml(view.season.name)}</div>` +
+    `<div class="reward-sub">${escapeHtml(view.season.description)}</div></div></div>` +
+    `<p class="reward-sub">${nextText} Очки события дают победы на уровнях, дуэли и бои с боссами. Сезон идёт по дате устройства.</p>`;
+  for (const m of view.milestones) {
+    const row = document.createElement('div');
+    row.className = `event-milestone${m.claimed ? ' done' : m.claimable ? ' ready' : ''}`;
+    row.innerHTML =
+      `<div class="event-milestone-main"><div class="quest-title">Награда: ${escapeHtml(rewardText(m.def.reward))}</div>` +
+      `<div class="quest-meta">${m.def.points} очков события</div></div>`;
+    if (m.claimed) {
+      const mark = document.createElement('span');
+      mark.className = 'restore-done';
+      mark.textContent = '✓';
+      row.appendChild(mark);
+    } else if (m.claimable) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'quest-claim';
+      btn.textContent = 'Забрать';
+      btn.setAttribute('aria-label', `Забрать награду события: ${rewardText(m.def.reward)}`);
+      btn.addEventListener('click', () => {
+        audio.unlock();
+        const claimed = claimEventMilestone(save, today, m.def.id);
+        if (!claimed) return;
+        audio.playWin();
+        const extra = claimed.newlyCompleted ? ` · Сезон «${claimed.season.name}» пройден!` : '';
+        toast(`Событие: ${rewardText(claimed.reward)}${extra}`);
+        scheduleSave();
+        rerenderRewards();
+      });
+      row.appendChild(btn);
+    } else {
+      const lock = document.createElement('span');
+      lock.className = 'restore-lock';
+      lock.textContent = `${Math.min(view.points, m.def.points)}/${m.def.points}`;
+      row.appendChild(lock);
+    }
+    card.appendChild(row);
+  }
+  if (view.completed.length > 0) {
+    const done = document.createElement('p');
+    done.className = 'event-completed';
+    done.textContent = `Пройдено сезонов: ${view.completed.map((s) => `${s.icon} ${s.name}`).join(' · ')}`;
+    card.appendChild(done);
+  }
+  return card;
+}
+
 function renderRewards(): void {
   const today = localDayKey();
   ensureQuests(save, today);
+  ensureSeason(save, today);
   $('rewards-coins').textContent = `🪙 ${save.wallet.coins}`;
   const body = $('rewards-body');
   body.innerHTML = '';
+
+  // Сезонное событие
+  body.appendChild(buildEventCard(today));
 
   // Серия побед
   const streakCard = document.createElement('section');
@@ -1871,6 +1967,64 @@ function renderDuelScreen(): void {
   body.appendChild(oppCard);
 }
 
+// ------------------------------------------------------------------ achievements screen
+
+function renderAchievements(): void {
+  const body = $('ach-body');
+  body.innerHTML = '';
+  const list = achievementList(save);
+  const claimed = list.filter((a) => a.claimed).length;
+  $('ach-pill').textContent = `${claimed} / ${list.length}`;
+
+  const summary = document.createElement('section');
+  summary.className = 'reward-card';
+  summary.innerHTML =
+    `<h3>🏆 Путь хранителя</h3>` +
+    `<p class="reward-sub">Достижения открываются по мере игры: победы, звёзды, Искра, острова, дуэли, боссы и события. Получено ${claimed} из ${list.length}.</p>` +
+    `<div class="quest-bar"><i style="width:${Math.round((claimed / Math.max(1, list.length)) * 100)}%"></i></div>`;
+  body.appendChild(summary);
+
+  const card = document.createElement('section');
+  card.className = 'reward-card';
+  for (const item of list) {
+    const { def } = item;
+    const row = document.createElement('div');
+    row.className = `quest-item ach-item${item.claimed ? ' claimed' : ''}`;
+    const ratio = Math.round((item.value / Math.max(1, def.target)) * 100);
+    const meta = item.claimed
+      ? `Получено · награда ${rewardText(def.reward)}`
+      : `${item.value}/${def.target} · награда ${rewardText(def.reward)}`;
+    row.innerHTML =
+      `<div class="shop-icon ach-icon" aria-hidden="true">${def.icon}</div>` +
+      `<div class="quest-main"><div class="quest-title">${escapeHtml(def.name)}</div>` +
+      `<div class="quest-meta">${escapeHtml(def.hint)}</div>` +
+      `<div class="quest-bar"><i style="width:${ratio}%"></i></div>` +
+      `<div class="quest-meta">${escapeHtml(meta)}</div></div>`;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'quest-claim';
+    btn.disabled = item.claimed || !item.done;
+    btn.textContent = item.claimed ? 'Получено' : item.done ? 'Получить' : 'В процессе';
+    btn.setAttribute(
+      'aria-label',
+      item.claimed ? `${def.name}: получено` : item.done ? `Получить награду: ${def.name}` : `${def.name}: ${item.value} из ${def.target}`,
+    );
+    btn.addEventListener('click', () => {
+      audio.unlock();
+      const claimedDef = claimAchievement(save, def.id);
+      if (!claimedDef) return;
+      audio.playWin();
+      toast(`Достижение «${claimedDef.name}»: ${rewardText(claimedDef.reward)}`);
+      scheduleSave();
+      renderAchievements();
+      renderMenu();
+    });
+    row.appendChild(btn);
+    card.appendChild(row);
+  }
+  body.appendChild(card);
+}
+
 // ------------------------------------------------------------------ roadmap
 
 interface RoadmapStageItem {
@@ -1944,7 +2098,16 @@ function bindButtons(): void {
     audio.playUi();
     showScreen('duel');
   });
+  $('btn-ach').addEventListener('click', () => {
+    audio.unlock();
+    audio.playUi();
+    showScreen('achievements');
+  });
   $('duel-back').addEventListener('click', () => {
+    audio.playUi();
+    showScreen('menu');
+  });
+  $('ach-back').addEventListener('click', () => {
     audio.playUi();
     showScreen('menu');
   });
@@ -2029,6 +2192,7 @@ function bindButtons(): void {
       try {
         save = importSaveText(text);
         ensureQuests(save, localDayKey());
+        ensureSeason(save, localDayKey());
         void persistSave(save);
         applySettings();
         renderMenu();
@@ -2151,9 +2315,11 @@ function bindButtons(): void {
       audio.resume();
       // День мог смениться, пока игра была свёрнута: обновляем задания и награды.
       ensureQuests(save, localDayKey());
+      ensureSeason(save, localDayKey());
       if (screenIsGame()) scheduleHint();
       if ($('screen-rewards').classList.contains('active')) renderRewards();
       if ($('screen-duel').classList.contains('active')) renderDuelScreen();
+      if ($('screen-achievements').classList.contains('active')) renderAchievements();
       renderMenu();
     }
   });
@@ -2170,6 +2336,7 @@ function screenIsGame(): boolean {
 async function boot(): Promise<void> {
   save = await loadSave();
   ensureQuests(save, localDayKey());
+  ensureSeason(save, localDayKey());
   const bootNotes = collectUnlocks();
   if (bootNotes.length > 0) scheduleSave();
   applySettings();
@@ -2191,7 +2358,7 @@ async function boot(): Promise<void> {
   document.addEventListener('gesturestart', (e) => e.preventDefault());
   document.addEventListener('touchmove', (e) => {
     const target = e.target as HTMLElement | null;
-    if (target && target.closest('.map-body, .roadmap-body, .rewards-body, .spark-body, .duel-body, .sheet, .level-grid')) return;
+    if (target && target.closest('.map-body, .roadmap-body, .rewards-body, .spark-body, .duel-body, .ach-body, .sheet, .level-grid')) return;
     e.preventDefault();
   }, { passive: false });
 

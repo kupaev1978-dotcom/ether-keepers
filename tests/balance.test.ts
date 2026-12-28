@@ -32,7 +32,7 @@ function avgWinRate(tier: Tier): number {
 }
 
 describe('Balance data', () => {
-  it('stores 200-run simulation results for every one of the 60 levels', () => {
+  it('stores 200-run simulation results for every one of the 300 levels', () => {
     expect(balance.version).toBe(1);
     expect(balance.runsPerLevel).toBeGreaterThanOrEqual(200);
     expect(balance.levels).toHaveLength(LEVELS.length);

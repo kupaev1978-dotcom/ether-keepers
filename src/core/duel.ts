@@ -343,7 +343,7 @@ export function duelLevel(opponent: DuelistDef, matchIndex: number): LevelDef {
   if (chains.length > 0) layout.chains = chains.map((p) => ({ r: p.r, c: p.c, hp: 1 }));
   return {
     id: 0,
-    island: Math.min(5, opponent.tier),
+    island: Math.min(10, opponent.tier),
     name: `Дуэль · ${opponent.name}`,
     width: W,
     height: H,

@@ -38,16 +38,17 @@
             </div>
             <div class="menu-row">
               <button id="btn-duel" class="btn btn-duel">⚔️ Дуэли</button>
-              <button id="btn-settings" class="btn btn-ghost">Настройки</button>
+              <button id="btn-ach" class="btn btn-ach">🏆 Достижения<span id="menu-ach-badge" class="badge-dot" hidden></span></button>
             </div>
             <div class="menu-links">
               <button id="btn-roadmap" class="btn btn-link">Дорожная карта</button>
+              <button id="btn-settings" class="btn btn-link">Настройки</button>
               <button id="btn-install" class="btn btn-link">Как установить</button>
             </div>
           </div>
           <div class="menu-footer">
             <span id="menu-stars">★ 0</span>
-            <span id="menu-version">v0.5.1</span>
+            <span id="menu-version">v0.6.0</span>
           </div>
         </div>
       </section>
@@ -63,6 +64,19 @@
           <div class="pill" id="duel-rating-pill">🥉 0</div>
         </header>
         <div class="duel-body safe-bottom" id="duel-body"></div>
+      </section>
+
+      <!-- ДОСТИЖЕНИЯ -->
+      <section id="screen-achievements" class="screen">
+        <header class="topbar safe-top">
+          <button id="ach-back" class="icon-btn" aria-label="Назад">‹</button>
+          <div class="topbar-title">
+            <div class="eyebrow">Награды хранителя</div>
+            <h2>Достижения</h2>
+          </div>
+          <div class="pill" id="ach-pill">0 / 0</div>
+        </header>
+        <div class="ach-body safe-bottom" id="ach-body"></div>
       </section>
 
       <!-- КАРТА ОСТРОВА -->

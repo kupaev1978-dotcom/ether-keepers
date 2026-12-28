@@ -64,7 +64,7 @@ export function bossUnlocked(host: { progress: { stars: Record<string, number> }
 export function bossLevel(boss: BossDef): LevelDef {
   const level: LevelDef = {
     id: 0,
-    island: Math.min(5, boss.island),
+    island: Math.min(10, boss.island),
     name: boss.name,
     width: boss.arena.width,
     height: boss.arena.height,
