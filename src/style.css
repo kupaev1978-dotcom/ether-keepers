@@ -220,17 +220,23 @@ button:active { transform: scale(0.97); }
 .island-btn {
   flex: 1;
   min-width: 0;
-  padding: 9px 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  padding: 7px 8px;
   border-radius: 14px;
   border: 1px solid rgba(255, 255, 255, 0.16);
   background: rgba(10, 6, 35, 0.55);
-  color: rgba(255, 255, 255, 0.78);
+  color: rgba(255, 255, 255, 0.85);
   font-size: 12.5px;
   font-weight: 800;
+  line-height: 1.15;
   white-space: nowrap;
   overflow: hidden;
-  text-overflow: ellipsis;
 }
+.island-btn b { font-weight: 900; }
+.island-btn small { font-size: 10px; font-weight: 700; opacity: 0.82; }
 .island-btn.active {
   background: linear-gradient(180deg, #ffe08a, #f0a52b);
   border-color: #fff3c9;

@@ -21,7 +21,7 @@ import {
   type SaveData,
 } from './save/db';
 
-const VERSION = '0.2.0';
+const VERSION = '0.2.1';
 const $ = <T extends HTMLElement>(id: string): T => {
   const el = document.getElementById(id);
   if (!el) throw new Error(`Элемент #${id} не найден`);
@@ -117,6 +117,8 @@ function islandUnlocked(islandId: number): boolean {
 function renderMap(): void {
   const totalStars = Object.values(save.progress.stars).reduce((a, b) => a + b, 0);
   $('map-stars').textContent = `★ ${totalStars}`;
+  const mapBody = document.querySelector<HTMLElement>('.map-body');
+  if (mapBody) mapBody.scrollTop = 0;
   const unlockedMax = Math.min(save.progress.unlocked, LEVELS.length);
   const islands = playableIslands();
   const progressIsland = getLevel(unlockedMax)?.island ?? 1;
@@ -140,7 +142,10 @@ function renderMap(): void {
     const btn = document.createElement('button');
     btn.className = `island-btn${isl.id === islandId ? ' active' : ''}`;
     btn.disabled = !unlockedIsland;
-    btn.textContent = unlockedIsland ? `Остров ${isl.id} · ${isl.name}` : `Остров ${isl.id} · 🔒`;
+    btn.setAttribute('aria-label', unlockedIsland ? `Остров ${isl.id}: ${isl.name}` : `Остров ${isl.id} закрыт`);
+    btn.innerHTML = unlockedIsland
+      ? `<b>Остров ${isl.id}</b><small>${escapeHtml(isl.name)}</small>`
+      : `<b>Остров ${isl.id}</b><small>🔒</small>`;
     btn.addEventListener('click', () => {
       audio.unlock();
       audio.playUi();
@@ -244,7 +249,8 @@ function startLevel(levelId: number): void {
     });
     scheduleHint();
   };
-  void initView().catch(() => {
+  void initView().catch((err) => {
+    console.error(err);
     toast('Не удалось запустить поле. Обнови страницу.');
     if (session) session.busy = false;
   });

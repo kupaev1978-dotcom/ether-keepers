@@ -739,12 +739,16 @@ function paintVine(ctx: CanvasRenderingContext2D, hp: number): void {
     ],
     [
       [38, 16],
+      [56, 52],
       [62, 84],
+      [46, 116],
       [32, 144],
     ],
     [
       [126, 16],
+      [108, 52],
       [100, 84],
+      [116, 116],
       [130, 146],
     ],
   ];
@@ -752,10 +756,12 @@ function paintVine(ctx: CanvasRenderingContext2D, hp: number): void {
     ctx.strokeStyle = style;
     ctx.lineWidth = width;
     for (const v of vines) {
+      const [p0, p1, p2, p3, p4] = v;
+      if (!p0 || !p1 || !p2 || !p3 || !p4) continue;
       ctx.beginPath();
-      ctx.moveTo(v[0]![0], v[0]![1]);
-      ctx.quadraticCurveTo(v[1]![0], v[1]![1], v[2]![0], v[2]![1]);
-      ctx.quadraticCurveTo(v[3]![0], v[3]![1], v[4]![0], v[4]![1]);
+      ctx.moveTo(p0[0], p0[1]);
+      ctx.quadraticCurveTo(p1[0], p1[1], p2[0], p2[1]);
+      ctx.quadraticCurveTo(p3[0], p3[1], p4[0], p4[1]);
       ctx.stroke();
     }
   };
