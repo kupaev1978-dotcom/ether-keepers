@@ -257,7 +257,7 @@
       "name": "Ледяной ручей",
       "width": 8,
       "height": 8,
-      "moves": 41,
+      "moves": 32,
       "colors": 6,
       "seed": 2011,
       "goals": [
@@ -311,12 +311,12 @@
         {
           "type": "collect",
           "color": 0,
-          "count": 5
+          "count": 8
         },
         {
           "type": "break",
           "obstacle": "ice",
-          "count": 4
+          "count": 5
         }
       ],
       "layout": {
@@ -334,6 +334,11 @@
           {
             "r": 7,
             "c": 4,
+            "hp": 1
+          },
+          {
+            "r": 0,
+            "c": 0,
             "hp": 1
           }
         ]
@@ -403,12 +408,12 @@
         {
           "type": "collect",
           "color": 5,
-          "count": 6
+          "count": 7
         },
         {
           "type": "break",
           "obstacle": "ice",
-          "count": 5
+          "count": 7
         }
       ],
       "layout": {
@@ -432,6 +437,16 @@
             "r": 5,
             "c": 4,
             "hp": 1
+          },
+          {
+            "r": 6,
+            "c": 1,
+            "hp": 1
+          },
+          {
+            "r": 3,
+            "c": 7,
+            "hp": 1
           }
         ]
       }
@@ -442,7 +457,7 @@
       "name": "Тихий омут",
       "width": 8,
       "height": 8,
-      "moves": 17,
+      "moves": 15,
       "colors": 6,
       "seed": 2015,
       "goals": [
@@ -566,7 +581,7 @@
       "name": "Разбитый причал",
       "width": 8,
       "height": 8,
-      "moves": 14,
+      "moves": 12,
       "colors": 6,
       "seed": 2018,
       "goals": [
@@ -616,7 +631,7 @@
       "name": "Тропа громов",
       "width": 8,
       "height": 8,
-      "moves": 33,
+      "moves": 31,
       "colors": 6,
       "seed": 2019,
       "goals": [
@@ -687,7 +702,7 @@
       "name": "Передышка у костра",
       "width": 8,
       "height": 8,
-      "moves": 16,
+      "moves": 12,
       "colors": 6,
       "seed": 2020,
       "goals": [
@@ -714,7 +729,7 @@
       "name": "Молочный туман",
       "width": 8,
       "height": 8,
-      "moves": 38,
+      "moves": 32,
       "colors": 6,
       "seed": 2021,
       "goals": [
@@ -760,7 +775,7 @@
       "name": "Туманный лабиринт",
       "width": 8,
       "height": 8,
-      "moves": 44,
+      "moves": 34,
       "colors": 6,
       "seed": 2022,
       "goals": [
@@ -848,7 +863,7 @@
       "name": "Сквозь дымку",
       "width": 8,
       "height": 8,
-      "moves": 16,
+      "moves": 15,
       "colors": 6,
       "seed": 2023,
       "goals": [
@@ -898,7 +913,7 @@
       "name": "Затерянные огни",
       "width": 8,
       "height": 8,
-      "moves": 19,
+      "moves": 18,
       "colors": 6,
       "seed": 2024,
       "goals": [
@@ -1039,7 +1054,7 @@
       "name": "Скованный источник",
       "width": 8,
       "height": 8,
-      "moves": 32,
+      "moves": 26,
       "colors": 6,
       "seed": 2027,
       "goals": [
@@ -1158,7 +1173,7 @@
       "name": "Кованые врата",
       "width": 8,
       "height": 8,
-      "moves": 25,
+      "moves": 29,
       "colors": 6,
       "seed": 2029,
       "goals": [
@@ -1239,7 +1254,7 @@
       "name": "Сердце мыса",
       "width": 8,
       "height": 8,
-      "moves": 22,
+      "moves": 20,
       "colors": 6,
       "seed": 2030,
       "goals": [
@@ -1406,7 +1421,7 @@
       "name": "Заросли у реки",
       "width": 8,
       "height": 8,
-      "moves": 19,
+      "moves": 17,
       "colors": 6,
       "seed": 2032,
       "goals": [
@@ -1552,7 +1567,7 @@
       "name": "Тропа сквозь лианы",
       "width": 8,
       "height": 8,
-      "moves": 22,
+      "moves": 20,
       "colors": 6,
       "seed": 2034,
       "goals": [
@@ -1644,7 +1659,7 @@
       "name": "Гладь порогов",
       "width": 8,
       "height": 8,
-      "moves": 22,
+      "moves": 20,
       "colors": 6,
       "seed": 2035,
       "goals": [
@@ -1671,14 +1686,14 @@
       "name": "Каменный гребень",
       "width": 8,
       "height": 8,
-      "moves": 44,
+      "moves": 40,
       "colors": 6,
       "seed": 2036,
       "goals": [
         {
           "type": "break",
           "obstacle": "stone",
-          "count": 2
+          "count": 3
         }
       ],
       "tip": "Камень бьётся только взрывом: ракетой, бомбой или дракончиком",
@@ -1695,6 +1710,12 @@
             "c": 4,
             "kind": "stone",
             "hp": 1
+          },
+          {
+            "r": 4,
+            "c": 7,
+            "kind": "stone",
+            "hp": 1
           }
         ]
       }
@@ -1705,19 +1726,19 @@
       "name": "Утёс молчания",
       "width": 8,
       "height": 8,
-      "moves": 32,
+      "moves": 44,
       "colors": 6,
       "seed": 2037,
       "goals": [
         {
           "type": "collect",
           "color": 0,
-          "count": 7
+          "count": 10
         },
         {
           "type": "break",
           "obstacle": "stone",
-          "count": 2
+          "count": 3
         }
       ],
       "layout": {
@@ -1741,6 +1762,12 @@
             "hp": 1
           },
           {
+            "r": 5,
+            "c": 7,
+            "kind": "crate",
+            "hp": 1
+          },
+          {
             "r": 3,
             "c": 5,
             "kind": "stone",
@@ -1749,6 +1776,12 @@
           {
             "r": 4,
             "c": 5,
+            "kind": "stone",
+            "hp": 1
+          },
+          {
+            "r": 4,
+            "c": 0,
             "kind": "stone",
             "hp": 1
           }
@@ -1768,17 +1801,17 @@
         {
           "type": "collect",
           "color": 3,
-          "count": 5
+          "count": 10
         },
         {
           "type": "collect",
           "color": 2,
-          "count": 5
+          "count": 10
         },
         {
           "type": "break",
           "obstacle": "stone",
-          "count": 2
+          "count": 4
         }
       ],
       "layout": {
@@ -1796,6 +1829,18 @@
             "hp": 1
           },
           {
+            "r": 3,
+            "c": 5,
+            "kind": "vine",
+            "hp": 1
+          },
+          {
+            "r": 0,
+            "c": 3,
+            "kind": "vine",
+            "hp": 1
+          },
+          {
             "r": 7,
             "c": 3,
             "kind": "stone",
@@ -1804,6 +1849,18 @@
           {
             "r": 5,
             "c": 7,
+            "kind": "stone",
+            "hp": 1
+          },
+          {
+            "r": 1,
+            "c": 2,
+            "kind": "stone",
+            "hp": 1
+          },
+          {
+            "r": 6,
+            "c": 2,
             "kind": "stone",
             "hp": 1
           }
@@ -1860,7 +1917,7 @@
       "name": "Затишье перед бурей",
       "width": 8,
       "height": 8,
-      "moves": 18,
+      "moves": 15,
       "colors": 6,
       "seed": 2040,
       "goals": [
@@ -1900,7 +1957,7 @@
       "layout": {
         "artifacts": [
           {
-            "r": 4,
+            "r": 5,
             "c": 7
           }
         ]
@@ -1912,7 +1969,7 @@
       "name": "Падающие звёзды",
       "width": 8,
       "height": 8,
-      "moves": 44,
+      "moves": 41,
       "colors": 6,
       "seed": 2042,
       "goals": [
@@ -1929,7 +1986,7 @@
       "layout": {
         "artifacts": [
           {
-            "r": 5,
+            "r": 6,
             "c": 3
           }
         ]
@@ -1941,43 +1998,33 @@
       "name": "Река несёт свет",
       "width": 8,
       "height": 8,
-      "moves": 44,
+      "moves": 39,
       "colors": 6,
       "seed": 2043,
       "goals": [
         {
           "type": "break",
           "obstacle": "vine",
-          "count": 2
+          "count": 1
         },
         {
           "type": "drop",
-          "count": 2
+          "count": 1
         }
       ],
       "layout": {
         "blockers": [
           {
-            "r": 3,
-            "c": 1,
-            "kind": "vine",
-            "hp": 1
-          },
-          {
-            "r": 5,
-            "c": 6,
+            "r": 2,
+            "c": 3,
             "kind": "vine",
             "hp": 1
           }
         ],
         "artifacts": [
           {
-            "r": 4,
+            "r": 5,
             "c": 2
-          },
-          {
-            "r": 4,
-            "c": 5
           }
         ]
       }
@@ -1988,14 +2035,14 @@
       "name": "Сокровища порогов",
       "width": 8,
       "height": 8,
-      "moves": 48,
+      "moves": 34,
       "colors": 6,
       "seed": 2044,
       "goals": [
         {
           "type": "collect",
           "color": 5,
-          "count": 5
+          "count": 6
         },
         {
           "type": "drop",
@@ -2013,11 +2060,11 @@
         ],
         "artifacts": [
           {
-            "r": 5,
+            "r": 6,
             "c": 3
           },
           {
-            "r": 5,
+            "r": 6,
             "c": 4
           }
         ]
@@ -2056,7 +2103,7 @@
       "name": "Ночь на порогах",
       "width": 8,
       "height": 8,
-      "moves": 37,
+      "moves": 24,
       "colors": 6,
       "seed": 2046,
       "goals": [
@@ -2116,11 +2163,11 @@
         {
           "type": "collect",
           "color": 3,
-          "count": 6
+          "count": 9
         },
         {
           "type": "light",
-          "count": 7
+          "count": 10
         }
       ],
       "layout": {
@@ -2152,6 +2199,18 @@
           {
             "r": 7,
             "c": 7
+          },
+          {
+            "r": 2,
+            "c": 5
+          },
+          {
+            "r": 4,
+            "c": 1
+          },
+          {
+            "r": 0,
+            "c": 4
           }
         ]
       }
@@ -2162,7 +2221,7 @@
       "name": "Свет против стужи",
       "width": 8,
       "height": 8,
-      "moves": 22,
+      "moves": 19,
       "colors": 6,
       "seed": 2048,
       "goals": [
@@ -2254,7 +2313,7 @@
       "name": "Факельная тропа",
       "width": 8,
       "height": 8,
-      "moves": 44,
+      "moves": 34,
       "colors": 6,
       "seed": 2049,
       "goals": [
@@ -2365,7 +2424,7 @@
       "name": "Рассвет над рекой",
       "width": 8,
       "height": 8,
-      "moves": 22,
+      "moves": 18,
       "colors": 6,
       "seed": 2050,
       "goals": [
@@ -2570,12 +2629,12 @@
         {
           "type": "collect",
           "color": 5,
-          "count": 10
+          "count": 12
         },
         {
           "type": "break",
           "obstacle": "ice",
-          "count": 3
+          "count": 4
         }
       ],
       "layout": {
@@ -2593,6 +2652,11 @@
           {
             "r": 0,
             "c": 0,
+            "hp": 1
+          },
+          {
+            "r": 2,
+            "c": 3,
             "hp": 1
           }
         ],
@@ -2626,7 +2690,7 @@
       "name": "Круговорот",
       "width": 8,
       "height": 8,
-      "moves": 22,
+      "moves": 27,
       "colors": 6,
       "seed": 2054,
       "goals": [
@@ -2764,7 +2828,7 @@
       "name": "Замки хранителей",
       "width": 8,
       "height": 8,
-      "moves": 44,
+      "moves": 40,
       "colors": 6,
       "seed": 2056,
       "goals": [
@@ -2804,7 +2868,7 @@
       "name": "Ключи у порогов",
       "width": 8,
       "height": 8,
-      "moves": 27,
+      "moves": 25,
       "colors": 6,
       "seed": 2057,
       "goals": [
@@ -2883,7 +2947,7 @@
         ],
         "artifacts": [
           {
-            "r": 4,
+            "r": 5,
             "c": 0
           }
         ]
@@ -2895,24 +2959,24 @@
       "name": "Последний оплот",
       "width": 8,
       "height": 8,
-      "moves": 44,
+      "moves": 42,
       "colors": 6,
       "seed": 2059,
       "goals": [
         {
           "type": "collect",
           "color": 0,
-          "count": 6
+          "count": 10
         },
         {
           "type": "break",
           "obstacle": "stone",
-          "count": 2
+          "count": 3
         },
         {
           "type": "break",
           "obstacle": "vine",
-          "count": 2
+          "count": 4
         }
       ],
       "layout": {
@@ -2930,6 +2994,12 @@
             "hp": 1
           },
           {
+            "r": 2,
+            "c": 0,
+            "kind": "crate",
+            "hp": 1
+          },
+          {
             "r": 0,
             "c": 1,
             "kind": "vine",
@@ -2942,6 +3012,18 @@
             "hp": 1
           },
           {
+            "r": 5,
+            "c": 5,
+            "kind": "vine",
+            "hp": 1
+          },
+          {
+            "r": 7,
+            "c": 6,
+            "kind": "vine",
+            "hp": 1
+          },
+          {
             "r": 2,
             "c": 4,
             "kind": "stone",
@@ -2950,6 +3032,12 @@
           {
             "r": 3,
             "c": 6,
+            "kind": "stone",
+            "hp": 1
+          },
+          {
+            "r": 1,
+            "c": 3,
             "kind": "stone",
             "hp": 1
           }
@@ -2966,6 +3054,18 @@
           {
             "r": 0,
             "c": 0
+          },
+          {
+            "r": 1,
+            "c": 1
+          },
+          {
+            "r": 4,
+            "c": 2
+          },
+          {
+            "r": 6,
+            "c": 6
           }
         ]
       }
@@ -2976,7 +3076,7 @@
       "name": "Сердце порогов",
       "width": 8,
       "height": 8,
-      "moves": 28,
+      "moves": 44,
       "colors": 6,
       "seed": 2060,
       "goals": [
@@ -2987,25 +3087,31 @@
         },
         {
           "type": "drop",
-          "count": 1
+          "count": 3
         },
         {
           "type": "light",
-          "count": 4
+          "count": 8
         }
       ],
       "tip": "Вперёд, Искра верит в тебя!",
       "layout": {
         "blockers": [
           {
-            "r": 7,
-            "c": 3,
+            "r": 3,
+            "c": 6,
             "kind": "lock",
             "hp": 2
           },
           {
-            "r": 7,
-            "c": 6,
+            "r": 0,
+            "c": 2,
+            "kind": "stone",
+            "hp": 1
+          },
+          {
+            "r": 5,
+            "c": 7,
             "kind": "stone",
             "hp": 1
           }
@@ -3013,55 +3119,103 @@
         "ice": [
           {
             "r": 0,
-            "c": 3,
+            "c": 5,
             "hp": 1
           },
           {
-            "r": 3,
-            "c": 1,
+            "r": 0,
+            "c": 0,
+            "hp": 1
+          },
+          {
+            "r": 2,
+            "c": 4,
+            "hp": 1
+          },
+          {
+            "r": 6,
+            "c": 6,
             "hp": 1
           }
         ],
         "dark": [
           {
-            "r": 5,
+            "r": 4,
             "c": 3
           },
           {
-            "r": 4,
-            "c": 6
-          },
-          {
-            "r": 5,
-            "c": 6
-          },
-          {
             "r": 3,
+            "c": 7
+          },
+          {
+            "r": 1,
             "c": 4
+          },
+          {
+            "r": 7,
+            "c": 3
+          },
+          {
+            "r": 7,
+            "c": 7
+          },
+          {
+            "r": 4,
+            "c": 7
+          },
+          {
+            "r": 4,
+            "c": 4
+          },
+          {
+            "r": 2,
+            "c": 7
           }
         ],
         "chains": [
           {
-            "r": 2,
-            "c": 2,
+            "r": 4,
+            "c": 0,
             "hp": 1
           },
           {
-            "r": 7,
-            "c": 2,
+            "r": 2,
+            "c": 6,
+            "hp": 1
+          },
+          {
+            "r": 6,
+            "c": 7,
+            "hp": 1
+          },
+          {
+            "r": 0,
+            "c": 1,
             "hp": 1
           }
         ],
         "keys": [
           {
+            "r": 3,
+            "c": 0
+          },
+          {
             "r": 2,
-            "c": 6
+            "c": 1
           }
         ],
         "artifacts": [
           {
-            "r": 4,
+            "r": 5,
             "c": 5
+          },
+          {
+            "r": 6,
+            "c": 1
+          },
+          {
+            "r": 5,
+            "c": 4
           }
         ]
       }
