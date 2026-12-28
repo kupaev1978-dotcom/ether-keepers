@@ -32,15 +32,6 @@ jobs:
       - name: Generate levels and balance (calibrated)
         run: npm run generate-levels
 
-      - name: Tests
-        run: npm test
-
-      - name: Balance report (200 runs per level)
-        run: npm run simulate
-
-      - name: Build
-        run: npm run build
-
       - name: Commit generated level data
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         run: |
@@ -51,6 +42,15 @@ jobs:
             git commit -m "Данные уровней: генерация и калибровка [skip ci]"
             git push
           fi
+
+      - name: Tests
+        run: npm test
+
+      - name: Balance report (200 runs per level)
+        run: npm run simulate
+
+      - name: Build
+        run: npm run build
 
       - name: Publish dist to gh-pages branch
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
