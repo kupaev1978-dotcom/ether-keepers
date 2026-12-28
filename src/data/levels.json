@@ -3239,6 +3239,5371 @@
           }
         ]
       }
+    },
+    {
+      "id": 61,
+      "island": 2,
+      "name": "Тёплый ветер",
+      "width": 8,
+      "height": 8,
+      "moves": 25,
+      "colors": 6,
+      "seed": 2061,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 3,
+          "count": 14
+        },
+        {
+          "type": "collect",
+          "color": 1,
+          "count": 12
+        },
+        {
+          "type": "collect",
+          "color": 5,
+          "count": 10
+        }
+      ],
+      "tip": "Новый остров — Солнечные террасы!"
+    },
+    {
+      "id": 62,
+      "island": 2,
+      "name": "Первые террасы",
+      "width": 8,
+      "height": 8,
+      "moves": 18,
+      "colors": 6,
+      "seed": 2062,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 1,
+          "count": 12
+        },
+        {
+          "type": "collect",
+          "color": 4,
+          "count": 10
+        },
+        {
+          "type": "break",
+          "obstacle": "crate",
+          "count": 3
+        }
+      ],
+      "layout": {
+        "blockers": [
+          {
+            "r": 0,
+            "c": 3,
+            "kind": "crate",
+            "hp": 1
+          },
+          {
+            "r": 7,
+            "c": 5,
+            "kind": "crate",
+            "hp": 1
+          },
+          {
+            "r": 6,
+            "c": 3,
+            "kind": "crate",
+            "hp": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": 63,
+      "island": 2,
+      "name": "Золотые колосья",
+      "width": 8,
+      "height": 8,
+      "moves": 19,
+      "colors": 6,
+      "seed": 2063,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 2,
+          "count": 12
+        },
+        {
+          "type": "collect",
+          "color": 5,
+          "count": 10
+        },
+        {
+          "type": "break",
+          "obstacle": "chain",
+          "count": 4
+        }
+      ],
+      "layout": {
+        "chains": [
+          {
+            "r": 2,
+            "c": 5,
+            "hp": 1
+          },
+          {
+            "r": 5,
+            "c": 5,
+            "hp": 1
+          },
+          {
+            "r": 1,
+            "c": 7,
+            "hp": 1
+          },
+          {
+            "r": 6,
+            "c": 7,
+            "hp": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": 64,
+      "island": 2,
+      "name": "Медовый склон",
+      "width": 8,
+      "height": 8,
+      "moves": 19,
+      "colors": 6,
+      "seed": 2064,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 4,
+          "count": 11
+        },
+        {
+          "type": "break",
+          "obstacle": "lock",
+          "count": 1
+        },
+        {
+          "type": "drop",
+          "count": 1
+        }
+      ],
+      "layout": {
+        "blockers": [
+          {
+            "r": 4,
+            "c": 7,
+            "kind": "lock",
+            "hp": 2
+          }
+        ],
+        "keys": [
+          {
+            "r": 7,
+            "c": 5
+          },
+          {
+            "r": 2,
+            "c": 3
+          }
+        ],
+        "artifacts": [
+          {
+            "r": 6,
+            "c": 6
+          }
+        ]
+      }
+    },
+    {
+      "id": 65,
+      "island": 2,
+      "name": "Светлые ступени",
+      "width": 8,
+      "height": 8,
+      "moves": 25,
+      "colors": 6,
+      "seed": 2065,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 3,
+          "count": 14
+        },
+        {
+          "type": "collect",
+          "color": 4,
+          "count": 12
+        },
+        {
+          "type": "collect",
+          "color": 5,
+          "count": 10
+        }
+      ]
+    },
+    {
+      "id": 66,
+      "island": 2,
+      "name": "Летний зной",
+      "width": 8,
+      "height": 8,
+      "moves": 21,
+      "colors": 6,
+      "seed": 2066,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 1,
+          "count": 12
+        },
+        {
+          "type": "collect",
+          "color": 2,
+          "count": 10
+        },
+        {
+          "type": "break",
+          "obstacle": "chain",
+          "count": 3
+        }
+      ],
+      "layout": {
+        "chains": [
+          {
+            "r": 1,
+            "c": 5,
+            "hp": 1
+          },
+          {
+            "r": 7,
+            "c": 0,
+            "hp": 1
+          },
+          {
+            "r": 6,
+            "c": 1,
+            "hp": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": 67,
+      "island": 2,
+      "name": "Солнечный водопад",
+      "width": 8,
+      "height": 8,
+      "moves": 22,
+      "colors": 6,
+      "seed": 2067,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 5,
+          "count": 12
+        },
+        {
+          "type": "collect",
+          "color": 0,
+          "count": 10
+        },
+        {
+          "type": "break",
+          "obstacle": "stone",
+          "count": 2
+        }
+      ],
+      "layout": {
+        "blockers": [
+          {
+            "r": 0,
+            "c": 7,
+            "kind": "stone",
+            "hp": 1
+          },
+          {
+            "r": 2,
+            "c": 6,
+            "kind": "stone",
+            "hp": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": 68,
+      "island": 2,
+      "name": "Пыльца на ветру",
+      "width": 8,
+      "height": 8,
+      "moves": 19,
+      "colors": 6,
+      "seed": 2068,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 0,
+          "count": 11
+        },
+        {
+          "type": "drop",
+          "count": 1
+        },
+        {
+          "type": "light",
+          "count": 5
+        }
+      ],
+      "layout": {
+        "dark": [
+          {
+            "r": 2,
+            "c": 1
+          },
+          {
+            "r": 6,
+            "c": 1
+          },
+          {
+            "r": 7,
+            "c": 3
+          },
+          {
+            "r": 4,
+            "c": 1
+          },
+          {
+            "r": 7,
+            "c": 6
+          }
+        ],
+        "artifacts": [
+          {
+            "r": 6,
+            "c": 4
+          }
+        ]
+      }
+    },
+    {
+      "id": 69,
+      "island": 2,
+      "name": "Улей на утёсе",
+      "width": 8,
+      "height": 8,
+      "moves": 25,
+      "colors": 6,
+      "seed": 2069,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 4,
+          "count": 14
+        },
+        {
+          "type": "collect",
+          "color": 2,
+          "count": 12
+        },
+        {
+          "type": "collect",
+          "color": 1,
+          "count": 10
+        }
+      ]
+    },
+    {
+      "id": 70,
+      "island": 2,
+      "name": "Янтарная тропа",
+      "width": 8,
+      "height": 8,
+      "moves": 22,
+      "colors": 6,
+      "seed": 2070,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 2,
+          "count": 12
+        },
+        {
+          "type": "collect",
+          "color": 4,
+          "count": 10
+        },
+        {
+          "type": "break",
+          "obstacle": "crate",
+          "count": 3
+        }
+      ],
+      "layout": {
+        "blockers": [
+          {
+            "r": 3,
+            "c": 6,
+            "kind": "crate",
+            "hp": 1
+          },
+          {
+            "r": 6,
+            "c": 1,
+            "kind": "crate",
+            "hp": 1
+          },
+          {
+            "r": 5,
+            "c": 7,
+            "kind": "crate",
+            "hp": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": 71,
+      "island": 2,
+      "name": "Жаркий полдень",
+      "width": 8,
+      "height": 8,
+      "moves": 26,
+      "colors": 6,
+      "seed": 2071,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 0,
+          "count": 12
+        },
+        {
+          "type": "collect",
+          "color": 5,
+          "count": 10
+        },
+        {
+          "type": "break",
+          "obstacle": "vine",
+          "count": 3
+        }
+      ],
+      "layout": {
+        "blockers": [
+          {
+            "r": 7,
+            "c": 6,
+            "kind": "vine",
+            "hp": 1
+          },
+          {
+            "r": 6,
+            "c": 0,
+            "kind": "vine",
+            "hp": 1
+          },
+          {
+            "r": 4,
+            "c": 3,
+            "kind": "vine",
+            "hp": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": 72,
+      "island": 2,
+      "name": "Искры над террасами",
+      "width": 8,
+      "height": 8,
+      "moves": 35,
+      "colors": 6,
+      "seed": 2072,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 5,
+          "count": 11
+        },
+        {
+          "type": "drop",
+          "count": 1
+        },
+        {
+          "type": "light",
+          "count": 5
+        }
+      ],
+      "layout": {
+        "dark": [
+          {
+            "r": 2,
+            "c": 7
+          },
+          {
+            "r": 6,
+            "c": 3
+          },
+          {
+            "r": 7,
+            "c": 7
+          },
+          {
+            "r": 4,
+            "c": 6
+          },
+          {
+            "r": 3,
+            "c": 2
+          }
+        ],
+        "artifacts": [
+          {
+            "r": 6,
+            "c": 2
+          }
+        ]
+      }
+    },
+    {
+      "id": 73,
+      "island": 2,
+      "name": "Тени у водопада",
+      "width": 8,
+      "height": 8,
+      "moves": 25,
+      "colors": 6,
+      "seed": 2073,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 1,
+          "count": 14
+        },
+        {
+          "type": "collect",
+          "color": 2,
+          "count": 12
+        },
+        {
+          "type": "collect",
+          "color": 4,
+          "count": 10
+        }
+      ],
+      "layout": {
+        "blockers": [
+          {
+            "r": 5,
+            "c": 0,
+            "kind": "crate",
+            "hp": 1
+          },
+          {
+            "r": 0,
+            "c": 3,
+            "kind": "crate",
+            "hp": 1
+          },
+          {
+            "r": 5,
+            "c": 4,
+            "kind": "crate",
+            "hp": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": 74,
+      "island": 2,
+      "name": "Спелый урожай",
+      "width": 8,
+      "height": 8,
+      "moves": 18,
+      "colors": 6,
+      "seed": 2074,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 1,
+          "count": 12
+        },
+        {
+          "type": "collect",
+          "color": 2,
+          "count": 10
+        },
+        {
+          "type": "break",
+          "obstacle": "crate",
+          "count": 4
+        }
+      ],
+      "layout": {
+        "blockers": [
+          {
+            "r": 0,
+            "c": 2,
+            "kind": "crate",
+            "hp": 1
+          },
+          {
+            "r": 6,
+            "c": 3,
+            "kind": "crate",
+            "hp": 1
+          },
+          {
+            "r": 6,
+            "c": 0,
+            "kind": "crate",
+            "hp": 1
+          },
+          {
+            "r": 3,
+            "c": 3,
+            "kind": "crate",
+            "hp": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": 75,
+      "island": 2,
+      "name": "Стрекозы",
+      "width": 8,
+      "height": 8,
+      "moves": 22,
+      "colors": 6,
+      "seed": 2075,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 5,
+          "count": 12
+        },
+        {
+          "type": "collect",
+          "color": 3,
+          "count": 10
+        },
+        {
+          "type": "break",
+          "obstacle": "chain",
+          "count": 4
+        }
+      ],
+      "layout": {
+        "chains": [
+          {
+            "r": 3,
+            "c": 1,
+            "hp": 1
+          },
+          {
+            "r": 1,
+            "c": 6,
+            "hp": 1
+          },
+          {
+            "r": 3,
+            "c": 0,
+            "hp": 1
+          },
+          {
+            "r": 0,
+            "c": 1,
+            "hp": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": 76,
+      "island": 2,
+      "name": "Тёплый ливень",
+      "width": 8,
+      "height": 8,
+      "moves": 17,
+      "colors": 6,
+      "seed": 2076,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 4,
+          "count": 11
+        },
+        {
+          "type": "break",
+          "obstacle": "ice",
+          "count": 3
+        },
+        {
+          "type": "break",
+          "obstacle": "vine",
+          "count": 3
+        }
+      ],
+      "layout": {
+        "blockers": [
+          {
+            "r": 7,
+            "c": 5,
+            "kind": "vine",
+            "hp": 1
+          },
+          {
+            "r": 0,
+            "c": 4,
+            "kind": "vine",
+            "hp": 1
+          },
+          {
+            "r": 2,
+            "c": 3,
+            "kind": "vine",
+            "hp": 1
+          }
+        ],
+        "ice": [
+          {
+            "r": 2,
+            "c": 1,
+            "hp": 1
+          },
+          {
+            "r": 3,
+            "c": 3,
+            "hp": 1
+          },
+          {
+            "r": 4,
+            "c": 1,
+            "hp": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": 77,
+      "island": 2,
+      "name": "Зеркальные лужи",
+      "width": 8,
+      "height": 8,
+      "moves": 25,
+      "colors": 6,
+      "seed": 2077,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 1,
+          "count": 14
+        },
+        {
+          "type": "collect",
+          "color": 0,
+          "count": 12
+        },
+        {
+          "type": "collect",
+          "color": 4,
+          "count": 10
+        }
+      ]
+    },
+    {
+      "id": 78,
+      "island": 2,
+      "name": "Закатный склон",
+      "width": 8,
+      "height": 8,
+      "moves": 22,
+      "colors": 6,
+      "seed": 2078,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 1,
+          "count": 12
+        },
+        {
+          "type": "collect",
+          "color": 2,
+          "count": 10
+        },
+        {
+          "type": "break",
+          "obstacle": "fog",
+          "count": 4
+        }
+      ],
+      "layout": {
+        "fog": [
+          {
+            "r": 5,
+            "c": 6
+          },
+          {
+            "r": 5,
+            "c": 5
+          },
+          {
+            "r": 2,
+            "c": 6
+          },
+          {
+            "r": 2,
+            "c": 7
+          }
+        ]
+      }
+    },
+    {
+      "id": 79,
+      "island": 2,
+      "name": "Золотая мельница",
+      "width": 8,
+      "height": 8,
+      "moves": 22,
+      "colors": 6,
+      "seed": 2079,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 5,
+          "count": 12
+        },
+        {
+          "type": "collect",
+          "color": 3,
+          "count": 10
+        },
+        {
+          "type": "break",
+          "obstacle": "fog",
+          "count": 4
+        }
+      ],
+      "layout": {
+        "fog": [
+          {
+            "r": 2,
+            "c": 2
+          },
+          {
+            "r": 6,
+            "c": 4
+          },
+          {
+            "r": 5,
+            "c": 0
+          },
+          {
+            "r": 6,
+            "c": 2
+          }
+        ]
+      }
+    },
+    {
+      "id": 80,
+      "island": 2,
+      "name": "Медовый лабиринт",
+      "width": 8,
+      "height": 8,
+      "moves": 20,
+      "colors": 6,
+      "seed": 2080,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 0,
+          "count": 11
+        },
+        {
+          "type": "break",
+          "obstacle": "lock",
+          "count": 1
+        },
+        {
+          "type": "drop",
+          "count": 1
+        }
+      ],
+      "layout": {
+        "blockers": [
+          {
+            "r": 7,
+            "c": 4,
+            "kind": "lock",
+            "hp": 2
+          }
+        ],
+        "keys": [
+          {
+            "r": 5,
+            "c": 7
+          },
+          {
+            "r": 2,
+            "c": 4
+          }
+        ],
+        "artifacts": [
+          {
+            "r": 6,
+            "c": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": 81,
+      "island": 2,
+      "name": "Свет в оранжерее",
+      "width": 8,
+      "height": 8,
+      "moves": 26,
+      "colors": 6,
+      "seed": 2081,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 4,
+          "count": 14
+        },
+        {
+          "type": "collect",
+          "color": 2,
+          "count": 12
+        },
+        {
+          "type": "collect",
+          "color": 3,
+          "count": 10
+        }
+      ]
+    },
+    {
+      "id": 82,
+      "island": 2,
+      "name": "Янтарные врата",
+      "width": 8,
+      "height": 8,
+      "moves": 22,
+      "colors": 6,
+      "seed": 2082,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 4,
+          "count": 12
+        },
+        {
+          "type": "collect",
+          "color": 1,
+          "count": 10
+        },
+        {
+          "type": "break",
+          "obstacle": "vine",
+          "count": 3
+        }
+      ],
+      "layout": {
+        "blockers": [
+          {
+            "r": 0,
+            "c": 0,
+            "kind": "vine",
+            "hp": 1
+          },
+          {
+            "r": 0,
+            "c": 1,
+            "kind": "vine",
+            "hp": 1
+          },
+          {
+            "r": 6,
+            "c": 1,
+            "kind": "vine",
+            "hp": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": 83,
+      "island": 2,
+      "name": "Солнечные часы",
+      "width": 8,
+      "height": 8,
+      "moves": 21,
+      "colors": 6,
+      "seed": 2083,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 2,
+          "count": 12
+        },
+        {
+          "type": "collect",
+          "color": 0,
+          "count": 10
+        },
+        {
+          "type": "break",
+          "obstacle": "vine",
+          "count": 4
+        }
+      ],
+      "layout": {
+        "blockers": [
+          {
+            "r": 0,
+            "c": 0,
+            "kind": "vine",
+            "hp": 1
+          },
+          {
+            "r": 2,
+            "c": 5,
+            "kind": "vine",
+            "hp": 1
+          },
+          {
+            "r": 3,
+            "c": 7,
+            "kind": "vine",
+            "hp": 1
+          },
+          {
+            "r": 0,
+            "c": 4,
+            "kind": "vine",
+            "hp": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": 84,
+      "island": 2,
+      "name": "Терраса мотыльков",
+      "width": 8,
+      "height": 8,
+      "moves": 22,
+      "colors": 6,
+      "seed": 2084,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 2,
+          "count": 11
+        },
+        {
+          "type": "break",
+          "obstacle": "lock",
+          "count": 1
+        },
+        {
+          "type": "light",
+          "count": 7
+        }
+      ],
+      "layout": {
+        "blockers": [
+          {
+            "r": 0,
+            "c": 6,
+            "kind": "lock",
+            "hp": 2
+          }
+        ],
+        "dark": [
+          {
+            "r": 3,
+            "c": 7
+          },
+          {
+            "r": 6,
+            "c": 3
+          },
+          {
+            "r": 1,
+            "c": 3
+          },
+          {
+            "r": 4,
+            "c": 2
+          },
+          {
+            "r": 1,
+            "c": 0
+          },
+          {
+            "r": 4,
+            "c": 5
+          },
+          {
+            "r": 1,
+            "c": 1
+          }
+        ],
+        "keys": [
+          {
+            "r": 7,
+            "c": 2
+          },
+          {
+            "r": 5,
+            "c": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": 85,
+      "island": 2,
+      "name": "Пчёлы-хранители",
+      "width": 8,
+      "height": 8,
+      "moves": 25,
+      "colors": 6,
+      "seed": 2085,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 5,
+          "count": 14
+        },
+        {
+          "type": "collect",
+          "color": 3,
+          "count": 12
+        },
+        {
+          "type": "collect",
+          "color": 1,
+          "count": 10
+        }
+      ],
+      "layout": {
+        "chains": [
+          {
+            "r": 4,
+            "c": 2,
+            "hp": 1
+          },
+          {
+            "r": 5,
+            "c": 6,
+            "hp": 1
+          },
+          {
+            "r": 4,
+            "c": 6,
+            "hp": 1
+          },
+          {
+            "r": 5,
+            "c": 0,
+            "hp": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": 86,
+      "island": 2,
+      "name": "Засуха",
+      "width": 8,
+      "height": 8,
+      "moves": 14,
+      "colors": 6,
+      "seed": 2086,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 5,
+          "count": 12
+        },
+        {
+          "type": "collect",
+          "color": 0,
+          "count": 10
+        },
+        {
+          "type": "break",
+          "obstacle": "chain",
+          "count": 3
+        }
+      ],
+      "layout": {
+        "chains": [
+          {
+            "r": 7,
+            "c": 3,
+            "hp": 1
+          },
+          {
+            "r": 0,
+            "c": 5,
+            "hp": 1
+          },
+          {
+            "r": 4,
+            "c": 6,
+            "hp": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": 87,
+      "island": 2,
+      "name": "Раскалённый камень",
+      "width": 8,
+      "height": 8,
+      "moves": 22,
+      "colors": 6,
+      "seed": 2087,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 4,
+          "count": 12
+        },
+        {
+          "type": "collect",
+          "color": 5,
+          "count": 10
+        },
+        {
+          "type": "break",
+          "obstacle": "vine",
+          "count": 4
+        }
+      ],
+      "layout": {
+        "blockers": [
+          {
+            "r": 4,
+            "c": 0,
+            "kind": "vine",
+            "hp": 1
+          },
+          {
+            "r": 4,
+            "c": 4,
+            "kind": "vine",
+            "hp": 1
+          },
+          {
+            "r": 5,
+            "c": 0,
+            "kind": "vine",
+            "hp": 1
+          },
+          {
+            "r": 3,
+            "c": 2,
+            "kind": "vine",
+            "hp": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": 88,
+      "island": 2,
+      "name": "Пепел и золото",
+      "width": 8,
+      "height": 8,
+      "moves": 35,
+      "colors": 6,
+      "seed": 2088,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 0,
+          "count": 11
+        },
+        {
+          "type": "drop",
+          "count": 1
+        },
+        {
+          "type": "light",
+          "count": 5
+        }
+      ],
+      "layout": {
+        "dark": [
+          {
+            "r": 0,
+            "c": 6
+          },
+          {
+            "r": 4,
+            "c": 5
+          },
+          {
+            "r": 3,
+            "c": 7
+          },
+          {
+            "r": 5,
+            "c": 6
+          },
+          {
+            "r": 4,
+            "c": 3
+          }
+        ],
+        "artifacts": [
+          {
+            "r": 6,
+            "c": 7
+          }
+        ],
+        "portals": [
+          {
+            "a": {
+              "r": 2,
+              "c": 7
+            },
+            "b": {
+              "r": 2,
+              "c": 4
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": 89,
+      "island": 2,
+      "name": "Последний луч",
+      "width": 8,
+      "height": 8,
+      "moves": 25,
+      "colors": 6,
+      "seed": 2089,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 2,
+          "count": 14
+        },
+        {
+          "type": "collect",
+          "color": 0,
+          "count": 12
+        },
+        {
+          "type": "collect",
+          "color": 1,
+          "count": 10
+        }
+      ],
+      "layout": {
+        "blockers": [
+          {
+            "r": 0,
+            "c": 7,
+            "kind": "crate",
+            "hp": 1
+          },
+          {
+            "r": 4,
+            "c": 5,
+            "kind": "crate",
+            "hp": 1
+          },
+          {
+            "r": 6,
+            "c": 4,
+            "kind": "crate",
+            "hp": 1
+          },
+          {
+            "r": 2,
+            "c": 1,
+            "kind": "crate",
+            "hp": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": 90,
+      "island": 2,
+      "name": "Сердце террас",
+      "width": 8,
+      "height": 8,
+      "moves": 27,
+      "colors": 6,
+      "seed": 2090,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 3,
+          "count": 12
+        },
+        {
+          "type": "break",
+          "obstacle": "vine",
+          "count": 4
+        },
+        {
+          "type": "drop",
+          "count": 2
+        },
+        {
+          "type": "light",
+          "count": 8
+        }
+      ],
+      "tip": "Искра гордится тобой!",
+      "layout": {
+        "blockers": [
+          {
+            "r": 4,
+            "c": 0,
+            "kind": "crate",
+            "hp": 1
+          },
+          {
+            "r": 6,
+            "c": 2,
+            "kind": "crate",
+            "hp": 1
+          },
+          {
+            "r": 1,
+            "c": 4,
+            "kind": "crate",
+            "hp": 1
+          },
+          {
+            "r": 2,
+            "c": 7,
+            "kind": "crate",
+            "hp": 1
+          },
+          {
+            "r": 5,
+            "c": 5,
+            "kind": "vine",
+            "hp": 1
+          },
+          {
+            "r": 0,
+            "c": 2,
+            "kind": "vine",
+            "hp": 1
+          },
+          {
+            "r": 6,
+            "c": 7,
+            "kind": "vine",
+            "hp": 1
+          },
+          {
+            "r": 6,
+            "c": 0,
+            "kind": "vine",
+            "hp": 1
+          }
+        ],
+        "ice": [
+          {
+            "r": 0,
+            "c": 7,
+            "hp": 1
+          },
+          {
+            "r": 4,
+            "c": 3,
+            "hp": 1
+          },
+          {
+            "r": 1,
+            "c": 6,
+            "hp": 1
+          },
+          {
+            "r": 5,
+            "c": 0,
+            "hp": 1
+          },
+          {
+            "r": 2,
+            "c": 3,
+            "hp": 1
+          },
+          {
+            "r": 1,
+            "c": 1,
+            "hp": 1
+          }
+        ],
+        "fog": [
+          {
+            "r": 0,
+            "c": 1
+          },
+          {
+            "r": 6,
+            "c": 5
+          },
+          {
+            "r": 2,
+            "c": 5
+          },
+          {
+            "r": 2,
+            "c": 0
+          },
+          {
+            "r": 7,
+            "c": 5
+          }
+        ],
+        "dark": [
+          {
+            "r": 5,
+            "c": 7
+          },
+          {
+            "r": 2,
+            "c": 2
+          },
+          {
+            "r": 6,
+            "c": 3
+          },
+          {
+            "r": 4,
+            "c": 5
+          },
+          {
+            "r": 3,
+            "c": 7
+          },
+          {
+            "r": 2,
+            "c": 4
+          },
+          {
+            "r": 7,
+            "c": 2
+          },
+          {
+            "r": 6,
+            "c": 4
+          }
+        ],
+        "artifacts": [
+          {
+            "r": 6,
+            "c": 1
+          },
+          {
+            "r": 6,
+            "c": 6
+          }
+        ],
+        "belts": [
+          {
+            "cells": [
+              {
+                "r": 4,
+                "c": 1
+              },
+              {
+                "r": 4,
+                "c": 2
+              },
+              {
+                "r": 5,
+                "c": 2
+              },
+              {
+                "r": 5,
+                "c": 1
+              }
+            ],
+            "dir": -1
+          }
+        ]
+      }
+    },
+    {
+      "id": 91,
+      "island": 2,
+      "name": "Тихий вечер",
+      "width": 8,
+      "height": 8,
+      "moves": 25,
+      "colors": 6,
+      "seed": 2091,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 5,
+          "count": 14
+        },
+        {
+          "type": "collect",
+          "color": 3,
+          "count": 12
+        },
+        {
+          "type": "collect",
+          "color": 4,
+          "count": 10
+        }
+      ],
+      "tip": "Добро пожаловать в Лунный сад"
+    },
+    {
+      "id": 92,
+      "island": 2,
+      "name": "Серебряная роса",
+      "width": 8,
+      "height": 8,
+      "moves": 21,
+      "colors": 6,
+      "seed": 2092,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 3,
+          "count": 9
+        },
+        {
+          "type": "break",
+          "obstacle": "crate",
+          "count": 4
+        },
+        {
+          "type": "break",
+          "obstacle": "fog",
+          "count": 4
+        }
+      ],
+      "layout": {
+        "blockers": [
+          {
+            "r": 4,
+            "c": 5,
+            "kind": "crate",
+            "hp": 2
+          },
+          {
+            "r": 4,
+            "c": 1,
+            "kind": "crate",
+            "hp": 1
+          },
+          {
+            "r": 3,
+            "c": 1,
+            "kind": "crate",
+            "hp": 1
+          },
+          {
+            "r": 5,
+            "c": 1,
+            "kind": "crate",
+            "hp": 1
+          }
+        ],
+        "fog": [
+          {
+            "r": 6,
+            "c": 2
+          },
+          {
+            "r": 0,
+            "c": 3
+          },
+          {
+            "r": 1,
+            "c": 7
+          },
+          {
+            "r": 7,
+            "c": 5
+          }
+        ]
+      }
+    },
+    {
+      "id": 93,
+      "island": 2,
+      "name": "Тропа светлячков",
+      "width": 8,
+      "height": 8,
+      "moves": 31,
+      "colors": 6,
+      "seed": 2093,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 4,
+          "count": 14
+        },
+        {
+          "type": "collect",
+          "color": 3,
+          "count": 12
+        },
+        {
+          "type": "light",
+          "count": 8
+        }
+      ],
+      "layout": {
+        "dark": [
+          {
+            "r": 1,
+            "c": 3
+          },
+          {
+            "r": 1,
+            "c": 4
+          },
+          {
+            "r": 5,
+            "c": 6
+          },
+          {
+            "r": 1,
+            "c": 2
+          },
+          {
+            "r": 7,
+            "c": 6
+          },
+          {
+            "r": 2,
+            "c": 0
+          },
+          {
+            "r": 3,
+            "c": 2
+          },
+          {
+            "r": 5,
+            "c": 2
+          }
+        ]
+      }
+    },
+    {
+      "id": 94,
+      "island": 2,
+      "name": "Лунный пруд",
+      "width": 8,
+      "height": 8,
+      "moves": 28,
+      "colors": 6,
+      "seed": 2094,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 1,
+          "count": 12
+        },
+        {
+          "type": "collect",
+          "color": 4,
+          "count": 10
+        },
+        {
+          "type": "break",
+          "obstacle": "lock",
+          "count": 1
+        }
+      ],
+      "layout": {
+        "blockers": [
+          {
+            "r": 7,
+            "c": 7,
+            "kind": "lock",
+            "hp": 2
+          }
+        ],
+        "keys": [
+          {
+            "r": 1,
+            "c": 3
+          },
+          {
+            "r": 6,
+            "c": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": 95,
+      "island": 2,
+      "name": "Сад ночных цветов",
+      "width": 8,
+      "height": 8,
+      "moves": 19,
+      "colors": 6,
+      "seed": 2095,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 0,
+          "count": 12
+        },
+        {
+          "type": "collect",
+          "color": 5,
+          "count": 10
+        },
+        {
+          "type": "break",
+          "obstacle": "crate",
+          "count": 4
+        }
+      ],
+      "layout": {
+        "blockers": [
+          {
+            "r": 4,
+            "c": 2,
+            "kind": "crate",
+            "hp": 2
+          },
+          {
+            "r": 4,
+            "c": 0,
+            "kind": "crate",
+            "hp": 1
+          },
+          {
+            "r": 3,
+            "c": 3,
+            "kind": "crate",
+            "hp": 1
+          },
+          {
+            "r": 0,
+            "c": 3,
+            "kind": "crate",
+            "hp": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": 96,
+      "island": 2,
+      "name": "Прохлада",
+      "width": 8,
+      "height": 8,
+      "moves": 33,
+      "colors": 6,
+      "seed": 2096,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 2,
+          "count": 11
+        },
+        {
+          "type": "break",
+          "obstacle": "ice",
+          "count": 6
+        },
+        {
+          "type": "break",
+          "obstacle": "fog",
+          "count": 5
+        }
+      ],
+      "layout": {
+        "ice": [
+          {
+            "r": 7,
+            "c": 2,
+            "hp": 2
+          },
+          {
+            "r": 0,
+            "c": 2,
+            "hp": 1
+          },
+          {
+            "r": 0,
+            "c": 7,
+            "hp": 1
+          },
+          {
+            "r": 4,
+            "c": 3,
+            "hp": 1
+          },
+          {
+            "r": 1,
+            "c": 0,
+            "hp": 1
+          }
+        ],
+        "fog": [
+          {
+            "r": 5,
+            "c": 3
+          },
+          {
+            "r": 4,
+            "c": 2
+          },
+          {
+            "r": 3,
+            "c": 3
+          },
+          {
+            "r": 7,
+            "c": 6
+          },
+          {
+            "r": 1,
+            "c": 2
+          }
+        ]
+      }
+    },
+    {
+      "id": 97,
+      "island": 2,
+      "name": "Звёздная аллея",
+      "width": 8,
+      "height": 8,
+      "moves": 25,
+      "colors": 6,
+      "seed": 2097,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 3,
+          "count": 14
+        },
+        {
+          "type": "collect",
+          "color": 4,
+          "count": 12
+        },
+        {
+          "type": "collect",
+          "color": 1,
+          "count": 10
+        }
+      ],
+      "layout": {
+        "chains": [
+          {
+            "r": 3,
+            "c": 2,
+            "hp": 2
+          },
+          {
+            "r": 6,
+            "c": 6,
+            "hp": 1
+          },
+          {
+            "r": 5,
+            "c": 6,
+            "hp": 1
+          },
+          {
+            "r": 2,
+            "c": 6,
+            "hp": 1
+          },
+          {
+            "r": 7,
+            "c": 4,
+            "hp": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": 98,
+      "island": 2,
+      "name": "Сонные лилии",
+      "width": 8,
+      "height": 8,
+      "moves": 22,
+      "colors": 6,
+      "seed": 2098,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 2,
+          "count": 12
+        },
+        {
+          "type": "collect",
+          "color": 0,
+          "count": 10
+        },
+        {
+          "type": "break",
+          "obstacle": "chain",
+          "count": 6
+        }
+      ],
+      "layout": {
+        "chains": [
+          {
+            "r": 4,
+            "c": 6,
+            "hp": 2
+          },
+          {
+            "r": 0,
+            "c": 0,
+            "hp": 1
+          },
+          {
+            "r": 3,
+            "c": 2,
+            "hp": 1
+          },
+          {
+            "r": 7,
+            "c": 6,
+            "hp": 1
+          },
+          {
+            "r": 2,
+            "c": 3,
+            "hp": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": 99,
+      "island": 2,
+      "name": "Туман над садом",
+      "width": 8,
+      "height": 8,
+      "moves": 38,
+      "colors": 6,
+      "seed": 2099,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 4,
+          "count": 12
+        },
+        {
+          "type": "collect",
+          "color": 3,
+          "count": 10
+        },
+        {
+          "type": "drop",
+          "count": 1
+        }
+      ],
+      "layout": {
+        "artifacts": [
+          {
+            "r": 6,
+            "c": 6
+          }
+        ]
+      }
+    },
+    {
+      "id": 100,
+      "island": 2,
+      "name": "Серебряный мост",
+      "width": 8,
+      "height": 8,
+      "moves": 19,
+      "colors": 6,
+      "seed": 2100,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 2,
+          "count": 11
+        },
+        {
+          "type": "break",
+          "obstacle": "fog",
+          "count": 7
+        },
+        {
+          "type": "light",
+          "count": 8
+        }
+      ],
+      "layout": {
+        "fog": [
+          {
+            "r": 7,
+            "c": 1
+          },
+          {
+            "r": 7,
+            "c": 0
+          },
+          {
+            "r": 6,
+            "c": 6
+          },
+          {
+            "r": 4,
+            "c": 1
+          },
+          {
+            "r": 0,
+            "c": 3
+          },
+          {
+            "r": 1,
+            "c": 3
+          },
+          {
+            "r": 1,
+            "c": 2
+          }
+        ],
+        "dark": [
+          {
+            "r": 7,
+            "c": 6
+          },
+          {
+            "r": 0,
+            "c": 6
+          },
+          {
+            "r": 3,
+            "c": 7
+          },
+          {
+            "r": 3,
+            "c": 5
+          },
+          {
+            "r": 0,
+            "c": 5
+          },
+          {
+            "r": 3,
+            "c": 1
+          },
+          {
+            "r": 4,
+            "c": 2
+          },
+          {
+            "r": 6,
+            "c": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": 101,
+      "island": 2,
+      "name": "Ночная оранжерея",
+      "width": 8,
+      "height": 8,
+      "moves": 25,
+      "colors": 6,
+      "seed": 2101,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 1,
+          "count": 14
+        },
+        {
+          "type": "collect",
+          "color": 4,
+          "count": 12
+        },
+        {
+          "type": "collect",
+          "color": 5,
+          "count": 10
+        }
+      ],
+      "layout": {
+        "chains": [
+          {
+            "r": 4,
+            "c": 7,
+            "hp": 2
+          },
+          {
+            "r": 1,
+            "c": 2,
+            "hp": 1
+          },
+          {
+            "r": 6,
+            "c": 4,
+            "hp": 1
+          },
+          {
+            "r": 0,
+            "c": 5,
+            "hp": 1
+          },
+          {
+            "r": 0,
+            "c": 6,
+            "hp": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": 102,
+      "island": 2,
+      "name": "Фонарики",
+      "width": 8,
+      "height": 8,
+      "moves": 12,
+      "colors": 6,
+      "seed": 2102,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 5,
+          "count": 12
+        },
+        {
+          "type": "collect",
+          "color": 0,
+          "count": 10
+        }
+      ],
+      "layout": {
+        "fog": [
+          {
+            "r": 6,
+            "c": 0
+          },
+          {
+            "r": 5,
+            "c": 3
+          },
+          {
+            "r": 1,
+            "c": 1
+          },
+          {
+            "r": 6,
+            "c": 4
+          },
+          {
+            "r": 1,
+            "c": 7
+          },
+          {
+            "r": 3,
+            "c": 3
+          }
+        ],
+        "belts": [
+          {
+            "cells": [
+              {
+                "r": 6,
+                "c": 1
+              },
+              {
+                "r": 6,
+                "c": 2
+              },
+              {
+                "r": 7,
+                "c": 2
+              },
+              {
+                "r": 7,
+                "c": 1
+              }
+            ],
+            "dir": -1
+          }
+        ]
+      }
+    },
+    {
+      "id": 103,
+      "island": 2,
+      "name": "Шёпот листьев",
+      "width": 8,
+      "height": 8,
+      "moves": 22,
+      "colors": 6,
+      "seed": 2103,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 4,
+          "count": 12
+        },
+        {
+          "type": "collect",
+          "color": 2,
+          "count": 10
+        },
+        {
+          "type": "break",
+          "obstacle": "crate",
+          "count": 4
+        }
+      ],
+      "layout": {
+        "blockers": [
+          {
+            "r": 0,
+            "c": 7,
+            "kind": "crate",
+            "hp": 2
+          },
+          {
+            "r": 6,
+            "c": 6,
+            "kind": "crate",
+            "hp": 1
+          },
+          {
+            "r": 0,
+            "c": 5,
+            "kind": "crate",
+            "hp": 1
+          },
+          {
+            "r": 5,
+            "c": 6,
+            "kind": "crate",
+            "hp": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": 104,
+      "island": 2,
+      "name": "Лунный водопад",
+      "width": 8,
+      "height": 8,
+      "moves": 35,
+      "colors": 6,
+      "seed": 2104,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 5,
+          "count": 11
+        },
+        {
+          "type": "break",
+          "obstacle": "lock",
+          "count": 1
+        },
+        {
+          "type": "drop",
+          "count": 1
+        }
+      ],
+      "layout": {
+        "blockers": [
+          {
+            "r": 5,
+            "c": 6,
+            "kind": "lock",
+            "hp": 2
+          }
+        ],
+        "keys": [
+          {
+            "r": 1,
+            "c": 3
+          },
+          {
+            "r": 6,
+            "c": 0
+          }
+        ],
+        "artifacts": [
+          {
+            "r": 6,
+            "c": 5
+          }
+        ]
+      }
+    },
+    {
+      "id": 105,
+      "island": 2,
+      "name": "Сад теней",
+      "width": 8,
+      "height": 8,
+      "moves": 25,
+      "colors": 6,
+      "seed": 2105,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 2,
+          "count": 14
+        },
+        {
+          "type": "collect",
+          "color": 1,
+          "count": 12
+        },
+        {
+          "type": "collect",
+          "color": 0,
+          "count": 10
+        }
+      ]
+    },
+    {
+      "id": 106,
+      "island": 2,
+      "name": "Ледяные цветы",
+      "width": 8,
+      "height": 8,
+      "moves": 44,
+      "colors": 6,
+      "seed": 2106,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 1,
+          "count": 12
+        },
+        {
+          "type": "collect",
+          "color": 2,
+          "count": 10
+        },
+        {
+          "type": "break",
+          "obstacle": "stone",
+          "count": 4
+        }
+      ],
+      "layout": {
+        "blockers": [
+          {
+            "r": 4,
+            "c": 5,
+            "kind": "stone",
+            "hp": 2
+          },
+          {
+            "r": 6,
+            "c": 7,
+            "kind": "stone",
+            "hp": 1
+          },
+          {
+            "r": 0,
+            "c": 3,
+            "kind": "stone",
+            "hp": 1
+          },
+          {
+            "r": 6,
+            "c": 5,
+            "kind": "stone",
+            "hp": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": 107,
+      "island": 2,
+      "name": "Светлячковый хоровод",
+      "width": 8,
+      "height": 8,
+      "moves": 41,
+      "colors": 6,
+      "seed": 2107,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 0,
+          "count": 12
+        },
+        {
+          "type": "collect",
+          "color": 3,
+          "count": 10
+        },
+        {
+          "type": "break",
+          "obstacle": "fog",
+          "count": 5
+        }
+      ],
+      "layout": {
+        "fog": [
+          {
+            "r": 6,
+            "c": 4
+          },
+          {
+            "r": 2,
+            "c": 6
+          },
+          {
+            "r": 3,
+            "c": 1
+          },
+          {
+            "r": 4,
+            "c": 7
+          },
+          {
+            "r": 7,
+            "c": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": 108,
+      "island": 2,
+      "name": "Тишина",
+      "width": 8,
+      "height": 8,
+      "moves": 25,
+      "colors": 6,
+      "seed": 2108,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 0,
+          "count": 11
+        },
+        {
+          "type": "break",
+          "obstacle": "chain",
+          "count": 5
+        },
+        {
+          "type": "light",
+          "count": 8
+        }
+      ],
+      "layout": {
+        "dark": [
+          {
+            "r": 6,
+            "c": 6
+          },
+          {
+            "r": 4,
+            "c": 0
+          },
+          {
+            "r": 2,
+            "c": 6
+          },
+          {
+            "r": 5,
+            "c": 5
+          },
+          {
+            "r": 1,
+            "c": 2
+          },
+          {
+            "r": 5,
+            "c": 1
+          },
+          {
+            "r": 7,
+            "c": 4
+          },
+          {
+            "r": 2,
+            "c": 7
+          }
+        ],
+        "chains": [
+          {
+            "r": 2,
+            "c": 5,
+            "hp": 2
+          },
+          {
+            "r": 1,
+            "c": 0,
+            "hp": 1
+          },
+          {
+            "r": 4,
+            "c": 1,
+            "hp": 1
+          },
+          {
+            "r": 4,
+            "c": 5,
+            "hp": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": 109,
+      "island": 2,
+      "name": "Мерцание",
+      "width": 8,
+      "height": 8,
+      "moves": 25,
+      "colors": 6,
+      "seed": 2109,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 4,
+          "count": 14
+        },
+        {
+          "type": "collect",
+          "color": 2,
+          "count": 12
+        },
+        {
+          "type": "collect",
+          "color": 0,
+          "count": 10
+        }
+      ]
+    },
+    {
+      "id": 110,
+      "island": 2,
+      "name": "Беседка снов",
+      "width": 8,
+      "height": 8,
+      "moves": 15,
+      "colors": 6,
+      "seed": 2110,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 3,
+          "count": 12
+        },
+        {
+          "type": "collect",
+          "color": 5,
+          "count": 10
+        }
+      ],
+      "layout": {
+        "ice": [
+          {
+            "r": 5,
+            "c": 0,
+            "hp": 2
+          },
+          {
+            "r": 2,
+            "c": 1,
+            "hp": 1
+          },
+          {
+            "r": 7,
+            "c": 6,
+            "hp": 1
+          },
+          {
+            "r": 3,
+            "c": 3,
+            "hp": 1
+          },
+          {
+            "r": 3,
+            "c": 2,
+            "hp": 1
+          }
+        ],
+        "portals": [
+          {
+            "a": {
+              "r": 6,
+              "c": 1
+            },
+            "b": {
+              "r": 5,
+              "c": 6
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": 111,
+      "island": 2,
+      "name": "Звёздопад",
+      "width": 8,
+      "height": 8,
+      "moves": 12,
+      "colors": 6,
+      "seed": 2111,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 4,
+          "count": 12
+        },
+        {
+          "type": "collect",
+          "color": 0,
+          "count": 10
+        },
+        {
+          "type": "break",
+          "obstacle": "lock",
+          "count": 1
+        }
+      ],
+      "layout": {
+        "blockers": [
+          {
+            "r": 2,
+            "c": 4,
+            "kind": "lock",
+            "hp": 2
+          }
+        ],
+        "keys": [
+          {
+            "r": 3,
+            "c": 0
+          },
+          {
+            "r": 6,
+            "c": 5
+          }
+        ]
+      }
+    },
+    {
+      "id": 112,
+      "island": 2,
+      "name": "Серебряные пруды",
+      "width": 8,
+      "height": 8,
+      "moves": 48,
+      "colors": 6,
+      "seed": 2112,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 3,
+          "count": 11
+        },
+        {
+          "type": "break",
+          "obstacle": "vine",
+          "count": 5
+        },
+        {
+          "type": "break",
+          "obstacle": "ice",
+          "count": 6
+        }
+      ],
+      "layout": {
+        "blockers": [
+          {
+            "r": 7,
+            "c": 1,
+            "kind": "vine",
+            "hp": 2
+          },
+          {
+            "r": 3,
+            "c": 5,
+            "kind": "vine",
+            "hp": 1
+          },
+          {
+            "r": 1,
+            "c": 4,
+            "kind": "vine",
+            "hp": 1
+          },
+          {
+            "r": 5,
+            "c": 1,
+            "kind": "vine",
+            "hp": 1
+          },
+          {
+            "r": 1,
+            "c": 3,
+            "kind": "vine",
+            "hp": 1
+          }
+        ],
+        "ice": [
+          {
+            "r": 7,
+            "c": 0,
+            "hp": 2
+          },
+          {
+            "r": 2,
+            "c": 3,
+            "hp": 1
+          },
+          {
+            "r": 4,
+            "c": 4,
+            "hp": 1
+          },
+          {
+            "r": 6,
+            "c": 0,
+            "hp": 1
+          },
+          {
+            "r": 0,
+            "c": 6,
+            "hp": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": 113,
+      "island": 2,
+      "name": "Тёмные аллеи",
+      "width": 8,
+      "height": 8,
+      "moves": 25,
+      "colors": 6,
+      "seed": 2113,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 2,
+          "count": 14
+        },
+        {
+          "type": "collect",
+          "color": 0,
+          "count": 12
+        },
+        {
+          "type": "collect",
+          "color": 4,
+          "count": 10
+        }
+      ],
+      "layout": {
+        "fog": [
+          {
+            "r": 4,
+            "c": 2
+          },
+          {
+            "r": 6,
+            "c": 4
+          },
+          {
+            "r": 4,
+            "c": 6
+          },
+          {
+            "r": 7,
+            "c": 2
+          },
+          {
+            "r": 3,
+            "c": 7
+          },
+          {
+            "r": 0,
+            "c": 5
+          }
+        ]
+      }
+    },
+    {
+      "id": 114,
+      "island": 2,
+      "name": "Цветок в ночи",
+      "width": 8,
+      "height": 8,
+      "moves": 13,
+      "colors": 6,
+      "seed": 2114,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 2,
+          "count": 12
+        },
+        {
+          "type": "collect",
+          "color": 3,
+          "count": 10
+        },
+        {
+          "type": "break",
+          "obstacle": "chain",
+          "count": 6
+        }
+      ],
+      "layout": {
+        "chains": [
+          {
+            "r": 1,
+            "c": 3,
+            "hp": 2
+          },
+          {
+            "r": 4,
+            "c": 6,
+            "hp": 1
+          },
+          {
+            "r": 2,
+            "c": 6,
+            "hp": 1
+          },
+          {
+            "r": 5,
+            "c": 7,
+            "hp": 1
+          },
+          {
+            "r": 6,
+            "c": 2,
+            "hp": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": 115,
+      "island": 2,
+      "name": "Мотыльки",
+      "width": 8,
+      "height": 8,
+      "moves": 44,
+      "colors": 6,
+      "seed": 2115,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 3,
+          "count": 10
+        },
+        {
+          "type": "collect",
+          "color": 4,
+          "count": 9
+        },
+        {
+          "type": "break",
+          "obstacle": "stone",
+          "count": 3
+        }
+      ],
+      "layout": {
+        "blockers": [
+          {
+            "r": 3,
+            "c": 1,
+            "kind": "stone",
+            "hp": 2
+          },
+          {
+            "r": 3,
+            "c": 4,
+            "kind": "stone",
+            "hp": 1
+          },
+          {
+            "r": 4,
+            "c": 7,
+            "kind": "stone",
+            "hp": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": 116,
+      "island": 2,
+      "name": "Студёная ночь",
+      "width": 8,
+      "height": 8,
+      "moves": 19,
+      "colors": 6,
+      "seed": 2116,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 2,
+          "count": 11
+        },
+        {
+          "type": "break",
+          "obstacle": "fog",
+          "count": 6
+        },
+        {
+          "type": "break",
+          "obstacle": "vine",
+          "count": 4
+        }
+      ],
+      "layout": {
+        "blockers": [
+          {
+            "r": 5,
+            "c": 6,
+            "kind": "vine",
+            "hp": 2
+          },
+          {
+            "r": 7,
+            "c": 1,
+            "kind": "vine",
+            "hp": 1
+          },
+          {
+            "r": 1,
+            "c": 0,
+            "kind": "vine",
+            "hp": 1
+          },
+          {
+            "r": 5,
+            "c": 3,
+            "kind": "vine",
+            "hp": 1
+          }
+        ],
+        "fog": [
+          {
+            "r": 3,
+            "c": 2
+          },
+          {
+            "r": 0,
+            "c": 5
+          },
+          {
+            "r": 1,
+            "c": 2
+          },
+          {
+            "r": 4,
+            "c": 5
+          },
+          {
+            "r": 2,
+            "c": 6
+          },
+          {
+            "r": 2,
+            "c": 7
+          }
+        ]
+      }
+    },
+    {
+      "id": 117,
+      "island": 2,
+      "name": "Осколки льда",
+      "width": 8,
+      "height": 8,
+      "moves": 25,
+      "colors": 6,
+      "seed": 2117,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 4,
+          "count": 14
+        },
+        {
+          "type": "collect",
+          "color": 3,
+          "count": 12
+        },
+        {
+          "type": "collect",
+          "color": 1,
+          "count": 10
+        }
+      ]
+    },
+    {
+      "id": 118,
+      "island": 2,
+      "name": "Звёздное зеркало",
+      "width": 8,
+      "height": 8,
+      "moves": 22,
+      "colors": 6,
+      "seed": 2118,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 2,
+          "count": 12
+        },
+        {
+          "type": "collect",
+          "color": 1,
+          "count": 10
+        },
+        {
+          "type": "break",
+          "obstacle": "ice",
+          "count": 5
+        }
+      ],
+      "layout": {
+        "ice": [
+          {
+            "r": 3,
+            "c": 3,
+            "hp": 2
+          },
+          {
+            "r": 2,
+            "c": 7,
+            "hp": 1
+          },
+          {
+            "r": 1,
+            "c": 4,
+            "hp": 1
+          },
+          {
+            "r": 6,
+            "c": 4,
+            "hp": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": 119,
+      "island": 2,
+      "name": "Утро в саду",
+      "width": 8,
+      "height": 8,
+      "moves": 16,
+      "colors": 6,
+      "seed": 2119,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 1,
+          "count": 12
+        },
+        {
+          "type": "collect",
+          "color": 4,
+          "count": 10
+        }
+      ],
+      "layout": {
+        "ice": [
+          {
+            "r": 2,
+            "c": 0,
+            "hp": 2
+          },
+          {
+            "r": 5,
+            "c": 3,
+            "hp": 1
+          },
+          {
+            "r": 3,
+            "c": 0,
+            "hp": 1
+          },
+          {
+            "r": 4,
+            "c": 3,
+            "hp": 1
+          },
+          {
+            "r": 3,
+            "c": 1,
+            "hp": 1
+          }
+        ],
+        "belts": [
+          {
+            "cells": [
+              {
+                "r": 1,
+                "c": 3
+              },
+              {
+                "r": 1,
+                "c": 4
+              },
+              {
+                "r": 1,
+                "c": 5
+              },
+              {
+                "r": 2,
+                "c": 5
+              },
+              {
+                "r": 3,
+                "c": 5
+              },
+              {
+                "r": 3,
+                "c": 4
+              },
+              {
+                "r": 3,
+                "c": 3
+              },
+              {
+                "r": 2,
+                "c": 3
+              }
+            ],
+            "dir": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": 120,
+      "island": 2,
+      "name": "Сердце сада",
+      "width": 8,
+      "height": 8,
+      "moves": 44,
+      "colors": 6,
+      "seed": 2120,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 4,
+          "count": 9
+        },
+        {
+          "type": "break",
+          "obstacle": "lock",
+          "count": 2
+        },
+        {
+          "type": "drop",
+          "count": 2
+        },
+        {
+          "type": "light",
+          "count": 7
+        }
+      ],
+      "tip": "Впереди последний остров!",
+      "layout": {
+        "blockers": [
+          {
+            "r": 3,
+            "c": 7,
+            "kind": "lock",
+            "hp": 2
+          },
+          {
+            "r": 0,
+            "c": 2,
+            "kind": "lock",
+            "hp": 2
+          },
+          {
+            "r": 5,
+            "c": 7,
+            "kind": "stone",
+            "hp": 1
+          },
+          {
+            "r": 0,
+            "c": 0,
+            "kind": "stone",
+            "hp": 1
+          },
+          {
+            "r": 3,
+            "c": 4,
+            "kind": "stone",
+            "hp": 1
+          }
+        ],
+        "ice": [
+          {
+            "r": 6,
+            "c": 7,
+            "hp": 1
+          },
+          {
+            "r": 7,
+            "c": 7,
+            "hp": 1
+          },
+          {
+            "r": 6,
+            "c": 5,
+            "hp": 1
+          },
+          {
+            "r": 7,
+            "c": 2,
+            "hp": 1
+          }
+        ],
+        "fog": [
+          {
+            "r": 2,
+            "c": 7
+          },
+          {
+            "r": 7,
+            "c": 5
+          },
+          {
+            "r": 6,
+            "c": 2
+          },
+          {
+            "r": 5,
+            "c": 2
+          }
+        ],
+        "dark": [
+          {
+            "r": 5,
+            "c": 4
+          },
+          {
+            "r": 7,
+            "c": 1
+          },
+          {
+            "r": 2,
+            "c": 6
+          },
+          {
+            "r": 2,
+            "c": 0
+          },
+          {
+            "r": 2,
+            "c": 3
+          },
+          {
+            "r": 2,
+            "c": 4
+          },
+          {
+            "r": 4,
+            "c": 2
+          }
+        ],
+        "chains": [
+          {
+            "r": 3,
+            "c": 0,
+            "hp": 1
+          },
+          {
+            "r": 1,
+            "c": 2,
+            "hp": 1
+          },
+          {
+            "r": 4,
+            "c": 1,
+            "hp": 1
+          },
+          {
+            "r": 5,
+            "c": 0,
+            "hp": 1
+          }
+        ],
+        "keys": [
+          {
+            "r": 1,
+            "c": 6
+          },
+          {
+            "r": 4,
+            "c": 7
+          }
+        ],
+        "artifacts": [
+          {
+            "r": 6,
+            "c": 4
+          },
+          {
+            "r": 6,
+            "c": 3
+          }
+        ],
+        "portals": [
+          {
+            "a": {
+              "r": 6,
+              "c": 6
+            },
+            "b": {
+              "r": 2,
+              "c": 2
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": 121,
+      "island": 2,
+      "name": "Вход в шпили",
+      "width": 8,
+      "height": 8,
+      "moves": 44,
+      "colors": 6,
+      "seed": 2121,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 5,
+          "count": 14
+        },
+        {
+          "type": "collect",
+          "color": 4,
+          "count": 12
+        },
+        {
+          "type": "light",
+          "count": 9
+        }
+      ],
+      "tip": "Аметистовые шпили ждут хранителя",
+      "layout": {
+        "dark": [
+          {
+            "r": 0,
+            "c": 2
+          },
+          {
+            "r": 2,
+            "c": 0
+          },
+          {
+            "r": 1,
+            "c": 1
+          },
+          {
+            "r": 7,
+            "c": 4
+          },
+          {
+            "r": 1,
+            "c": 0
+          },
+          {
+            "r": 0,
+            "c": 3
+          },
+          {
+            "r": 7,
+            "c": 3
+          },
+          {
+            "r": 3,
+            "c": 7
+          },
+          {
+            "r": 3,
+            "c": 4
+          }
+        ]
+      }
+    },
+    {
+      "id": 122,
+      "island": 2,
+      "name": "Фиолетовые ступени",
+      "width": 8,
+      "height": 8,
+      "moves": 34,
+      "colors": 6,
+      "seed": 2122,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 4,
+          "count": 12
+        },
+        {
+          "type": "collect",
+          "color": 1,
+          "count": 10
+        },
+        {
+          "type": "light",
+          "count": 9
+        }
+      ],
+      "layout": {
+        "dark": [
+          {
+            "r": 6,
+            "c": 4
+          },
+          {
+            "r": 1,
+            "c": 1
+          },
+          {
+            "r": 7,
+            "c": 3
+          },
+          {
+            "r": 7,
+            "c": 1
+          },
+          {
+            "r": 6,
+            "c": 6
+          },
+          {
+            "r": 7,
+            "c": 0
+          },
+          {
+            "r": 5,
+            "c": 7
+          },
+          {
+            "r": 0,
+            "c": 1
+          },
+          {
+            "r": 5,
+            "c": 2
+          }
+        ]
+      }
+    },
+    {
+      "id": 123,
+      "island": 2,
+      "name": "Кристальные стены",
+      "width": 8,
+      "height": 8,
+      "moves": 30,
+      "colors": 6,
+      "seed": 2123,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 2,
+          "count": 12
+        },
+        {
+          "type": "collect",
+          "color": 1,
+          "count": 10
+        },
+        {
+          "type": "light",
+          "count": 11
+        }
+      ],
+      "layout": {
+        "dark": [
+          {
+            "r": 7,
+            "c": 2
+          },
+          {
+            "r": 6,
+            "c": 7
+          },
+          {
+            "r": 2,
+            "c": 4
+          },
+          {
+            "r": 4,
+            "c": 2
+          },
+          {
+            "r": 1,
+            "c": 2
+          },
+          {
+            "r": 4,
+            "c": 5
+          },
+          {
+            "r": 6,
+            "c": 3
+          },
+          {
+            "r": 6,
+            "c": 0
+          },
+          {
+            "r": 0,
+            "c": 1
+          },
+          {
+            "r": 1,
+            "c": 4
+          },
+          {
+            "r": 6,
+            "c": 4
+          }
+        ]
+      }
+    },
+    {
+      "id": 124,
+      "island": 2,
+      "name": "Эхо в шахтах",
+      "width": 8,
+      "height": 8,
+      "moves": 38,
+      "colors": 6,
+      "seed": 2124,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 1,
+          "count": 8
+        },
+        {
+          "type": "drop",
+          "count": 1
+        },
+        {
+          "type": "light",
+          "count": 8
+        }
+      ],
+      "layout": {
+        "dark": [
+          {
+            "r": 4,
+            "c": 0
+          },
+          {
+            "r": 1,
+            "c": 5
+          },
+          {
+            "r": 2,
+            "c": 3
+          },
+          {
+            "r": 6,
+            "c": 0
+          },
+          {
+            "r": 7,
+            "c": 3
+          },
+          {
+            "r": 4,
+            "c": 6
+          },
+          {
+            "r": 4,
+            "c": 2
+          },
+          {
+            "r": 6,
+            "c": 6
+          }
+        ],
+        "artifacts": [
+          {
+            "r": 6,
+            "c": 4
+          }
+        ],
+        "portals": [
+          {
+            "a": {
+              "r": 1,
+              "c": 7
+            },
+            "b": {
+              "r": 6,
+              "c": 2
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": 125,
+      "island": 2,
+      "name": "Новая жила",
+      "width": 8,
+      "height": 8,
+      "moves": 25,
+      "colors": 6,
+      "seed": 2125,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 1,
+          "count": 14
+        },
+        {
+          "type": "collect",
+          "color": 0,
+          "count": 12
+        },
+        {
+          "type": "collect",
+          "color": 2,
+          "count": 10
+        }
+      ],
+      "layout": {
+        "fog": [
+          {
+            "r": 0,
+            "c": 5
+          },
+          {
+            "r": 7,
+            "c": 1
+          },
+          {
+            "r": 0,
+            "c": 6
+          },
+          {
+            "r": 1,
+            "c": 4
+          },
+          {
+            "r": 0,
+            "c": 1
+          },
+          {
+            "r": 4,
+            "c": 2
+          }
+        ]
+      }
+    },
+    {
+      "id": 126,
+      "island": 2,
+      "name": "Гул шпилей",
+      "width": 8,
+      "height": 8,
+      "moves": 17,
+      "colors": 6,
+      "seed": 2126,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 3,
+          "count": 12
+        },
+        {
+          "type": "collect",
+          "color": 1,
+          "count": 10
+        }
+      ],
+      "layout": {
+        "fog": [
+          {
+            "r": 0,
+            "c": 0
+          },
+          {
+            "r": 4,
+            "c": 0
+          },
+          {
+            "r": 1,
+            "c": 6
+          },
+          {
+            "r": 1,
+            "c": 1
+          },
+          {
+            "r": 3,
+            "c": 1
+          },
+          {
+            "r": 6,
+            "c": 3
+          }
+        ],
+        "belts": [
+          {
+            "cells": [
+              {
+                "r": 6,
+                "c": 6
+              },
+              {
+                "r": 6,
+                "c": 7
+              },
+              {
+                "r": 7,
+                "c": 7
+              },
+              {
+                "r": 7,
+                "c": 6
+              }
+            ],
+            "dir": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": 127,
+      "island": 2,
+      "name": "Каменные лианы",
+      "width": 8,
+      "height": 8,
+      "moves": 20,
+      "colors": 6,
+      "seed": 2127,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 0,
+          "count": 12
+        },
+        {
+          "type": "collect",
+          "color": 4,
+          "count": 10
+        }
+      ],
+      "layout": {
+        "blockers": [
+          {
+            "r": 4,
+            "c": 0,
+            "kind": "crate",
+            "hp": 2
+          },
+          {
+            "r": 4,
+            "c": 5,
+            "kind": "crate",
+            "hp": 1
+          },
+          {
+            "r": 0,
+            "c": 1,
+            "kind": "crate",
+            "hp": 1
+          },
+          {
+            "r": 2,
+            "c": 4,
+            "kind": "crate",
+            "hp": 1
+          },
+          {
+            "r": 0,
+            "c": 6,
+            "kind": "crate",
+            "hp": 1
+          }
+        ],
+        "belts": [
+          {
+            "cells": [
+              {
+                "r": 6,
+                "c": 4
+              },
+              {
+                "r": 6,
+                "c": 5
+              },
+              {
+                "r": 7,
+                "c": 5
+              },
+              {
+                "r": 7,
+                "c": 4
+              }
+            ],
+            "dir": -1
+          }
+        ]
+      }
+    },
+    {
+      "id": 128,
+      "island": 2,
+      "name": "Зал отражений",
+      "width": 8,
+      "height": 8,
+      "moves": 44,
+      "colors": 6,
+      "seed": 2128,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 1,
+          "count": 11
+        },
+        {
+          "type": "break",
+          "obstacle": "vine",
+          "count": 6
+        },
+        {
+          "type": "break",
+          "obstacle": "stone",
+          "count": 3
+        }
+      ],
+      "layout": {
+        "blockers": [
+          {
+            "r": 6,
+            "c": 7,
+            "kind": "vine",
+            "hp": 2
+          },
+          {
+            "r": 7,
+            "c": 2,
+            "kind": "vine",
+            "hp": 1
+          },
+          {
+            "r": 5,
+            "c": 5,
+            "kind": "vine",
+            "hp": 1
+          },
+          {
+            "r": 6,
+            "c": 6,
+            "kind": "vine",
+            "hp": 1
+          },
+          {
+            "r": 1,
+            "c": 1,
+            "kind": "vine",
+            "hp": 1
+          },
+          {
+            "r": 0,
+            "c": 1,
+            "kind": "vine",
+            "hp": 1
+          },
+          {
+            "r": 2,
+            "c": 5,
+            "kind": "stone",
+            "hp": 2
+          },
+          {
+            "r": 0,
+            "c": 7,
+            "kind": "stone",
+            "hp": 1
+          },
+          {
+            "r": 6,
+            "c": 2,
+            "kind": "stone",
+            "hp": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": 129,
+      "island": 2,
+      "name": "Кристальный дождь",
+      "width": 8,
+      "height": 8,
+      "moves": 25,
+      "colors": 6,
+      "seed": 2129,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 1,
+          "count": 14
+        },
+        {
+          "type": "collect",
+          "color": 0,
+          "count": 12
+        },
+        {
+          "type": "collect",
+          "color": 5,
+          "count": 10
+        }
+      ]
+    },
+    {
+      "id": 130,
+      "island": 2,
+      "name": "Сверкающие грани",
+      "width": 8,
+      "height": 8,
+      "moves": 32,
+      "colors": 6,
+      "seed": 2130,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 0,
+          "count": 12
+        },
+        {
+          "type": "collect",
+          "color": 4,
+          "count": 10
+        },
+        {
+          "type": "break",
+          "obstacle": "stone",
+          "count": 3
+        }
+      ],
+      "layout": {
+        "blockers": [
+          {
+            "r": 4,
+            "c": 2,
+            "kind": "stone",
+            "hp": 2
+          },
+          {
+            "r": 4,
+            "c": 4,
+            "kind": "stone",
+            "hp": 1
+          },
+          {
+            "r": 6,
+            "c": 7,
+            "kind": "stone",
+            "hp": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": 131,
+      "island": 2,
+      "name": "Портальный круг",
+      "width": 8,
+      "height": 8,
+      "moves": 44,
+      "colors": 6,
+      "seed": 2131,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 2,
+          "count": 5
+        },
+        {
+          "type": "collect",
+          "color": 3,
+          "count": 5
+        },
+        {
+          "type": "break",
+          "obstacle": "ice",
+          "count": 4
+        }
+      ],
+      "layout": {
+        "ice": [
+          {
+            "r": 7,
+            "c": 3,
+            "hp": 2
+          },
+          {
+            "r": 6,
+            "c": 0,
+            "hp": 1
+          },
+          {
+            "r": 5,
+            "c": 2,
+            "hp": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": 132,
+      "island": 2,
+      "name": "Замки гильдии",
+      "width": 8,
+      "height": 8,
+      "moves": 17,
+      "colors": 6,
+      "seed": 2132,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 3,
+          "count": 11
+        },
+        {
+          "type": "break",
+          "obstacle": "crate",
+          "count": 6
+        },
+        {
+          "type": "break",
+          "obstacle": "ice",
+          "count": 7
+        }
+      ],
+      "layout": {
+        "blockers": [
+          {
+            "r": 0,
+            "c": 0,
+            "kind": "crate",
+            "hp": 2
+          },
+          {
+            "r": 0,
+            "c": 5,
+            "kind": "crate",
+            "hp": 1
+          },
+          {
+            "r": 4,
+            "c": 0,
+            "kind": "crate",
+            "hp": 1
+          },
+          {
+            "r": 3,
+            "c": 6,
+            "kind": "crate",
+            "hp": 1
+          },
+          {
+            "r": 6,
+            "c": 2,
+            "kind": "crate",
+            "hp": 1
+          },
+          {
+            "r": 1,
+            "c": 0,
+            "kind": "crate",
+            "hp": 1
+          }
+        ],
+        "ice": [
+          {
+            "r": 0,
+            "c": 1,
+            "hp": 2
+          },
+          {
+            "r": 7,
+            "c": 5,
+            "hp": 1
+          },
+          {
+            "r": 0,
+            "c": 6,
+            "hp": 1
+          },
+          {
+            "r": 2,
+            "c": 1,
+            "hp": 1
+          },
+          {
+            "r": 5,
+            "c": 3,
+            "hp": 1
+          },
+          {
+            "r": 2,
+            "c": 4,
+            "hp": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": 133,
+      "island": 2,
+      "name": "Кузня кристаллов",
+      "width": 8,
+      "height": 8,
+      "moves": 25,
+      "colors": 6,
+      "seed": 2133,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 1,
+          "count": 14
+        },
+        {
+          "type": "collect",
+          "color": 0,
+          "count": 12
+        },
+        {
+          "type": "collect",
+          "color": 5,
+          "count": 10
+        }
+      ]
+    },
+    {
+      "id": 134,
+      "island": 2,
+      "name": "Грани и тени",
+      "width": 8,
+      "height": 8,
+      "moves": 28,
+      "colors": 6,
+      "seed": 2134,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 1,
+          "count": 12
+        },
+        {
+          "type": "collect",
+          "color": 2,
+          "count": 10
+        },
+        {
+          "type": "break",
+          "obstacle": "lock",
+          "count": 1
+        }
+      ],
+      "layout": {
+        "blockers": [
+          {
+            "r": 4,
+            "c": 4,
+            "kind": "lock",
+            "hp": 2
+          }
+        ],
+        "keys": [
+          {
+            "r": 3,
+            "c": 2
+          },
+          {
+            "r": 2,
+            "c": 2
+          }
+        ]
+      }
+    },
+    {
+      "id": 135,
+      "island": 2,
+      "name": "Ледяные шпили",
+      "width": 8,
+      "height": 8,
+      "moves": 41,
+      "colors": 6,
+      "seed": 2135,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 3,
+          "count": 12
+        },
+        {
+          "type": "collect",
+          "color": 4,
+          "count": 10
+        },
+        {
+          "type": "break",
+          "obstacle": "stone",
+          "count": 3
+        }
+      ],
+      "layout": {
+        "blockers": [
+          {
+            "r": 7,
+            "c": 1,
+            "kind": "stone",
+            "hp": 2
+          },
+          {
+            "r": 6,
+            "c": 3,
+            "kind": "stone",
+            "hp": 1
+          },
+          {
+            "r": 3,
+            "c": 2,
+            "kind": "stone",
+            "hp": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": 136,
+      "island": 2,
+      "name": "Осколки Эфира",
+      "width": 8,
+      "height": 8,
+      "moves": 31,
+      "colors": 6,
+      "seed": 2136,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 1,
+          "count": 11
+        },
+        {
+          "type": "break",
+          "obstacle": "chain",
+          "count": 6
+        },
+        {
+          "type": "break",
+          "obstacle": "stone",
+          "count": 3
+        }
+      ],
+      "layout": {
+        "blockers": [
+          {
+            "r": 2,
+            "c": 0,
+            "kind": "stone",
+            "hp": 2
+          },
+          {
+            "r": 6,
+            "c": 0,
+            "kind": "stone",
+            "hp": 1
+          },
+          {
+            "r": 0,
+            "c": 3,
+            "kind": "stone",
+            "hp": 1
+          }
+        ],
+        "chains": [
+          {
+            "r": 2,
+            "c": 7,
+            "hp": 2
+          },
+          {
+            "r": 6,
+            "c": 2,
+            "hp": 1
+          },
+          {
+            "r": 0,
+            "c": 5,
+            "hp": 1
+          },
+          {
+            "r": 0,
+            "c": 4,
+            "hp": 1
+          },
+          {
+            "r": 7,
+            "c": 1,
+            "hp": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": 137,
+      "island": 2,
+      "name": "Поющие кристаллы",
+      "width": 8,
+      "height": 8,
+      "moves": 25,
+      "colors": 6,
+      "seed": 2137,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 0,
+          "count": 14
+        },
+        {
+          "type": "collect",
+          "color": 1,
+          "count": 12
+        },
+        {
+          "type": "collect",
+          "color": 4,
+          "count": 10
+        }
+      ]
+    },
+    {
+      "id": 138,
+      "island": 2,
+      "name": "Витражный свод",
+      "width": 8,
+      "height": 8,
+      "moves": 24,
+      "colors": 6,
+      "seed": 2138,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 2,
+          "count": 12
+        },
+        {
+          "type": "collect",
+          "color": 0,
+          "count": 10
+        },
+        {
+          "type": "break",
+          "obstacle": "ice",
+          "count": 7
+        }
+      ],
+      "layout": {
+        "ice": [
+          {
+            "r": 5,
+            "c": 4,
+            "hp": 2
+          },
+          {
+            "r": 3,
+            "c": 5,
+            "hp": 1
+          },
+          {
+            "r": 4,
+            "c": 4,
+            "hp": 1
+          },
+          {
+            "r": 7,
+            "c": 0,
+            "hp": 1
+          },
+          {
+            "r": 3,
+            "c": 0,
+            "hp": 1
+          },
+          {
+            "r": 3,
+            "c": 4,
+            "hp": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": 139,
+      "island": 2,
+      "name": "Тёмная жила",
+      "width": 8,
+      "height": 8,
+      "moves": 22,
+      "colors": 6,
+      "seed": 2139,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 1,
+          "count": 12
+        },
+        {
+          "type": "collect",
+          "color": 2,
+          "count": 10
+        },
+        {
+          "type": "break",
+          "obstacle": "chain",
+          "count": 7
+        }
+      ],
+      "layout": {
+        "chains": [
+          {
+            "r": 4,
+            "c": 3,
+            "hp": 2
+          },
+          {
+            "r": 1,
+            "c": 1,
+            "hp": 1
+          },
+          {
+            "r": 7,
+            "c": 7,
+            "hp": 1
+          },
+          {
+            "r": 2,
+            "c": 4,
+            "hp": 1
+          },
+          {
+            "r": 3,
+            "c": 3,
+            "hp": 1
+          },
+          {
+            "r": 2,
+            "c": 7,
+            "hp": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": 140,
+      "island": 2,
+      "name": "Барьер",
+      "width": 8,
+      "height": 8,
+      "moves": 36,
+      "colors": 6,
+      "seed": 2140,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 5,
+          "count": 11
+        },
+        {
+          "type": "break",
+          "obstacle": "lock",
+          "count": 1
+        },
+        {
+          "type": "drop",
+          "count": 2
+        }
+      ],
+      "layout": {
+        "blockers": [
+          {
+            "r": 5,
+            "c": 6,
+            "kind": "lock",
+            "hp": 2
+          }
+        ],
+        "keys": [
+          {
+            "r": 4,
+            "c": 3
+          },
+          {
+            "r": 4,
+            "c": 1
+          }
+        ],
+        "artifacts": [
+          {
+            "r": 6,
+            "c": 5
+          },
+          {
+            "r": 6,
+            "c": 7
+          }
+        ]
+      }
+    },
+    {
+      "id": 141,
+      "island": 2,
+      "name": "Ключ хранителей",
+      "width": 8,
+      "height": 8,
+      "moves": 25,
+      "colors": 6,
+      "seed": 2141,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 5,
+          "count": 14
+        },
+        {
+          "type": "collect",
+          "color": 3,
+          "count": 12
+        },
+        {
+          "type": "collect",
+          "color": 4,
+          "count": 10
+        }
+      ],
+      "layout": {
+        "chains": [
+          {
+            "r": 3,
+            "c": 3,
+            "hp": 2
+          },
+          {
+            "r": 4,
+            "c": 1,
+            "hp": 1
+          },
+          {
+            "r": 3,
+            "c": 6,
+            "hp": 1
+          },
+          {
+            "r": 5,
+            "c": 4,
+            "hp": 1
+          },
+          {
+            "r": 1,
+            "c": 5,
+            "hp": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": 142,
+      "island": 2,
+      "name": "Отражённый свет",
+      "width": 8,
+      "height": 8,
+      "moves": 15,
+      "colors": 6,
+      "seed": 2142,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 1,
+          "count": 12
+        },
+        {
+          "type": "collect",
+          "color": 4,
+          "count": 10
+        },
+        {
+          "type": "break",
+          "obstacle": "lock",
+          "count": 1
+        }
+      ],
+      "layout": {
+        "blockers": [
+          {
+            "r": 2,
+            "c": 4,
+            "kind": "lock",
+            "hp": 2
+          }
+        ],
+        "keys": [
+          {
+            "r": 4,
+            "c": 3
+          },
+          {
+            "r": 7,
+            "c": 2
+          }
+        ]
+      }
+    },
+    {
+      "id": 143,
+      "island": 2,
+      "name": "Лабиринт граней",
+      "width": 8,
+      "height": 8,
+      "moves": 39,
+      "colors": 6,
+      "seed": 2143,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 3,
+          "count": 12
+        },
+        {
+          "type": "collect",
+          "color": 5,
+          "count": 10
+        },
+        {
+          "type": "break",
+          "obstacle": "stone",
+          "count": 3
+        }
+      ],
+      "layout": {
+        "blockers": [
+          {
+            "r": 5,
+            "c": 7,
+            "kind": "stone",
+            "hp": 2
+          },
+          {
+            "r": 4,
+            "c": 2,
+            "kind": "stone",
+            "hp": 1
+          },
+          {
+            "r": 2,
+            "c": 3,
+            "kind": "stone",
+            "hp": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": 144,
+      "island": 2,
+      "name": "Пылающий самоцвет",
+      "width": 8,
+      "height": 8,
+      "moves": 35,
+      "colors": 6,
+      "seed": 2144,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 3,
+          "count": 11
+        },
+        {
+          "type": "break",
+          "obstacle": "ice",
+          "count": 7
+        },
+        {
+          "type": "break",
+          "obstacle": "stone",
+          "count": 4
+        }
+      ],
+      "layout": {
+        "blockers": [
+          {
+            "r": 4,
+            "c": 6,
+            "kind": "stone",
+            "hp": 2
+          },
+          {
+            "r": 2,
+            "c": 2,
+            "kind": "stone",
+            "hp": 1
+          },
+          {
+            "r": 2,
+            "c": 7,
+            "kind": "stone",
+            "hp": 1
+          },
+          {
+            "r": 7,
+            "c": 5,
+            "kind": "stone",
+            "hp": 1
+          }
+        ],
+        "ice": [
+          {
+            "r": 6,
+            "c": 4,
+            "hp": 2
+          },
+          {
+            "r": 4,
+            "c": 0,
+            "hp": 1
+          },
+          {
+            "r": 6,
+            "c": 3,
+            "hp": 1
+          },
+          {
+            "r": 2,
+            "c": 3,
+            "hp": 1
+          },
+          {
+            "r": 2,
+            "c": 0,
+            "hp": 1
+          },
+          {
+            "r": 0,
+            "c": 4,
+            "hp": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": 145,
+      "island": 2,
+      "name": "Врата Эфира",
+      "width": 8,
+      "height": 8,
+      "moves": 25,
+      "colors": 6,
+      "seed": 2145,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 5,
+          "count": 14
+        },
+        {
+          "type": "collect",
+          "color": 1,
+          "count": 12
+        },
+        {
+          "type": "collect",
+          "color": 0,
+          "count": 10
+        }
+      ]
+    },
+    {
+      "id": 146,
+      "island": 2,
+      "name": "Эфирный прилив",
+      "width": 8,
+      "height": 8,
+      "moves": 44,
+      "colors": 6,
+      "seed": 2146,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 2,
+          "count": 5
+        },
+        {
+          "type": "collect",
+          "color": 1,
+          "count": 5
+        },
+        {
+          "type": "drop",
+          "count": 1
+        }
+      ],
+      "layout": {
+        "artifacts": [
+          {
+            "r": 6,
+            "c": 6
+          }
+        ]
+      }
+    },
+    {
+      "id": 147,
+      "island": 2,
+      "name": "Сердце кристалла",
+      "width": 8,
+      "height": 8,
+      "moves": 22,
+      "colors": 6,
+      "seed": 2147,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 0,
+          "count": 12
+        },
+        {
+          "type": "collect",
+          "color": 5,
+          "count": 10
+        },
+        {
+          "type": "break",
+          "obstacle": "vine",
+          "count": 6
+        }
+      ],
+      "layout": {
+        "blockers": [
+          {
+            "r": 6,
+            "c": 7,
+            "kind": "vine",
+            "hp": 2
+          },
+          {
+            "r": 3,
+            "c": 4,
+            "kind": "vine",
+            "hp": 1
+          },
+          {
+            "r": 7,
+            "c": 7,
+            "kind": "vine",
+            "hp": 1
+          },
+          {
+            "r": 3,
+            "c": 6,
+            "kind": "vine",
+            "hp": 1
+          },
+          {
+            "r": 7,
+            "c": 4,
+            "kind": "vine",
+            "hp": 1
+          },
+          {
+            "r": 6,
+            "c": 3,
+            "kind": "vine",
+            "hp": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": 148,
+      "island": 2,
+      "name": "Последняя грань",
+      "width": 8,
+      "height": 8,
+      "moves": 44,
+      "colors": 6,
+      "seed": 2148,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 4,
+          "count": 9
+        },
+        {
+          "type": "drop",
+          "count": 2
+        },
+        {
+          "type": "light",
+          "count": 9
+        }
+      ],
+      "layout": {
+        "dark": [
+          {
+            "r": 2,
+            "c": 6
+          },
+          {
+            "r": 7,
+            "c": 1
+          },
+          {
+            "r": 6,
+            "c": 1
+          },
+          {
+            "r": 5,
+            "c": 5
+          },
+          {
+            "r": 2,
+            "c": 0
+          },
+          {
+            "r": 2,
+            "c": 1
+          },
+          {
+            "r": 3,
+            "c": 0
+          },
+          {
+            "r": 1,
+            "c": 1
+          },
+          {
+            "r": 4,
+            "c": 7
+          }
+        ],
+        "artifacts": [
+          {
+            "r": 6,
+            "c": 7
+          },
+          {
+            "r": 6,
+            "c": 3
+          }
+        ]
+      }
+    },
+    {
+      "id": 149,
+      "island": 2,
+      "name": "Сияние шпилей",
+      "width": 8,
+      "height": 8,
+      "moves": 25,
+      "colors": 6,
+      "seed": 2149,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 1,
+          "count": 14
+        },
+        {
+          "type": "collect",
+          "color": 5,
+          "count": 12
+        },
+        {
+          "type": "collect",
+          "color": 2,
+          "count": 10
+        }
+      ]
+    },
+    {
+      "id": 150,
+      "island": 2,
+      "name": "Вершина шпилей",
+      "width": 8,
+      "height": 8,
+      "moves": 41,
+      "colors": 6,
+      "seed": 2150,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 5,
+          "count": 8
+        },
+        {
+          "type": "break",
+          "obstacle": "lock",
+          "count": 2
+        },
+        {
+          "type": "drop",
+          "count": 2
+        },
+        {
+          "type": "light",
+          "count": 7
+        }
+      ],
+      "tip": "Ты вернул свет всем пяти островам!",
+      "layout": {
+        "blockers": [
+          {
+            "r": 0,
+            "c": 5,
+            "kind": "lock",
+            "hp": 2
+          },
+          {
+            "r": 7,
+            "c": 7,
+            "kind": "lock",
+            "hp": 2
+          },
+          {
+            "r": 4,
+            "c": 7,
+            "kind": "crate",
+            "hp": 1
+          },
+          {
+            "r": 0,
+            "c": 1,
+            "kind": "crate",
+            "hp": 1
+          },
+          {
+            "r": 2,
+            "c": 5,
+            "kind": "crate",
+            "hp": 1
+          },
+          {
+            "r": 1,
+            "c": 3,
+            "kind": "stone",
+            "hp": 1
+          },
+          {
+            "r": 5,
+            "c": 0,
+            "kind": "stone",
+            "hp": 1
+          },
+          {
+            "r": 4,
+            "c": 5,
+            "kind": "stone",
+            "hp": 1
+          }
+        ],
+        "ice": [
+          {
+            "r": 4,
+            "c": 2,
+            "hp": 1
+          },
+          {
+            "r": 5,
+            "c": 2,
+            "hp": 1
+          },
+          {
+            "r": 7,
+            "c": 0,
+            "hp": 1
+          },
+          {
+            "r": 6,
+            "c": 2,
+            "hp": 1
+          }
+        ],
+        "fog": [
+          {
+            "r": 7,
+            "c": 5
+          },
+          {
+            "r": 3,
+            "c": 3
+          },
+          {
+            "r": 1,
+            "c": 6
+          },
+          {
+            "r": 4,
+            "c": 6
+          }
+        ],
+        "dark": [
+          {
+            "r": 6,
+            "c": 1
+          },
+          {
+            "r": 2,
+            "c": 6
+          },
+          {
+            "r": 1,
+            "c": 7
+          },
+          {
+            "r": 7,
+            "c": 6
+          },
+          {
+            "r": 6,
+            "c": 7
+          },
+          {
+            "r": 6,
+            "c": 5
+          },
+          {
+            "r": 3,
+            "c": 1
+          }
+        ],
+        "chains": [
+          {
+            "r": 5,
+            "c": 5,
+            "hp": 1
+          },
+          {
+            "r": 2,
+            "c": 2,
+            "hp": 1
+          },
+          {
+            "r": 2,
+            "c": 3,
+            "hp": 1
+          },
+          {
+            "r": 0,
+            "c": 4,
+            "hp": 1
+          }
+        ],
+        "keys": [
+          {
+            "r": 3,
+            "c": 5
+          }
+        ],
+        "artifacts": [
+          {
+            "r": 6,
+            "c": 3
+          },
+          {
+            "r": 6,
+            "c": 4
+          }
+        ],
+        "portals": [
+          {
+            "a": {
+              "r": 5,
+              "c": 4
+            },
+            "b": {
+              "r": 1,
+              "c": 5
+            }
+          }
+        ],
+        "belts": [
+          {
+            "cells": [
+              {
+                "r": 1,
+                "c": 0
+              },
+              {
+                "r": 1,
+                "c": 1
+              },
+              {
+                "r": 2,
+                "c": 1
+              },
+              {
+                "r": 2,
+                "c": 0
+              }
+            ],
+            "dir": -1
+          }
+        ]
+      }
     }
   ]
 }
