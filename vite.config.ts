@@ -1,18 +1,21 @@
 import { defineConfig } from 'vitest/config';
-import type { Plugin } from 'vite';
 import pkg from './package.json';
 import { buildServiceWorker } from './src/pwa/swSource';
+
+interface EmitAssetContext {
+  emitFile(file: { type: 'asset'; fileName: string; source: string }): string;
+}
 
 /**
  * Emits dist/sw.js with the full precache list (index.html + hashed JS/CSS +
  * icons + manifest), so the game opens offline after the very first load.
  */
-function serviceWorkerPlugin(): Plugin {
+function serviceWorkerPlugin() {
   return {
     name: 'ether-sw-precache',
-    apply: 'build',
-    enforce: 'post',
-    generateBundle(_options, bundle) {
+    apply: 'build' as const,
+    enforce: 'post' as const,
+    generateBundle(this: EmitAssetContext, _options: unknown, bundle: Record<string, unknown>): void {
       const files = Object.keys(bundle).filter((f) => !f.endsWith('.map') && f !== 'sw.js');
       const precache = [
         ...new Set([
