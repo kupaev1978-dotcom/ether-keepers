@@ -1,7 +1,7 @@
 import { Application, Container, Graphics, Sprite, Text } from 'pixi.js';
 import { audio } from '../audio/audio';
 import type { Board } from '../core/board';
-import type { MoveResult, Pos, Special } from '../core/types';
+import type { BlockerKind, MoveResult, ObstacleHit, Pos, Special, Step } from '../core/types';
 import { getTokenTextures, TOKEN_PALETTE, type TokenTextures } from './textures';
 
 interface TileView {
@@ -13,12 +13,29 @@ interface TileView {
   container: Container;
   base: Sprite;
   badge: Sprite;
+  keySprite: Sprite;
 }
 
 interface PooledView {
   container: Container;
   base: Sprite;
   badge: Sprite;
+  keySprite: Sprite;
+}
+
+interface CellFx {
+  blocker?: Sprite;
+  ice?: Sprite;
+  chain?: Sprite;
+  fog?: Sprite;
+  dark?: Sprite;
+}
+
+interface ArtifactView {
+  id: number;
+  r: number;
+  c: number;
+  sprite: Sprite;
 }
 
 export interface BoardViewCallbacks {
@@ -30,6 +47,12 @@ export interface BoardViewCallbacks {
 const easeOutCubic = (t: number): number => 1 - Math.pow(1 - t, 3);
 /** Special badge diameter relative to a cell: big enough to read at a glance. */
 const BADGE_RATIO = 0.86;
+/** Cell overlays (blockers, ice, fog, darkness) fill the whole cell. */
+const OVERLAY_RATIO = 1.04;
+const ARTIFACT_RATIO = 0.98;
+const KEY_RATIO = 0.46;
+const TEXTURE_SIZE = 160;
+const KEY_TEXTURE_SIZE = 64;
 const easeOutBack = (t: number): number => {
   const c1 = 1.15;
   const c3 = c1 + 1;
@@ -67,10 +90,14 @@ export class BoardView {
   private bgLayer = new Graphics();
   private maskG = new Graphics();
   private boardLayer = new Container();
+  private tilesLayer = new Container();
+  private cellFxLayer = new Container();
   private fxLayer = new Container();
 
   private views = new Map<number, TileView>();
   private pool: PooledView[] = [];
+  private cellFx = new Map<number, CellFx>();
+  private artifactViews = new Map<number, ArtifactView>();
   private particlePool: Sprite[] = [];
   private activeParticles = 0;
 
@@ -110,6 +137,7 @@ export class BoardView {
     this.app.canvas.style.touchAction = 'none';
 
     this.textures = getTokenTextures(callbacks.colorblind());
+    this.boardLayer.addChild(this.tilesLayer, this.cellFxLayer);
     this.app.stage.addChild(this.bgLayer, this.maskG, this.boardLayer, this.fxLayer);
     this.boardLayer.mask = this.maskG;
 
@@ -132,13 +160,115 @@ export class BoardView {
     this.clearHint();
     for (const v of [...this.views.values()]) this.releaseView(v);
     this.views.clear();
+    this.clearOverlays();
+    this.clearArtifacts();
     this.app.resize();
     this.layout();
     for (let r = 0; r < board.height; r++) {
       for (let c = 0; c < board.width; c++) {
         const tile = board.get(r, c);
-        if (tile) this.addView(tile.id, tile.color, tile.special, r, c, true);
+        if (tile) this.addView(tile.id, tile.color, tile.special, r, c, true, !!tile.key);
       }
+    }
+    this.buildOverlays();
+    this.buildArtifacts();
+    this.positionOverlays();
+  }
+
+  private clearOverlays(): void {
+    for (const fx of this.cellFx.values()) {
+      for (const spr of [fx.blocker, fx.ice, fx.chain, fx.fog, fx.dark]) {
+        if (!spr) continue;
+        spr.parent?.removeChild(spr);
+        if (!spr.destroyed) spr.destroy();
+      }
+    }
+    this.cellFx.clear();
+  }
+
+  private clearArtifacts(): void {
+    for (const av of this.artifactViews.values()) {
+      av.sprite.parent?.removeChild(av.sprite);
+      if (!av.sprite.destroyed) av.sprite.destroy();
+    }
+    this.artifactViews.clear();
+  }
+
+  private blockerTexture(kind: BlockerKind, hp: number): ReturnType<typeof getTokenTextures>['fog'] {
+    const tex = this.textures!;
+    const arr = tex.blockers[kind];
+    return arr[Math.min(arr.length - 1, Math.max(0, hp - 1))] ?? arr[0]!;
+  }
+
+  private makeOverlaySprite(texture: Sprite['texture']): Sprite {
+    const s = new Sprite(texture);
+    s.anchor.set(0.5);
+    return s;
+  }
+
+  private buildOverlays(): void {
+    const tex = this.textures;
+    const board = this.board;
+    if (!tex || !board) return;
+    const W = board.width;
+    const H = board.height;
+    for (let r = 0; r < H; r++) {
+      for (let c = 0; c < W; c++) {
+        const i = r * W + c;
+        const fx: CellFx = {};
+        const blocker = board.blockers[i];
+        if (blocker) fx.blocker = this.makeOverlaySprite(this.blockerTexture(blocker.kind, blocker.hp));
+        const ice = board.ice[i]!;
+        if (ice > 0) fx.ice = this.makeOverlaySprite(tex.ice[Math.min(1, ice - 1)] ?? tex.ice[0]!);
+        const tile = board.get(r, c);
+        const chain = tile?.chain ?? 0;
+        if (chain > 0 && ice <= 0) fx.chain = this.makeOverlaySprite(tex.chain[Math.min(1, chain - 1)] ?? tex.chain[0]!);
+        if (board.fog[i]! > 0) fx.fog = this.makeOverlaySprite(tex.fog);
+        if (board.dark[i]! > 0) fx.dark = this.makeOverlaySprite(tex.dark);
+        if (!fx.blocker && !fx.ice && !fx.chain && !fx.fog && !fx.dark) continue;
+        this.cellFx.set(i, fx);
+        for (const spr of [fx.blocker, fx.ice, fx.chain, fx.fog, fx.dark]) {
+          if (spr) this.cellFxLayer.addChild(spr);
+        }
+      }
+    }
+  }
+
+  private buildArtifacts(): void {
+    const tex = this.textures;
+    const board = this.board;
+    if (!tex || !board) return;
+    const W = board.width;
+    const H = board.height;
+    for (let r = 0; r < H; r++) {
+      for (let c = 0; c < W; c++) {
+        const art = board.artifacts[r * W + c];
+        if (!art) continue;
+        const sprite = this.makeOverlaySprite(tex.artifact);
+        this.tilesLayer.addChild(sprite);
+        this.artifactViews.set(art.id, { id: art.id, r, c, sprite });
+      }
+    }
+  }
+
+  private positionOverlays(): void {
+    const board = this.board;
+    if (!board) return;
+    const W = board.width;
+    const k = (this.cell * OVERLAY_RATIO) / TEXTURE_SIZE;
+    for (const [i, fx] of this.cellFx) {
+      const r = Math.floor(i / W);
+      const c = i % W;
+      for (const spr of [fx.blocker, fx.ice, fx.chain, fx.fog, fx.dark]) {
+        if (!spr) continue;
+        spr.position.set(this.cx(c), this.cy(r));
+        spr.scale.set(k, k);
+      }
+    }
+    const ak = (this.cell * ARTIFACT_RATIO) / TEXTURE_SIZE;
+    for (const av of this.artifactViews.values()) {
+      av.sprite.position.set(this.cx(av.c), this.cy(av.r));
+      av.sprite.scale.set(ak, ak);
     }
   }
 
@@ -174,6 +304,7 @@ export class BoardView {
           .fill({ color: even ? 0xffffff : 0x9f8fff, alpha: even ? 0.055 : 0.09 });
       }
     }
+    this.drawMechanisms();
 
     this.maskG.clear();
     this.maskG.roundRect(this.originX, this.originY, bw, bh, this.cell * 0.26).fill(0xffffff);
@@ -181,6 +312,65 @@ export class BoardView {
     for (const v of this.views.values()) {
       this.applySize(v);
       v.container.position.set(this.cx(v.c), this.cy(v.r));
+    }
+    this.positionOverlays();
+  }
+
+  /** Portals and conveyors live under the tiles and never move. */
+  private drawMechanisms(): void {
+    const board = this.board;
+    if (!board) return;
+    const W = board.width;
+    const H = board.height;
+    const g = this.bgLayer;
+    const seenPortal = new Set<number>();
+    const portalColours = [0x38bdf8, 0xc084fc, 0xfbbf24];
+    for (let r = 0; r < H; r++) {
+      for (let c = 0; c < W; c++) {
+        const id = board.portal[r * W + c]!;
+        if (id <= 0 || seenPortal.has(id)) continue;
+        seenPortal.add(id);
+        const colour = portalColours[(id - 1) % portalColours.length]!;
+        for (let i = 0; i < board.portal.length; i++) {
+          if (board.portal[i] !== id) continue;
+          const pr = Math.floor(i / W);
+          const pc = i % W;
+          const x = this.originX + this.cx(pc);
+          const y = this.originY + this.cy(pr);
+          const rad = this.cell * 0.36;
+          g.circle(x, y, rad).fill({ color: 0x0b0824, alpha: 0.55 });
+          g.arc(x, y, rad, 0, Math.PI * 2).stroke({ width: Math.max(2, this.cell * 0.075), color: colour, alpha: 0.9 });
+          g.arc(x, y, rad * 0.55, 0.6, 3.9).stroke({ width: Math.max(2, this.cell * 0.055), color: 0xffffff, alpha: 0.75 });
+          g.circle(x, y, this.cell * 0.07).fill({ color: 0xffffff, alpha: 0.85 });
+        }
+      }
+    }
+    for (const belt of board.belts) {
+      const n = belt.cells.length;
+      if (n === 0) continue;
+      for (let i = 0; i < n; i++) {
+        const p = belt.cells[i]!;
+        const next = belt.cells[(i + belt.dir + n) % n]!;
+        const x = this.originX + this.cx(p.c);
+        const y = this.originY + this.cy(p.r);
+        const half = this.cell * 0.42;
+        g.roundRect(x - half, y - half, half * 2, half * 2, this.cell * 0.22).fill({ color: 0x22d3ee, alpha: 0.14 });
+        g.roundRect(x - half, y - half, half * 2, half * 2, this.cell * 0.22).stroke({ width: 1.5, color: 0x67e8f9, alpha: 0.35 });
+        const dx = next.c - p.c;
+        const dy = next.r - p.r;
+        const ang = Math.atan2(dy, dx);
+        const size = this.cell * 0.2;
+        const tipX = x + Math.cos(ang) * this.cell * 0.22;
+        const tipY = y + Math.sin(ang) * this.cell * 0.22;
+        const leftX = tipX - Math.cos(ang - 0.9) * size;
+        const leftY = tipY - Math.sin(ang - 0.9) * size;
+        const rightX = tipX - Math.cos(ang + 0.9) * size;
+        const rightY = tipY - Math.sin(ang + 0.9) * size;
+        g.moveTo(leftX, leftY)
+          .lineTo(tipX, tipY)
+          .lineTo(rightX, rightY)
+          .stroke({ width: Math.max(2.5, this.cell * 0.085), color: 0x67e8f9, alpha: 0.8 });
+      }
     }
   }
 
@@ -193,6 +383,9 @@ export class BoardView {
       v.badge.width = bs;
       v.badge.height = bs;
     }
+    const ks = (this.cell * KEY_RATIO) / KEY_TEXTURE_SIZE;
+    v.keySprite.scale.set(ks, ks);
+    v.keySprite.position.set(-this.cell * 0.3, -this.cell * 0.3);
   }
 
   private cx(c: number): number {
@@ -212,35 +405,41 @@ export class BoardView {
     return this.originY + this.cy(r);
   }
 
-  private addView(id: number, color: number, special: Special, r: number, c: number, pop = false): TileView {
+  private addView(id: number, color: number, special: Special, r: number, c: number, pop = false, key = false): TileView {
     const textures = this.textures;
     if (!textures) throw new Error('Textures are not ready');
     const pooled = this.pool.pop();
     let container: Container;
     let base: Sprite;
     let badge: Sprite;
+    let keySprite: Sprite;
     if (pooled) {
       container = pooled.container;
       base = pooled.base;
       badge = pooled.badge;
+      keySprite = pooled.keySprite;
     } else {
       container = new Container();
       base = new Sprite();
       base.anchor.set(0.5);
       badge = new Sprite();
       badge.anchor.set(0.5);
-      container.addChild(base, badge);
+      keySprite = new Sprite();
+      keySprite.anchor.set(0.5);
+      container.addChild(base, badge, keySprite);
     }
     base.texture = textures.base[color] ?? textures.base[0]!;
     const badgeTex = textures.badges[special];
     badge.visible = !!badgeTex;
     if (badgeTex) badge.texture = badgeTex;
+    keySprite.texture = textures.key;
+    keySprite.visible = key;
     container.visible = true;
     container.alpha = 1;
     container.position.set(this.cx(c), this.cy(r));
-    const view: TileView = { id, color, special, r, c, container, base, badge };
+    const view: TileView = { id, color, special, r, c, container, base, badge, keySprite };
     this.applySize(view);
-    this.boardLayer.addChild(container);
+    this.tilesLayer.addChild(container);
     this.views.set(id, view);
     if (pop && !this.reduce) {
       container.scale.set(0.3);
@@ -254,7 +453,7 @@ export class BoardView {
     v.container.scale.set(1);
     v.container.alpha = 1;
     v.container.visible = true;
-    this.pool.push({ container: v.container, base: v.base, badge: v.badge });
+    this.pool.push({ container: v.container, base: v.base, badge: v.badge, keySprite: v.keySprite });
   }
 
   private viewAt(r: number, c: number): TileView | null {
@@ -461,7 +660,7 @@ export class BoardView {
     for (const step of result.steps) {
       if (step.kind === 'swap' || step.kind === 'swapBack') continue;
       if (step.kind === 'clear') {
-        if (step.cells.length === 0 && step.created.length === 0) continue;
+        if (step.cells.length === 0 && step.created.length === 0 && step.hits.length === 0) continue;
         if (step.cells.length > 0) cascade++;
         cascadeLabel(cascade);
         if (step.cells.length > 0) {
@@ -476,6 +675,10 @@ export class BoardView {
         } else if (step.cells.length >= 4) {
           const mid = step.cells[Math.floor(step.cells.length / 2)] ?? { r: 3, c: 3 };
           this.popText(this.sx(mid.c), this.sy(mid.r), `+${step.cells.length * 30 * cascade}`, 0xffffff, 600);
+        }
+        if (step.hits.length > 0) {
+          this.applyHits(step.hits);
+          this.shake(Math.min(6, 2 + step.hits.length * 0.6));
         }
 
         const dying: TileView[] = [];
@@ -507,51 +710,22 @@ export class BoardView {
           for (const v of dying) this.releaseView(v);
         }
       } else if (step.kind === 'fall') {
-        const spawnPerCol = new Map<number, number>();
-        for (const s of step.spawns) spawnPerCol.set(s.col, (spawnPerCol.get(s.col) ?? 0) + 1);
-        const anim: { v: TileView; fromY: number; toY: number; toRow: number }[] = [];
-        let maxDist = 1;
-        for (const m of step.moves) {
-          const v = this.viewById(m.id);
-          if (!v) continue;
-          const fromY = this.cy(m.fromRow);
-          const toY = this.cy(m.toRow);
-          v.container.position.set(this.cx(m.col), fromY);
-          anim.push({ v, fromY, toY, toRow: m.toRow });
-          maxDist = Math.max(maxDist, Math.abs(m.toRow - m.fromRow));
-        }
-        for (const s of step.spawns) {
-          const k = spawnPerCol.get(s.col) ?? 1;
-          const v = this.addView(s.id, s.color, s.special, s.row, s.col);
-          const fromY = this.cy(s.row - k);
-          const toY = this.cy(s.row);
-          v.container.position.set(this.cx(s.col), fromY);
-          anim.push({ v, fromY, toY, toRow: s.row });
-          maxDist = Math.max(maxDist, k);
-        }
-        if (anim.length > 0) {
-          const d = this.dur(Math.min(460, 170 + maxDist * 22));
-          await tween(d, (t) => {
-            for (const a of anim) {
-              const y = a.fromY + (a.toY - a.fromY) * t;
-              a.v.container.position.y = y;
-              const squash = Math.sin(Math.min(1, Math.max(0, (t - 0.82) / 0.18)) * Math.PI);
-              a.v.container.scale.set(1 + 0.07 * squash, 1 - 0.09 * squash);
-            }
-          }, easeOutBack);
-          for (const a of anim) {
-            a.v.container.position.set(this.cx(a.v.c), a.toY);
-            a.v.container.scale.set(1);
-            a.v.r = a.toRow;
-          }
-        }
+        await Promise.all([this.animateFallMoves(step), this.animateArtifactMoves(step)]);
+        if (step.collected.length > 0) await this.animateCollected(step.collected);
+      } else if (step.kind === 'belt') {
+        await this.animateBelt(step.moves);
       } else if (step.kind === 'shuffle') {
         const d = this.dur(300);
-        const items: { v: TileView; x: number; y: number }[] = [];
+        const items: { v: TileView; x: number; y: number; r: number; c: number }[] = [];
         for (const e of step.layout) {
           const v = this.viewById(e.id);
           if (!v) continue;
-          items.push({ v, x: this.cx(e.c), y: this.cy(e.r) });
+          if (v.color !== e.color) {
+            v.color = e.color;
+            const textures = this.textures;
+            if (textures) v.base.texture = textures.base[e.color] ?? textures.base[0]!;
+          }
+          items.push({ v, x: this.cx(e.c), y: this.cy(e.r), r: e.r, c: e.c });
           v.r = e.r;
           v.c = e.c;
         }
@@ -571,6 +745,237 @@ export class BoardView {
     }
   }
 
+  private async animateFallMoves(step: Extract<Step, { kind: 'fall' }>): Promise<void> {
+    const spawnPerCol = new Map<number, number>();
+    for (const s of step.spawns) {
+      if (s.inPlace) continue;
+      spawnPerCol.set(s.col, (spawnPerCol.get(s.col) ?? 0) + 1);
+    }
+    interface FallAnim {
+      v: TileView;
+      fromX: number;
+      fromY: number;
+      toX: number;
+      toY: number;
+      toRow: number;
+      toCol: number;
+      teleport?: { x: number; y: number };
+    }
+    const anim: FallAnim[] = [];
+    const teleportFx: Pos[] = [];
+    let maxDist = 1;
+    for (const m of step.moves) {
+      const v = this.viewById(m.id);
+      if (!v) continue;
+      const toX = this.cx(m.col);
+      const toY = this.cy(m.toRow);
+      if (m.fromCol !== undefined && m.fromCol !== m.col) {
+        const fromX = this.cx(m.fromCol);
+        const fromY = this.cy(m.fromRow);
+        v.container.position.set(fromX, fromY);
+        const exit = m.teleport ? { x: this.cx(m.teleport.c), y: this.cy(m.teleport.r) } : { x: toX, y: this.cy(m.fromRow) };
+        anim.push({ v, fromX, fromY, toX, toY, toRow: m.toRow, toCol: m.col, teleport: exit });
+        if (m.teleport) teleportFx.push(m.teleport);
+        continue;
+      }
+      if (m.teleport) teleportFx.push(m.teleport);
+      const fromY = this.cy(m.fromRow);
+      v.container.position.set(toX, fromY);
+      anim.push({ v, fromX: toX, fromY, toX, toY, toRow: m.toRow, toCol: m.col });
+      maxDist = Math.max(maxDist, Math.abs(m.toRow - m.fromRow));
+    }
+    for (const s of step.spawns) {
+      const v = this.addView(s.id, s.color, s.special, s.row, s.col, false, !!s.key);
+      if (s.inPlace) {
+        v.container.position.set(this.cx(s.col), this.cy(s.row));
+        if (!this.reduce) {
+          v.container.scale.set(0.4);
+          void tween(220, (t) => v.container.scale.set(0.4 + 0.6 * t), easeOutBack);
+        }
+        continue;
+      }
+      const k = spawnPerCol.get(s.col) ?? 1;
+      const fromY = this.cy(s.row - k);
+      const toY = this.cy(s.row);
+      v.container.position.set(this.cx(s.col), fromY);
+      anim.push({ v, fromX: this.cx(s.col), fromY, toX: this.cx(s.col), toY, toRow: s.row, toCol: s.col });
+      maxDist = Math.max(maxDist, k);
+    }
+    for (const p of teleportFx) this.sparkle(this.sx(p.c), this.sy(p.r));
+    if (anim.length === 0) return;
+    const d = this.dur(Math.min(460, 170 + maxDist * 22));
+    await tween(
+      d,
+      (t) => {
+        for (const a of anim) {
+          if (a.teleport) {
+            if (t < 0.35) {
+              const k = t / 0.35;
+              a.v.container.position.set(a.fromX, a.fromY);
+              a.v.container.alpha = 1 - k * 0.9;
+              a.v.container.scale.set(1 - 0.7 * k);
+            } else {
+              const k = (t - 0.35) / 0.65;
+              const y = a.teleport.y + (a.toY - a.teleport.y) * k;
+              a.v.container.position.set(a.toX, y);
+              a.v.container.alpha = 0.1 + k * 0.9;
+              a.v.container.scale.set(0.3 + 0.7 * k);
+            }
+            continue;
+          }
+          const y = a.fromY + (a.toY - a.fromY) * t;
+          a.v.container.position.set(a.toX, y);
+          const squash = Math.sin(Math.min(1, Math.max(0, (t - 0.82) / 0.18)) * Math.PI);
+          a.v.container.scale.set(1 + 0.07 * squash, 1 - 0.09 * squash);
+        }
+      },
+      easeOutBack,
+    );
+    for (const a of anim) {
+      a.v.container.position.set(a.toX, a.toY);
+      a.v.container.scale.set(1);
+      a.v.container.alpha = 1;
+      a.v.r = a.toRow;
+      a.v.c = a.toCol;
+    }
+  }
+
+  private async animateArtifactMoves(step: Extract<Step, { kind: 'fall' }>): Promise<void> {
+    if (step.artifactMoves.length === 0) return;
+    const anim: { av: ArtifactView; fromY: number; toY: number; col: number; toRow: number }[] = [];
+    let maxDist = 1;
+    for (const m of step.artifactMoves) {
+      const av = this.artifactViews.get(m.id);
+      if (!av) continue;
+      const fromY = this.cy(m.fromRow);
+      const toY = this.cy(m.toRow);
+      av.sprite.position.set(this.cx(m.col), fromY);
+      anim.push({ av, fromY, toY, col: m.col, toRow: m.toRow });
+      maxDist = Math.max(maxDist, Math.abs(m.toRow - m.fromRow));
+    }
+    if (anim.length === 0) return;
+    const d = this.dur(Math.min(460, 170 + maxDist * 22));
+    await tween(d, (t) => {
+      for (const a of anim) a.av.sprite.position.y = a.fromY + (a.toY - a.fromY) * t;
+    }, easeOutBack);
+    for (const a of anim) {
+      a.av.sprite.position.y = a.toY;
+      a.av.r = a.toRow;
+      a.av.c = a.col;
+    }
+  }
+
+  private async animateCollected(cells: Pos[]): Promise<void> {
+    const sprites: Sprite[] = [];
+    for (const p of cells) {
+      for (const av of [...this.artifactViews.values()]) {
+        if (av.r === p.r && av.c === p.c) {
+          sprites.push(av.sprite);
+          this.artifactViews.delete(av.id);
+          this.sparkle(this.sx(p.c), this.sy(p.r));
+          break;
+        }
+      }
+    }
+    if (sprites.length === 0) return;
+    const base = (this.cell * ARTIFACT_RATIO) / TEXTURE_SIZE;
+    await tween(this.dur(260), (t) => {
+      for (const s of sprites) {
+        s.alpha = 1 - t;
+        s.scale.set(base * (1 + 0.6 * t), base * (1 + 0.6 * t));
+      }
+    });
+    for (const s of sprites) {
+      s.parent?.removeChild(s);
+      if (!s.destroyed) s.destroy();
+    }
+  }
+
+  private async animateBelt(moves: Extract<Step, { kind: 'belt' }>['moves']): Promise<void> {
+    const items: { v: TileView; x0: number; y0: number; x1: number; y1: number; toRow: number; toCol: number }[] = [];
+    for (const m of moves) {
+      const v = this.viewById(m.id);
+      if (!v) continue;
+      const x0 = this.cx(m.fromCol);
+      const y0 = this.cy(m.fromRow);
+      const x1 = this.cx(m.toCol);
+      const y1 = this.cy(m.toRow);
+      v.container.position.set(x0, y0);
+      items.push({ v, x0, y0, x1, y1, toRow: m.toRow, toCol: m.toCol });
+    }
+    if (items.length === 0) return;
+    audio.playShuffle();
+    await tween(this.dur(200), (t) => {
+      for (const it of items) {
+        it.v.container.position.set(it.x0 + (it.x1 - it.x0) * t, it.y0 + (it.y1 - it.y0) * t);
+      }
+    });
+    for (const it of items) {
+      it.v.container.position.set(it.x1, it.y1);
+      it.v.r = it.toRow;
+      it.v.c = it.toCol;
+    }
+  }
+
+  /** Plays the hit feedback for obstacles: cracks, fades and update of hit-point pips. */
+  private applyHits(hits: ObstacleHit[]): void {
+    const tex = this.textures;
+    const board = this.board;
+    if (!tex || !board) return;
+    const W = board.width;
+    const k = (this.cell * OVERLAY_RATIO) / TEXTURE_SIZE;
+    const pop = (s: Sprite): void => {
+      if (this.reduce) return;
+      void tween(150, (t) => s.scale.set(k * (1 + 0.16 * (1 - t)), k * (1 + 0.16 * (1 - t))));
+    };
+    const fade = (s: Sprite): void => {
+      if (this.reduce) {
+        s.parent?.removeChild(s);
+        s.destroy();
+        return;
+      }
+      void tween(220, (t) => {
+        s.alpha = 1 - t;
+        s.scale.set(k * (1 + 0.3 * t), k * (1 + 0.3 * t));
+      }).then(() => {
+        s.parent?.removeChild(s);
+        if (!s.destroyed) s.destroy();
+      });
+    };
+    const drop = (key: number, field: keyof CellFx): void => {
+      const fx = this.cellFx.get(key);
+      if (!fx) return;
+      const s = fx[field];
+      if (s) fade(s);
+      delete fx[field];
+      if (!fx.blocker && !fx.ice && !fx.chain && !fx.fog && !fx.dark) this.cellFx.delete(key);
+    };
+    for (const hit of hits) {
+      const key = hit.r * W + hit.c;
+      if (hit.destroyed) {
+        if (hit.kind === 'ice') drop(key, 'ice');
+        else if (hit.kind === 'chain') drop(key, 'chain');
+        else if (hit.kind === 'fog') drop(key, 'fog');
+        else if (hit.kind === 'dark') drop(key, 'dark');
+        else drop(key, 'blocker');
+        this.burst(this.sx(hit.c), this.sy(hit.r), hit.kind === 'ice' ? 1 : hit.kind === 'fog' ? 4 : 3, true);
+        continue;
+      }
+      const fx = this.cellFx.get(key);
+      if (!fx) continue;
+      if (hit.kind === 'ice' && fx.ice) {
+        fx.ice.texture = tex.ice[Math.min(1, Math.max(0, hit.hp - 1))] ?? tex.ice[0]!;
+        pop(fx.ice);
+      } else if (hit.kind === 'chain' && fx.chain) {
+        fx.chain.texture = tex.chain[Math.min(1, Math.max(0, hit.hp - 1))] ?? tex.chain[0]!;
+        pop(fx.chain);
+      } else if (fx.blocker) {
+        fx.blocker.texture = this.blockerTexture(hit.kind as BlockerKind, hit.hp);
+        pop(fx.blocker);
+      }
+    }
+  }
+
   private applyBadge(v: TileView): void {
     const textures = this.textures;
     if (!textures) return;
@@ -581,8 +986,6 @@ export class BoardView {
     if (tex && !this.reduce) {
       v.badge.scale.set(0.2);
       const target = this.cell * BADGE_RATIO;
-      v.badge.width = target;
-      v.badge.height = target;
       void tween(280, (t) => {
         const s = 0.2 + 0.8 * t;
         v.badge.scale.set((target / Math.max(1, v.badge.texture.width)) * s);
@@ -593,13 +996,29 @@ export class BoardView {
   refreshTextures(): void {
     if (!this.callbacks) return;
     this.textures = getTokenTextures(this.callbacks.colorblind());
+    const tex = this.textures;
+    const board = this.board;
     for (const v of this.views.values()) {
-      v.base.texture = this.textures.base[v.color] ?? this.textures.base[0]!;
-      const tex = this.textures.badges[v.special];
-      v.badge.visible = !!tex;
-      if (tex) v.badge.texture = tex;
+      v.base.texture = tex.base[v.color] ?? tex.base[0]!;
+      const badgeTex = tex.badges[v.special];
+      v.badge.visible = !!badgeTex;
+      if (badgeTex) v.badge.texture = badgeTex;
+      v.keySprite.texture = tex.key;
       this.applySize(v);
     }
+    if (!board) return;
+    const W = board.width;
+    for (const [i, fx] of this.cellFx) {
+      const r = Math.floor(i / W);
+      const c = i % W;
+      const blocker = board.blockers[i];
+      if (fx.blocker) fx.blocker.texture = blocker ? this.blockerTexture(blocker.kind, blocker.hp) : fx.blocker.texture;
+      if (fx.ice) fx.ice.texture = tex.ice[Math.min(1, Math.max(0, board.ice[i]! - 1))] ?? tex.ice[0]!;
+      if (fx.chain) fx.chain.texture = tex.chain[Math.min(1, Math.max(0, (board.get(r, c)?.chain ?? 1) - 1))] ?? tex.chain[0]!;
+      if (fx.fog) fx.fog.texture = tex.fog;
+      if (fx.dark) fx.dark.texture = tex.dark;
+    }
+    for (const av of this.artifactViews.values()) av.sprite.texture = tex.artifact;
   }
 
   // ---------------------------------------------------------------- effects
@@ -628,7 +1047,7 @@ export class BoardView {
       void tween(dur, (t) => {
         s.position.set(x + Math.cos(angle) * dist * t, y + Math.sin(angle) * dist * t + this.cell * 0.5 * t * t);
         s.alpha = 1 - t;
-        s.scale.set((strong ? 0.55 : 0.55) * (1 - 0.55 * t));
+        s.scale.set(0.55 * (1 - 0.55 * t));
         s.rotation += 0.04;
       }).then(() => {
         this.fxLayer.removeChild(s);
@@ -731,6 +1150,8 @@ export class BoardView {
     }
     this.views.clear();
     this.pool = [];
+    this.cellFx.clear();
+    this.artifactViews.clear();
     this.particlePool = [];
     this.host = null;
     this.board = null;

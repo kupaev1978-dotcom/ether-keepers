@@ -1,11 +1,19 @@
+import { emptyObstacleCounts } from './goals';
 import { createRng, type Rng } from './rng';
 import type {
+  Artifact,
+  ArtifactMove,
+  BeltMove,
+  Blocker,
   Cell,
   CreatedSpecial,
   FallMove,
   LevelDef,
+  LevelLayout,
   MatchGroup,
   MoveResult,
+  ObstacleCounts,
+  ObstacleHit,
   Pos,
   ShuffleEntry,
   SpawnTile,
@@ -20,12 +28,39 @@ interface Unit {
   color: number;
 }
 
+/** Кольцо конвейера: клетки по кругу и направление сдвига. */
+export interface BeltRing {
+  cells: Pos[];
+  dir: 1 | -1;
+}
+
+interface GravityOutcome {
+  moves: FallMove[];
+  spawns: SpawnTile[];
+  artifactMoves: ArtifactMove[];
+  collected: Pos[];
+}
+
 const keyOf = (p: Pos, width: number): number => p.r * width + p.c;
 
 /**
- * Pure, deterministic match-3 board. Knows nothing about rendering or the DOM.
- * Every random choice comes from the seeded Rng, so tests, bots and future PvP
- * can replay the same level identically.
+ * Pure, deterministic match-3 board with obstacles. Knows nothing about
+ * rendering or the DOM. Every random choice comes from the seeded Rng, so
+ * tests, bots and future PvP replay the same level identically.
+ *
+ * Obstacle rules (short):
+ *  - ящик (crate): занимает клетку; его разбивает совпадение с соседней по стороне
+ *    фишкой или взрыв в его клетке;
+ *  - лианы (vine): занимают клетку; снимаются ТОЛЬКО совпадением рядом (взрыв не берёт);
+ *  - камень (stone): занимает клетку; его берёт ТОЛЬКО взрыв (ракеты, бомбы, дракончик, сфера, комбо);
+ *  - замок (lock): занимает клетку; снимается ключами с фишек;
+ *  - лёд (ice): клетка с фишкой; фишка не двигается; ряд с ней снимает один слой льда;
+ *  - цепи (chain): на фишке; фишку нельзя двигать; совпадение рядом или взрыв рвёт слой цепей;
+ *  - туман (fog): скрывает фишку; пропадает от совпадения или взрыва в клетке;
+ *  - тьма (dark): рассеивается, когда в клетке исчезает фишка (цель «осветить поле»);
+ *  - портал (portal): пара клеток; фишка, падающая в портал, выходит из парного портала;
+ *  - конвейер (belt): после хода сдвигает фишки по кольцу на одну клетку;
+ *  - артефакт (artifact): падает вниз и собирается на нижнем ряду.
  */
 export class Board {
   readonly width: number;
@@ -34,14 +69,30 @@ export class Board {
   readonly rng: Rng;
   readonly goalColors = new Set<number>();
   grid: Cell[];
+  blockers: (Blocker | null)[];
+  artifacts: (Artifact | null)[];
+  ice: number[];
+  fog: number[];
+  dark: number[];
+  portal: number[];
+  belts: BeltRing[] = [];
   nextId = 1;
+  nextArtifactId = 1;
+  private nextPortalId = 0;
 
   constructor(width: number, height: number, colors: number, seed: number) {
     this.width = width;
     this.height = height;
     this.colors = Math.max(3, Math.min(6, colors));
     this.rng = createRng(seed);
-    this.grid = new Array<Cell>(width * height).fill(null);
+    const n = width * height;
+    this.grid = new Array<Cell>(n).fill(null);
+    this.blockers = new Array<Blocker | null>(n).fill(null);
+    this.artifacts = new Array<Artifact | null>(n).fill(null);
+    this.ice = new Array<number>(n).fill(0);
+    this.fog = new Array<number>(n).fill(0);
+    this.dark = new Array<number>(n).fill(0);
+    this.portal = new Array<number>(n).fill(0);
     this.fillInitial();
     let guard = 0;
     while (!this.hasValidMove() && guard++ < 50) this.shuffleLayout();
@@ -49,7 +100,10 @@ export class Board {
 
   static fromLevel(level: LevelDef): Board {
     const board = new Board(level.width, level.height, level.colors, level.seed);
-    board.setGoalColors(level.goals.map((g) => g.color));
+    board.setGoalColors(level.goals.filter((g) => g.type === 'collect').map((g) => g.color));
+    board.applyLayout(level.layout);
+    let guard = 0;
+    while ((board.findMatches().length > 0 || !board.hasValidMove()) && guard++ < 30) board.shuffleLayout();
     return board;
   }
 
@@ -92,6 +146,78 @@ export class Board {
     if (this.inBounds(r, c)) this.grid[r * this.width + c] = tile;
   }
 
+  /** Places obstacles, artifacts and mechanisms described by a level. */
+  applyLayout(layout: LevelLayout | undefined): void {
+    if (!layout) return;
+    const W = this.width;
+    const H = this.height;
+    const inside = (p: { r: number; c: number }): boolean =>
+      Number.isInteger(p.r) && Number.isInteger(p.c) && p.r >= 0 && p.r < H && p.c >= 0 && p.c < W;
+
+    for (const b of layout.blockers ?? []) {
+      if (!inside(b)) continue;
+      const i = b.r * W + b.c;
+      if (this.ice[i]! > 0) continue;
+      this.blockers[i] = { kind: b.kind, hp: Math.max(1, Math.min(3, Math.round(b.hp ?? 1))) };
+      this.grid[i] = null;
+      this.artifacts[i] = null;
+    }
+    for (const a of layout.artifacts ?? []) {
+      if (!inside(a)) continue;
+      const i = a.r * W + a.c;
+      if (this.blockers[i] || this.ice[i]! > 0) continue;
+      this.artifacts[i] = { id: this.nextArtifactId++ };
+      this.grid[i] = null;
+    }
+    for (const p of layout.ice ?? []) {
+      if (!inside(p)) continue;
+      const i = p.r * W + p.c;
+      if (this.blockers[i] || this.artifacts[i] || !this.grid[i]) continue;
+      this.ice[i] = Math.max(1, Math.min(2, Math.round(p.hp ?? 1)));
+    }
+    for (const p of layout.fog ?? []) {
+      if (!inside(p)) continue;
+      const i = p.r * W + p.c;
+      if (!this.grid[i] || this.ice[i]! > 0) continue;
+      this.fog[i] = 1;
+    }
+    for (const p of layout.dark ?? []) {
+      if (!inside(p)) continue;
+      const i = p.r * W + p.c;
+      if (!this.grid[i] || this.ice[i]! > 0) continue;
+      this.dark[i] = 1;
+    }
+    for (const p of layout.chains ?? []) {
+      if (!inside(p)) continue;
+      const i = p.r * W + p.c;
+      const t = this.grid[i];
+      if (!t || this.ice[i]! > 0) continue;
+      t.chain = Math.max(1, Math.min(2, Math.round(p.hp ?? 1)));
+    }
+    for (const p of layout.keys ?? []) {
+      if (!inside(p)) continue;
+      const i = p.r * W + p.c;
+      const t = this.grid[i];
+      if (!t || t.chain || this.ice[i]! > 0) continue;
+      t.key = true;
+    }
+    for (const pair of layout.portals ?? []) {
+      if (!inside(pair.a) || !inside(pair.b)) continue;
+      const ia = pair.a.r * W + pair.a.c;
+      const ib = pair.b.r * W + pair.b.c;
+      if (ia === ib) continue;
+      if (this.blockers[ia] || this.blockers[ib] || this.artifacts[ia] || this.artifacts[ib]) continue;
+      const id = ++this.nextPortalId;
+      this.portal[ia] = id;
+      this.portal[ib] = id;
+    }
+    for (const belt of layout.belts ?? []) {
+      const cells = (belt.cells ?? []).filter((p) => inside(p) && !this.blockers[p.r * W + p.c] && !this.artifacts[p.r * W + p.c]);
+      if (cells.length < 3) continue;
+      this.belts.push({ cells, dir: belt.dir === -1 ? -1 : 1 });
+    }
+  }
+
   private fillInitial(): void {
     for (let r = 0; r < this.height; r++) {
       for (let c = 0; c < this.width; c++) {
@@ -116,6 +242,18 @@ export class Board {
     const left = this.get(r, c - 1);
     const upLeft = this.get(r - 1, c - 1);
     if (left && up1 && upLeft && left.color === color && up1.color === color && upLeft.color === color) return true;
+    return false;
+  }
+
+  /** True when a tile at (r,c) cannot be swapped right now. */
+  isLockedTile(r: number, c: number): boolean {
+    if (!this.inBounds(r, c)) return true;
+    const i = r * this.width + c;
+    if (this.blockers[i] || this.artifacts[i]) return true;
+    const tile = this.grid[i];
+    if (!tile) return true;
+    if ((tile.chain ?? 0) > 0) return true;
+    if (this.ice[i]! > 0) return true;
     return false;
   }
 
@@ -306,6 +444,9 @@ export class Board {
   }
 
   isValidSwap(a: Pos, b: Pos): boolean {
+    if (!this.inBounds(a.r, a.c) || !this.inBounds(b.r, b.c)) return false;
+    if (Math.abs(a.r - b.r) + Math.abs(a.c - b.c) !== 1) return false;
+    if (this.isLockedTile(a.r, a.c) || this.isLockedTile(b.r, b.c)) return false;
     const ta = this.get(a.r, a.c);
     const tb = this.get(b.r, b.c);
     if (!ta || !tb) return false;
@@ -376,6 +517,7 @@ export class Board {
   applySwap(a: Pos, b: Pos): MoveResult | null {
     if (!this.inBounds(a.r, a.c) || !this.inBounds(b.r, b.c)) return null;
     if (Math.abs(a.r - b.r) + Math.abs(a.c - b.c) !== 1) return null;
+    if (this.isLockedTile(a.r, a.c) || this.isLockedTile(b.r, b.c)) return null;
     const ta = this.get(a.r, a.c);
     const tb = this.get(b.r, b.c);
     if (!ta || !tb) return null;
@@ -391,42 +533,73 @@ export class Board {
       return null;
     }
 
+    const W = this.width;
+    const H = this.height;
     const steps: Step[] = [{ kind: 'swap', a, b }];
     const collected = new Array<number>(this.colors).fill(0);
+    const breaks: ObstacleCounts = emptyObstacleCounts();
+    let dropped = 0;
     let cascades = 0;
     let points = 0;
-    let comboSource: { pa: Pos; pb: Pos; ta: Tile; tb: Tile } | null = bothSpecial
-      ? { pa: b, pb: a, ta, tb }
-      : null;
+    let comboSource: { pa: Pos; pb: Pos; ta: Tile; tb: Tile } | null = bothSpecial ? { pa: b, pb: a, ta, tb } : null;
+    let beltsDone = this.belts.length === 0;
+
+    const flushGravity = (): void => {
+      const g = this.settleGravity();
+      if (g.moves.length === 0 && g.spawns.length === 0 && g.artifactMoves.length === 0 && g.collected.length === 0) return;
+      dropped += g.collected.length;
+      steps.push({ kind: 'fall', moves: g.moves, spawns: g.spawns, artifactMoves: g.artifactMoves, collected: g.collected });
+    };
 
     // Safety valve: a broken cascade must never freeze the board.
-    for (let guard = 0; guard < 60; guard++) {
+    for (let guard = 0; guard < 80; guard++) {
       const clearSet = new Set<number>();
+      const blastSet = new Set<number>();
+      const matchSet = new Set<number>();
       const protectedKeys = new Set<number>();
       const created: CreatedSpecial[] = [];
       let comboName: string | null = null;
-      let groups: MatchGroup[];
 
       if (comboSource) {
         cascades++;
         const { pa, pb, ta: cta, tb: ctb } = comboSource;
-        protectedKeys.add(keyOf(pa, this.width));
-        protectedKeys.add(keyOf(pb, this.width));
-        comboName = this.applyCombo(pa, pb, cta, ctb, clearSet);
+        protectedKeys.add(keyOf(pa, W));
+        protectedKeys.add(keyOf(pb, W));
+        const area = new Set<number>();
+        comboName = this.applyCombo(pa, pb, cta, ctb, area);
         comboSource = null;
-        groups = [];
+        for (const k of area) {
+          blastSet.add(k);
+          if (this.grid[k]) clearSet.add(k);
+        }
+        this.expandSpecials(clearSet, blastSet, protectedKeys);
       } else {
-        groups = firstGroups ?? this.findMatches();
+        const groups = firstGroups ?? this.findMatches();
         firstGroups = null;
-        if (groups.length === 0) break;
+        if (groups.length === 0) {
+          if (!beltsDone) {
+            beltsDone = true;
+            const beltMoves = this.applyBelts();
+            if (beltMoves.length > 0) {
+              steps.push({ kind: 'belt', moves: beltMoves });
+              flushGravity();
+              continue;
+            }
+          }
+          break;
+        }
         cascades++;
         const pivots = new Set<number>();
         for (const g of groups) {
-          for (const p of g.cells) clearSet.add(keyOf(p, this.width));
+          for (const p of g.cells) {
+            const k = keyOf(p, W);
+            clearSet.add(k);
+            matchSet.add(k);
+          }
         }
         for (const g of groups) {
           if (g.special === 'none') continue;
-          const key = keyOf(g.pivot, this.width);
+          const key = keyOf(g.pivot, W);
           const tile = this.get(g.pivot.r, g.pivot.c);
           if (!tile || pivots.has(key)) continue;
           pivots.add(key);
@@ -436,29 +609,141 @@ export class Board {
           tile.special = g.special;
           created.push({ id: tile.id, pos: g.pivot, special: g.special, color: tile.color });
         }
+        this.expandSpecials(clearSet, blastSet, protectedKeys);
       }
 
-      this.expandSpecials(clearSet, protectedKeys);
+      const removedKeys: number[] = [];
+      for (const key of clearSet) if (this.grid[key]) removedKeys.push(key);
+      const removedSet = new Set(removedKeys);
+      const inB = (r: number, c: number): boolean => this.inBounds(r, c);
+      const removedAt = (r: number, c: number): boolean => inB(r, c) && removedSet.has(keyOf({ r, c }, W));
+      const matchAt = (r: number, c: number): boolean => inB(r, c) && matchSet.has(keyOf({ r, c }, W));
+      const touchesRemoved = (r: number, c: number): boolean => removedAt(r - 1, c) || removedAt(r + 1, c) || removedAt(r, c - 1) || removedAt(r, c + 1);
+      const touchesMatch = (r: number, c: number): boolean => matchAt(r - 1, c) || matchAt(r + 1, c) || matchAt(r, c - 1) || matchAt(r, c + 1);
+
+      const hits: ObstacleHit[] = [];
+
+      // Key tiles that are being cleared hand over their keys.
+      let keysHeld = 0;
+      for (const key of removedKeys) {
+        const t = this.grid[key];
+        if (t && t.key) keysHeld++;
+      }
+
+      // Blockers: crate / vine / stone take damage by their own rules.
+      for (let r = 0; r < H; r++) {
+        for (let c = 0; c < W; c++) {
+          const i = r * W + c;
+          const blocker = this.blockers[i];
+          if (!blocker || blocker.kind === 'lock') continue;
+          let damage = 0;
+          if (blocker.kind === 'crate') damage = blastSet.has(i) || touchesRemoved(r, c) ? 1 : 0;
+          else if (blocker.kind === 'vine') damage = touchesMatch(r, c) ? 1 : 0;
+          else if (blocker.kind === 'stone') damage = blastSet.has(i) ? 1 : 0;
+          if (damage <= 0) continue;
+          blocker.hp -= damage;
+          if (blocker.hp <= 0) {
+            this.blockers[i] = null;
+            breaks[blocker.kind]++;
+            hits.push({ r, c, kind: blocker.kind, hp: 0, destroyed: true });
+          } else {
+            hits.push({ r, c, kind: blocker.kind, hp: blocker.hp, destroyed: false });
+          }
+        }
+      }
+
+      // Ice loses a layer when its tile is cleared or the cell is hit by a blast.
+      for (let i = 0; i < this.ice.length; i++) {
+        if (this.ice[i]! <= 0) continue;
+        if (!removedSet.has(i) && !blastSet.has(i)) continue;
+        this.ice[i] = this.ice[i]! - 1;
+        breaks.ice++;
+        hits.push({ r: Math.floor(i / W), c: i % W, kind: 'ice', hp: this.ice[i]!, destroyed: this.ice[i] === 0 });
+      }
+
+      // Chains on tiles that survive this clear.
+      for (let i = 0; i < this.grid.length; i++) {
+        const tile = this.grid[i];
+        if (!tile || !tile.chain || tile.chain <= 0 || removedSet.has(i)) continue;
+        const r = Math.floor(i / W);
+        const c = i % W;
+        if (touchesMatch(r, c) || touchesRemoved(r, c) || blastSet.has(i)) {
+          tile.chain -= 1;
+          breaks.chain++;
+          hits.push({ r, c, kind: 'chain', hp: tile.chain, destroyed: tile.chain <= 0 });
+          if (tile.chain <= 0) delete tile.chain;
+        }
+      }
+      // Chains that disappear together with their cleared tile.
+      for (const key of removedKeys) {
+        const tile = this.grid[key]!;
+        if (!tile.chain || tile.chain <= 0) continue;
+        breaks.chain += tile.chain;
+        hits.push({ r: Math.floor(key / W), c: key % W, kind: 'chain', hp: 0, destroyed: true });
+      }
+
+      // Fog and darkness clear when a tile disappears in the cell or a blast hits it.
+      for (let i = 0; i < this.fog.length; i++) {
+        if (this.fog[i]! <= 0) continue;
+        if (!removedSet.has(i) && !blastSet.has(i)) continue;
+        this.fog[i] = 0;
+        breaks.fog++;
+        hits.push({ r: Math.floor(i / W), c: i % W, kind: 'fog', hp: 0, destroyed: true });
+      }
+      for (let i = 0; i < this.dark.length; i++) {
+        if (this.dark[i]! <= 0) continue;
+        if (!removedSet.has(i) && !blastSet.has(i)) continue;
+        this.dark[i] = 0;
+        breaks.dark++;
+        hits.push({ r: Math.floor(i / W), c: i % W, kind: 'dark', hp: 0, destroyed: true });
+      }
+
+      // Keys unlock locked cells in reading order, one layer per key.
+      while (keysHeld > 0) {
+        let target = -1;
+        for (let i = 0; i < this.blockers.length; i++) {
+          const b = this.blockers[i];
+          if (b && b.kind === 'lock' && b.hp > 0) {
+            target = i;
+            break;
+          }
+        }
+        if (target < 0) {
+          keysHeld--;
+          points += 100;
+          continue;
+        }
+        const lock = this.blockers[target]!;
+        lock.hp -= 1;
+        keysHeld--;
+        const lr = Math.floor(target / W);
+        const lc = target % W;
+        if (lock.hp <= 0) {
+          this.blockers[target] = null;
+          breaks.lock++;
+          points += 80;
+          hits.push({ r: lr, c: lc, kind: 'lock', hp: 0, destroyed: true });
+        } else {
+          hits.push({ r: lr, c: lc, kind: 'lock', hp: lock.hp, destroyed: false });
+        }
+      }
 
       const cells: Pos[] = [];
-      let cleared = 0;
-      for (const key of clearSet) {
-        const r = Math.floor(key / this.width);
-        const c = key % this.width;
-        const tile = this.grid[key];
-        if (!tile) continue;
+      for (const key of removedKeys) {
+        const tile = this.grid[key]!;
         this.grid[key] = null;
+        const r = Math.floor(key / W);
+        const c = key % W;
         collected[tile.color] = (collected[tile.color] ?? 0) + 1;
         cells.push({ r, c });
-        cleared++;
       }
       cells.sort((p, q) => p.r - q.r || p.c - q.c);
-      points += cleared * 30 * cascades;
+      points += cells.length * 30 * cascades;
       points += created.length * 60;
-      steps.push({ kind: 'clear', cells, created, combo: comboName });
+      points += hits.length * 20;
+      steps.push({ kind: 'clear', cells, created, combo: comboName, hits });
 
-      const { moves, spawns } = this.applyGravity();
-      steps.push({ kind: 'fall', moves, spawns });
+      flushGravity();
     }
 
     let shuffled = false;
@@ -468,10 +753,10 @@ export class Board {
       shuffled = true;
     }
 
-    return { steps, cascades, points, collected, shuffled };
+    return { steps, cascades, points, collected, breaks, dropped, shuffled };
   }
 
-  private expandSpecials(clearSet: Set<number>, protectedKeys: Set<number>): void {
+  private expandSpecials(clearSet: Set<number>, blastSet: Set<number>, protectedKeys: Set<number>): void {
     const W = this.width;
     const queue = [...clearSet];
     const processed = new Set<number>();
@@ -487,6 +772,7 @@ export class Board {
       const extra = this.effectCells(tile, { r, c });
       for (const p of extra) {
         const k = keyOf(p, W);
+        blastSet.add(k);
         if (protectedKeys.has(k) || clearSet.has(k)) continue;
         if (!this.grid[k]) continue;
         clearSet.add(k);
@@ -529,20 +815,40 @@ export class Board {
     return out;
   }
 
-  /** Deterministic target for the flying dragon helper: prefers a goal colour. */
+  /** Deterministic target for the flying dragon helper: prefers tiles that help the goals. */
   private pickDragonTarget(): Pos {
-    const preferred: Pos[] = [];
+    let best: Pos[] = [];
+    let bestScore = -1;
     for (let r = 0; r < this.height; r++) {
       for (let c = 0; c < this.width; c++) {
         const t = this.get(r, c);
-        if (t && t.special === 'none' && this.goalColors.has(t.color)) preferred.push({ r, c });
+        if (!t || t.special !== 'none') continue;
+        const i = r * this.width + c;
+        let score = 0;
+        if (this.goalColors.has(t.color)) score += 4;
+        if (t.key) score += 5;
+        if (this.ice[i]! > 0) score += 2;
+        if (this.dark[i]! > 0) score += 2;
+        if (this.fog[i]! > 0) score += 1;
+        for (let dr = -1; dr <= 1; dr++) {
+          for (let dc = -1; dc <= 1; dc++) {
+            if (!this.inBounds(r + dr, c + dc)) continue;
+            if (this.blockers[(r + dr) * this.width + (c + dc)]) score += 2;
+          }
+        }
+        if (score > bestScore) {
+          bestScore = score;
+          best = [{ r, c }];
+        } else if (score === bestScore) {
+          best.push({ r, c });
+        }
       }
     }
-    if (preferred.length > 0) return this.rng.pick(preferred);
-    return { r: this.rng.int(this.height), c: this.rng.int(this.width) };
+    if (best.length === 0) return { r: this.rng.int(this.height), c: this.rng.int(this.width) };
+    return this.rng.pick(best);
   }
 
-  /** Adds cells of a special+special combo to clearSet and returns its name. */
+  /** Adds cells of a special+special combo to the area set and returns its name. */
   private applyCombo(pa: Pos, pb: Pos, ta: Tile, tb: Tile, set: Set<number>): string {
     const add = (r: number, c: number): void => {
       if (this.inBounds(r, c)) set.add(keyOf({ r, c }, this.width));
@@ -643,53 +949,284 @@ export class Board {
     }
   }
 
-  private applyGravity(): { moves: FallMove[]; spawns: SpawnTile[] } {
-    const moves: FallMove[] = [];
-    const spawns: SpawnTile[] = [];
-    for (let c = 0; c < this.width; c++) {
-      let write = this.height - 1;
-      for (let r = this.height - 1; r >= 0; r--) {
-        const tile = this.get(r, c);
-        if (!tile) continue;
-        if (r !== write) {
-          this.set(write, c, tile);
-          this.set(r, c, null);
-          moves.push({ id: tile.id, col: c, fromRow: r, toRow: write });
-        }
-        write--;
-      }
-      for (let r = write; r >= 0; r--) {
-        const color = this.rng.int(this.colors);
-        const tile: Tile = { id: this.nextId++, color, special: 'none' };
-        this.set(r, c, tile);
-        spawns.push({ id: tile.id, col: c, row: r, color, special: 'none' });
-      }
-    }
-    return { moves, spawns };
+  private hasLocks(): boolean {
+    for (const b of this.blockers) if (b && b.kind === 'lock' && b.hp > 0) return true;
+    return false;
   }
 
-  /** Rearranges existing tiles until there are no matches and a move exists. */
-  private shuffleLayout(): ShuffleEntry[] {
+  private hasKeyTile(): boolean {
+    for (const t of this.grid) if (t && t.key) return true;
+    return false;
+  }
+
+  /** Keeps key levels solvable: a new key tile appears whenever all keys are gone. */
+  private createSpawnTile(): Tile {
+    const tile: Tile = { id: this.nextId++, color: this.rng.int(this.colors), special: 'none' };
+    if (this.hasLocks() && !this.hasKeyTile()) tile.key = true;
+    return tile;
+  }
+
+  private portalPartner(portalId: number, r: number, c: number): Pos | null {
+    const self = r * this.width + c;
+    for (let i = 0; i < this.portal.length; i++) {
+      if (this.portal[i] === portalId && i !== self) return { r: Math.floor(i / this.width), c: i % this.width };
+    }
+    return null;
+  }
+
+  /** Rotates every conveyor ring by one cell. Returns the moved tiles. */
+  private applyBelts(): BeltMove[] {
     const W = this.width;
-    for (let attempt = 0; attempt < 120; attempt++) {
-      const tiles: Tile[] = [];
-      for (let i = 0; i < this.grid.length; i++) {
-        const t = this.grid[i];
-        if (t) tiles.push(t);
-      }
-      this.rng.shuffle(tiles);
-      this.grid = new Array<Cell>(W * this.height).fill(null);
-      let k = 0;
-      for (let i = 0; i < this.grid.length; i++) {
-        // Keep null holes if any (not expected on a full board).
-        if (tiles[k] && k < tiles.length) {
-          this.grid[i] = tiles[k++] ?? null;
+    const moves: BeltMove[] = [];
+    for (const belt of this.belts) {
+      const cells = belt.cells;
+      const n = cells.length;
+      if (n < 2) continue;
+      const tiles: (Tile | null)[] = cells.map((p) => this.get(p.r, p.c));
+      const destOf = (i: number): number => (i + belt.dir + n) % n;
+      const movable = (i: number): boolean => {
+        const t = tiles[i];
+        if (!t) return false;
+        const p = cells[i]!;
+        const idx = p.r * W + p.c;
+        if (this.ice[idx]! > 0) return false;
+        if ((t.chain ?? 0) > 0) return false;
+        return true;
+      };
+      const destOk = (i: number): boolean => {
+        const j = destOf(i);
+        const p = cells[j]!;
+        const idx = p.r * W + p.c;
+        if (this.ice[idx]! > 0 || this.blockers[idx] || this.artifacts[idx]) return false;
+        if (tiles[j] && !movable(j)) return false;
+        return true;
+      };
+      const shift = new Set<number>();
+      for (let i = 0; i < n; i++) if (movable(i) && destOk(i)) shift.add(i);
+      let changed = true;
+      while (changed) {
+        changed = false;
+        for (const i of [...shift]) {
+          const j = destOf(i);
+          if (tiles[j] && !shift.has(j)) {
+            shift.delete(i);
+            changed = true;
+          }
         }
       }
-      if (this.findMatches().length === 0 && this.hasValidMove()) break;
+      if (shift.size === 0) continue;
+      const nextTiles: (Tile | null)[] = tiles.map((t, i) => (shift.has(i) ? null : t));
+      for (const i of shift) nextTiles[destOf(i)] = tiles[i]!;
+      for (let i = 0; i < n; i++) {
+        const p = cells[i]!;
+        this.set(p.r, p.c, nextTiles[i] ?? null);
+      }
+      for (const i of shift) {
+        const from = cells[i]!;
+        const to = cells[destOf(i)]!;
+        moves.push({ id: tiles[i]!.id, fromRow: from.r, fromCol: from.c, toRow: to.r, toCol: to.c });
+      }
+    }
+    return moves;
+  }
+
+  /**
+   * Deterministic gravity with walls (blockers, artifacts, frozen ice cells),
+   * portals for falling tiles, in-place spawns below walls and artifact
+   * collection on the bottom row. Runs until everything settles.
+   */
+  private settleGravity(): GravityOutcome {
+    const W = this.width;
+    const H = this.height;
+    const out: GravityOutcome = { moves: [], spawns: [], artifactMoves: [], collected: [] };
+    const before = new Map<number, Pos>();
+    for (let r = 0; r < H; r++) {
+      for (let c = 0; c < W; c++) {
+        const t = this.grid[r * W + c];
+        if (t && !before.has(t.id)) before.set(t.id, { r, c });
+      }
+    }
+    const startArtifacts = new Map<number, Pos>();
+    for (let r = 0; r < H; r++) {
+      for (let c = 0; c < W; c++) {
+        const a = this.artifacts[r * W + c];
+        if (a) startArtifacts.set(a.id, { r, c });
+      }
+    }
+
+    const canHoldTile = (r: number, c: number): boolean => {
+      if (!this.inBounds(r, c)) return false;
+      const i = r * W + c;
+      return !this.blockers[i] && !this.artifacts[i] && this.ice[i]! === 0;
+    };
+    const teleported = new Set<number>();
+    const teleportExit = new Map<number, Pos>();
+
+    const moveOnce = (): boolean => {
+      let moved = false;
+      for (let c = 0; c < W; c++) {
+        for (let r = H - 1; r >= 1; r--) {
+          if (!canHoldTile(r, c)) continue;
+          const destIdx = r * W + c;
+          if (this.grid[destIdx]) continue;
+          const srcIdx = (r - 1) * W + c;
+          const tile = this.grid[srcIdx];
+          if (!tile) continue;
+          if ((tile.chain ?? 0) > 0) continue;
+          this.grid[srcIdx] = null;
+          const portalId = this.portal[destIdx]!;
+          if (portalId > 0 && !teleported.has(tile.id)) {
+            const partner = this.portalPartner(portalId, r, c);
+            if (partner && canHoldTile(partner.r, partner.c) && !this.grid[partner.r * W + partner.c]) {
+              this.grid[partner.r * W + partner.c] = tile;
+              teleported.add(tile.id);
+              teleportExit.set(tile.id, { r: partner.r, c: partner.c });
+              moved = true;
+              continue;
+            }
+          }
+          this.grid[destIdx] = tile;
+          moved = true;
+        }
+      }
+      // Artifacts fall like tiles, but never enter portals or frozen slots.
+      for (let c = 0; c < W; c++) {
+        for (let r = H - 1; r >= 1; r--) {
+          if (!canHoldTile(r, c)) continue;
+          const destIdx = r * W + c;
+          if (this.grid[destIdx] || this.artifacts[destIdx]) continue;
+          const srcIdx = (r - 1) * W + c;
+          const art = this.artifacts[srcIdx];
+          if (!art) continue;
+          this.artifacts[srcIdx] = null;
+          this.artifacts[destIdx] = art;
+          moved = true;
+        }
+      }
+      return moved;
+    };
+
+    let collectedNow: Pos[] = [];
+    let guard = 0;
+    do {
+      let moving = true;
+      let inner = 0;
+      while (moving && inner++ < 800) moving = moveOnce();
+
+      for (let c = 0; c < W; c++) {
+        for (let r = 0; r < H; r++) {
+          const i = r * W + c;
+          if (this.blockers[i] || this.artifacts[i]) continue;
+          if (this.ice[i]! > 0) {
+            if (!this.grid[i]) {
+              const tile = this.createSpawnTile();
+              this.grid[i] = tile;
+              const spawn: SpawnTile = { id: tile.id, col: c, row: r, color: tile.color, special: 'none', inPlace: true };
+              if (tile.key) spawn.key = true;
+              out.spawns.push(spawn);
+            }
+            continue;
+          }
+          if (this.grid[i]) continue;
+          let top = r;
+          while (top > 0) {
+            const up = (top - 1) * W + c;
+            if (this.ice[up]! > 0 || this.blockers[up] || this.artifacts[up]) break;
+            top--;
+          }
+          const fromAbove = top === 0;
+          const tile = this.createSpawnTile();
+          this.grid[i] = tile;
+          const spawn: SpawnTile = { id: tile.id, col: c, row: r, color: tile.color, special: 'none' };
+          if (tile.key) spawn.key = true;
+          if (!fromAbove) spawn.inPlace = true;
+          out.spawns.push(spawn);
+        }
+      }
+
+      collectedNow = [];
+      for (let c = 0; c < W; c++) {
+        const i = (H - 1) * W + c;
+        if (this.artifacts[i]) {
+          this.artifacts[i] = null;
+          collectedNow.push({ r: H - 1, c });
+        }
+      }
+      out.collected.push(...collectedNow);
+    } while (collectedNow.length > 0 && guard++ < 60);
+
+    const finalTile = new Map<number, Pos>();
+    const finalArtifact = new Map<number, Pos>();
+    for (let r = 0; r < H; r++) {
+      for (let c = 0; c < W; c++) {
+        const i = r * W + c;
+        const t = this.grid[i];
+        if (t) finalTile.set(t.id, { r, c });
+        const a = this.artifacts[i];
+        if (a) finalArtifact.set(a.id, { r, c });
+      }
+    }
+
+    for (const [id, from] of before) {
+      const to = finalTile.get(id);
+      if (!to) continue;
+      if (to.r === from.r && to.c === from.c) continue;
+      const move: FallMove = { id, col: to.c, fromRow: from.r, toRow: to.r };
+      const exit = teleportExit.get(id);
+      if (to.c !== from.c || exit) {
+        move.fromCol = from.c;
+        if (exit) move.teleport = exit;
+      }
+      out.moves.push(move);
+    }
+    for (const spawn of out.spawns) {
+      const to = finalTile.get(spawn.id);
+      if (to && to.r !== spawn.row) spawn.row = to.r;
+    }
+    for (const [id, from] of startArtifacts) {
+      const to = finalArtifact.get(id);
+      if (!to) continue;
+      if (to.r === from.r && to.c === from.c) continue;
+      const move: ArtifactMove = { id, col: to.c, fromRow: from.r, toRow: to.r };
+      out.artifactMoves.push(move);
+    }
+    return out;
+  }
+
+  /** Rearranges movable tiles until there are no matches and a move exists. */
+  private shuffleLayout(): ShuffleEntry[] {
+    const W = this.width;
+    const H = this.height;
+    const movableCells: number[] = [];
+    const tiles: Tile[] = [];
+    for (let i = 0; i < this.grid.length; i++) {
+      if (this.blockers[i] || this.artifacts[i] || this.ice[i]! > 0) continue;
+      const t = this.grid[i];
+      if (!t) continue;
+      if ((t.chain ?? 0) > 0) continue;
+      movableCells.push(i);
+      tiles.push(t);
+    }
+    const apply = (arr: Tile[]): void => {
+      for (let k = 0; k < movableCells.length; k++) this.grid[movableCells[k]!] = arr[k] ?? null;
+    };
+    const ok = (): boolean => this.findMatches().length === 0 && this.hasValidMove();
+    let solved = tiles.length === 0 ? ok() : false;
+    for (let attempt = 0; attempt < 160 && !solved; attempt++) {
+      const perm = [...tiles];
+      this.rng.shuffle(perm);
+      apply(perm);
+      if (ok()) solved = true;
+    }
+    if (!solved) {
+      // Last resort: recolour movable tiles until the board is playable.
+      for (let attempt = 0; attempt < 400 && !solved; attempt++) {
+        for (const t of tiles) t.color = this.rng.int(this.colors);
+        if (ok()) solved = true;
+      }
     }
     const layout: ShuffleEntry[] = [];
-    for (let r = 0; r < this.height; r++) {
+    for (let r = 0; r < H; r++) {
       for (let c = 0; c < W; c++) {
         const t = this.get(r, c);
         if (t) layout.push({ id: t.id, r, c, color: t.color, special: t.special });
@@ -707,6 +1244,7 @@ export class Board {
   findHint(): { a: Pos; b: Pos } | null {
     const moves = this.findValidMoves();
     if (moves.length === 0) return null;
+    const W = this.width;
     let best = moves[0] as { a: Pos; b: Pos };
     let bestScore = -1;
     for (const m of moves) {
@@ -715,12 +1253,18 @@ export class Board {
       if (!ta || !tb) continue;
       let score = 0;
       if (ta.special !== 'none' && tb.special !== 'none') score += 30;
+      if (ta.special !== 'none' || tb.special !== 'none') score += 6;
       this.set(m.a.r, m.a.c, tb);
       this.set(m.b.r, m.b.c, ta);
       const groups = this.findMatches([m.b, m.a]);
       for (const g of groups) {
         score += g.special === 'sphere' ? 40 : g.special !== 'none' ? 20 : 6;
         if (this.goalColors.has(g.color)) score += 4;
+        for (const p of g.cells) {
+          const i = p.r * W + p.c;
+          if (this.ice[i]! > 0 || this.dark[i]! > 0) score += 3;
+          if (this.fog[i]! > 0) score += 1;
+        }
       }
       this.set(m.a.r, m.a.c, ta);
       this.set(m.b.r, m.b.c, tb);

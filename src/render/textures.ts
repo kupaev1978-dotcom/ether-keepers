@@ -1,5 +1,5 @@
 import { Texture } from 'pixi.js';
-import type { Special } from '../core/types';
+import { BLOCKER_KINDS, type BlockerKind, type Special } from '../core/types';
 
 export interface Palette {
   base: string;
@@ -28,6 +28,16 @@ export interface TokenTextures {
   particle: Texture;
   sparkle: Texture;
   colorblind: boolean;
+  /** Блокеры по виду; индекс в массиве — прочность минус один. */
+  blockers: Record<BlockerKind, Texture[]>;
+  /** Лёд: индекс — число слоёв минус один. */
+  ice: Texture[];
+  /** Цепи: индекс — число слоёв минус один. */
+  chain: Texture[];
+  fog: Texture;
+  dark: Texture;
+  artifact: Texture;
+  key: Texture;
 }
 
 const SIZE = 160;
@@ -595,6 +605,496 @@ function drawSphere(ctx: CanvasRenderingContext2D): void {
   ctx.restore();
 }
 
+function pips(ctx: CanvasRenderingContext2D, count: number, x = 134, y = 28): void {
+  for (let i = 0; i < count; i++) {
+    ctx.beginPath();
+    ctx.arc(x - i * 15, y, 6.5, 0, Math.PI * 2);
+    ctx.fillStyle = '#ffe082';
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(20,10,40,0.85)';
+    ctx.lineWidth = 2.5;
+    ctx.stroke();
+  }
+}
+
+function paintCrate(ctx: CanvasRenderingContext2D, hp: number): void {
+  ctx.save();
+  const x = 18;
+  const y = 24;
+  const w = 124;
+  const h = 112;
+  glow(ctx, 'rgba(251,146,60,0.75)', 14);
+  ctx.beginPath();
+  ctx.roundRect(x, y, w, h, 18);
+  const g = ctx.createLinearGradient(0, y, 0, y + h);
+  g.addColorStop(0, '#d9a05b');
+  g.addColorStop(0.5, '#a86b32');
+  g.addColorStop(1, '#6e4020');
+  ctx.fillStyle = g;
+  ctx.fill();
+  ctx.shadowBlur = 0;
+  ctx.strokeStyle = '#3d2110';
+  ctx.lineWidth = 6;
+  ctx.stroke();
+  // planks
+  ctx.strokeStyle = 'rgba(61,33,16,0.65)';
+  ctx.lineWidth = 4;
+  ctx.beginPath();
+  ctx.moveTo(x + 8, y + h / 3);
+  ctx.lineTo(x + w - 8, y + h / 3);
+  ctx.moveTo(x + 8, y + (h * 2) / 3);
+  ctx.lineTo(x + w - 8, y + (h * 2) / 3);
+  ctx.stroke();
+  // iron straps with rivets
+  for (const sx of [x + 26, x + w - 42]) {
+    ctx.fillStyle = '#7c8798';
+    ctx.beginPath();
+    ctx.roundRect(sx, y + 4, 16, h - 8, 5);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(20,20,40,0.7)';
+    ctx.lineWidth = 3;
+    ctx.stroke();
+    ctx.fillStyle = '#cbd5e1';
+    for (const sy of [y + 18, y + h - 18]) {
+      ctx.beginPath();
+      ctx.arc(sx + 8, sy, 3, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+  highlight(ctx, x + 42, y + 24, 22, 9, -0.4);
+  pips(ctx, Math.max(1, hp));
+  ctx.restore();
+}
+
+function paintStone(ctx: CanvasRenderingContext2D, hp: number): void {
+  ctx.save();
+  const pts: [number, number][] = [
+    [80, 14],
+    [134, 42],
+    [142, 108],
+    [104, 148],
+    [52, 146],
+    [18, 104],
+    [24, 44],
+  ];
+  glow(ctx, 'rgba(148,163,184,0.8)', 14);
+  ctx.beginPath();
+  pts.forEach(([x, y], i) => (i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y)));
+  ctx.closePath();
+  const g = ctx.createLinearGradient(30, 20, 130, 150);
+  g.addColorStop(0, '#e2e8f0');
+  g.addColorStop(0.5, '#8b98ad');
+  g.addColorStop(1, '#3f4b60');
+  ctx.fillStyle = g;
+  ctx.fill();
+  ctx.shadowBlur = 0;
+  ctx.strokeStyle = '#1f2937';
+  ctx.lineWidth = 6;
+  ctx.stroke();
+  // cracks
+  ctx.strokeStyle = 'rgba(31,41,55,0.75)';
+  ctx.lineWidth = 4;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(64, 28);
+  ctx.lineTo(74, 62);
+  ctx.lineTo(54, 86);
+  ctx.lineTo(66, 120);
+  ctx.moveTo(74, 62);
+  ctx.lineTo(104, 70);
+  ctx.moveTo(120, 48);
+  ctx.lineTo(112, 84);
+  ctx.stroke();
+  // ether vein
+  glow(ctx, 'rgba(147,197,253,0.9)', 10);
+  ctx.beginPath();
+  ctx.arc(92, 106, 11, 0, Math.PI * 2);
+  ctx.fillStyle = '#93c5fd';
+  ctx.fill();
+  ctx.shadowBlur = 0;
+  highlight(ctx, 62, 40, 20, 9, -0.5);
+  pips(ctx, hp);
+  ctx.restore();
+}
+
+function paintVine(ctx: CanvasRenderingContext2D, hp: number): void {
+  ctx.save();
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  glow(ctx, 'rgba(52,211,153,0.75)', 14);
+  const vines: [number, number][][] = [
+    [
+      [16, 38],
+      [46, 72],
+      [70, 44],
+      [96, 78],
+      [142, 52],
+    ],
+    [
+      [20, 122],
+      [56, 92],
+      [80, 122],
+      [112, 90],
+      [144, 118],
+    ],
+    [
+      [38, 16],
+      [62, 84],
+      [32, 144],
+    ],
+    [
+      [126, 16],
+      [100, 84],
+      [130, 146],
+    ],
+  ];
+  const draw = (style: string | CanvasGradient, width: number): void => {
+    ctx.strokeStyle = style;
+    ctx.lineWidth = width;
+    for (const v of vines) {
+      ctx.beginPath();
+      ctx.moveTo(v[0]![0], v[0]![1]);
+      ctx.quadraticCurveTo(v[1]![0], v[1]![1], v[2]![0], v[2]![1]);
+      ctx.quadraticCurveTo(v[3]![0], v[3]![1], v[4]![0], v[4]![1]);
+      ctx.stroke();
+    }
+  };
+  draw('rgba(6,60,40,0.8)', 21);
+  ctx.shadowBlur = 0;
+  const g = ctx.createLinearGradient(0, 0, 160, 160);
+  g.addColorStop(0, '#6ee7b7');
+  g.addColorStop(0.5, '#22c55e');
+  g.addColorStop(1, '#15803d');
+  draw(g, 12);
+  ctx.fillStyle = '#bbf7d0';
+  const leaves: [number, number, number][] = [
+    [42, 52, -0.6],
+    [92, 58, 0.5],
+    [54, 106, -0.4],
+    [112, 100, 0.7],
+    [74, 28, 0.2],
+    [104, 132, -0.3],
+  ];
+  for (const [lx, ly, rot] of leaves) {
+    ctx.save();
+    ctx.translate(lx, ly);
+    ctx.rotate(rot);
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 13, 6, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+  pips(ctx, hp);
+  ctx.restore();
+}
+
+function paintLock(ctx: CanvasRenderingContext2D, hp: number): void {
+  ctx.save();
+  glow(ctx, 'rgba(250,204,21,0.85)', 14);
+  // shackle
+  ctx.strokeStyle = 'rgba(15,23,42,0.65)';
+  ctx.lineWidth = 24;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.arc(80, 64, 32, Math.PI, 0);
+  ctx.stroke();
+  ctx.strokeStyle = '#cbd5e1';
+  ctx.lineWidth = 15;
+  ctx.beginPath();
+  ctx.arc(80, 64, 32, Math.PI, 0);
+  ctx.stroke();
+  // body
+  ctx.beginPath();
+  ctx.roundRect(32, 64, 96, 78, 18);
+  const g = ctx.createLinearGradient(0, 64, 0, 142);
+  g.addColorStop(0, '#fde68a');
+  g.addColorStop(0.5, '#f59e0b');
+  g.addColorStop(1, '#b45309');
+  ctx.fillStyle = g;
+  ctx.fill();
+  ctx.shadowBlur = 0;
+  ctx.strokeStyle = '#5b2b05';
+  ctx.lineWidth = 6;
+  ctx.stroke();
+  // keyhole
+  ctx.fillStyle = '#2b1606';
+  ctx.beginPath();
+  ctx.arc(80, 94, 10, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.beginPath();
+  ctx.moveTo(74, 98);
+  ctx.lineTo(86, 98);
+  ctx.lineTo(90, 124);
+  ctx.lineTo(70, 124);
+  ctx.closePath();
+  ctx.fill();
+  highlight(ctx, 56, 80, 16, 7, -0.4);
+  pips(ctx, hp);
+  ctx.restore();
+}
+
+function iceCanvas(layers: number): HTMLCanvasElement {
+  const { canvas, ctx } = makeCanvas(SIZE);
+  ctx.save();
+  ctx.beginPath();
+  ctx.roundRect(12, 12, 136, 136, 34);
+  const g = ctx.createLinearGradient(0, 0, 160, 160);
+  if (layers >= 2) {
+    g.addColorStop(0, 'rgba(207,236,255,0.8)');
+    g.addColorStop(0.5, 'rgba(125,200,255,0.55)');
+    g.addColorStop(1, 'rgba(56,140,230,0.74)');
+  } else {
+    g.addColorStop(0, 'rgba(224,244,255,0.52)');
+    g.addColorStop(0.5, 'rgba(147,213,255,0.32)');
+    g.addColorStop(1, 'rgba(96,170,240,0.52)');
+  }
+  ctx.fillStyle = g;
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(240,250,255,0.92)';
+  ctx.lineWidth = 7;
+  ctx.stroke();
+  ctx.strokeStyle = 'rgba(255,255,255,0.85)';
+  ctx.lineWidth = 4;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(26, 54);
+  ctx.lineTo(52, 34);
+  ctx.moveTo(134, 54);
+  ctx.lineTo(108, 34);
+  ctx.moveTo(26, 106);
+  ctx.lineTo(52, 126);
+  ctx.moveTo(134, 106);
+  ctx.lineTo(108, 126);
+  ctx.stroke();
+  ctx.strokeStyle = 'rgba(255,255,255,0.55)';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(70, 46);
+  ctx.lineTo(96, 78);
+  ctx.lineTo(80, 100);
+  if (layers >= 2) {
+    ctx.moveTo(96, 78);
+    ctx.lineTo(122, 92);
+    ctx.moveTo(40, 96);
+    ctx.lineTo(64, 112);
+  }
+  ctx.stroke();
+  if (layers >= 2) pips(ctx, layers);
+  ctx.restore();
+  return canvas;
+}
+
+function chainCanvas(layers: number): HTMLCanvasElement {
+  const { canvas, ctx } = makeCanvas(SIZE);
+  ctx.save();
+  ctx.lineCap = 'round';
+  const drawChain = (x1: number, y1: number, x2: number, y2: number): void => {
+    ctx.setLineDash([]);
+    ctx.strokeStyle = 'rgba(15,23,42,0.8)';
+    ctx.lineWidth = 13;
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x2, y2);
+    ctx.stroke();
+    ctx.setLineDash([12, 9]);
+    ctx.strokeStyle = '#cbd5e1';
+    ctx.lineWidth = 8;
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x2, y2);
+    ctx.stroke();
+    ctx.setLineDash([]);
+  };
+  drawChain(26, 26, 134, 134);
+  drawChain(134, 26, 26, 134);
+  if (layers >= 2) {
+    drawChain(26, 80, 134, 80);
+    drawChain(80, 26, 80, 134);
+  }
+  ctx.beginPath();
+  ctx.arc(80, 80, 17, 0, Math.PI * 2);
+  ctx.fillStyle = '#e2e8f0';
+  ctx.fill();
+  ctx.strokeStyle = '#334155';
+  ctx.lineWidth = 5;
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(80, 80, 8, 0, Math.PI * 2);
+  ctx.fillStyle = '#64748b';
+  ctx.fill();
+  pips(ctx, layers);
+  ctx.restore();
+  return canvas;
+}
+
+function fogCanvas(): HTMLCanvasElement {
+  const { canvas, ctx } = makeCanvas(SIZE);
+  ctx.save();
+  ctx.beginPath();
+  ctx.roundRect(12, 12, 136, 136, 34);
+  ctx.clip();
+  ctx.fillStyle = 'rgba(226,232,255,0.94)';
+  ctx.fillRect(0, 0, SIZE, SIZE);
+  const puffs: [number, number, number][] = [
+    [50, 56, 38],
+    [100, 48, 34],
+    [118, 88, 40],
+    [66, 104, 44],
+    [44, 96, 32],
+    [80, 70, 40],
+  ];
+  for (const [x, y, r] of puffs) {
+    const g = ctx.createRadialGradient(x - r * 0.3, y - r * 0.35, r * 0.15, x, y, r);
+    g.addColorStop(0, 'rgba(255,255,255,0.98)');
+    g.addColorStop(0.7, 'rgba(214,220,250,0.95)');
+    g.addColorStop(1, 'rgba(170,180,230,0.75)');
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.strokeStyle = 'rgba(140,150,220,0.55)';
+  ctx.lineWidth = 4;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.arc(62, 92, 22, 0.2, 2.4);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(102, 70, 18, 3.3, 5.4);
+  ctx.stroke();
+  ctx.restore();
+  ctx.save();
+  ctx.strokeStyle = 'rgba(255,255,255,0.7)';
+  ctx.lineWidth = 5;
+  ctx.beginPath();
+  ctx.roundRect(12, 12, 136, 136, 34);
+  ctx.stroke();
+  ctx.restore();
+  return canvas;
+}
+
+function darkCanvas(): HTMLCanvasElement {
+  const { canvas, ctx } = makeCanvas(SIZE);
+  ctx.save();
+  ctx.beginPath();
+  ctx.roundRect(10, 10, 140, 140, 34);
+  const g = ctx.createRadialGradient(80, 80, 18, 80, 80, 96);
+  g.addColorStop(0, 'rgba(6,4,26,0.3)');
+  g.addColorStop(0.7, 'rgba(6,4,26,0.68)');
+  g.addColorStop(1, 'rgba(6,4,26,0.86)');
+  ctx.fillStyle = g;
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(120,110,220,0.55)';
+  ctx.lineWidth = 4;
+  ctx.stroke();
+  ctx.fillStyle = 'rgba(200,210,255,0.75)';
+  const stars: [number, number, number][] = [
+    [44, 44, 3],
+    [118, 54, 2.5],
+    [56, 116, 2.5],
+    [112, 110, 3],
+    [84, 34, 2],
+    [36, 84, 2],
+  ];
+  for (const [x, y, r] of stars) {
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.restore();
+  return canvas;
+}
+
+function artifactCanvas(): HTMLCanvasElement {
+  const { canvas, ctx } = makeCanvas(SIZE);
+  ctx.save();
+  ctx.translate(80, 80);
+  glow(ctx, 'rgba(255,214,102,0.95)', 20);
+  ctx.strokeStyle = 'rgba(255,226,130,0.9)';
+  ctx.lineWidth = 6;
+  ctx.beginPath();
+  ctx.arc(0, 0, 62, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.shadowBlur = 0;
+  const pts: [number, number][] = [
+    [0, -54],
+    [34, -6],
+    [0, 56],
+    [-34, -6],
+  ];
+  ctx.beginPath();
+  pts.forEach(([x, y], i) => (i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y)));
+  ctx.closePath();
+  const g = ctx.createRadialGradient(-12, -18, 6, 0, 0, 70);
+  g.addColorStop(0, '#fffbe6');
+  g.addColorStop(0.45, '#fbbf24');
+  g.addColorStop(1, '#b45309');
+  ctx.fillStyle = g;
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(90,45,5,0.85)';
+  ctx.lineWidth = 5;
+  ctx.stroke();
+  ctx.strokeStyle = 'rgba(255,255,255,0.7)';
+  ctx.lineWidth = 3.5;
+  ctx.beginPath();
+  ctx.moveTo(0, -54);
+  ctx.lineTo(-8, -6);
+  ctx.lineTo(-34, -6);
+  ctx.moveTo(-8, -6);
+  ctx.lineTo(0, 56);
+  ctx.moveTo(-8, -6);
+  ctx.lineTo(34, -6);
+  ctx.stroke();
+  highlight(ctx, -16, -22, 8, 14, 0.3);
+  ctx.fillStyle = '#fffbe6';
+  for (const [x, y, r] of [
+    [44, -40, 4],
+    [-46, 30, 3.5],
+    [40, 38, 3],
+  ] as const) {
+    ctx.beginPath();
+    for (let i = 0; i < 8; i++) {
+      const rr = i % 2 === 0 ? r * 2 : r * 0.7;
+      const a = (i * Math.PI) / 4;
+      const px = x + Math.cos(a) * rr;
+      const py = y + Math.sin(a) * rr;
+      if (i === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    }
+    ctx.closePath();
+    ctx.fill();
+  }
+  ctx.restore();
+  return canvas;
+}
+
+function keyCanvas(): HTMLCanvasElement {
+  const { canvas, ctx } = makeCanvas(64);
+  ctx.save();
+  ctx.translate(32, 32);
+  ctx.rotate(-0.6);
+  ctx.lineCap = 'round';
+  const draw = (style: string, width: number): void => {
+    ctx.strokeStyle = style;
+    ctx.lineWidth = width;
+    ctx.beginPath();
+    ctx.moveTo(-2, -6);
+    ctx.lineTo(22, -6);
+    ctx.moveTo(15, -6);
+    ctx.lineTo(15, 4);
+    ctx.moveTo(22, -6);
+    ctx.lineTo(22, 2);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(-14, -6, 11, 0, Math.PI * 2);
+    ctx.stroke();
+  };
+  draw('rgba(40,20,5,0.9)', 11);
+  draw('#ffe082', 6);
+  ctx.restore();
+  return canvas;
+}
+
 function badgeCanvas(kind: Exclude<Special, 'none'>): HTMLCanvasElement {
   const { canvas, ctx } = makeCanvas(BADGE);
   ctx.lineJoin = 'round';
@@ -677,13 +1177,51 @@ export function getTokenTextures(colorblind: boolean): TokenTextures {
     particle: Texture.from(particleCanvas()),
     sparkle: Texture.from(sparkleCanvas()),
     colorblind,
+    blockers: {
+      crate: [Texture.from(blockerCanvas('crate', 1)), Texture.from(blockerCanvas('crate', 2))],
+      stone: [Texture.from(blockerCanvas('stone', 1)), Texture.from(blockerCanvas('stone', 2)), Texture.from(blockerCanvas('stone', 3))],
+      vine: [Texture.from(blockerCanvas('vine', 1)), Texture.from(blockerCanvas('vine', 2))],
+      lock: [Texture.from(blockerCanvas('lock', 1)), Texture.from(blockerCanvas('lock', 2)), Texture.from(blockerCanvas('lock', 3))],
+    },
+    ice: [Texture.from(iceCanvas(1)), Texture.from(iceCanvas(2))],
+    chain: [Texture.from(chainCanvas(1)), Texture.from(chainCanvas(2))],
+    fog: Texture.from(fogCanvas()),
+    dark: Texture.from(darkCanvas()),
+    artifact: Texture.from(artifactCanvas()),
+    key: Texture.from(keyCanvas()),
   };
   return cached;
+}
+
+function blockerCanvas(kind: BlockerKind, hp: number): HTMLCanvasElement {
+  const { canvas, ctx } = makeCanvas(SIZE);
+  switch (kind) {
+    case 'crate':
+      paintCrate(ctx, hp);
+      break;
+    case 'stone':
+      paintStone(ctx, hp);
+      break;
+    case 'vine':
+      paintVine(ctx, hp);
+      break;
+    case 'lock':
+      paintLock(ctx, hp);
+      break;
+  }
+  return canvas;
 }
 
 export function destroyTokenTextures(textures: TokenTextures): void {
   for (const t of textures.base) t.destroy(true);
   for (const t of Object.values(textures.badges)) t?.destroy(true);
+  for (const kind of BLOCKER_KINDS) for (const t of textures.blockers[kind]) t.destroy(true);
+  for (const t of textures.ice) t.destroy(true);
+  for (const t of textures.chain) t.destroy(true);
+  textures.fog.destroy(true);
+  textures.dark.destroy(true);
+  textures.artifact.destroy(true);
+  textures.key.destroy(true);
   textures.particle.destroy(true);
   textures.sparkle.destroy(true);
   if (cached === textures) cached = null;

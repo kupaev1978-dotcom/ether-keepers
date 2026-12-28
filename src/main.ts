@@ -2,8 +2,15 @@ import './style.css';
 import roadmapData from '../roadmap.json';
 import { audio } from './audio/audio';
 import { Board } from './core/board';
-import { getIsland, getLevel, islandOfLevel, LEVELS, validateLevel } from './core/levels';
-import type { MoveResult, Pos, Step } from './core/types';
+import {
+  addResultToProgress,
+  emptyProgress,
+  goalCurrent,
+  goalsComplete,
+  type GoalProgress,
+} from './core/goals';
+import { getIsland, getLevel, LEVELS, LEVELS_PER_ISLAND, levelsOfIsland, playableIslands, validateLevel } from './core/levels';
+import { COLOR_NAMES, OBSTACLE_NAMES, type LevelGoal, type MoveResult, type ObstacleKind, type Pos, type Step } from './core/types';
 import { BoardView } from './render/boardView';
 import {
   defaultSave,
@@ -14,7 +21,7 @@ import {
   type SaveData,
 } from './save/db';
 
-const VERSION = '0.1.3';
+const VERSION = '0.2.0';
 const $ = <T extends HTMLElement>(id: string): T => {
   const el = document.getElementById(id);
   if (!el) throw new Error(`Элемент #${id} не найден`);
@@ -28,7 +35,7 @@ interface Session {
   board: Board;
   movesLeft: number;
   score: number;
-  collected: number[];
+  progress: GoalProgress;
   busy: boolean;
   paused: boolean;
   finished: boolean;
@@ -101,20 +108,51 @@ function toast(text: string): void {
 
 // ------------------------------------------------------------------ map
 
+let mapIsland: number | null = null;
+
+function islandUnlocked(islandId: number): boolean {
+  return save.progress.unlocked >= (islandId - 1) * LEVELS_PER_ISLAND + 1;
+}
+
 function renderMap(): void {
   const totalStars = Object.values(save.progress.stars).reduce((a, b) => a + b, 0);
   $('map-stars').textContent = `★ ${totalStars}`;
   const unlockedMax = Math.min(save.progress.unlocked, LEVELS.length);
-  const island = islandOfLevel(unlockedMax);
+  const islands = playableIslands();
+  const progressIsland = getLevel(unlockedMax)?.island ?? 1;
+  let islandId = mapIsland ?? progressIsland;
+  if (!islands.some((i) => i.id === islandId) || !islandUnlocked(islandId)) islandId = progressIsland;
+  mapIsland = islandId;
+
+  const island = getIsland(islandId);
+  const islandLevels = levelsOfIsland(islandId);
   $('map-title').textContent = island.name;
-  $('map-eyebrow').textContent = `Остров ${island.id} · ${LEVELS.length} уровней`;
+  $('map-eyebrow').textContent = `Остров ${island.id} · ${islandLevels.length} уровней`;
+  $('screen-map').style.background = `radial-gradient(120% 70% at 50% 0%, ${island.accent}2e 0%, transparent 55%), linear-gradient(170deg, ${island.bg[0]} 0%, ${island.bg[1]} 60%, #070517 100%)`;
   const islandEl = $('map-island');
   islandEl.style.background = `radial-gradient(circle at 30% 20%, ${island.accent}66, transparent 60%), linear-gradient(160deg, ${island.bg[0]}, ${island.bg[1]})`;
   $('map-island-caption').textContent = `${island.name} · свет возвращается`;
 
+  const switcher = $('island-switch');
+  switcher.innerHTML = '';
+  for (const isl of islands) {
+    const unlockedIsland = islandUnlocked(isl.id);
+    const btn = document.createElement('button');
+    btn.className = `island-btn${isl.id === islandId ? ' active' : ''}`;
+    btn.disabled = !unlockedIsland;
+    btn.textContent = unlockedIsland ? `Остров ${isl.id} · ${isl.name}` : `Остров ${isl.id} · 🔒`;
+    btn.addEventListener('click', () => {
+      audio.unlock();
+      audio.playUi();
+      mapIsland = isl.id;
+      renderMap();
+    });
+    switcher.appendChild(btn);
+  }
+
   const grid = $('level-grid');
   grid.innerHTML = '';
-  for (const level of LEVELS) {
+  for (const level of islandLevels) {
     const unlocked = level.id <= save.progress.unlocked;
     const stars = save.progress.stars[String(level.id)] ?? 0;
     const btn = document.createElement('button');
@@ -177,7 +215,7 @@ function startLevel(levelId: number): void {
       board,
       movesLeft: level.moves,
       score: 0,
-      collected: new Array<number>(board.colors).fill(0),
+      progress: emptyProgress(board.colors),
       busy: false,
       paused: false,
       finished: false,
@@ -231,11 +269,50 @@ function updateHud(): void {
   const goals = $('hud-goals');
   goals.innerHTML = '';
   for (const g of level.goals) {
-    const done = Math.min(s.collected[g.color] ?? 0, g.count);
+    const done = Math.min(goalCurrent(g, s.progress), g.count);
     const item = document.createElement('div');
     item.className = `goal${done >= g.count ? ' done' : ''}`;
-    item.innerHTML = `<span class="goal-dot dot-${g.color}" aria-hidden="true"></span><span class="goal-count">${done}/${g.count}</span>`;
+    item.title = goalLabel(g);
+    item.setAttribute('aria-label', `${goalLabel(g)}: ${done} из ${g.count}`);
+    item.innerHTML = `${goalIcon(g)}<span class="goal-count">${done}/${g.count}</span>`;
     goals.appendChild(item);
+  }
+}
+
+const OBSTACLE_ICONS: Record<ObstacleKind, string> = {
+  ice: '❄️',
+  fog: '🌫️',
+  dark: '🌑',
+  chain: '⛓️',
+  crate: '📦',
+  stone: '🪨',
+  vine: '🌿',
+  lock: '🔒',
+};
+
+function goalIcon(goal: LevelGoal): string {
+  switch (goal.type) {
+    case 'collect':
+      return `<span class="goal-dot dot-${goal.color}" aria-hidden="true"></span>`;
+    case 'break':
+      return `<span class="goal-icon" aria-hidden="true">${OBSTACLE_ICONS[goal.obstacle]}</span>`;
+    case 'light':
+      return '<span class="goal-icon" aria-hidden="true">💡</span>';
+    case 'drop':
+      return '<span class="goal-icon goal-icon-artifact" aria-hidden="true">✦</span>';
+  }
+}
+
+function goalLabel(goal: LevelGoal): string {
+  switch (goal.type) {
+    case 'collect':
+      return `Собрать: ${COLOR_NAMES[goal.color] ?? 'фишки'}`;
+    case 'break':
+      return `Разбить: ${OBSTACLE_NAMES[goal.obstacle]}`;
+    case 'light':
+      return 'Осветить поле';
+    case 'drop':
+      return 'Опустить артефакты';
   }
 }
 
@@ -263,7 +340,16 @@ async function handleSwap(a: Pos, b: Pos): Promise<void> {
   const board = s.board;
   const ta = board.get(a.r, a.c);
   const tb = board.get(b.r, b.c);
-  if (!ta || !tb) return;
+  if (!ta || !tb) {
+    audio.playInvalid();
+    toast('Здесь нет фишки — её место занято');
+    return;
+  }
+  if (board.isLockedTile(a.r, a.c) || board.isLockedTile(b.r, b.c)) {
+    audio.playInvalid();
+    toast('Эта фишка скована');
+    return;
+  }
 
   s.busy = true;
   cancelHint();
@@ -293,9 +379,7 @@ async function handleSwap(a: Pos, b: Pos): Promise<void> {
   });
 
   s.movesLeft = Math.max(0, s.movesLeft - 1);
-  for (let i = 0; i < result.collected.length; i++) {
-    s.collected[i] = (s.collected[i] ?? 0) + (result.collected[i] ?? 0);
-  }
+  addResultToProgress(s.progress, result);
   s.score += result.points;
   s.lastActionAt = performance.now();
   updateHud();
@@ -317,7 +401,7 @@ function goalsMet(): boolean {
   if (!s) return false;
   const level = getLevel(s.levelId);
   if (!level) return false;
-  return level.goals.every((g) => (s.collected[g.color] ?? 0) >= g.count);
+  return goalsComplete(level.goals, s.progress);
 }
 
 function checkWin(): boolean {
@@ -379,7 +463,13 @@ async function showResult(won: boolean, stars: number): Promise<void> {
   const level = s ? getLevel(s.levelId) : undefined;
   if (!s || !level) return;
 
-  $('result-title').textContent = won ? (level.id >= LEVELS.length ? 'Остров сияет!' : 'Победа!') : 'Почти получилось';
+  $('result-title').textContent = won
+    ? level.id === 60
+      ? 'Сердце порогов бьётся!'
+      : level.id === 30
+        ? 'Остров сияет!'
+        : 'Победа!'
+    : 'Почти получилось';
   $('result-title').classList.toggle('lose', !won);
   $('result-score').textContent = `${s.score} очков`;
   const starsEl = $('result-stars');
@@ -400,10 +490,10 @@ async function showResult(won: boolean, stars: number): Promise<void> {
   const goalsEl = $('result-goals');
   goalsEl.innerHTML = '';
   for (const g of level.goals) {
-    const done = Math.min(s.collected[g.color] ?? 0, g.count);
+    const done = Math.min(goalCurrent(g, s.progress), g.count);
     const row = document.createElement('div');
     row.className = `result-goal${done >= g.count ? ' done' : ''}`;
-    row.innerHTML = `<span class="goal-dot dot-${g.color}"></span><span>${done}/${g.count}</span>`;
+    row.innerHTML = `${goalIcon(g)}<span>${goalLabel(g)}</span><span class="result-goal-count">${done}/${g.count}</span>`;
     goalsEl.appendChild(row);
   }
 

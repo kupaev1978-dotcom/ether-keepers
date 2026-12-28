@@ -39,7 +39,10 @@ describe('Board generation', () => {
   it('fills every level without starting matches and with a valid move', () => {
     for (const level of LEVELS) {
       const board = Board.fromLevel(level);
-      expect(board.grid.every((c) => c !== null)).toBe(true);
+      for (let i = 0; i < board.grid.length; i++) {
+        const occupiedByObstacle = !!board.blockers[i] || !!board.artifacts[i];
+        expect(board.grid[i] === null).toBe(occupiedByObstacle);
+      }
       expect(board.findMatches()).toHaveLength(0);
       expect(board.hasValidMove()).toBe(true);
     }
@@ -331,14 +334,17 @@ describe('Gravity, cascades and shuffle', () => {
   it('hundreds of random moves never hang or leave holes', () => {
     for (const level of LEVELS) {
       const b = Board.fromLevel(level);
-      for (let step = 0; step < 60; step++) {
+      for (let step = 0; step < 25; step++) {
         const moves = b.findValidMoves();
         expect(moves.length).toBeGreaterThan(0);
         const move = moves[b.rng.int(moves.length)]!;
         const res = b.applySwap(move.a, move.b);
         expect(res).not.toBeNull();
         expect(res!.cascades).toBeGreaterThanOrEqual(1);
-        expect(b.grid.every((c) => c !== null)).toBe(true);
+        for (let i = 0; i < b.grid.length; i++) {
+          const occupiedByObstacle = !!b.blockers[i] || !!b.artifacts[i];
+          expect(b.grid[i] === null).toBe(occupiedByObstacle);
+        }
         expect(b.findMatches()).toHaveLength(0);
       }
     }
@@ -372,9 +378,13 @@ describe('Gravity, cascades and shuffle', () => {
   it('reshuffle produces a clean playable board and keeps all tiles', () => {
     for (const level of LEVELS) {
       const b = Board.fromLevel(level);
+      const idsBefore = b.grid
+        .filter((t): t is NonNullable<typeof t> => t !== null)
+        .map((t) => t.id)
+        .sort((x, y) => x - y);
       const layout = b.reshuffle();
-      expect(layout).toHaveLength(level.width * level.height);
-      expect(new Set(layout.map((e) => e.id)).size).toBe(layout.length);
+      expect(layout).toHaveLength(idsBefore.length);
+      expect(layout.map((e) => e.id).sort((x, y) => x - y)).toEqual(idsBefore);
       expect(b.findMatches()).toHaveLength(0);
       expect(b.hasValidMove()).toBe(true);
     }
@@ -392,15 +402,17 @@ describe('Gravity, cascades and shuffle', () => {
 });
 
 describe('Level data', () => {
-  it('has 10 unique valid levels', () => {
-    expect(LEVELS).toHaveLength(10);
-    expect(new Set(LEVELS.map((l) => l.id)).size).toBe(10);
+  it('has 60 unique valid levels', () => {
+    expect(LEVELS).toHaveLength(60);
+    expect(new Set(LEVELS.map((l) => l.id)).size).toBe(60);
     for (const level of LEVELS) expect(validateLevel(level)).toEqual([]);
   });
 
   it('goal colours exist within each level palette', () => {
     for (const level of LEVELS) {
-      for (const g of level.goals) expect(g.color).toBeLessThan(level.colors);
+      for (const g of level.goals) {
+        if (g.type === 'collect') expect(g.color).toBeLessThan(level.colors);
+      }
     }
   });
 

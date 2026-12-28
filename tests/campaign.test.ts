@@ -1,0 +1,172 @@
+import { describe, expect, it } from 'vitest';
+import { Board } from '../src/core/board';
+import {
+  CAMPAIGN,
+  INTRO_LEVELS,
+  LEVELS_PER_ISLAND,
+  MECHANIC_INTRO,
+  tierForLevel,
+  type Tier,
+} from '../src/core/campaign';
+import { LEVELS, levelsOfIsland, validateLevel } from '../src/core/levels';
+
+type MechanicKey = keyof typeof MECHANIC_INTRO;
+
+function usesMechanic(plan: (typeof CAMPAIGN)[number], key: MechanicKey): boolean {
+  switch (key) {
+    case 'ice':
+      return plan.ice > 0;
+    case 'crate':
+      return plan.crate > 0;
+    case 'fog':
+      return plan.fog > 0;
+    case 'chain':
+      return plan.chain > 0;
+    case 'vine':
+      return plan.vine > 0;
+    case 'stone':
+      return plan.stone > 0;
+    case 'artifacts':
+      return plan.artifacts > 0 || plan.drop;
+    case 'dark':
+      return plan.dark > 0 || plan.light;
+    case 'portals':
+      return plan.portals > 0;
+    case 'belts':
+      return plan.belts > 0;
+    case 'locks':
+      return plan.locks.length > 0;
+  }
+}
+
+describe('Campaign plan', () => {
+  it('has 60 levels: 30 per island on two islands', () => {
+    expect(CAMPAIGN).toHaveLength(60);
+    expect(LEVELS).toHaveLength(60);
+    expect(levelsOfIsland(1)).toHaveLength(LEVELS_PER_ISLAND);
+    expect(levelsOfIsland(2)).toHaveLength(LEVELS_PER_ISLAND);
+    expect(new Set(LEVELS.map((l) => l.id)).size).toBe(60);
+    expect(new Set(LEVELS.map((l) => l.island))).toEqual(new Set([1, 2]));
+    for (const level of LEVELS) expect(validateLevel(level), `уровень ${level.id}`).toEqual([]);
+  });
+
+  it('introduces a new mechanic every 5–8 levels after the first ten', () => {
+    expect(INTRO_LEVELS).toEqual([11, 16, 21, 26, 31, 36, 41, 46, 51, 56]);
+    for (let i = 1; i < INTRO_LEVELS.length; i++) {
+      const gap = INTRO_LEVELS[i]! - INTRO_LEVELS[i - 1]!;
+      expect(gap).toBeGreaterThanOrEqual(5);
+      expect(gap).toBeLessThanOrEqual(8);
+    }
+  });
+
+  it('never shows a mechanic before its introduction level and introduces it there', () => {
+    const keys = Object.keys(MECHANIC_INTRO) as MechanicKey[];
+    for (const plan of CAMPAIGN) {
+      for (const key of keys) {
+        if (usesMechanic(plan, key)) {
+          expect(plan.id, `${key} в уровне ${plan.id}`).toBeGreaterThanOrEqual(MECHANIC_INTRO[key]);
+        }
+      }
+      if (INTRO_LEVELS.includes(plan.id)) {
+        const introducedHere = keys.filter((k) => MECHANIC_INTRO[k] === plan.id);
+        expect(introducedHere.some((k) => usesMechanic(plan, k)), `уровень-знакомство ${plan.id}`).toBe(true);
+      }
+    }
+  });
+
+  it('keeps the first ten levels as tutorials without obstacles', () => {
+    for (const plan of CAMPAIGN.filter((p) => p.id <= 10)) {
+      const obstacleCount =
+        plan.ice +
+        plan.crate +
+        plan.fog +
+        plan.chain +
+        plan.vine +
+        plan.stone +
+        plan.artifacts +
+        plan.dark +
+        plan.portals +
+        plan.belts +
+        plan.locks.length;
+      expect(obstacleCount).toBe(0);
+      expect(plan.collect.length).toBeGreaterThan(0);
+      expect(plan.tip).toBeTruthy();
+      expect(plan.colors === 5 || plan.colors === 6).toBe(true);
+    }
+  });
+
+  it('follows waves: intro, growth, peak, rest', () => {
+    const tiers = CAMPAIGN.map((p) => tierForLevel(p.id));
+    const count = (t: Tier): number => tiers.filter((x) => x === t).length;
+    expect(count('intro')).toBeGreaterThan(0);
+    expect(count('growth')).toBeGreaterThan(0);
+    expect(count('peak')).toBeGreaterThanOrEqual(6);
+    expect(count('rest')).toBeGreaterThanOrEqual(6);
+    for (const plan of CAMPAIGN) {
+      if (tierForLevel(plan.id) === 'peak' && plan.id < 60) {
+        const next = tierForLevel(plan.id + 1);
+        expect(['rest', 'intro'], `после пика ${plan.id}`).toContain(next);
+      }
+    }
+    // Нет длинных серий пиков — после напряжения всегда передышка.
+    let streak = 0;
+    for (const t of tiers) {
+      streak = t === 'peak' ? streak + 1 : 0;
+      expect(streak).toBeLessThanOrEqual(2);
+    }
+  });
+
+  it('generated levels contain the mechanics their plans ask for', () => {
+    for (const plan of CAMPAIGN) {
+      const level = LEVELS.find((l) => l.id === plan.id)!;
+      const board = Board.fromLevel(level);
+      expect(board.findMatches(), `матчи на старте ${plan.id}`).toHaveLength(0);
+      expect(board.hasValidMove(), `нет ходов ${plan.id}`).toBe(true);
+      const layout = level.layout;
+      if (plan.ice > 0) expect((layout?.ice ?? []).length, `лёд ${plan.id}`).toBeGreaterThan(0);
+      if (plan.fog > 0) expect((layout?.fog ?? []).length, `туман ${plan.id}`).toBeGreaterThan(0);
+      if (plan.dark > 0) expect((layout?.dark ?? []).length, `тьма ${plan.id}`).toBeGreaterThan(0);
+      if (plan.chain > 0) expect((layout?.chains ?? []).length, `цепи ${plan.id}`).toBeGreaterThan(0);
+      if (plan.keys > 0) expect((layout?.keys ?? []).length, `ключи ${plan.id}`).toBeGreaterThan(0);
+      if (plan.artifacts > 0) expect((layout?.artifacts ?? []).length, `артефакты ${plan.id}`).toBeGreaterThan(0);
+      if (plan.portals > 0) expect((layout?.portals ?? []).length, `порталы ${plan.id}`).toBeGreaterThan(0);
+      if (plan.belts > 0) expect((layout?.belts ?? []).length, `конвейеры ${plan.id}`).toBeGreaterThan(0);
+      if (plan.crate > 0) expect((layout?.blockers ?? []).filter((b) => b.kind === 'crate').length, `ящики ${plan.id}`).toBeGreaterThan(0);
+      if (plan.stone > 0) expect((layout?.blockers ?? []).filter((b) => b.kind === 'stone').length, `камни ${plan.id}`).toBeGreaterThan(0);
+      if (plan.vine > 0) expect((layout?.blockers ?? []).filter((b) => b.kind === 'vine').length, `лианы ${plan.id}`).toBeGreaterThan(0);
+      if (plan.locks.length > 0) expect((layout?.blockers ?? []).filter((b) => b.kind === 'lock').length, `замки ${plan.id}`).toBeGreaterThan(0);
+    }
+  });
+
+  it('every level goal can actually be reached with the layout', () => {
+    for (const level of LEVELS) {
+      const layout = level.layout;
+      const board = Board.fromLevel(level);
+      for (const g of level.goals) {
+        if (g.type === 'break') {
+          if (g.obstacle === 'ice') {
+            const layers = (layout?.ice ?? []).reduce((sum, c) => sum + (c.hp ?? 1), 0);
+            expect(g.count, `лёд ${level.id}`).toBeLessThanOrEqual(layers);
+          } else if (g.obstacle === 'chain') {
+            const layers = (layout?.chains ?? []).reduce((sum, c) => sum + (c.hp ?? 1), 0);
+            expect(g.count, `цепи ${level.id}`).toBeLessThanOrEqual(layers);
+          } else if (g.obstacle === 'fog') {
+            expect(g.count, `туман ${level.id}`).toBeLessThanOrEqual((layout?.fog ?? []).length);
+          } else if (g.obstacle === 'dark') {
+            expect(g.count, `тьма ${level.id}`).toBeLessThanOrEqual((layout?.dark ?? []).length);
+          } else {
+            const blockers = (layout?.blockers ?? []).filter((b) => b.kind === g.obstacle).length;
+            expect(g.count, `${g.obstacle} ${level.id}`).toBeLessThanOrEqual(blockers);
+          }
+        } else if (g.type === 'drop') {
+          expect(g.count, `артефакты ${level.id}`).toBeLessThanOrEqual((layout?.artifacts ?? []).length);
+        } else if (g.type === 'light') {
+          expect(g.count, `свет ${level.id}`).toBeLessThanOrEqual((layout?.dark ?? []).length);
+        } else if (g.type === 'collect') {
+          expect(g.color).toBeLessThan(level.colors);
+        }
+      }
+      expect(board.grid.length).toBeGreaterThan(0);
+    }
+  });
+});

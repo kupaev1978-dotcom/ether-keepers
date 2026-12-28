@@ -4,10 +4,46 @@ export const COLOR_NAMES = ['Рубин', 'Капля', 'Лист', 'Молни�
 
 export type Special = 'none' | 'rocketH' | 'rocketV' | 'dragon' | 'bomb' | 'sphere';
 
+/** Все виды препятствий и клеточных механик, которые считаются в целях. */
+export type ObstacleKind = 'ice' | 'fog' | 'dark' | 'chain' | 'crate' | 'stone' | 'vine' | 'lock';
+
+/** Препятствия, которые занимают клетку целиком (в ней нет фишки). */
+export type BlockerKind = 'crate' | 'stone' | 'vine' | 'lock';
+
+export const OBSTACLE_NAMES: Record<ObstacleKind, string> = {
+  ice: 'лёд',
+  fog: 'туман',
+  dark: 'тьму',
+  chain: 'цепи',
+  crate: 'ящики',
+  stone: 'камень',
+  vine: 'лианы',
+  lock: 'замки',
+};
+
+export const BLOCKER_KINDS: BlockerKind[] = ['crate', 'stone', 'vine', 'lock'];
+
+export type ObstacleCounts = Record<ObstacleKind, number>;
+
 export interface Tile {
   id: number;
   color: number;
   special: Special;
+  /** Цепи на фишке: пока больше нуля, фишку нельзя двигать. */
+  chain?: number;
+  /** Ключ на фишке: её сбор снимает один слой замка. */
+  key?: boolean;
+}
+
+/** Блокер, занимающий клетку: ящик, камень, лианы или замок. */
+export interface Blocker {
+  kind: BlockerKind;
+  hp: number;
+}
+
+/** Артефакт: падает вниз, собирается на нижнем ряду. */
+export interface Artifact {
+  id: number;
 }
 
 export interface Pos {
@@ -17,10 +53,46 @@ export interface Pos {
 
 export type Cell = Tile | null;
 
-export interface LevelGoal {
-  type: 'collect';
-  color: number;
-  count: number;
+export type LevelGoal =
+  | { type: 'collect'; color: number; count: number }
+  | { type: 'break'; obstacle: ObstacleKind; count: number }
+  | { type: 'drop'; count: number }
+  | { type: 'light'; count: number };
+
+export interface LayoutBlocker {
+  r: number;
+  c: number;
+  kind: BlockerKind;
+  hp?: number;
+}
+
+export interface LayoutCell {
+  r: number;
+  c: number;
+  hp?: number;
+}
+
+export interface LayoutPortal {
+  a: Pos;
+  b: Pos;
+}
+
+export interface LayoutBelt {
+  cells: Pos[];
+  dir: 1 | -1;
+}
+
+/** Необязательное описание препятствий и механизмов уровня. */
+export interface LevelLayout {
+  blockers?: LayoutBlocker[];
+  ice?: LayoutCell[];
+  fog?: LayoutCell[];
+  dark?: LayoutCell[];
+  chains?: LayoutCell[];
+  keys?: LayoutCell[];
+  artifacts?: LayoutCell[];
+  portals?: LayoutPortal[];
+  belts?: LayoutBelt[];
 }
 
 export interface LevelDef {
@@ -34,6 +106,7 @@ export interface LevelDef {
   seed: number;
   goals: LevelGoal[];
   tip?: string;
+  layout?: LevelLayout;
 }
 
 export interface CreatedSpecial {
@@ -48,6 +121,17 @@ export interface FallMove {
   col: number;
   fromRow: number;
   toRow: number;
+  /** Заполнено, только если фишка прошла через портал: колонка старта. */
+  fromCol?: number;
+  /** Клетка выхода из парного портала (если фишка телепортировалась). */
+  teleport?: Pos;
+}
+
+export interface ArtifactMove {
+  id: number;
+  col: number;
+  fromRow: number;
+  toRow: number;
 }
 
 export interface SpawnTile {
@@ -56,6 +140,9 @@ export interface SpawnTile {
   row: number;
   color: number;
   special: Special;
+  key?: boolean;
+  /** true — фишка появилась прямо в клетке (под ней стена: блокер, лёд или артефакт). */
+  inPlace?: boolean;
 }
 
 export interface ShuffleEntry {
@@ -66,11 +153,36 @@ export interface ShuffleEntry {
   special: Special;
 }
 
+export interface BeltMove {
+  id: number;
+  fromRow: number;
+  fromCol: number;
+  toRow: number;
+  toCol: number;
+}
+
+/** Одно попадание по препятствию или клеточной механике. */
+export interface ObstacleHit {
+  r: number;
+  c: number;
+  kind: ObstacleKind;
+  /** Осталось прочности после удара (0 — снято). */
+  hp: number;
+  destroyed: boolean;
+}
+
 export type Step =
   | { kind: 'swap'; a: Pos; b: Pos }
   | { kind: 'swapBack'; a: Pos; b: Pos }
-  | { kind: 'clear'; cells: Pos[]; created: CreatedSpecial[]; combo: string | null }
-  | { kind: 'fall'; moves: FallMove[]; spawns: SpawnTile[] }
+  | { kind: 'clear'; cells: Pos[]; created: CreatedSpecial[]; combo: string | null; hits: ObstacleHit[] }
+  | {
+      kind: 'fall';
+      moves: FallMove[];
+      spawns: SpawnTile[];
+      artifactMoves: ArtifactMove[];
+      collected: Pos[];
+    }
+  | { kind: 'belt'; moves: BeltMove[] }
   | { kind: 'shuffle'; layout: ShuffleEntry[] };
 
 export interface MoveResult {
@@ -78,6 +190,8 @@ export interface MoveResult {
   cascades: number;
   points: number;
   collected: number[];
+  breaks: ObstacleCounts;
+  dropped: number;
   shuffled: boolean;
 }
 

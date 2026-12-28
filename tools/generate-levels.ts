@@ -1,0 +1,338 @@
+import { writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { CAMPAIGN, type LevelPlan, type Tier } from '../src/core/campaign';
+import { simulateLevel, type SimResult } from '../src/core/bot';
+import { validateLevel } from '../src/core/levels';
+import { createRng, hashSeed } from '../src/core/rng';
+import type { BlockerKind, LevelDef, LevelGoal, LevelLayout, Pos } from '../src/core/types';
+
+/**
+ * Генератор кампании: строит раскладку каждого уровня по плану из
+ * src/core/campaign.ts и подбирает число ходов ботом-симулятором так, чтобы
+ * процент побед попадал в волну сложности. Результат — src/data/levels.json и
+ * src/data/balance.json (200 прогонов на уровень). Запуск: npm run generate-levels
+ */
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+const CAL_RUNS = 80;
+const FINAL_RUNS = 200;
+const UPDATED = '2026-09-04';
+
+interface Target {
+  win: [number, number];
+  left: [number, number];
+}
+
+const TARGETS: Record<Tier, Target> = {
+  intro: { win: [0.96, 1.0], left: [8, 60] },
+  growth: { win: [0.84, 0.98], left: [3, 12] },
+  peak: { win: [0.6, 0.82], left: [1, 6] },
+  rest: { win: [0.93, 1.0], left: [5, 60] },
+};
+
+function scaled(n: number, scale: number): number {
+  if (n <= 0) return 0;
+  return Math.max(1, Math.round(n * scale));
+}
+
+function hpArray(total: number, hp2: number): number[] {
+  const out: number[] = [];
+  for (let i = 0; i < total; i++) out.push(i < hp2 ? 2 : 1);
+  return out;
+}
+
+function buildLevel(plan: LevelPlan, scale: number): LevelDef {
+  const W = plan.width;
+  const H = plan.height;
+  const rng = createRng(hashSeed('layout', plan.id, plan.seed));
+  const hard = new Set<number>(); // блокеры и артефакты
+  const soft = new Set<number>(); // лёд, туман, тьма, цепи, ключи
+  const path = new Set<number>(); // порталы и конвейеры
+  const artifactCols = new Map<number, number>();
+  const idx = (r: number, c: number): number => r * W + c;
+  const rc = (i: number): Pos => ({ r: Math.floor(i / W), c: i % W });
+  const allCells: number[] = [];
+  for (let i = 0; i < W * H; i++) allCells.push(i);
+  const shuffled = (): number[] => rng.shuffle([...allCells]);
+
+  const layout: Required<LevelLayout> = {
+    blockers: [],
+    ice: [],
+    fog: [],
+    dark: [],
+    chains: [],
+    keys: [],
+    artifacts: [],
+    portals: [],
+    belts: [],
+  };
+
+  // 1. Артефакты: разные колонки, верхние ряды; путь вниз в колонке остаётся свободным.
+  const artifactCount = scaled(plan.artifacts, scale);
+  if (artifactCount > 0) {
+    for (const c of rng.shuffle(Array.from({ length: W }, (_, i) => i))) {
+      if (layout.artifacts.length >= artifactCount) break;
+      const r = rng.int(Math.min(3, H - 2));
+      const i = idx(r, c);
+      if (hard.has(i)) continue;
+      layout.artifacts.push({ r, c });
+      hard.add(i);
+      artifactCols.set(c, r);
+    }
+  }
+  const inArtifactPath = (r: number, c: number): boolean => {
+    const top = artifactCols.get(c);
+    return top !== undefined && r > top;
+  };
+
+  // 2. Блокеры: замки, ящики, лианы, камни.
+  const placeBlockers = (kind: BlockerKind, count: number, hps: number[]): void => {
+    if (count <= 0) return;
+    let placed = 0;
+    for (const i of shuffled()) {
+      if (placed >= count) break;
+      const { r, c } = rc(i);
+      if (hard.has(i) || soft.has(i) || path.has(i)) continue;
+      if (inArtifactPath(r, c)) continue;
+      if (kind === 'lock' && artifactCols.has(c)) continue;
+      layout.blockers.push({ r, c, kind, hp: hps[placed] ?? 1 });
+      hard.add(i);
+      placed++;
+    }
+  };
+  placeBlockers('lock', plan.locks.length, plan.locks);
+  const crateTotal = scaled(plan.crate, scale);
+  placeBlockers('crate', crateTotal, hpArray(crateTotal, Math.min(crateTotal, scaled(plan.crateHp2, scale))));
+  const vineTotal = scaled(plan.vine, scale);
+  placeBlockers('vine', vineTotal, hpArray(vineTotal, plan.vineHp2 > 0 ? Math.min(vineTotal, scaled(plan.vineHp2, scale)) : 0));
+  const stoneTotal = scaled(plan.stone, scale);
+  placeBlockers('stone', stoneTotal, hpArray(stoneTotal, plan.stoneHp2 > 0 ? Math.min(stoneTotal, scaled(plan.stoneHp2, scale)) : 0));
+
+  // 3. Порталы: пары свободных клеток подальше друг от друга.
+  const portalPairs = scaled(plan.portals, scale);
+  if (portalPairs > 0) {
+    const candidates = shuffled().filter((i) => {
+      const { r, c } = rc(i);
+      return !hard.has(i) && !soft.has(i) && !path.has(i) && !inArtifactPath(r, c);
+    });
+    for (let p = 0; p < portalPairs && candidates.length >= 2; p++) {
+      const a = candidates.shift()!;
+      const pa = rc(a);
+      let partnerAt = -1;
+      for (let j = 0; j < candidates.length; j++) {
+        const pb = rc(candidates[j]!);
+        if (Math.abs(pa.r - pb.r) + Math.abs(pa.c - pb.c) > 2) {
+          partnerAt = j;
+          break;
+        }
+      }
+      if (partnerAt < 0) break;
+      const b = candidates.splice(partnerAt, 1)[0]!;
+      layout.portals.push({ a: pa, b: rc(b) });
+      path.add(a);
+      path.add(b);
+    }
+  }
+
+  // 4. Конвейеры: кольца 2×2 или по периметру 3×3.
+  const beltCount = scaled(plan.belts, scale);
+  for (let b = 0; b < beltCount; b++) {
+    const options: Pos[][] = [];
+    for (let r = 0; r <= H - 2; r++) {
+      for (let c = 0; c <= W - 2; c++) {
+        options.push([
+          { r, c },
+          { r, c: c + 1 },
+          { r: r + 1, c: c + 1 },
+          { r: r + 1, c },
+        ]);
+        if (r <= H - 3 && c <= W - 3) {
+          options.push([
+            { r, c },
+            { r, c: c + 1 },
+            { r, c: c + 2 },
+            { r: r + 1, c: c + 2 },
+            { r: r + 2, c: c + 2 },
+            { r: r + 2, c: c + 1 },
+            { r: r + 2, c },
+            { r: r + 1, c },
+          ]);
+        }
+      }
+    }
+    rng.shuffle(options);
+    for (const cells of options) {
+      const free = cells.every((p) => {
+        const i = idx(p.r, p.c);
+        return !hard.has(i) && !soft.has(i) && !path.has(i) && !inArtifactPath(p.r, p.c);
+      });
+      if (!free) continue;
+      layout.belts.push({ cells, dir: rng.next() < 0.5 ? 1 : -1 });
+      for (const p of cells) path.add(idx(p.r, p.c));
+      break;
+    }
+  }
+
+  // 5. Клеточные механики: лёд, туман, тьма, цепи, ключи.
+  const placeSoft = (count: number, apply: (p: Pos, k: number) => void): number => {
+    if (count <= 0) return 0;
+    let placed = 0;
+    for (const i of shuffled()) {
+      if (placed >= count) break;
+      const { r, c } = rc(i);
+      if (hard.has(i) || soft.has(i) || path.has(i) || inArtifactPath(r, c)) continue;
+      apply({ r, c }, placed);
+      soft.add(i);
+      placed++;
+    }
+    return placed;
+  };
+  const iceTotal = scaled(plan.ice, scale);
+  const iceHp2 = plan.iceHp2 > 0 ? Math.min(iceTotal, scaled(plan.iceHp2, scale)) : 0;
+  const icePlaced = placeSoft(iceTotal, (p, k) => layout.ice.push({ ...p, hp: k < iceHp2 ? 2 : 1 }));
+  const fogPlaced = placeSoft(scaled(plan.fog, scale), (p) => layout.fog.push({ ...p }));
+  const darkPlaced = placeSoft(scaled(plan.dark, scale), (p) => layout.dark.push({ ...p }));
+  const chainTotal = scaled(plan.chain, scale);
+  const chainHp2 = plan.chainHp2 > 0 ? Math.min(chainTotal, scaled(plan.chainHp2, scale)) : 0;
+  const chainPlaced = placeSoft(chainTotal, (p, k) => layout.chains.push({ ...p, hp: k < chainHp2 ? 2 : 1 }));
+  placeSoft(scaled(plan.keys, scale), (p) => layout.keys.push({ ...p }));
+
+  // Цели: препятствия считаются по факту расстановки.
+  const goals: LevelGoal[] = [];
+  for (const c of plan.collect) {
+    if (c.color < 0 || c.color >= plan.colors) continue;
+    goals.push({ type: 'collect', color: c.color, count: Math.max(3, Math.round(c.count * scale)) });
+  }
+  for (const kind of plan.breaks) {
+    let count = 0;
+    if (kind === 'ice') count = icePlaced + Math.min(icePlaced, iceHp2);
+    else if (kind === 'fog') count = fogPlaced;
+    else if (kind === 'chain') count = chainPlaced + Math.min(chainPlaced, chainHp2);
+    else if (kind === 'dark') count = darkPlaced;
+    else count = layout.blockers.filter((bl) => bl.kind === kind).length;
+    if (count > 0) goals.push({ type: 'break', obstacle: kind, count });
+  }
+  if (plan.drop && layout.artifacts.length > 0) goals.push({ type: 'drop', count: layout.artifacts.length });
+  if (plan.light && darkPlaced > 0) goals.push({ type: 'light', count: darkPlaced });
+
+  const clean: LevelLayout = {};
+  if (layout.blockers.length) clean.blockers = layout.blockers;
+  if (layout.ice.length) clean.ice = layout.ice;
+  if (layout.fog.length) clean.fog = layout.fog;
+  if (layout.dark.length) clean.dark = layout.dark;
+  if (layout.chains.length) clean.chains = layout.chains;
+  if (layout.keys.length) clean.keys = layout.keys;
+  if (layout.artifacts.length) clean.artifacts = layout.artifacts;
+  if (layout.portals.length) clean.portals = layout.portals;
+  if (layout.belts.length) clean.belts = layout.belts;
+  const hasLayout = Object.keys(clean).length > 0;
+
+  const level: LevelDef = {
+    id: plan.id,
+    island: plan.island,
+    name: plan.name,
+    width: W,
+    height: H,
+    moves: plan.baseMoves,
+    colors: plan.colors,
+    seed: plan.seed,
+    goals,
+  };
+  if (plan.tip) level.tip = plan.tip;
+  if (hasLayout) level.layout = clean;
+  return level;
+}
+
+interface BalanceRow {
+  id: number;
+  runs: number;
+  winRate: number;
+  avgMovesLeft: number;
+  avgScore: number;
+  moves: number;
+}
+
+function calibrate(plan: LevelPlan): { level: LevelDef; balance: BalanceRow } {
+  const targets = TARGETS[plan.tier];
+  const scales = [1, 0.85, 0.7, 0.55, 0.45];
+  let chosen: LevelDef | null = null;
+
+  search: for (const scale of scales) {
+    const base = buildLevel(plan, scale);
+    if (base.goals.length === 0) continue;
+    let moves = plan.baseMoves;
+    let candidate: LevelDef = { ...base, moves };
+    let lastSim: SimResult = simulateLevel(candidate, CAL_RUNS);
+    for (let iter = 0; iter < 14; iter++) {
+      const sim = lastSim;
+      const tooHard = sim.winRate < targets.win[0] || sim.avgMovesLeft < targets.left[0];
+      const tooEasy = sim.winRate > targets.win[1] || sim.avgMovesLeft > targets.left[1];
+      if (!tooHard && !tooEasy) break;
+      let next = moves;
+      if (tooHard) {
+        if (moves >= 44) break;
+        let step = Math.max(1, Math.ceil((targets.win[0] - sim.winRate) * 25));
+        if (sim.winRate >= targets.win[0]) step = 1;
+        next = Math.min(44, moves + Math.min(4, step));
+      } else {
+        if (moves <= 12) break;
+        let step = Math.max(1, Math.ceil((sim.winRate - targets.win[1]) * 25));
+        if (sim.avgMovesLeft > targets.left[1]) step = Math.max(step, Math.ceil((sim.avgMovesLeft - targets.left[1]) * 0.5));
+        next = Math.max(12, moves - Math.min(4, step));
+      }
+      if (next === moves) break;
+      moves = next;
+      candidate = { ...base, moves };
+      lastSim = simulateLevel(candidate, CAL_RUNS);
+    }
+    const nearTargets = lastSim.winRate >= targets.win[0] - 0.04 && lastSim.avgMovesLeft >= targets.left[0] - 1;
+    chosen = candidate;
+    if (nearTargets) break search;
+    // Still too hard even with the move cap: try a lighter layout.
+  }
+
+  if (!chosen) throw new Error(`Не удалось собрать уровень ${plan.id}`);
+  // Last-resort safety: a level must never be a wall.
+  let level = chosen;
+  let sim: SimResult = simulateLevel(level, FINAL_RUNS);
+  for (let i = 0; i < 6 && sim.winRate < 0.55 && level.moves < 48; i++) {
+    level = { ...level, moves: level.moves + 2 };
+    sim = simulateLevel(level, FINAL_RUNS);
+  }
+  const errors = validateLevel(level);
+  if (errors.length > 0) throw new Error(`Уровень ${plan.id} не прошёл проверку: ${errors.join(', ')}`);
+  return {
+    level,
+    balance: {
+      id: level.id,
+      runs: FINAL_RUNS,
+      winRate: Math.round(sim.winRate * 10000) / 10000,
+      avgMovesLeft: Math.round(sim.avgMovesLeft * 100) / 100,
+      avgScore: Math.round(sim.avgScore),
+      moves: level.moves,
+    },
+  };
+}
+
+const started = Date.now();
+const levels: LevelDef[] = [];
+const balance: BalanceRow[] = [];
+for (const plan of CAMPAIGN) {
+  const { level, balance: row } = calibrate(plan);
+  levels.push(level);
+  balance.push(row);
+  console.log(
+    `#${String(plan.id).padStart(2, ' ')} ${plan.name.padEnd(26, ' ')} ${plan.tier.padEnd(6)} ` +
+      `ходов ${String(level.moves).padStart(2, ' ')}  побед ${(row.winRate * 100).toFixed(1).padStart(5, ' ')}%  ` +
+      `запас ${row.avgMovesLeft.toFixed(1).padStart(4, ' ')}`,
+  );
+}
+
+writeFileSync(join(ROOT, 'src/data/levels.json'), `${JSON.stringify({ version: 2, levels }, null, 2)}\n`, 'utf8');
+writeFileSync(
+  join(ROOT, 'src/data/balance.json'),
+  `${JSON.stringify({ version: 1, updated: UPDATED, runsPerLevel: FINAL_RUNS, levels: balance }, null, 2)}\n`,
+  'utf8',
+);
+console.log(`Готово: ${levels.length} уровней, ${FINAL_RUNS} прогонов на уровень, ${((Date.now() - started) / 1000).toFixed(1)} с`);

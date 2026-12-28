@@ -1,4 +1,5 @@
 import { Board } from './board';
+import { addResultToProgress, emptyProgress, goalsComplete } from './goals';
 import { createRng, type Rng } from './rng';
 import type { LevelDef, MatchGroup, Pos } from './types';
 
@@ -7,24 +8,87 @@ export interface BotMove {
   b: Pos;
 }
 
+const NEIGHBOURS: [number, number][] = [
+  [-1, 0],
+  [1, 0],
+  [0, -1],
+  [0, 1],
+];
+
 function scoreMove(board: Board, move: BotMove): number {
   const ta = board.get(move.a.r, move.a.c);
   const tb = board.get(move.b.r, move.b.c);
   if (!ta || !tb) return -1;
+  const W = board.width;
+  const H = board.height;
+  let score = 0;
+  // Activating specials is almost always good, especially with blockers around.
+  if (ta.special !== 'none' && tb.special !== 'none') score += 60;
+  if (ta.special !== 'none') score += 8;
+  if (tb.special !== 'none') score += 8;
+
   board.set(move.a.r, move.a.c, tb);
   board.set(move.b.r, move.b.c, ta);
   const groups: MatchGroup[] = board.findMatches([move.b, move.a]);
-  board.set(move.a.r, move.a.c, ta);
-  board.set(move.b.r, move.b.c, tb);
-
-  let score = 0;
-  if (ta.special !== 'none' && tb.special !== 'none') score += 60;
+  const matched = new Set<number>();
+  let createsSpecial = false;
+  let usesSpecial = ta.special !== 'none' || tb.special !== 'none';
   for (const g of groups) {
     score += g.cells.length;
     if (g.special === 'sphere') score += 30;
     else if (g.special !== 'none') score += 14;
+    if (g.special !== 'none') createsSpecial = true;
     if (board.goalColors.has(g.color)) score += 3;
+    for (const p of g.cells) {
+      const key = p.r * W + p.c;
+      matched.add(key);
+      const t = board.grid[key];
+      if (t && t.special !== 'none') {
+        usesSpecial = true;
+        score += 28;
+      }
+    }
   }
+
+  for (const key of matched) {
+    const r = Math.floor(key / W);
+    const c = key % W;
+    const tile = board.grid[key];
+    if (!tile) continue;
+    if (board.ice[key]! > 0) score += 5;
+    if (board.dark[key]! > 0) score += 5;
+    if (board.fog[key]! > 0) score += 3;
+    if (tile.key) score += 6;
+    for (const [dr, dc] of NEIGHBOURS) {
+      const nr = r + dr;
+      const nc = c + dc;
+      if (nr < 0 || nr >= H || nc < 0 || nc >= W) continue;
+      const ni = nr * W + nc;
+      const blocker = board.blockers[ni];
+      if (blocker) {
+        if (blocker.kind === 'crate') score += 5;
+        else if (blocker.kind === 'vine') score += 6;
+        else if (blocker.kind === 'stone' && (usesSpecial || createsSpecial)) score += 7;
+        else if (blocker.kind === 'lock') score += 2;
+      }
+      const nbTile = board.grid[ni];
+      if (nbTile && nbTile.chain) score += 4;
+    }
+  }
+
+  // Artifacts: clearing the cell right under an artifact drops it one row.
+  for (let r = 0; r < H; r++) {
+    for (let c = 0; c < W; c++) {
+      if (!board.artifacts[r * W + c]) continue;
+      for (let rr = r + 1; rr < H; rr++) {
+        if (matched.has(rr * W + c)) score += rr === r + 1 ? 11 : 4;
+        else if (board.blockers[rr * W + c]) score += 3;
+      }
+    }
+  }
+
+  board.set(move.a.r, move.a.c, ta);
+  board.set(move.b.r, move.b.c, tb);
   return score;
 }
 
@@ -61,9 +125,9 @@ export function simulateLevel(level: LevelDef, runs = 200, skill = 0.85): SimRes
     // so the board is exactly the one the player sees.
     const board = Board.fromLevel(level);
     const rng = createRng(level.seed * 7919 + run * 104729 + 17);
+    const progress = emptyProgress(board.colors);
     let movesLeft = level.moves;
     let score = 0;
-    const collected = new Array<number>(board.colors).fill(0);
     while (movesLeft > 0) {
       const move = pickBotMove(board, rng, skill);
       if (!move) break;
@@ -71,8 +135,8 @@ export function simulateLevel(level: LevelDef, runs = 200, skill = 0.85): SimRes
       if (!res) break;
       movesLeft--;
       score += res.points;
-      for (let i = 0; i < res.collected.length; i++) collected[i] = (collected[i] ?? 0) + (res.collected[i] ?? 0);
-      if (level.goals.every((g) => (collected[g.color] ?? 0) >= g.count)) {
+      addResultToProgress(progress, res);
+      if (goalsComplete(level.goals, progress)) {
         wins++;
         totalLeft += movesLeft;
         score += movesLeft * 120;
