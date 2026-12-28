@@ -68,12 +68,12 @@ function buildLevel(plan: LevelPlan, scale: number): LevelDef {
     belts: [],
   };
 
-  // 1. Артефакты: разные колонки, верхние ряды; путь вниз в колонке остаётся свободным.
+  // 1. Артефакты: разные колонки, нижняя половина поля; путь вниз в колонке остаётся свободным.
   const artifactCount = scaled(plan.artifacts, scale);
   if (artifactCount > 0) {
     for (const c of rng.shuffle(Array.from({ length: W }, (_, i) => i))) {
       if (layout.artifacts.length >= artifactCount) break;
-      const r = rng.int(Math.min(3, H - 2));
+      const r = H - 4 + rng.int(2);
       const i = idx(r, c);
       if (hard.has(i)) continue;
       layout.artifacts.push({ r, c });

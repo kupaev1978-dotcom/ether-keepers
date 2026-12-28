@@ -50,15 +50,16 @@ function scoreMove(board: Board, move: BotMove): number {
     }
   }
 
+  const hasLocks = board.blockers.some((b) => !!b && b.kind === 'lock' && b.hp > 0);
   for (const key of matched) {
     const r = Math.floor(key / W);
     const c = key % W;
     const tile = board.grid[key];
     if (!tile) continue;
-    if (board.ice[key]! > 0) score += 5;
-    if (board.dark[key]! > 0) score += 5;
-    if (board.fog[key]! > 0) score += 3;
-    if (tile.key) score += 6;
+    if (board.ice[key]! > 0) score += 10;
+    if (board.dark[key]! > 0) score += 12;
+    if (board.fog[key]! > 0) score += 6;
+    if (tile.key) score += hasLocks ? 30 : 6;
     for (const [dr, dc] of NEIGHBOURS) {
       const nr = r + dr;
       const nc = c + dc;
@@ -66,26 +67,30 @@ function scoreMove(board: Board, move: BotMove): number {
       const ni = nr * W + nc;
       const blocker = board.blockers[ni];
       if (blocker) {
-        if (blocker.kind === 'crate') score += 5;
-        else if (blocker.kind === 'vine') score += 6;
-        else if (blocker.kind === 'stone' && (usesSpecial || createsSpecial)) score += 7;
-        else if (blocker.kind === 'lock') score += 2;
+        if (blocker.kind === 'crate') score += 8;
+        else if (blocker.kind === 'vine') score += 9;
+        else if (blocker.kind === 'stone' && (usesSpecial || createsSpecial)) score += 12;
+        else if (blocker.kind === 'lock') score += 3;
       }
       const nbTile = board.grid[ni];
-      if (nbTile && nbTile.chain) score += 4;
+      if (nbTile && nbTile.chain) score += 8;
     }
   }
 
   // Artifacts: clearing the cell right under an artifact drops it one row.
+  let hasArtifacts = false;
   for (let r = 0; r < H; r++) {
     for (let c = 0; c < W; c++) {
       if (!board.artifacts[r * W + c]) continue;
+      hasArtifacts = true;
       for (let rr = r + 1; rr < H; rr++) {
-        if (matched.has(rr * W + c)) score += rr === r + 1 ? 11 : 4;
-        else if (board.blockers[rr * W + c]) score += 3;
+        if (matched.has(rr * W + c)) score += rr === r + 1 ? 45 : 12;
+        else if (board.blockers[rr * W + c]) score += 6;
       }
     }
   }
+  if (hasArtifacts && (usesSpecial || createsSpecial)) score += 12;
+  if (hasLocks && (usesSpecial || createsSpecial)) score += 4;
 
   board.set(move.a.r, move.a.c, ta);
   board.set(move.b.r, move.b.c, tb);
