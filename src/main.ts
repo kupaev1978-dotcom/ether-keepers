@@ -59,7 +59,7 @@ import {
   type SaveData,
 } from './save/db';
 
-const VERSION = '0.3.1';
+const VERSION = '0.3.2';
 const $ = <T extends HTMLElement>(id: string): T => {
   const el = document.getElementById(id);
   if (!el) throw new Error(`Элемент #${id} не найден`);
@@ -900,9 +900,10 @@ function renderRewards(): void {
   const wheel = document.createElement('section');
   wheel.className = 'reward-card';
   const canSpin = wheelClaimable(save, today) && !wheelBusy;
-  const wheelLabels = WHEEL_SLICES.map(
-    (slice, i) => `<span class="wheel-label" style="transform: rotate(${(i * (360 / WHEEL_SLICES.length) + 360 / WHEEL_SLICES.length / 2).toFixed(1)}deg) translateY(-62px)">${escapeHtml(slice.short)}</span>`,
-  ).join('');
+  const wheelLabels = WHEEL_SLICES.map((slice, i) => {
+    const angle = i * (360 / WHEEL_SLICES.length) + 360 / WHEEL_SLICES.length / 2;
+    return `<span class="wheel-label" style="transform: rotate(${angle.toFixed(1)}deg) translateY(-62px) rotate(${(-angle).toFixed(1)}deg)">${escapeHtml(slice.short)}</span>`;
+  }).join('');
   wheel.innerHTML =
     `<h3>🎡 Колесо удачи</h3><p class="reward-sub">Один бесплатный поворот в день. Призы: монеты, молот, перемешивание и стартовый бонус.</p>` +
     `<div class="wheel-wrap"><div class="wheel-pointer" aria-hidden="true"></div><div class="wheel-disc" id="wheel-disc" style="background:${wheelGradient()}; transform: rotate(${wheelRotation}deg)">${wheelLabels}</div><div class="wheel-result" id="wheel-result">${wheelClaimable(save, today) ? 'Крути колесо!' : 'Сегодня колесо уже крутили — ждём завтра'}</div></div>`;

@@ -837,15 +837,15 @@ html[data-reduce-motion='1'] *::after {
   position: absolute;
   left: 50%;
   top: 50%;
-  width: 34px;
-  margin: -10px 0 0 -17px;
+  width: 40px;
+  margin: -10px 0 0 -20px;
   text-align: center;
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 900;
   line-height: 20px;
   color: #fff;
-  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
-  transform-origin: 17px 10px;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9), 0 0 6px rgba(0, 0, 0, 0.55);
+  transform-origin: 20px 10px;
   pointer-events: none;
   white-space: nowrap;
 }
