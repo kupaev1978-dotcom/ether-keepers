@@ -14,7 +14,7 @@ import {
   type SaveData,
 } from './save/db';
 
-const VERSION = '0.1.2';
+const VERSION = '0.1.3';
 const $ = <T extends HTMLElement>(id: string): T => {
   const el = document.getElementById(id);
   if (!el) throw new Error(`Элемент #${id} не найден`);

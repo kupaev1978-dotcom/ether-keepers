@@ -1,7 +1,7 @@
 {
   "name": "ether-keepers",
   "private": true,
-  "version": "0.1.2",
+  "version": "0.1.3",
   "type": "module",
   "description": "Хранители Эфира — сказочная match-3 PWA для iPhone",
   "scripts": {
