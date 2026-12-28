@@ -454,7 +454,7 @@ export class BoardView {
     this.views.set(id, view);
     if (pop && !this.reduce) {
       container.scale.set(0.3);
-      void tween(260, (t) => container.scale.set(0.3 + 0.7 * t), easeOutBack);
+      void this.anim(260, (t) => container.scale.set(0.3 + 0.7 * t), easeOutBack);
     }
     return view;
   }
@@ -484,6 +484,18 @@ export class BoardView {
 
   private dur(ms: number): number {
     return this.reduce ? 0 : ms;
+  }
+
+  /** Tween that never touches Pixi objects after the view was destroyed. */
+  private anim(duration: number, update: (t: number) => void, ease?: (t: number) => number): Promise<void> {
+    return tween(
+      duration,
+      (t) => {
+        if (this.destroyed) return;
+        update(t);
+      },
+      ease,
+    );
   }
 
   // ---------------------------------------------------------------- input
@@ -651,7 +663,7 @@ export class BoardView {
     const bx = this.cx(b.c);
     const by = this.cy(b.r);
     const d = this.dur(125);
-    await tween(d, (t) => {
+    await this.anim(d, (t) => {
       va.container.position.set(ax + (bx - ax) * t, ay + (by - ay) * t);
       vb.container.position.set(bx + (ax - bx) * t, by + (ay - by) * t);
     });
@@ -661,7 +673,7 @@ export class BoardView {
       vb.r = a.r;
       vb.c = a.c;
     } else {
-      await tween(d, (t) => {
+      await this.anim(d, (t) => {
         const k = 1 - t;
         va.container.position.set(ax + (bx - ax) * k, ay + (by - ay) * k);
         vb.container.position.set(bx + (ax - bx) * k, by + (ay - by) * k);
@@ -718,7 +730,7 @@ export class BoardView {
         }
         if (dying.length > 0) {
           const d = this.dur(150);
-          await tween(d, (t) => {
+          await this.anim(d, (t) => {
             for (const v of dying) {
               v.container.scale.set(1 - 0.55 * t);
               v.container.alpha = 1 - t;
@@ -748,7 +760,7 @@ export class BoardView {
         }
         if (items.length > 0) {
           audio.playShuffle();
-          await tween(d, (t) => {
+          await this.anim(d, (t) => {
             for (const it of items) {
               const ox = it.v.container.position.x;
               const oy = it.v.container.position.y;
@@ -807,7 +819,7 @@ export class BoardView {
         v.container.position.set(this.cx(s.col), this.cy(s.row));
         if (!this.reduce) {
           v.container.scale.set(0.4);
-          void tween(220, (t) => v.container.scale.set(0.4 + 0.6 * t), easeOutBack);
+          void this.anim(220, (t) => v.container.scale.set(0.4 + 0.6 * t), easeOutBack);
         }
         continue;
       }
@@ -821,7 +833,7 @@ export class BoardView {
     for (const p of teleportFx) this.sparkle(this.sx(p.c), this.sy(p.r));
     if (anim.length === 0) return;
     const d = this.dur(Math.min(460, 170 + maxDist * 22));
-    await tween(
+    await this.anim(
       d,
       (t) => {
         for (const a of anim) {
@@ -872,7 +884,7 @@ export class BoardView {
     }
     if (anim.length === 0) return;
     const d = this.dur(Math.min(460, 170 + maxDist * 22));
-    await tween(d, (t) => {
+    await this.anim(d, (t) => {
       for (const a of anim) a.av.sprite.position.y = a.fromY + (a.toY - a.fromY) * t;
     }, easeOutBack);
     for (const a of anim) {
@@ -896,7 +908,7 @@ export class BoardView {
     }
     if (sprites.length === 0) return;
     const base = (this.cell * ARTIFACT_RATIO) / TEXTURE_SIZE;
-    await tween(this.dur(260), (t) => {
+    await this.anim(this.dur(260), (t) => {
       for (const s of sprites) {
         s.alpha = 1 - t;
         s.scale.set(base * (1 + 0.6 * t), base * (1 + 0.6 * t));
@@ -922,7 +934,7 @@ export class BoardView {
     }
     if (items.length === 0) return;
     audio.playShuffle();
-    await tween(this.dur(200), (t) => {
+    await this.anim(this.dur(200), (t) => {
       for (const it of items) {
         it.v.container.position.set(it.x0 + (it.x1 - it.x0) * t, it.y0 + (it.y1 - it.y0) * t);
       }
@@ -943,7 +955,7 @@ export class BoardView {
     const k = (this.cell * OVERLAY_RATIO) / TEXTURE_SIZE;
     const pop = (s: Sprite): void => {
       if (this.reduce) return;
-      void tween(150, (t) => s.scale.set(k * (1 + 0.16 * (1 - t)), k * (1 + 0.16 * (1 - t))));
+      void this.anim(150, (t) => s.scale.set(k * (1 + 0.16 * (1 - t)), k * (1 + 0.16 * (1 - t))));
     };
     const fade = (s: Sprite): void => {
       if (this.reduce) {
@@ -951,10 +963,11 @@ export class BoardView {
         s.destroy();
         return;
       }
-      void tween(220, (t) => {
+      void this.anim(220, (t) => {
         s.alpha = 1 - t;
         s.scale.set(k * (1 + 0.3 * t), k * (1 + 0.3 * t));
       }).then(() => {
+        if (this.destroyed) return;
         s.parent?.removeChild(s);
         if (!s.destroyed) s.destroy();
       });
@@ -1003,7 +1016,7 @@ export class BoardView {
     if (tex && !this.reduce) {
       v.badge.scale.set(0.2);
       const target = this.cell * BADGE_RATIO;
-      void tween(280, (t) => {
+      void this.anim(280, (t) => {
         const s = 0.2 + 0.8 * t;
         v.badge.scale.set((target / Math.max(1, v.badge.texture.width)) * s);
       }, easeOutBack);
@@ -1061,12 +1074,13 @@ export class BoardView {
       const angle = Math.random() * Math.PI * 2;
       const dist = 12 + Math.random() * this.cell * (strong ? 0.85 : 0.55);
       const dur = 300 + Math.random() * 220;
-      void tween(dur, (t) => {
+      void this.anim(dur, (t) => {
         s.position.set(x + Math.cos(angle) * dist * t, y + Math.sin(angle) * dist * t + this.cell * 0.5 * t * t);
         s.alpha = 1 - t;
         s.scale.set(0.55 * (1 - 0.55 * t));
         s.rotation += 0.04;
       }).then(() => {
+        if (this.destroyed) return;
         this.fxLayer.removeChild(s);
         s.visible = false;
         this.particlePool.push(s);
@@ -1083,11 +1097,12 @@ export class BoardView {
     s.scale.set(0.2);
     s.tint = 0xfff4c0;
     this.fxLayer.addChild(s);
-    void tween(360, (t) => {
+    void this.anim(360, (t) => {
       s.scale.set(0.2 + 0.9 * t);
       s.alpha = 1 - t;
       s.rotation = t * 1.2;
     }).then(() => {
+      if (this.destroyed) return;
       this.fxLayer.removeChild(s);
       s.destroy();
     });
@@ -1109,10 +1124,11 @@ export class BoardView {
     t.position.set(x, y);
     this.fxLayer.addChild(t);
     const dur = 650 + holdMs;
-    void tween(dur, (k) => {
+    void this.anim(dur, (k) => {
       t.position.y = y - 46 * k;
       t.alpha = k > 0.65 ? Math.max(0, 1 - (k - 0.65) / 0.35) : 1;
     }).then(() => {
+      if (this.destroyed) return;
       this.fxLayer.removeChild(t);
       t.destroy();
     });
