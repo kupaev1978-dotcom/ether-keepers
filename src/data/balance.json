@@ -326,10 +326,10 @@
     {
       "id": 41,
       "runs": 200,
-      "winRate": 0.505,
-      "avgMovesLeft": 17.83,
-      "avgScore": 12276,
-      "moves": 48
+      "winRate": 0.565,
+      "avgMovesLeft": 16.06,
+      "avgScore": 11309,
+      "moves": 44
     },
     {
       "id": 42,
@@ -342,18 +342,18 @@
     {
       "id": 43,
       "runs": 200,
-      "winRate": 0.845,
-      "avgMovesLeft": 20.95,
-      "avgScore": 9772,
-      "moves": 39
+      "winRate": 0.925,
+      "avgMovesLeft": 11.62,
+      "avgScore": 3116,
+      "moves": 17
     },
     {
       "id": 44,
       "runs": 200,
-      "winRate": 0.605,
-      "avgMovesLeft": 11.98,
-      "avgScore": 9951,
-      "moves": 34
+      "winRate": 0.555,
+      "avgMovesLeft": 11.5,
+      "avgScore": 9114,
+      "moves": 29
     },
     {
       "id": 45,
@@ -462,10 +462,10 @@
     {
       "id": 58,
       "runs": 200,
-      "winRate": 0.54,
-      "avgMovesLeft": 18.95,
-      "avgScore": 14736,
-      "moves": 48
+      "winRate": 0.635,
+      "avgMovesLeft": 16.35,
+      "avgScore": 13942,
+      "moves": 44
     },
     {
       "id": 59,
@@ -478,9 +478,9 @@
     {
       "id": 60,
       "runs": 200,
-      "winRate": 0.565,
-      "avgMovesLeft": 14.38,
-      "avgScore": 12893,
+      "winRate": 0.615,
+      "avgMovesLeft": 16.6,
+      "avgScore": 13593,
       "moves": 44
     }
   ]
