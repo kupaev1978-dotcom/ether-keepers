@@ -1,6 +1,6 @@
-import { Board } from '../src/core/board';
-import { createRng, type Rng } from '../src/core/rng';
-import type { LevelDef, MatchGroup, Pos } from '../src/core/types';
+import { Board } from './board';
+import { createRng, type Rng } from './rng';
+import type { LevelDef, MatchGroup, Pos } from './types';
 
 export interface BotMove {
   a: Pos;
