@@ -1,0 +1,86 @@
+import { describe, expect, it } from 'vitest';
+import {
+  ISLAND_BUILDINGS,
+  ISLAND_IDS,
+  availableStars,
+  buildingsOf,
+  islandFullyRestored,
+  nextBuilding,
+  restoreNextBuilding,
+  restoredCount,
+  spentStars,
+  totalRestored,
+  totalStarsEarned,
+} from '../src/core/islands';
+import { defaultSave } from '../src/save/db';
+
+describe('Island restoration for stars', () => {
+  it('defines six buildings for every playable island', () => {
+    for (const island of ISLAND_IDS) {
+      const buildings = buildingsOf(island);
+      expect(buildings).toHaveLength(6);
+      expect(new Set(buildings.map((b) => b.id)).size).toBe(6);
+      for (const b of buildings) {
+        expect(b.cost).toBeGreaterThan(0);
+        expect(b.name.length).toBeGreaterThan(0);
+        expect(Object.keys(b.reward).length).toBeGreaterThan(0);
+      }
+    }
+    expect(Object.keys(ISLAND_BUILDINGS)).toHaveLength(ISLAND_IDS.length);
+  });
+
+  it('spends earned stars and grants the building reward', () => {
+    const save = defaultSave();
+    save.progress.stars = { '1': 2, '2': 1 };
+    expect(totalStarsEarned(save)).toBe(3);
+    expect(availableStars(save)).toBe(3);
+    const first = restoreNextBuilding(save, 1);
+    expect(first).not.toBeNull();
+    expect(first!.building).toBe(buildingsOf(1)[0]);
+    expect(first!.restored).toBe(1);
+    expect(first!.islandComplete).toBe(false);
+    expect(restoredCount(save, 1)).toBe(1);
+    expect(availableStars(save)).toBe(1);
+    expect(spentStars(save)).toBe(2);
+    expect(save.wallet.coins).toBe(40);
+    // The next building costs 3 stars, only 1 is left.
+    expect(nextBuilding(save, 1)?.cost).toBe(3);
+    expect(restoreNextBuilding(save, 1)).toBeNull();
+  });
+
+  it('restores a whole island in order and reports completion', () => {
+    const save = defaultSave();
+    save.progress.stars = { '5': 3, '6': 3, '7': 3 };
+    let last: ReturnType<typeof restoreNextBuilding> = null;
+    let completions = 0;
+    for (let i = 0; i < 6; i++) {
+      last = restoreNextBuilding(save, 1);
+      expect(last).not.toBeNull();
+      if (last!.islandComplete) completions++;
+    }
+    expect(completions).toBe(1);
+    expect(last!.restored).toBe(6);
+    expect(islandFullyRestored(save, 1)).toBe(true);
+    expect(totalRestored(save)).toBe(6);
+    expect(restoreNextBuilding(save, 1)).toBeNull();
+    expect(spentStars(save)).toBe(27);
+    expect(availableStars(save)).toBe(9);
+    // Rewards went to the wallet: coins from the coin buildings and boosters.
+    expect(save.wallet.coins).toBe(40 + 60 + 150);
+    expect(save.wallet.hammer).toBe(1);
+    expect(save.wallet.shuffle).toBe(1);
+    expect(save.wallet.starter).toBe(1);
+    expect(save.wallet.moves).toBe(1);
+  });
+
+  it('islands restore independently and corrupted counts are clamped', () => {
+    const save = defaultSave();
+    save.islands.restored = { '1': 99, '2': 2 };
+    expect(restoredCount(save, 1)).toBe(6);
+    expect(restoredCount(save, 2)).toBe(2);
+    expect(restoredCount(save, 3)).toBe(0);
+    expect(restoredCount(save, 5)).toBe(0);
+    expect(islandFullyRestored(save, 1)).toBe(true);
+    expect(islandFullyRestored(save, 2)).toBe(false);
+  });
+});

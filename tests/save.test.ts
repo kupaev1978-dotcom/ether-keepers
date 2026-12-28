@@ -134,4 +134,47 @@ describe('Save schema and migrations', () => {
     expect(junk.quests.items[0]).toMatchObject({ id: 'b', kind: 'win', target: 2, progress: 2, reward: 50, claimed: false });
     expect(junk.quests.weekly).toEqual({ weekKey: null, progress: 9, claimed: true });
   });
+
+  it('migrates v2 saves into v3 with spark, islands and collections defaults', () => {
+    const migrated = migrateSave({
+      version: 2,
+      progress: { unlocked: 61, stars: { '60': 3 } },
+      wallet: { coins: 120, hammer: 2 },
+      streak: { current: 1, best: 4 },
+      spark: undefined,
+      islands: undefined,
+      collections: undefined,
+    });
+    expect(migrated.version).toBe(SCHEMA_VERSION);
+    expect(migrated.progress.unlocked).toBe(61);
+    expect(migrated.progress.stars['60']).toBe(3);
+    expect(migrated.wallet.coins).toBe(120);
+    expect(migrated.wallet.hammer).toBe(2);
+    expect(migrated.spark).toEqual({ xp: 0, skin: 'emerald' });
+    expect(migrated.islands).toEqual({ restored: {} });
+    expect(migrated.collections).toEqual({ crystals: [], artifacts: [] });
+  });
+
+  it('sanitises spark, island and collection data', () => {
+    const junk = migrateSave({
+      version: 2,
+      spark: { xp: -50, skin: 'rainbow' },
+      islands: { restored: { '1': 99, '2': -3, '7': 4 } },
+      collections: { crystals: ['crystal-emerald', 'crystal-emerald', 'fake'], artifacts: ['artifact-beacon', 42] },
+    });
+    expect(junk.spark).toEqual({ xp: 0, skin: 'emerald' });
+    expect(junk.islands.restored).toEqual({ '1': 6 });
+    expect(junk.collections.crystals).toEqual(['crystal-emerald']);
+    expect(junk.collections.artifacts).toEqual(['artifact-beacon']);
+    const good = migrateSave({
+      version: 3,
+      spark: { xp: 210, skin: 'violet' },
+      islands: { restored: { '1': 4, '5': 1 } },
+      collections: { crystals: ['crystal-azure'], artifacts: ['artifact-star'] },
+    });
+    expect(good.spark).toEqual({ xp: 210, skin: 'violet' });
+    expect(good.islands.restored).toEqual({ '1': 4, '5': 1 });
+    expect(good.collections.crystals).toEqual(['crystal-azure']);
+    expect(good.collections.artifacts).toEqual(['artifact-star']);
+  });
 });

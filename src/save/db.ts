@@ -1,3 +1,4 @@
+import { ARTIFACT_IDS, CRYSTAL_IDS } from '../core/collections';
 import {
   QUEST_KINDS,
   WEEKLY_CHEST_TARGET,
@@ -9,10 +10,11 @@ import {
   type Wallet,
   type WheelState,
 } from '../core/economy';
+import { SPARK_SKINS, type SparkState } from '../core/spark';
 
 /** IndexedDB persistence with explicit schema versioning and pure migrations. */
 
-export const SCHEMA_VERSION = 2;
+export const SCHEMA_VERSION = 3;
 const DB_NAME = 'ether-keepers';
 const DB_VERSION = 1;
 const STORE = 'kv';
@@ -49,6 +51,9 @@ export interface SaveData {
   daily: DailyState;
   wheel: WheelState;
   quests: QuestsState;
+  spark: SparkState;
+  islands: { restored: Record<string, number> };
+  collections: { crystals: string[]; artifacts: string[] };
 }
 
 export function defaultSave(): SaveData {
@@ -62,6 +67,9 @@ export function defaultSave(): SaveData {
     daily: { lastClaimDay: null, cycleDay: 0 },
     wheel: { lastSpinDay: null },
     quests: { day: null, items: [], weekly: { weekKey: null, progress: 0, claimed: false } },
+    spark: { xp: 0, skin: 'emerald' },
+    islands: { restored: {} },
+    collections: { crystals: [], artifacts: [] },
   };
 }
 
@@ -143,6 +151,7 @@ export function migrateSave(raw: unknown): SaveData {
 
   // v1 -> v2: economy fields (wallet, streak, daily, wheel, quests) are added
   // with defaults below; old saves keep all of their progress and stars.
+  // v2 -> v3: spark growth, island restoration and collections are added below.
 
   const progressSrc = isRecord(data.progress) ? data.progress : {};
   const settingsSrc = isRecord(data.settings) ? data.settings : {};
@@ -153,12 +162,25 @@ export function migrateSave(raw: unknown): SaveData {
   const wheelSrc = isRecord(data.wheel) ? data.wheel : {};
   const questsSrc = isRecord(data.quests) ? data.quests : {};
   const weeklySrc = isRecord(questsSrc.weekly) ? questsSrc.weekly : {};
+  const sparkSrc = isRecord(data.spark) ? data.spark : {};
+  const islandsSrc = isRecord(data.islands) ? data.islands : {};
+  const restoredSrc = isRecord(islandsSrc.restored) ? islandsSrc.restored : {};
+  const collectionsSrc = isRecord(data.collections) ? data.collections : {};
 
   const unlocked = Math.max(1, Math.floor(numberOf(progressSrc.unlocked, base.progress.unlocked)));
   const stars = numberMap(progressSrc.stars);
   for (const [k, v] of Object.entries(stars)) stars[k] = Math.max(0, Math.min(3, Math.round(v)));
 
   const streakCurrent = nonNegInt(streakSrc.current);
+
+  const restored: Record<string, number> = {};
+  for (const islandId of [1, 2, 3, 4, 5]) {
+    const count = Math.min(6, nonNegInt(restoredSrc[String(islandId)]));
+    if (count > 0) restored[String(islandId)] = count;
+  }
+  const skin = typeof sparkSrc.skin === 'string' && SPARK_SKINS.some((s) => s.id === sparkSrc.skin) ? sparkSrc.skin : 'emerald';
+  const collectionIds = (value: unknown, allowed: string[]): string[] =>
+    Array.isArray(value) ? [...new Set(value.filter((id): id is string => typeof id === 'string' && allowed.includes(id)))] : [];
 
   return {
     version: SCHEMA_VERSION,
@@ -205,6 +227,15 @@ export function migrateSave(raw: unknown): SaveData {
         progress: Math.min(WEEKLY_CHEST_TARGET, nonNegInt(weeklySrc.progress)),
         claimed: booleanOf(weeklySrc.claimed, false),
       },
+    },
+    spark: {
+      xp: nonNegInt(sparkSrc.xp),
+      skin,
+    },
+    islands: { restored },
+    collections: {
+      crystals: collectionIds(collectionsSrc.crystals, CRYSTAL_IDS),
+      artifacts: collectionIds(collectionsSrc.artifacts, ARTIFACT_IDS),
     },
   };
 }

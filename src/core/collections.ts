@@ -1,0 +1,125 @@
+import type { QuestsState } from './economy';
+import { islandFullyRestored, totalRestored } from './islands';
+import { sparkStageForXp, type SparkState } from './spark';
+
+/** Коллекции кристаллов островов и артефактов-достижений. */
+
+export interface CrystalDef {
+  id: string;
+  island: number;
+  name: string;
+  icon: string;
+  hint: string;
+}
+
+export const CRYSTALS: CrystalDef[] = [
+  { id: 'crystal-emerald', island: 1, name: 'Изумрудный кристалл', icon: '💚', hint: 'Восстанови все постройки Изумрудного мыса' },
+  { id: 'crystal-azure', island: 2, name: 'Лазурный кристалл', icon: '💙', hint: 'Восстанови все постройки Лазурных порогов' },
+  { id: 'crystal-amber', island: 3, name: 'Янтарный кристалл', icon: '💛', hint: 'Восстанови все постройки Солнечных террас' },
+  { id: 'crystal-lunar', island: 4, name: 'Лунный кристалл', icon: '🤍', hint: 'Восстанови все постройки Лунного сада' },
+  { id: 'crystal-amethyst', island: 5, name: 'Аметистовый кристалл', icon: '💜', hint: 'Восстанови все постройки Аметистовых шпилей' },
+];
+
+export interface CollectionView {
+  progress: { stars: Record<string, number> };
+  islands: { restored: Record<string, number> };
+  spark: SparkState;
+  quests: QuestsState;
+  streak: { best: number };
+}
+
+export interface ArtifactDef {
+  id: string;
+  name: string;
+  icon: string;
+  hint: string;
+  achieved: (view: CollectionView) => boolean;
+}
+
+export const ARTIFACTS: ArtifactDef[] = [
+  {
+    id: 'artifact-beacon',
+    name: 'Сердце маяка',
+    icon: '🏮',
+    hint: 'Восстанови первую постройку на любом острове',
+    achieved: (v) => totalRestored(v) >= 1,
+  },
+  {
+    id: 'artifact-wings',
+    name: 'Крылья ветра',
+    icon: '🪶',
+    hint: 'Подними Искру до стадии «Уголёк»',
+    achieved: (v) => sparkStageForXp(v.spark.xp).stage >= 2,
+  },
+  {
+    id: 'artifact-scale',
+    name: 'Пламенная чешуйка',
+    icon: '🔥',
+    hint: 'Подними Искру до стадии «Крылатик»',
+    achieved: (v) => sparkStageForXp(v.spark.xp).stage >= 4,
+  },
+  {
+    id: 'artifact-crown',
+    name: 'Корона хранителя',
+    icon: '👑',
+    hint: 'Подними Искру до стадии «Сияющий»',
+    achieved: (v) => sparkStageForXp(v.spark.xp).stage >= 6,
+  },
+  {
+    id: 'artifact-star',
+    name: 'Звезда острова',
+    icon: '🌟',
+    hint: 'Полностью восстанови любой остров',
+    achieved: (v) => [1, 2, 3, 4, 5].some((island) => islandFullyRestored(v, island)),
+  },
+  {
+    id: 'artifact-chest',
+    name: 'Сундук недели',
+    icon: '🧰',
+    hint: 'Открой недельный сундук за задания',
+    achieved: (v) => v.quests.weekly.claimed,
+  },
+  {
+    id: 'artifact-hero',
+    name: 'Серийный герой',
+    icon: '⚡',
+    hint: 'Победи в 5 уровнях подряд',
+    achieved: (v) => v.streak.best >= 5,
+  },
+  {
+    id: 'artifact-threshold',
+    name: 'Хранитель порогов',
+    icon: '🏆',
+    hint: 'Пройди уровень 60 «Сердце порогов»',
+    achieved: (v) => Number(v.progress.stars['60'] ?? 0) >= 1,
+  },
+];
+
+export const CRYSTAL_IDS: string[] = CRYSTALS.map((c) => c.id);
+export const ARTIFACT_IDS: string[] = ARTIFACTS.map((a) => a.id);
+
+export interface CollectionsHost {
+  collections: { crystals: string[]; artifacts: string[] };
+}
+
+/**
+ * Выдаёт все кристаллы и артефакты, условия которых уже выполнены, и
+ * возвращает только что открытые — чтобы показать игроку поздравление.
+ */
+export function refreshCollections(host: CollectionsHost & CollectionView): { crystals: CrystalDef[]; artifacts: ArtifactDef[] } {
+  const crystals: CrystalDef[] = [];
+  for (const crystal of CRYSTALS) {
+    if (!islandFullyRestored(host, crystal.island)) continue;
+    if (host.collections.crystals.includes(crystal.id)) continue;
+    host.collections.crystals.push(crystal.id);
+    crystals.push(crystal);
+  }
+  const artifacts: ArtifactDef[] = [];
+  for (const artifact of ARTIFACTS) {
+    if (host.collections.artifacts.includes(artifact.id)) continue;
+    if (!artifact.achieved(host)) continue;
+    host.collections.artifacts.push(artifact.id);
+    artifacts.push(artifact);
+  }
+  return { crystals, artifacts };
+}

@@ -1,0 +1,160 @@
+import { addReward, type Reward, type Wallet } from './economy';
+
+/** Восстановление островов за звёзды: постройки, цены и награды. */
+
+export interface BuildingDef {
+  id: string;
+  name: string;
+  icon: string;
+  /** Сколько звёзд нужно, чтобы восстановить постройку. */
+  cost: number;
+  reward: Reward;
+}
+
+export interface RestoreHost {
+  progress: { stars: Record<string, number> };
+  islands: { restored: Record<string, number> };
+  wallet: Wallet;
+}
+
+/** Опыт Искры за каждую восстановленную постройку. */
+export const RESTORE_SPARK_XP = 12;
+
+const BUILDING_COSTS = [2, 3, 4, 5, 6, 7];
+
+const BUILDING_REWARDS: Reward[] = [
+  { coins: 40 },
+  { hammer: 1 },
+  { coins: 60 },
+  { shuffle: 1 },
+  { starter: 1 },
+  { coins: 150, moves: 1 },
+];
+
+const ISLAND_PLACES: Record<number, { icon: string; name: string }[]> = {
+  1: [
+    { icon: '🌉', name: 'Мостик' },
+    { icon: '🏮', name: 'Фонарь у причала' },
+    { icon: '🗼', name: 'Маяк' },
+    { icon: '🏚️', name: 'Хижина хранителя' },
+    { icon: '⛲', name: 'Каменный сад' },
+    { icon: '💚', name: 'Сердце острова' },
+  ],
+  2: [
+    { icon: '⛵', name: 'Причал' },
+    { icon: '⚙️', name: 'Водяное колесо' },
+    { icon: '⚒️', name: 'Кузница' },
+    { icon: '🗼', name: 'Смотровая башня' },
+    { icon: '💧', name: 'Купальня' },
+    { icon: '💙', name: 'Сердце порогов' },
+  ],
+  3: [
+    { icon: '🌾', name: 'Террасы' },
+    { icon: '🌱', name: 'Оранжерея' },
+    { icon: '🐝', name: 'Пасека' },
+    { icon: '🎡', name: 'Ветряная мельница' },
+    { icon: '🏺', name: 'Амбар' },
+    { icon: '💛', name: 'Сердце террас' },
+  ],
+  4: [
+    { icon: '⛩️', name: 'Беседка' },
+    { icon: '⛲', name: 'Фонтан' },
+    { icon: '🌉', name: 'Серебряный мост' },
+    { icon: '✨', name: 'Сад светлячков' },
+    { icon: '🔭', name: 'Обсерватория' },
+    { icon: '🤍', name: 'Сердце сада' },
+  ],
+  5: [
+    { icon: '⛏️', name: 'Кристальная шахта' },
+    { icon: '🔥', name: 'Плавильня' },
+    { icon: '🏛️', name: 'Ворота шпилей' },
+    { icon: '🏰', name: 'Зал кристаллов' },
+    { icon: '🔮', name: 'Мастерская' },
+    { icon: '💜', name: 'Сердце шпилей' },
+  ],
+};
+
+export const ISLAND_BUILDINGS: Record<number, BuildingDef[]> = Object.fromEntries(
+  Object.entries(ISLAND_PLACES).map(([islandId, places]) => {
+    const island = Number(islandId);
+    return [
+      island,
+      places.map((place, i) => ({
+        id: `island${island}-building${i + 1}`,
+        name: place.name,
+        icon: place.icon,
+        cost: BUILDING_COSTS[i] ?? 7,
+        reward: BUILDING_REWARDS[i] ?? { coins: 40 },
+      })),
+    ];
+  }),
+);
+
+export const ISLAND_IDS = [1, 2, 3, 4, 5];
+
+export function buildingsOf(islandId: number): BuildingDef[] {
+  return ISLAND_BUILDINGS[islandId] ?? [];
+}
+
+export function restoredCount(host: { islands: { restored: Record<string, number> } }, islandId: number): number {
+  const list = buildingsOf(islandId);
+  const raw = Math.floor(host.islands.restored[String(islandId)] ?? 0);
+  return Math.min(list.length, Math.max(0, raw));
+}
+
+export function islandFullyRestored(host: { islands: { restored: Record<string, number> } }, islandId: number): boolean {
+  const list = buildingsOf(islandId);
+  return list.length > 0 && restoredCount(host, islandId) >= list.length;
+}
+
+export function totalRestored(host: { islands: { restored: Record<string, number> } }): number {
+  let total = 0;
+  for (const islandId of ISLAND_IDS) total += restoredCount(host, islandId);
+  return total;
+}
+
+export function totalStarsEarned(host: { progress: { stars: Record<string, number> } }): number {
+  let total = 0;
+  for (const value of Object.values(host.progress.stars)) total += Math.max(0, Math.floor(value || 0));
+  return total;
+}
+
+export function spentStars(host: { islands: { restored: Record<string, number> } }): number {
+  let total = 0;
+  for (const islandId of ISLAND_IDS) {
+    const list = buildingsOf(islandId);
+    const count = restoredCount(host, islandId);
+    for (let i = 0; i < count; i++) total += list[i]?.cost ?? 0;
+  }
+  return total;
+}
+
+/** Сколько звёзд ещё не потрачено на восстановление. */
+export function availableStars(host: RestoreHost): number {
+  return Math.max(0, totalStarsEarned(host) - spentStars(host));
+}
+
+/** Следующая постройка острова, которую можно восстанавливать (или null). */
+export function nextBuilding(host: { islands: { restored: Record<string, number> } }, islandId: number): BuildingDef | null {
+  const list = buildingsOf(islandId);
+  return list[restoredCount(host, islandId)] ?? null;
+}
+
+export interface RestoreResult {
+  building: BuildingDef;
+  reward: Reward;
+  restored: number;
+  islandComplete: boolean;
+}
+
+/** Восстанавливает следующую постройку, если хватает звёзд. */
+export function restoreNextBuilding(host: RestoreHost, islandId: number): RestoreResult | null {
+  const list = buildingsOf(islandId);
+  const count = restoredCount(host, islandId);
+  if (count >= list.length) return null;
+  const building = list[count]!;
+  if (availableStars(host) < building.cost) return null;
+  host.islands.restored[String(islandId)] = count + 1;
+  addReward(host.wallet, building.reward);
+  return { building, reward: building.reward, restored: count + 1, islandComplete: count + 1 >= list.length };
+}

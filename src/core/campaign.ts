@@ -1,3 +1,4 @@
+import { createRng, hashSeed, type Rng } from './rng';
 import type { ObstacleKind } from './types';
 
 export type Tier = 'intro' | 'growth' | 'peak' | 'rest';
@@ -67,15 +68,19 @@ export const INTRO_LEVELS: number[] = [11, 16, 21, 26, 31, 36, 41, 46, 51, 56];
 
 const TIER_BASE_MOVES: Record<Tier, number> = { intro: 24, growth: 22, peak: 19, rest: 25 };
 
+/** Финалы островов: всегда пик. */
+export const ISLAND_FINALES = [30, 60, 90, 120, 150];
+
 /**
  * Кривая сложности волнами: обучение → рост → рост → пик → передышка.
- * Первые 13 уровней — обучение; уровни-знакомства с механикой и финалы
- * островов (30 и 60) переопределяют волну.
+ * Первые 13 уровней — обучение; уровни-знакомства с механикой, финалы
+ * островов и первые уровни новых островов переопределяют волну.
  */
 export function tierForLevel(id: number): Tier {
   if (id <= 13) return 'intro';
   if (INTRO_LEVELS.includes(id)) return 'intro';
-  if (id === 30 || id === 60) return 'peak';
+  if (ISLAND_FINALES.includes(id)) return 'peak';
+  if (id > 60 && (id - 61) % LEVELS_PER_ISLAND === 0) return 'rest';
   const pos = (((id - 14) % 4) + 4) % 4;
   return pos === 0 || pos === 1 ? 'growth' : pos === 2 ? 'peak' : 'rest';
 }
@@ -117,7 +122,7 @@ function plan(id: number, name: string, o: Partial<LevelPlan>): LevelPlan {
   };
 }
 
-export const CAMPAIGN: LevelPlan[] = [
+const CORE_CAMPAIGN: LevelPlan[] = [
   // ───────────── Остров 1 · Изумрудный мыс ─────────────
   plan(1, 'Первый луч', { colors: 5, collect: [{ color: 0, count: 8 }], tip: 'Собери 3 одинаковые фишки в ряд' }),
   plan(2, 'Роса на листьях', {
@@ -392,5 +397,255 @@ export const CAMPAIGN: LevelPlan[] = [
     tip: 'Вперёд, Искра верит в тебя!',
   }),
 ];
+
+// ───────────── Острова 3–5: уровни 61–150 ─────────────
+
+const LATE_NAMES: Record<number, string[]> = {
+  3: [
+    'Тёплый ветер', 'Первые террасы', 'Золотые колосья', 'Медовый склон', 'Светлые ступени',
+    'Летний зной', 'Солнечный водопад', 'Пыльца на ветру', 'Улей на утёсе', 'Янтарная тропа',
+    'Жаркий полдень', 'Искры над террасами', 'Тени у водопада', 'Спелый урожай', 'Стрекозы',
+    'Тёплый ливень', 'Зеркальные лужи', 'Закатный склон', 'Золотая мельница', 'Медовый лабиринт',
+    'Свет в оранжерее', 'Янтарные врата', 'Солнечные часы', 'Терраса мотыльков', 'Пчёлы-хранители',
+    'Засуха', 'Раскалённый камень', 'Пепел и золото', 'Последний луч', 'Сердце террас',
+  ],
+  4: [
+    'Тихий вечер', 'Серебряная роса', 'Тропа светлячков', 'Лунный пруд', 'Сад ночных цветов',
+    'Прохлада', 'Звёздная аллея', 'Сонные лилии', 'Туман над садом', 'Серебряный мост',
+    'Ночная оранжерея', 'Фонарики', 'Шёпот листьев', 'Лунный водопад', 'Сад теней',
+    'Ледяные цветы', 'Светлячковый хоровод', 'Тишина', 'Мерцание', 'Беседка снов',
+    'Звёздопад', 'Серебряные пруды', 'Тёмные аллеи', 'Цветок в ночи', 'Мотыльки',
+    'Студёная ночь', 'Осколки льда', 'Звёздное зеркало', 'Утро в саду', 'Сердце сада',
+  ],
+  5: [
+    'Вход в шпили', 'Фиолетовые ступени', 'Кристальные стены', 'Эхо в шахтах', 'Новая жила',
+    'Гул шпилей', 'Каменные лианы', 'Зал отражений', 'Кристальный дождь', 'Сверкающие грани',
+    'Портальный круг', 'Замки гильдии', 'Кузня кристаллов', 'Грани и тени', 'Ледяные шпили',
+    'Осколки Эфира', 'Поющие кристаллы', 'Витражный свод', 'Тёмная жила', 'Барьер',
+    'Ключ хранителей', 'Отражённый свет', 'Лабиринт граней', 'Пылающий самоцвет', 'Врата Эфира',
+    'Эфирный прилив', 'Сердце кристалла', 'Последняя грань', 'Сияние шпилей', 'Вершина шпилей',
+  ],
+};
+
+type LateFeature = 'ice' | 'crate' | 'fog' | 'chain' | 'vine' | 'stone' | 'dark' | 'artifacts' | 'portals' | 'belts' | 'locks';
+
+function applyLateFeature(o: Partial<LevelPlan>, kind: LateFeature, island: number, rng: Rng): void {
+  const bump = island - 3;
+  switch (kind) {
+    case 'ice':
+      o.ice = (o.ice ?? 0) + 3 + bump + rng.int(2);
+      if (island >= 4) o.iceHp2 = (o.iceHp2 ?? 0) + 1;
+      break;
+    case 'fog':
+      o.fog = (o.fog ?? 0) + 4 + bump + rng.int(3);
+      break;
+    case 'chain':
+      o.chain = (o.chain ?? 0) + 3 + bump + rng.int(2);
+      if (island >= 4) o.chainHp2 = (o.chainHp2 ?? 0) + 1;
+      break;
+    case 'crate':
+      o.crate = (o.crate ?? 0) + 3 + bump + rng.int(2);
+      if (island >= 4) o.crateHp2 = (o.crateHp2 ?? 0) + 1;
+      break;
+    case 'vine':
+      o.vine = (o.vine ?? 0) + 3 + bump + rng.int(2);
+      if (island >= 4) o.vineHp2 = (o.vineHp2 ?? 0) + 1;
+      break;
+    case 'stone':
+      o.stone = (o.stone ?? 0) + 2 + (bump > 0 ? 1 : 0) + rng.int(2);
+      if (island >= 4) o.stoneHp2 = (o.stoneHp2 ?? 0) + 1;
+      break;
+    case 'dark':
+      o.dark = (o.dark ?? 0) + 5 + bump * 2 + rng.int(3);
+      break;
+    case 'artifacts':
+      o.artifacts = Math.min(3, (o.artifacts ?? 0) + 1 + (island >= 5 ? 1 : 0));
+      break;
+    case 'portals':
+      o.portals = Math.min(2, (o.portals ?? 0) + 1);
+      break;
+    case 'belts':
+      o.belts = Math.min(2, (o.belts ?? 0) + 1);
+      break;
+    case 'locks':
+      o.locks = [...(o.locks ?? []), 2].slice(0, 2);
+      o.keys = Math.max(o.keys ?? 0, 2);
+      break;
+  }
+}
+
+const COLLECT_COUNTS: Record<Tier, number[]> = {
+  intro: [12, 10],
+  rest: [14, 12, 10],
+  growth: [12, 10],
+  peak: [11],
+};
+
+const LATE_TIPS: Record<number, string> = {
+  61: 'Новый остров — Солнечные террасы!',
+  91: 'Добро пожаловать в Лунный сад',
+  121: 'Аметистовые шпили ждут хранителя',
+};
+
+/**
+ * Уровни 61–150 синтезируются по правилам волны: передышка — только сбор,
+ * рост — один акцент и знакомые механики, пик — связка из двух-трёх механик
+ * и двух-трёх целей. Финалы островов заданы вручную ниже.
+ */
+function synthesizeLate(id: number, name: string): LevelPlan {
+  const tier = tierForLevel(id);
+  const island = Math.min(5, Math.max(3, Math.floor((id - 1) / LEVELS_PER_ISLAND) + 1));
+  const rng = createRng(hashSeed('late-plan', id));
+  const colorBag = rng.shuffle([0, 1, 2, 3, 4, 5]);
+  const o: Partial<LevelPlan> = { breaks: [] };
+  const setCollect = (n: number): void => {
+    const counts = COLLECT_COUNTS[tier];
+    o.collect = colorBag.slice(0, n).map((color, i) => ({ color, count: counts[i] ?? 10 }));
+  };
+
+  if (tier === 'rest') {
+    if (rng.next() < 0.45) {
+      const kind = rng.pick(['ice', 'fog', 'crate', 'dark', 'chain'] as LateFeature[]);
+      applyLateFeature(o, kind, island, rng);
+      if (kind === 'dark') {
+        o.light = true;
+        setCollect(2);
+      } else {
+        setCollect(3);
+      }
+    } else {
+      setCollect(3);
+    }
+  } else if (tier === 'growth') {
+    const roll = rng.next();
+    if (roll < 0.42 || island < 4) {
+      const kind = rng.pick(['ice', 'fog', 'crate', 'chain', 'vine', 'stone'] as LateFeature[]);
+      applyLateFeature(o, kind, island, rng);
+      setCollect(2);
+      o.breaks = [kind as ObstacleKind];
+    } else if (roll < 0.68) {
+      const kind: LateFeature = rng.next() < 0.5 ? 'dark' : 'artifacts';
+      applyLateFeature(o, kind, island, rng);
+      setCollect(2);
+      if (kind === 'dark') o.light = true;
+      else o.drop = true;
+    } else if (roll < 0.88) {
+      applyLateFeature(o, rng.next() < 0.5 ? 'portals' : 'belts', island, rng);
+      applyLateFeature(o, rng.pick(['fog', 'crate', 'ice'] as LateFeature[]), island, rng);
+      setCollect(2);
+    } else {
+      applyLateFeature(o, 'locks', island, rng);
+      setCollect(2);
+      o.breaks = ['lock'];
+    }
+  } else {
+    const roll = rng.next();
+    if (roll < 0.3) {
+      applyLateFeature(o, 'artifacts', island, rng);
+      applyLateFeature(o, 'dark', island, rng);
+      if (rng.next() < 0.5) applyLateFeature(o, rng.next() < 0.5 ? 'portals' : 'belts', island, rng);
+      setCollect(1);
+      o.drop = true;
+      o.light = true;
+    } else if (roll < 0.62) {
+      const first = rng.pick(['crate', 'vine', 'ice', 'chain', 'fog'] as LateFeature[]);
+      const second = rng.pick(['stone', 'vine', 'crate', 'ice', 'fog'] as LateFeature[]);
+      applyLateFeature(o, first, island, rng);
+      if (second !== first) applyLateFeature(o, second, island, rng);
+      setCollect(1);
+      o.breaks = (second !== first ? [first, second] : [first]) as ObstacleKind[];
+    } else if (roll < 0.86) {
+      applyLateFeature(o, 'locks', island, rng);
+      if (rng.next() < 0.5) {
+        applyLateFeature(o, 'artifacts', island, rng);
+        o.drop = true;
+      } else {
+        applyLateFeature(o, 'dark', island, rng);
+        o.light = true;
+      }
+      setCollect(1);
+      o.breaks = ['lock'];
+    } else {
+      const kind = rng.pick(['ice', 'fog', 'crate', 'chain'] as LateFeature[]);
+      applyLateFeature(o, kind, island, rng);
+      applyLateFeature(o, 'dark', island, rng);
+      if (rng.next() < 0.5) applyLateFeature(o, rng.next() < 0.5 ? 'portals' : 'belts', island, rng);
+      setCollect(1);
+      o.light = true;
+      o.breaks = [kind as ObstacleKind];
+    }
+  }
+  return plan(id, name, o);
+}
+
+const LATE_FINALES: Record<number, LevelPlan> = {
+  90: plan(90, 'Сердце террас', {
+    ice: 6,
+    crate: 4,
+    fog: 5,
+    vine: 4,
+    dark: 8,
+    artifacts: 2,
+    belts: 1,
+    breaks: ['vine'],
+    drop: true,
+    light: true,
+    collect: [{ color: 3, count: 12 }],
+    tip: 'Искра гордится тобой!',
+  }),
+  120: plan(120, 'Сердце сада', {
+    ice: 5,
+    chain: 5,
+    stone: 3,
+    fog: 5,
+    dark: 8,
+    artifacts: 2,
+    portals: 1,
+    locks: [2, 2],
+    keys: 2,
+    breaks: ['lock'],
+    drop: true,
+    light: true,
+    collect: [{ color: 4, count: 10 }],
+    tip: 'Впереди последний остров!',
+  }),
+  150: plan(150, 'Вершина шпилей', {
+    ice: 6,
+    chain: 5,
+    stone: 4,
+    crate: 4,
+    fog: 6,
+    dark: 10,
+    artifacts: 3,
+    portals: 2,
+    belts: 1,
+    locks: [2, 2],
+    keys: 2,
+    breaks: ['lock'],
+    drop: true,
+    light: true,
+    collect: [{ color: 5, count: 12 }],
+    tip: 'Ты вернул свет всем пяти островам!',
+  }),
+};
+
+function latePlans(): LevelPlan[] {
+  const out: LevelPlan[] = [];
+  for (const island of [3, 4, 5]) {
+    const names = LATE_NAMES[island] ?? [];
+    for (let i = 0; i < LEVELS_PER_ISLAND; i++) {
+      const id = (island - 1) * LEVELS_PER_ISLAND + i + 1;
+      if (LATE_FINALES[id]) continue;
+      const name = names[i] ?? `Остров ${island} · уровень ${i + 1}`;
+      const p = synthesizeLate(id, name);
+      const tip = LATE_TIPS[id];
+      if (tip) p.tip = tip;
+      out.push(p);
+    }
+  }
+  return out;
+}
+
+export const CAMPAIGN: LevelPlan[] = [...CORE_CAMPAIGN, ...latePlans(), ...Object.values(LATE_FINALES)].sort((a, b) => a.id - b.id);
 
 export const CAMPAIGN_BY_ID: Map<number, LevelPlan> = new Map(CAMPAIGN.map((p) => [p.id, p]));

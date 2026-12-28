@@ -2,6 +2,7 @@ import './style.css';
 import roadmapData from '../roadmap.json';
 import { audio } from './audio/audio';
 import { Board } from './core/board';
+import { ARTIFACTS, CRYSTALS, refreshCollections } from './core/collections';
 import {
   BOOSTER_DEFS,
   DAILY_REWARDS,
@@ -37,7 +38,29 @@ import {
   goalsComplete,
   type GoalProgress,
 } from './core/goals';
-import { getIsland, getLevel, LEVELS, LEVELS_PER_ISLAND, levelsOfIsland, playableIslands, validateLevel } from './core/levels';
+import {
+  RESTORE_SPARK_XP,
+  availableStars,
+  buildingsOf,
+  islandFullyRestored,
+  restoredCount,
+  restoreNextBuilding,
+  totalStarsEarned,
+} from './core/islands';
+import { getIsland, getLevel, ISLANDS, LEVELS, LEVELS_PER_ISLAND, levelsOfIsland, validateLevel } from './core/levels';
+import {
+  SPARK_SKINS,
+  SPARK_STAGES,
+  addSparkXp,
+  isSkinUnlocked,
+  sparkCoinBonusPct,
+  sparkFreeStarter,
+  sparkHintDelay,
+  sparkMoveBonus,
+  sparkStageForXp,
+  sparkStageInfo,
+  sparkXpForWin,
+} from './core/spark';
 import {
   COLOR_NAMES,
   OBSTACLE_NAMES,
@@ -59,14 +82,14 @@ import {
   type SaveData,
 } from './save/db';
 
-const VERSION = '0.3.2';
+const VERSION = '0.4.0';
 const $ = <T extends HTMLElement>(id: string): T => {
   const el = document.getElementById(id);
   if (!el) throw new Error(`Элемент #${id} не найден`);
   return el as T;
 };
 
-type Screen = 'menu' | 'map' | 'game' | 'roadmap' | 'rewards';
+type Screen = 'menu' | 'map' | 'game' | 'roadmap' | 'rewards' | 'spark';
 
 interface Session {
   levelId: number;
@@ -97,12 +120,16 @@ let session: Session | null = null;
 let hintTimer: number | null = null;
 let hammerPick = false;
 let lastOutcome: LevelOutcome | null = null;
+let lastWinNotes: string[] = [];
 let wheelRotation = 0;
 let wheelBusy = false;
+let mapIslandId = 1;
+let restoreIsland = 1;
+let sparkTimer: number | null = null;
 
 // ------------------------------------------------------------------ screens
 
-const SCREENS: Screen[] = ['menu', 'map', 'game', 'roadmap', 'rewards'];
+const SCREENS: Screen[] = ['menu', 'map', 'game', 'roadmap', 'rewards', 'spark'];
 
 function showScreen(name: Screen): void {
   hideToast();
@@ -114,6 +141,7 @@ function showScreen(name: Screen): void {
   if (name === 'menu') renderMenu();
   if (name === 'roadmap') renderRoadmap();
   if (name === 'rewards') renderRewards();
+  if (name === 'spark') renderSparkScreen();
 }
 
 function applySettings(): void {
@@ -126,6 +154,47 @@ function applySettings(): void {
   $<HTMLInputElement>('opt-colorblind').checked = save.settings.colorblind;
   $<HTMLInputElement>('opt-lives').checked = save.settings.lives;
   $('menu-version').textContent = `v${VERSION}`;
+  applySparkCosmetics();
+}
+
+// ------------------------------------------------------------------ spark & collections
+
+function currentSparkStage(): number {
+  return sparkStageForXp(save.spark.xp).stage;
+}
+
+/** Красит дракончика выбранным обликом (CSS-фильтр по атрибуту на <html>). */
+function applySparkCosmetics(): void {
+  const stage = currentSparkStage();
+  const stageSkin = sparkStageForXp(save.spark.xp).skin;
+  const skin = isSkinUnlocked(save.spark.skin, stage) ? save.spark.skin : stageSkin;
+  document.documentElement.dataset.sparkSkin = skin;
+}
+
+/** Выдаёт новые кристаллы и артефакты и возвращает строки для показа игроку. */
+function collectUnlocks(): string[] {
+  const unlocked = refreshCollections(save);
+  const notes: string[] = [];
+  for (const crystal of unlocked.crystals) notes.push(`💎 Новый кристалл: ${crystal.name}`);
+  for (const artifact of unlocked.artifacts) notes.push(`🏺 Новый артефакт: ${artifact.name}`);
+  return notes;
+}
+
+/** Искорка радуется удачному ходу в углу поля. */
+function sparkReact(kind: 'move' | 'cheer' | 'win'): void {
+  const el = document.getElementById('spark');
+  if (!el) return;
+  el.classList.remove('react-move', 'react-cheer', 'react-win');
+  void el.offsetWidth;
+  el.classList.add(kind === 'move' ? 'react-move' : kind === 'cheer' ? 'react-cheer' : 'react-win');
+  if (sparkTimer !== null) clearTimeout(sparkTimer);
+  sparkTimer = window.setTimeout(
+    () => {
+      el.classList.remove('react-move', 'react-cheer', 'react-win');
+      sparkTimer = null;
+    },
+    kind === 'win' ? 1400 : 520,
+  );
 }
 
 let saveTimer: number | null = null;
@@ -174,42 +243,65 @@ function hideToast(): void {
 
 let mapIsland: number | null = null;
 
+function islandHasLevels(islandId: number): boolean {
+  return levelsOfIsland(islandId).length > 0;
+}
+
 function islandUnlocked(islandId: number): boolean {
   return save.progress.unlocked >= (islandId - 1) * LEVELS_PER_ISLAND + 1;
 }
 
 function renderMap(): void {
-  const totalStars = Object.values(save.progress.stars).reduce((a, b) => a + b, 0);
-  $('map-stars').textContent = `★ ${totalStars}`;
+  $('map-stars').textContent = `★ ${availableStars(save)}`;
   const mapBody = document.querySelector<HTMLElement>('.map-body');
   if (mapBody) mapBody.scrollTop = 0;
   const unlockedMax = Math.min(save.progress.unlocked, LEVELS.length);
-  const islands = playableIslands();
   const progressIsland = getLevel(unlockedMax)?.island ?? 1;
   let islandId = mapIsland ?? progressIsland;
-  if (!islands.some((i) => i.id === islandId) || !islandUnlocked(islandId)) islandId = progressIsland;
+  if (!ISLANDS.some((i) => i.id === islandId && islandHasLevels(i.id)) || !islandUnlocked(islandId)) islandId = progressIsland;
   mapIsland = islandId;
+  mapIslandId = islandId;
 
   const island = getIsland(islandId);
   const islandLevels = levelsOfIsland(islandId);
+  const buildings = buildingsOf(islandId);
+  const restored = restoredCount(save, islandId);
+  const complete = islandFullyRestored(save, islandId);
   $('map-title').textContent = island.name;
   $('map-eyebrow').textContent = `Остров ${island.id} · ${islandLevels.length} уровней`;
   $('screen-map').style.background = `radial-gradient(120% 70% at 50% 0%, ${island.accent}2e 0%, transparent 55%), linear-gradient(170deg, ${island.bg[0]} 0%, ${island.bg[1]} 60%, #070517 100%)`;
   const islandEl = $('map-island');
   islandEl.style.background = `radial-gradient(circle at 30% 20%, ${island.accent}66, transparent 60%), linear-gradient(160deg, ${island.bg[0]}, ${island.bg[1]})`;
-  $('map-island-caption').textContent = `${island.name} · свет возвращается`;
+  $('map-island-caption').textContent = complete
+    ? `${island.name} · остров восстановлен!`
+    : `${island.name} · построек ${restored} из ${buildings.length}`;
+  const restoreBtn = $<HTMLButtonElement>('btn-restore');
+  restoreBtn.disabled = complete || buildings.length === 0;
+  restoreBtn.textContent = complete ? 'Всё восстановлено' : 'Восстановить';
+  $('map-hint').textContent =
+    islandLevels.length > 0
+      ? 'Звёзды за уровни трать на восстановление построек острова — они возвращают ему свет.'
+      : 'Уровни этого острова откроются в следующем большом обновлении.';
 
   const switcher = $('island-switch');
   switcher.innerHTML = '';
-  for (const isl of islands) {
-    const unlockedIsland = islandUnlocked(isl.id);
+  for (const isl of ISLANDS) {
+    const hasLevels = islandHasLevels(isl.id);
+    const unlockedIsland = hasLevels && islandUnlocked(isl.id);
     const btn = document.createElement('button');
     btn.className = `island-btn${isl.id === islandId ? ' active' : ''}`;
-    btn.disabled = !unlockedIsland;
-    btn.setAttribute('aria-label', unlockedIsland ? `Остров ${isl.id}: ${isl.name}` : `Остров ${isl.id} закрыт`);
-    btn.innerHTML = unlockedIsland
-      ? `<b>Остров ${isl.id}</b><small>${escapeHtml(isl.name)}</small>`
-      : `<b>Остров ${isl.id}</b><small>🔒</small>`;
+    btn.disabled = !unlockedIsland && isl.id !== islandId;
+    btn.setAttribute(
+      'aria-label',
+      !hasLevels ? `Остров ${isl.id}: ${isl.name} — скоро` : unlockedIsland ? `Остров ${isl.id}: ${isl.name}` : `Остров ${isl.id} закрыт`,
+    );
+    if (unlockedIsland) {
+      btn.innerHTML = `<b>Остров ${isl.id}</b><small>${escapeHtml(isl.name)}</small>`;
+    } else if (hasLevels) {
+      btn.innerHTML = `<b>Остров ${isl.id}</b><small>🔒</small>`;
+    } else {
+      btn.innerHTML = `<b>Остров ${isl.id}</b><small>скоро</small>`;
+    }
     btn.addEventListener('click', () => {
       audio.unlock();
       audio.playUi();
@@ -239,6 +331,180 @@ function renderMap(): void {
     });
     grid.appendChild(btn);
   }
+}
+
+// ------------------------------------------------------------------ island restoration
+
+function openRestore(islandId: number): void {
+  restoreIsland = islandId;
+  renderRestoreModal();
+  openOverlay('modal-restore');
+}
+
+function renderRestoreModal(): void {
+  const island = getIsland(restoreIsland);
+  const buildings = buildingsOf(restoreIsland);
+  const restored = restoredCount(save, restoreIsland);
+  const available = availableStars(save);
+  $('restore-title').textContent = island.name;
+  $('restore-sub').textContent = `Восстановлено ${restored} из ${buildings.length} · свободных звёзд ⭐ ${available} (всего заработано ${totalStarsEarned(save)}, потрачено ${totalStarsEarned(save) - available}).`;
+  const list = $('restore-list');
+  list.innerHTML = '';
+  buildings.forEach((building, index) => {
+    const isDone = index < restored;
+    const isNext = index === restored;
+    const row = document.createElement('div');
+    row.className = `restore-item${isDone ? ' done' : isNext ? ' next' : ' locked'}`;
+    const desc = isDone ? 'Восстановлено' : `Награда: ${rewardText(building.reward)}`;
+    row.innerHTML =
+      `<div class="restore-icon" aria-hidden="true">${building.icon}</div>` +
+      `<div class="restore-main"><div class="restore-name">${escapeHtml(building.name)}</div><div class="restore-desc">${escapeHtml(desc)}</div></div>`;
+    if (isDone) {
+      const mark = document.createElement('span');
+      mark.className = 'restore-done';
+      mark.textContent = '✓';
+      row.appendChild(mark);
+    } else if (isNext) {
+      const btn = document.createElement('button');
+      btn.className = 'restore-btn';
+      btn.disabled = available < building.cost;
+      btn.textContent = available >= building.cost ? `⭐ ${building.cost}` : `⭐ ${building.cost} (−${building.cost - available})`;
+      btn.setAttribute('aria-label', `Восстановить «${building.name}» за ${building.cost} звёзд`);
+      btn.addEventListener('click', () => doRestore());
+      row.appendChild(btn);
+    } else {
+      const lock = document.createElement('span');
+      lock.className = 'restore-lock';
+      lock.textContent = `⭐ ${building.cost}`;
+      row.appendChild(lock);
+    }
+    list.appendChild(row);
+  });
+}
+
+function doRestore(): void {
+  audio.unlock();
+  const result = restoreNextBuilding(save, restoreIsland);
+  if (!result) {
+    audio.playInvalid();
+    return;
+  }
+  const sparkResult = addSparkXp(save, RESTORE_SPARK_XP);
+  const notes = collectUnlocks();
+  applySparkCosmetics();
+  const parts = [`«${result.building.name}» восстановлено: ${rewardText(result.reward)}`];
+  if (result.islandComplete) parts.push('остров восстановлен полностью!');
+  if (sparkResult.stageUp) parts.push(`Искра выросла: ${sparkResult.stageUp.name}!`);
+  parts.push(...notes);
+  if (result.islandComplete || sparkResult.stageUp) audio.playWin();
+  else audio.playStar(2);
+  toast(parts.join(' · '));
+  scheduleSave();
+  renderMap();
+  renderRestoreModal();
+}
+
+// ------------------------------------------------------------------ spark screen
+
+function renderSparkScreen(): void {
+  const body = $('spark-body');
+  body.innerHTML = '';
+  const info = sparkStageInfo(save.spark.xp);
+  const stage = info.stage;
+  const skinId = isSkinUnlocked(save.spark.skin, stage.stage) ? save.spark.skin : stage.skin;
+  $('spark-stage-pill').textContent = `Стадия ${stage.stage}`;
+
+  const hero = document.createElement('section');
+  hero.className = 'reward-card spark-hero';
+  const xpPct = info.next ? Math.min(100, Math.round(((save.spark.xp - stage.xp) / Math.max(1, info.next.xp - stage.xp)) * 100)) : 100;
+  hero.innerHTML =
+    `<div class="spark-preview" data-skin="${skinId}" aria-hidden="true">🐉</div>` +
+    `<div class="spark-hero-main"><h3>${escapeHtml(stage.name)} <small>стадия ${stage.stage} из ${SPARK_STAGES.length}</small></h3>` +
+    `<p class="reward-sub">${escapeHtml(stage.perk)}</p>` +
+    `<div class="quest-bar"><i style="width:${xpPct}%"></i></div>` +
+    `<p class="reward-sub">${info.next ? `Опыт: ${save.spark.xp} / ${info.next.xp} · до стадии «${escapeHtml(info.next.name)}»` : `Максимальная стадия · опыт ${save.spark.xp}`}</p></div>`;
+  body.appendChild(hero);
+
+  const perks = document.createElement('section');
+  perks.className = 'reward-card';
+  perks.innerHTML = `<h3>✨ Умения Искры</h3><p class="reward-sub">Искра растёт от побед и восстановленных построек и помогает на поле.</p>`;
+  for (const st of SPARK_STAGES) {
+    const unlocked = st.stage <= stage.stage;
+    const item = document.createElement('div');
+    item.className = `spark-perk${unlocked ? ' unlocked' : ''}`;
+    item.innerHTML =
+      `<span class="spark-perk-mark" aria-hidden="true">${unlocked ? '✓' : st.stage}</span>` +
+      `<div><div class="quest-title">${escapeHtml(st.name)} · опыт ${st.xp}</div><div class="quest-meta">${escapeHtml(st.perk)}</div></div>`;
+    perks.appendChild(item);
+  }
+  body.appendChild(perks);
+
+  const skins = document.createElement('section');
+  skins.className = 'reward-card';
+  skins.innerHTML = `<h3>🎨 Облики Искры</h3><p class="reward-sub">Новый облик открывается с каждой стадией роста. Выбери любимый — он останется с тобой в меню и на поле.</p>`;
+  const skinGrid = document.createElement('div');
+  skinGrid.className = 'skin-grid';
+  for (const skin of SPARK_SKINS) {
+    const unlocked = isSkinUnlocked(skin.id, stage.stage);
+    const selected = unlocked && skinId === skin.id;
+    const card = document.createElement('button');
+    card.type = 'button';
+    card.className = `skin-card${selected ? ' selected' : ''}${unlocked ? '' : ' locked'}`;
+    card.disabled = !unlocked;
+    card.innerHTML =
+      `<span class="skin-preview" data-skin="${skin.id}" aria-hidden="true">🐉</span>` +
+      `<span class="skin-name">${escapeHtml(skin.name)}</span>` +
+      `<span class="skin-hint">${unlocked ? (selected ? 'Выбран' : 'Выбрать') : `Стадия ${skin.stage}`}</span>`;
+    card.addEventListener('click', () => {
+      if (!isSkinUnlocked(skin.id, stage.stage)) return;
+      audio.unlock();
+      audio.playUi();
+      save.spark.skin = skin.id;
+      applySparkCosmetics();
+      scheduleSave();
+      renderSparkScreen();
+      toast(`Облик: ${skin.name}`);
+    });
+    skinGrid.appendChild(card);
+  }
+  skins.appendChild(skinGrid);
+  body.appendChild(skins);
+
+  const crystals = document.createElement('section');
+  crystals.className = 'reward-card';
+  crystals.innerHTML = `<h3>💎 Кристаллы островов</h3><p class="reward-sub">Кристалл острова загорается, когда все его постройки восстановлены. Сейчас открыто ${save.collections.crystals.length} из ${CRYSTALS.length}.</p>`;
+  const cGrid = document.createElement('div');
+  cGrid.className = 'collection-grid';
+  for (const crystal of CRYSTALS) {
+    const has = save.collections.crystals.includes(crystal.id);
+    const cell = document.createElement('div');
+    cell.className = `collection-item${has ? ' unlocked' : ''}`;
+    cell.innerHTML =
+      `<span class="collection-icon" aria-hidden="true">${has ? crystal.icon : '❔'}</span>` +
+      `<span class="collection-name">${has ? escapeHtml(crystal.name) : '???'}</span>` +
+      `<span class="collection-hint">${escapeHtml(crystal.hint)}</span>`;
+    cGrid.appendChild(cell);
+  }
+  crystals.appendChild(cGrid);
+  body.appendChild(crystals);
+
+  const artifacts = document.createElement('section');
+  artifacts.className = 'reward-card';
+  artifacts.innerHTML = `<h3>🏺 Артефакты</h3><p class="reward-sub">Открываются за особые дела хранителя: ${save.collections.artifacts.length} из ${ARTIFACTS.length}.</p>`;
+  const aGrid = document.createElement('div');
+  aGrid.className = 'collection-grid';
+  for (const artifact of ARTIFACTS) {
+    const has = save.collections.artifacts.includes(artifact.id);
+    const cell = document.createElement('div');
+    cell.className = `collection-item${has ? ' unlocked' : ''}`;
+    cell.innerHTML =
+      `<span class="collection-icon" aria-hidden="true">${has ? artifact.icon : '❔'}</span>` +
+      `<span class="collection-name">${has ? escapeHtml(artifact.name) : '???'}</span>` +
+      `<span class="collection-hint">${escapeHtml(artifact.hint)}</span>`;
+    aGrid.appendChild(cell);
+  }
+  artifacts.appendChild(aGrid);
+  body.appendChild(artifacts);
 }
 
 // ------------------------------------------------------------------ game
@@ -277,22 +543,30 @@ function startLevel(levelId: number): void {
   closeOverlay('modal-pause');
   hammerPick = false;
   lastOutcome = null;
+  lastWinNotes = [];
   ensureQuests(save, localDayKey());
   showScreen('game');
 
+  let starterNote = '';
   if (!session || session.levelId !== levelId || session.finished) {
     const board = Board.fromLevel(level);
-    // Серия побед дарит стартовые бонусы: бонусные фишки появляются на поле сразу.
-    const pendingStarters: { pos: Pos; special: Special }[] = [];
+    const sparkStage = currentSparkStage();
+    // Серия побед и стадия Искры дарят стартовые бонусы: бонусные фишки появляются на поле сразу.
     const streakStarters = startingSpecialsForStreak(save.streak.current);
-    for (let i = 0; i < streakStarters; i++) {
+    const sparkStarter = sparkFreeStarter(sparkStage) ? 1 : 0;
+    const bonusStarters = Math.max(streakStarters, sparkStarter);
+    const pendingStarters: { pos: Pos; special: Special }[] = [];
+    for (let i = 0; i < bonusStarters; i++) {
       const created = board.addStartingSpecial();
       if (created) pendingStarters.push(created);
+    }
+    if (bonusStarters > 0) {
+      starterNote = streakStarters > 0 ? 'Стартовый бонус серии побед!' : 'Стартовый бонус Искры!';
     }
     session = {
       levelId,
       board,
-      movesLeft: level.moves,
+      movesLeft: level.moves + sparkMoveBonus(sparkStage),
       movesUsed: 0,
       score: 0,
       progress: emptyProgress(board.colors),
@@ -307,7 +581,7 @@ function startLevel(levelId: number): void {
   updateHud();
   const tip = $('tip');
   let tipText = TIPS[levelId] ?? level.tip ?? '';
-  if (session.pendingStarters.length > 0) tipText = `${tipText} · Стартовый бонус серии побед!`.trim();
+  if (starterNote) tipText = `${tipText} · ${starterNote}`.trim();
   tip.textContent = tipText;
   tip.classList.toggle('visible', !!tipText);
 
@@ -431,7 +705,7 @@ function scheduleHint(): void {
     if (!session || session.busy || session.paused || session.finished || !view) return;
     const hint = session.board.findHint();
     if (hint) view.showHint(hint.a, hint.b);
-  }, 6000);
+  }, sparkHintDelay(currentSparkStage()));
 }
 
 function cancelHint(): void {
@@ -487,6 +761,7 @@ async function handleSwap(a: Pos, b: Pos): Promise<void> {
   await view.animateResult(result, (n) => {
     if (n >= 2) toast(`Каскад ×${n}!`);
   });
+  sparkReact(result.cascades >= 2 ? 'cheer' : 'move');
 
   s.movesLeft = Math.max(0, s.movesLeft - 1);
   s.movesUsed++;
@@ -543,7 +818,8 @@ async function finishLevel(won: boolean): Promise<void> {
   }
 
   const stars = computeStars(level.id, s.score, won, s.movesLeft);
-  lastOutcome = applyLevelOutcome(save, won, stars);
+  lastOutcome = applyLevelOutcome(save, won, stars, sparkCoinBonusPct(currentSparkStage()));
+  lastWinNotes = [];
   if (won) {
     save.stats.wins++;
     save.stats.totalScore += s.score;
@@ -554,6 +830,10 @@ async function finishLevel(won: boolean): Promise<void> {
       save.progress.unlocked = Math.min(LEVELS.length + 1, level.id + 1);
     }
     const completed = addQuestProgress(save, 'win', 1);
+    const sparkResult = addSparkXp(save, sparkXpForWin(stars));
+    if (sparkResult.stageUp) lastWinNotes.push(`🐉 Искра выросла: ${sparkResult.stageUp.name}!`);
+    lastWinNotes.push(...collectUnlocks());
+    applySparkCosmetics();
     audio.playWin();
     if (completed.length > 0) {
       const q = completed[0]!;
@@ -638,6 +918,12 @@ async function showResult(won: boolean, stars: number): Promise<void> {
       note.textContent = 'Есть монеты и за поражение — попробуй ещё раз!';
     }
     if (note.textContent) rewardsEl.appendChild(note);
+    for (const text of lastWinNotes) {
+      const extra = document.createElement('div');
+      extra.className = 'note good';
+      extra.textContent = text;
+      rewardsEl.appendChild(extra);
+    }
   }
 
   const retry = $<HTMLButtonElement>('result-retry');
@@ -789,6 +1075,7 @@ async function applyHammerAt(pos: Pos): Promise<void> {
   await v.animateResult(result, (n) => {
     if (n >= 2) toast(`Каскад ×${n}!`);
   });
+  sparkReact('move');
   addResultToProgress(s.progress, result);
   s.score += result.points;
   s.lastActionAt = performance.now();
@@ -964,8 +1251,9 @@ function renderRewards(): void {
   chestBtn.addEventListener('click', () => {
     audio.unlock();
     if (!claimWeeklyChest(save)) return;
+    const notes = collectUnlocks();
     audio.playWin();
-    toast(`Сундук: ${rewardText(WEEKLY_CHEST_REWARD)}`);
+    toast(`Сундук: ${rewardText(WEEKLY_CHEST_REWARD)}${notes.length > 0 ? ` · ${notes[0]}` : ''}`);
     scheduleSave();
     rerenderRewards();
   });
@@ -1094,6 +1382,26 @@ function bindButtons(): void {
     audio.unlock();
     audio.playUi();
     showScreen('rewards');
+  });
+  $('btn-spark').addEventListener('click', () => {
+    audio.unlock();
+    audio.playUi();
+    showScreen('spark');
+  });
+  $('spark-back').addEventListener('click', () => {
+    audio.playUi();
+    renderMenu();
+    showScreen('menu');
+  });
+  $('btn-restore').addEventListener('click', () => {
+    audio.unlock();
+    audio.playUi();
+    openRestore(mapIslandId);
+  });
+  $('restore-close').addEventListener('click', () => {
+    audio.playUi();
+    closeOverlay('modal-restore');
+    renderMenu();
   });
   $('rewards-back').addEventListener('click', () => {
     audio.playUi();
@@ -1260,10 +1568,13 @@ function screenIsGame(): boolean {
 async function boot(): Promise<void> {
   save = await loadSave();
   ensureQuests(save, localDayKey());
+  const bootNotes = collectUnlocks();
+  if (bootNotes.length > 0) scheduleSave();
   applySettings();
   bindButtons();
   renderMenu();
   showScreen('menu');
+  if (bootNotes.length > 0) window.setTimeout(() => toast(bootNotes[0]!), 900);
 
   // Global first-gesture audio unlock (iOS requires a user gesture).
   const unlock = (): void => {
@@ -1278,7 +1589,7 @@ async function boot(): Promise<void> {
   document.addEventListener('gesturestart', (e) => e.preventDefault());
   document.addEventListener('touchmove', (e) => {
     const target = e.target as HTMLElement | null;
-    if (target && target.closest('.roadmap-body, .rewards-body, .sheet, .level-grid')) return;
+    if (target && target.closest('.roadmap-body, .rewards-body, .spark-body, .sheet, .level-grid')) return;
     e.preventDefault();
   }, { passive: false });
 

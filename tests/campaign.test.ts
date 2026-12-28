@@ -40,13 +40,13 @@ function usesMechanic(plan: (typeof CAMPAIGN)[number], key: MechanicKey): boolea
 }
 
 describe('Campaign plan', () => {
-  it('has 60 levels: 30 per island on two islands', () => {
-    expect(CAMPAIGN).toHaveLength(60);
-    expect(LEVELS).toHaveLength(60);
-    expect(levelsOfIsland(1)).toHaveLength(LEVELS_PER_ISLAND);
-    expect(levelsOfIsland(2)).toHaveLength(LEVELS_PER_ISLAND);
-    expect(new Set(LEVELS.map((l) => l.id)).size).toBe(60);
-    expect(new Set(LEVELS.map((l) => l.island))).toEqual(new Set([1, 2]));
+  it('has 150 levels: 30 per island on five islands', () => {
+    expect(CAMPAIGN).toHaveLength(150);
+    expect(LEVELS).toHaveLength(150);
+    for (const island of [1, 2, 3, 4, 5]) expect(levelsOfIsland(island)).toHaveLength(LEVELS_PER_ISLAND);
+    expect(new Set(LEVELS.map((l) => l.id)).size).toBe(150);
+    expect(new Set(LEVELS.map((l) => l.island))).toEqual(new Set([1, 2, 3, 4, 5]));
+    expect(new Set(LEVELS.map((l) => l.name)).size).toBe(150);
     for (const level of LEVELS) expect(validateLevel(level), `уровень ${level.id}`).toEqual([]);
   });
 
@@ -103,7 +103,7 @@ describe('Campaign plan', () => {
     expect(count('peak')).toBeGreaterThanOrEqual(6);
     expect(count('rest')).toBeGreaterThanOrEqual(6);
     for (const plan of CAMPAIGN) {
-      if (tierForLevel(plan.id) === 'peak' && plan.id < 60) {
+      if (tierForLevel(plan.id) === 'peak' && plan.id < 150) {
         const next = tierForLevel(plan.id + 1);
         expect(['rest', 'intro'], `после пика ${plan.id}`).toContain(next);
       }
@@ -114,6 +114,12 @@ describe('Campaign plan', () => {
       streak = t === 'peak' ? streak + 1 : 0;
       expect(streak).toBeLessThanOrEqual(2);
     }
+  });
+
+  it('every island starts with a breather after the previous island finale', () => {
+    for (const id of [61, 91, 121]) expect(tierForLevel(id)).toBe('rest');
+    for (const id of [30, 60, 90, 120, 150]) expect(tierForLevel(id)).toBe('peak');
+    expect(tierForLevel(1)).toBe('intro');
   });
 
   it('generated levels contain the mechanics their plans ask for', () => {

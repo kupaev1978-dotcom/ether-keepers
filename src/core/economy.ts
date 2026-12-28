@@ -369,8 +369,10 @@ export function applyLevelOutcome(
   host: EconomyHost,
   won: boolean,
   stars: number,
+  coinBonusPct = 0,
 ): { coins: number; streak: number; streakBest: number; bonus: Reward | null; streakBroken: boolean } {
-  const coins = levelCoinReward(stars, won);
+  const base = levelCoinReward(stars, won);
+  const coins = Math.round(base * (1 + Math.max(0, coinBonusPct) / 100));
   host.wallet.coins += coins;
   const previousStreak = host.streak.current;
   let bonus: Reward | null = null;
