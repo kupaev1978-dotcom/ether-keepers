@@ -114,7 +114,7 @@ import {
   type SaveData,
 } from './save/db';
 
-const VERSION = '0.5.0';
+const VERSION = '0.5.1';
 const $ = <T extends HTMLElement>(id: string): T => {
   const el = document.getElementById(id);
   if (!el) throw new Error(`Элемент #${id} не найден`);
@@ -1237,7 +1237,7 @@ function showBossResult(): void {
   title.textContent = info.won ? 'Босс повержен!' : 'Босс устоял';
   title.classList.toggle('lose', !info.won);
   $('boss-result-icon').textContent = info.boss.icon;
-  $('boss-result-score').textContent = `${info.boss.name} · урон ${info.damage} из ${info.boss.hp}`;
+  $('boss-result-score').textContent = `${info.boss.name} · урон ${Math.min(info.damage, info.boss.hp)} из ${info.boss.hp}`;
   const rewards = $('boss-result-rewards');
   rewards.innerHTML = '';
   const line = document.createElement('div');
