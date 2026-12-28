@@ -57,7 +57,7 @@ export function validateLevel(level: LevelDef): string[] {
       if (!Number.isInteger(g.color) || g.color < 0 || g.color >= level.colors) errors.push('goal.color');
     } else if (g.type === 'break') {
       if (!OBSTACLE_KINDS.includes(g.obstacle)) errors.push('goal.obstacle');
-    } else if (g.type !== 'drop' && g.type !== 'light') {
+    } else if (g.type !== 'drop' && g.type !== 'light' && g.type !== 'clear' && g.type !== 'score' && g.type !== 'combo') {
       errors.push('goal.type');
     }
   }
@@ -65,10 +65,21 @@ export function validateLevel(level: LevelDef): string[] {
   if (layout) {
     const inside = (p: Pos | undefined): boolean =>
       !!p && Number.isInteger(p.r) && Number.isInteger(p.c) && p.r >= 0 && p.r < level.height && p.c >= 0 && p.c < level.width;
+    const holeKeys = new Set<number>();
+    for (const p of layout.holes ?? []) {
+      if (!inside(p)) {
+        errors.push('layout.hole');
+        continue;
+      }
+      const key = p.r * level.width + p.c;
+      if (holeKeys.has(key)) errors.push('layout.hole');
+      holeKeys.add(key);
+    }
+    if ((layout.holes ?? []).length > Math.floor((level.width * level.height) / 3)) errors.push('layout.hole');
     for (const b of layout.blockers ?? []) {
       if (!inside(b) || !BLOCKER_KINDS.includes(b.kind)) errors.push('layout.blocker');
     }
-    const cellLists = [layout.ice, layout.fog, layout.dark, layout.chains, layout.keys, layout.artifacts];
+    const cellLists = [layout.ice, layout.fog, layout.dark, layout.chains, layout.keys, layout.artifacts, layout.heat, layout.shift];
     for (const list of cellLists) {
       for (const p of list ?? []) if (!inside(p)) errors.push('layout.cell');
     }

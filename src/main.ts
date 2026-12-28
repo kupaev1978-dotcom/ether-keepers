@@ -92,6 +92,15 @@ import {
   totalStarsEarned,
 } from './core/islands';
 import { getIsland, getLevel, ISLANDS, LEVELS, LEVELS_PER_ISLAND, levelsOfIsland, validateLevel } from './core/levels';
+import {
+  ABILITY_DEFS,
+  RESONANCE_MAX,
+  abilityById,
+  energyAfter,
+  energyForResult,
+  type AbilityDef,
+  type AbilityId,
+} from './core/resonance';
 import { createRng, hashSeed, type Rng } from './core/rng';
 import {
   SPARK_SKINS,
@@ -127,8 +136,9 @@ import {
   persistSave,
   type SaveData,
 } from './save/db';
+import { abilityIcon } from './ui/abilityIcons';
 
-const VERSION = '0.6.2';
+const VERSION = '0.7.0';
 const $ = <T extends HTMLElement>(id: string): T => {
   const el = document.getElementById(id);
   if (!el) throw new Error(`Элемент #${id} не найден`);
@@ -168,6 +178,10 @@ interface Session {
   starterUsed: boolean;
   pendingStarters: { pos: Pos; special: Special }[];
   lastActionAt: number;
+  /** Энергия Резонанса Эфира (0..RESONANCE_MAX). */
+  energy: number;
+  /** Выбранная перед уровнем активная способность Искры. */
+  ability: AbilityId;
   duel?: DuelRuntime;
   boss?: BossRuntime;
 }
@@ -207,6 +221,7 @@ let wheelBusy = false;
 let mapIslandId = 1;
 let restoreIsland = 1;
 let sparkTimer: number | null = null;
+let pendingLevel: { kind: 'level'; id: number } | { kind: 'boss'; id: string } | null = null;
 
 // ------------------------------------------------------------------ screens
 
@@ -246,7 +261,7 @@ function currentSparkStage(): number {
   return sparkStageForXp(save.spark.xp).stage;
 }
 
-/** Красит дракончика выбранным обликом (CSS-фильтр по атрибуту на <html>). */
+/** Красит Искру выбранным обликом (CSS-фильтр по атрибуту на <html>). */
 function applySparkCosmetics(): void {
   const stage = currentSparkStage();
   const stageSkin = sparkStageForXp(save.spark.xp).skin;
@@ -413,7 +428,7 @@ function renderMap(): void {
     btn.addEventListener('click', () => {
       audio.unlock();
       audio.playUi();
-      startLevel(level.id);
+      openAbilityPick({ kind: 'level', id: level.id });
     });
     grid.appendChild(btn);
   }
@@ -445,7 +460,7 @@ function renderMapBoss(islandId: number): void {
   btn.onclick = () => {
     audio.unlock();
     audio.playUi();
-    startBoss(boss.id);
+    openAbilityPick({ kind: 'boss', id: boss.id });
   };
 }
 
@@ -555,6 +570,21 @@ function renderSparkScreen(): void {
   }
   body.appendChild(perks);
 
+  const resonance = document.createElement('section');
+  resonance.className = 'reward-card';
+  resonance.innerHTML =
+    `<h3>⚡ Резонанс Эфира</h3>` +
+    `<p class="reward-sub">Перед каждым уровнем выбирается одна активная способность Искры. Шкала энергии заполняется за фишки, препятствия, бонусы, каскады, комбо и продвижение целей. Способность не тратит ход, а в дуэлях резонанс отключён.</p>`;
+  for (const def of ABILITY_DEFS) {
+    const item = document.createElement('div');
+    item.className = 'spark-perk unlocked';
+    item.innerHTML =
+      `<span class="spark-perk-mark ability-mark" aria-hidden="true">${abilityIcon(def.icon, 16)}</span>` +
+      `<div><div class="quest-title">${escapeHtml(def.name)}</div><div class="quest-meta">${escapeHtml(def.desc)}</div></div>`;
+    resonance.appendChild(item);
+  }
+  body.appendChild(resonance);
+
   const skins = document.createElement('section');
   skins.className = 'reward-card';
   skins.innerHTML = `<h3>🎨 Облики Искры</h3><p class="reward-sub">Новый облик открывается с каждой стадией роста. Выбери любимый — он останется с тобой в меню и на поле.</p>`;
@@ -623,17 +653,152 @@ function renderSparkScreen(): void {
   body.appendChild(artifacts);
 }
 
+// ------------------------------------------------------------------ resonance
+
+function currentAbility(): AbilityDef {
+  return abilityById(save.resonance.ability) ?? ABILITY_DEFS[0]!;
+}
+
+function openAbilityPick(target: { kind: 'level'; id: number } | { kind: 'boss'; id: string }): void {
+  if (!abilityById(save.resonance.ability)) save.resonance.ability = ABILITY_DEFS[0]!.id;
+  pendingLevel = target;
+  renderAbilityPick();
+  openOverlay('modal-ability');
+}
+
+function renderAbilityPick(): void {
+  const list = $('ability-list');
+  list.innerHTML = '';
+  const chosen = currentAbility().id;
+  for (const def of ABILITY_DEFS) {
+    const card = document.createElement('button');
+    card.type = 'button';
+    card.className = `ability-card${def.id === chosen ? ' selected' : ''}`;
+    card.setAttribute('aria-label', `${def.name}: ${def.desc}`);
+    card.innerHTML =
+      `<span class="ability-icon" aria-hidden="true">${abilityIcon(def.icon, 22)}</span>` +
+      `<span class="ability-main"><span class="ability-name">${escapeHtml(def.name)}</span>` +
+      `<span class="ability-desc">${escapeHtml(def.desc)}</span></span>`;
+    card.addEventListener('click', () => {
+      audio.unlock();
+      audio.playUi();
+      save.resonance.ability = def.id;
+      scheduleSave();
+      renderAbilityPick();
+    });
+    list.appendChild(card);
+  }
+}
+
+function updateResonanceBar(): void {
+  const s = session;
+  if (!s) return;
+  const bar = $('resonance-bar');
+  bar.hidden = !!s.duel;
+  const def = abilityById(s.ability) ?? ABILITY_DEFS[0]!;
+  const ready = s.energy >= def.cost;
+  $('resonance-icon').innerHTML = abilityIcon(def.icon, 18);
+  $('resonance-name').textContent = def.name;
+  const pct = Math.max(0, Math.min(100, Math.round((s.energy / RESONANCE_MAX) * 100)));
+  const fill = $('resonance-fill');
+  fill.style.width = `${pct}%`;
+  fill.classList.toggle('ready', ready);
+  bar.classList.toggle('ready', ready);
+  const btn = $<HTMLButtonElement>('resonance-btn');
+  btn.disabled = !ready || s.busy || s.paused || s.finished || !!s.duel;
+  btn.textContent = ready ? 'Искра!' : `${Math.floor(s.energy)}/${def.cost}`;
+  btn.setAttribute(
+    'aria-label',
+    ready ? `Применить способность «${def.name}»` : `Энергия резонанса ${Math.floor(s.energy)} из ${def.cost}`,
+  );
+}
+
+function snapshotProgress(p: GoalProgress): GoalProgress {
+  return { collected: [...p.collected], breaks: { ...p.breaks }, dropped: p.dropped, cleared: p.cleared, score: p.score, combos: p.combos };
+}
+
+/** Сколько целей продвинулось за ход — это тоже подпитывает резонанс. */
+function goalStepsFor(s: Session, before: GoalProgress): number {
+  let steps = 0;
+  for (const g of s.level.goals) {
+    if (goalCurrent(g, s.progress) > goalCurrent(g, before)) steps++;
+  }
+  return steps;
+}
+
+function addEnergy(s: Session, result: MoveResult, goalSteps: number): void {
+  if (s.duel) return;
+  const def = abilityById(s.ability) ?? ABILITY_DEFS[0]!;
+  const before = s.energy;
+  s.energy = energyAfter(s.energy, energyForResult(result, goalSteps));
+  if (before < def.cost && s.energy >= def.cost) {
+    toast(`Резонанс готов: ${def.name}!`);
+    audio.playStar(1);
+  }
+}
+
+async function useAbility(): Promise<void> {
+  const s = session;
+  const v = view;
+  if (!s || !v || s.busy || s.paused || s.finished || s.duel) return;
+  const def = abilityById(s.ability) ?? ABILITY_DEFS[0]!;
+  if (s.energy < def.cost) {
+    audio.playInvalid();
+    return;
+  }
+  const result = s.board.applyAbility(def.id);
+  if (!result) {
+    audio.playInvalid();
+    toast('Способности сейчас нечего делать');
+    return;
+  }
+  s.energy = Math.max(0, s.energy - def.cost);
+  s.busy = true;
+  cancelHint();
+  audio.playAbility(def.id);
+  sparkReact('cheer');
+  updateHud();
+  await v.animateResult(result, (n) => {
+    if (n >= 2) toast(`Каскад ×${n}!`);
+  });
+  if (session !== s) return;
+  addResultToProgress(s.progress, result);
+  s.score += result.points;
+  s.lastActionAt = performance.now();
+  trackMoveQuests(result);
+  if (s.boss) applyBossDamage(result);
+  updateHud();
+  scheduleSave();
+  if (s.boss) {
+    if (s.boss.hp <= 0) {
+      await finishBoss(true);
+      return;
+    }
+    s.busy = false;
+    updateBoosterBar();
+    scheduleHint();
+    return;
+  }
+  if (checkWin()) {
+    await finishLevel(true);
+    return;
+  }
+  s.busy = false;
+  updateBoosterBar();
+  scheduleHint();
+}
+
 // ------------------------------------------------------------------ game
 
 const TIPS: Record<number, string> = {
   1: 'Собери 3 одинаковые фишки в ряд',
   2: 'Свайпни фишку или тапни две соседние',
   3: '4 в ряд рождают ракету',
-  4: 'Квадрат 2×2 призывает дракончика',
+  4: 'Квадрат 2×2 призывает эфирного помощника',
   5: 'Форма буквы Г или Т — это бомба',
   6: '5 в ряд — сфера, убирающая целый цвет',
   7: 'Поменяй два бонуса местами — вспыхнет комбо',
-  8: 'Дракончик летит к цели и бьёт по площади',
+  8: 'Эфирный помощник летит к цели и бьёт по площади',
   9: 'Ракета плюс бомба выжигают крест из линий',
   10: 'Искра верит в тебя!',
 };
@@ -689,6 +854,8 @@ function startLevel(levelId: number): void {
       starterUsed: false,
       pendingStarters,
       lastActionAt: performance.now(),
+      energy: 0,
+      ability: currentAbility().id,
     };
   }
   applyGameMode();
@@ -740,6 +907,8 @@ function startDuel(opponent: DuelistDef): void {
     starterUsed: true,
     pendingStarters: [],
     lastActionAt: performance.now(),
+    energy: 0,
+    ability: currentAbility().id,
     duel: {
       opponent,
       opponentScore: 0,
@@ -792,6 +961,8 @@ function startBoss(bossId: string): void {
     starterUsed: false,
     pendingStarters: [],
     lastActionAt: performance.now(),
+    energy: 0,
+    ability: currentAbility().id,
     boss: { def: boss, hp: boss.hp, maxHp: boss.hp, damage: 0, attacks: 0 },
   };
   showScreen('game');
@@ -813,6 +984,7 @@ function applyGameMode(): void {
   const boss = !!s?.boss;
   $('duel-bar').hidden = !duel;
   $('boss-bar').hidden = !boss;
+  $('resonance-bar').hidden = duel;
   $('booster-bar').hidden = duel;
   $('game-sub').hidden = duel;
   $('screen-game').classList.toggle('mode-duel', duel);
@@ -905,6 +1077,7 @@ function updateHud(): void {
   }
   if (s.duel) updateDuelBar();
   if (s.boss) updateBossBar();
+  updateResonanceBar();
   updateBoosterBar();
 }
 
@@ -934,6 +1107,7 @@ const OBSTACLE_ICONS: Record<ObstacleKind, string> = {
   stone: '🪨',
   vine: '🌿',
   lock: '🔒',
+  heat: '🔥',
 };
 
 function goalIcon(goal: LevelGoal): string {
@@ -946,6 +1120,12 @@ function goalIcon(goal: LevelGoal): string {
       return '<span class="goal-icon" aria-hidden="true">💡</span>';
     case 'drop':
       return '<span class="goal-icon goal-icon-artifact" aria-hidden="true">✦</span>';
+    case 'clear':
+      return '<span class="goal-icon goal-icon-clear" aria-hidden="true">✸</span>';
+    case 'score':
+      return '<span class="goal-icon goal-icon-score" aria-hidden="true">★</span>';
+    case 'combo':
+      return '<span class="goal-icon goal-icon-combo" aria-hidden="true">⚡</span>';
   }
 }
 
@@ -959,6 +1139,12 @@ function goalLabel(goal: LevelGoal): string {
       return 'Осветить поле';
     case 'drop':
       return 'Опустить артефакты';
+    case 'clear':
+      return 'Уничтожить объекты';
+    case 'score':
+      return 'Набрать очки';
+    case 'combo':
+      return 'Сделать комбо';
   }
 }
 
@@ -1030,9 +1216,11 @@ async function handleSwap(a: Pos, b: Pos): Promise<void> {
 
   s.movesLeft = Math.max(0, s.movesLeft - 1);
   s.movesUsed++;
+  const progressBefore = snapshotProgress(s.progress);
   addResultToProgress(s.progress, result);
   s.score += result.points;
   s.lastActionAt = performance.now();
+  addEnergy(s, result, goalStepsFor(s, progressBefore));
   trackMoveQuests(result);
 
   if (s.duel) {
@@ -1435,13 +1623,13 @@ async function showResult(won: boolean, stars: number): Promise<void> {
   next.onclick = () => {
     audio.playUi();
     closeOverlay('modal-result');
-    if (hasNext) startLevel(level.id + 1);
+    if (hasNext) openAbilityPick({ kind: 'level', id: level.id + 1 });
   };
   retry.onclick = () => {
     audio.playUi();
     closeOverlay('modal-result');
     session = null;
-    startLevel(level.id);
+    openAbilityPick({ kind: 'level', id: level.id });
   };
   $('result-map').onclick = () => {
     audio.playUi();
@@ -1578,9 +1766,11 @@ async function applyHammerAt(pos: Pos): Promise<void> {
     if (n >= 2) toast(`Каскад ×${n}!`);
   });
   sparkReact('move');
+  const progressBefore = snapshotProgress(s.progress);
   addResultToProgress(s.progress, result);
   s.score += result.points;
   s.lastActionAt = performance.now();
+  addEnergy(s, result, goalStepsFor(s, progressBefore));
   addQuestProgress(save, 'boosters', 1);
   trackMoveQuests(result);
   if (s.boss) applyBossDamage(result);
@@ -1869,7 +2059,8 @@ function spinWheelUi(today: string): void {
   const disc = document.getElementById('wheel-disc');
   const resultEl = $('wheel-result');
   if (!disc) return;
-  const result = spinWheel(save, today, Math.random);
+  const rng = createRng(hashSeed('wheel', today));
+  const result = spinWheel(save, today, () => rng.next());
   if (!result) return;
   wheelBusy = true;
   const btn = document.getElementById('wheel-spin') as HTMLButtonElement | null;
@@ -1941,7 +2132,7 @@ function renderDuelScreen(): void {
   oppCard.className = 'reward-card';
   oppCard.innerHTML =
     `<h3>⚔️ Соперники</h3>` +
-    `<p class="reward-sub">Дуэль идёт на общем поле: вы с соперником ходите по очереди, у каждого по ${DUEL_MOVES_PER_SIDE} ходов. У кого больше очков — тот победил. Бустеры в дуэли не используются.</p>`;
+    `<p class="reward-sub">Дуэль идёт на общем поле: вы с соперником ходите по очереди, у каждого по ${DUEL_MOVES_PER_SIDE} ходов. У кого больше очков — тот победил. Бустеры и резонанс в дуэли не используются.</p>`;
   for (const opp of DUELISTS) {
     const unlocked = opponentUnlocked(opp, rating);
     const leagueName = leagueByTier(opp.tier).name;
@@ -2304,6 +2495,26 @@ function bindButtons(): void {
   $('booster-starter').addEventListener('click', () => {
     audio.unlock();
     useStarterBooster();
+  });
+
+  $('resonance-btn').addEventListener('click', () => {
+    audio.unlock();
+    void useAbility();
+  });
+  $('ability-start').addEventListener('click', () => {
+    audio.unlock();
+    audio.playUi();
+    const target = pendingLevel;
+    pendingLevel = null;
+    closeOverlay('modal-ability');
+    if (!target) return;
+    if (target.kind === 'level') startLevel(target.id);
+    else startBoss(target.id);
+  });
+  $('ability-close').addEventListener('click', () => {
+    audio.playUi();
+    pendingLevel = null;
+    closeOverlay('modal-ability');
   });
 
   document.addEventListener('visibilitychange', () => {

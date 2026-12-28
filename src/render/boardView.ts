@@ -29,6 +29,7 @@ interface CellFx {
   chain?: Sprite;
   fog?: Sprite;
   dark?: Sprite;
+  heat?: Sprite;
 }
 
 interface ArtifactView {
@@ -185,7 +186,7 @@ export class BoardView {
 
   private clearOverlays(): void {
     for (const fx of this.cellFx.values()) {
-      for (const spr of [fx.blocker, fx.ice, fx.chain, fx.fog, fx.dark]) {
+      for (const spr of [fx.blocker, fx.ice, fx.chain, fx.fog, fx.dark, fx.heat]) {
         if (!spr) continue;
         spr.parent?.removeChild(spr);
         if (!spr.destroyed) spr.destroy();
@@ -233,9 +234,11 @@ export class BoardView {
         if (chain > 0 && ice <= 0) fx.chain = this.makeOverlaySprite(tex.chain[Math.min(1, chain - 1)] ?? tex.chain[0]!);
         if (board.fog[i]! > 0) fx.fog = this.makeOverlaySprite(tex.fog);
         if (board.dark[i]! > 0) fx.dark = this.makeOverlaySprite(tex.dark);
-        if (!fx.blocker && !fx.ice && !fx.chain && !fx.fog && !fx.dark) continue;
+        const heat = board.heat[i] ?? 0;
+        if (heat > 0) fx.heat = this.makeOverlaySprite(tex.heat[Math.min(1, heat - 1)] ?? tex.heat[0]!);
+        if (!fx.blocker && !fx.ice && !fx.chain && !fx.fog && !fx.dark && !fx.heat) continue;
         this.cellFx.set(i, fx);
-        for (const spr of [fx.blocker, fx.ice, fx.chain, fx.fog, fx.dark]) {
+        for (const spr of [fx.blocker, fx.ice, fx.chain, fx.fog, fx.dark, fx.heat]) {
           if (spr) this.cellFxLayer.addChild(spr);
         }
       }
@@ -267,7 +270,7 @@ export class BoardView {
     for (const [i, fx] of this.cellFx) {
       const r = Math.floor(i / W);
       const c = i % W;
-      for (const spr of [fx.blocker, fx.ice, fx.chain, fx.fog, fx.dark]) {
+      for (const spr of [fx.blocker, fx.ice, fx.chain, fx.fog, fx.dark, fx.heat]) {
         if (!spr) continue;
         spr.position.set(this.cx(c), this.cy(r));
         spr.scale.set(k, k);
@@ -306,6 +309,7 @@ export class BoardView {
       .stroke({ width: 2, color: 0xffffff, alpha: 0.16 });
     for (let r = 0; r < board.height; r++) {
       for (let c = 0; c < board.width; c++) {
+        if (board.hole[r * board.width + c]) continue;
         const even = (r + c) % 2 === 0;
         this.bgLayer
           .roundRect(this.originX + c * this.cell + 3, this.originY + r * this.cell + 3, this.cell - 6, this.cell - 6, this.cell * 0.2)
@@ -389,6 +393,19 @@ export class BoardView {
           .lineTo(tipX, tipY)
           .lineTo(rightX, rightY)
           .stroke({ width: Math.max(2.5, this.cell * 0.085), color: 0x67e8f9, alpha: 0.8 });
+      }
+    }
+    // Changing cells: a violet frame with two cycling arcs.
+    for (let r = 0; r < H; r++) {
+      for (let c = 0; c < W; c++) {
+        if (!board.shiftCell[r * W + c]) continue;
+        const x = this.originX + this.cx(c);
+        const y = this.originY + this.cy(r);
+        const half = this.cell * 0.43;
+        g.roundRect(x - half, y - half, half * 2, half * 2, this.cell * 0.22).fill({ color: 0xa78bfa, alpha: 0.14 });
+        g.roundRect(x - half, y - half, half * 2, half * 2, this.cell * 0.22).stroke({ width: 2, color: 0xc4b5fd, alpha: 0.6 });
+        arc(x, y, this.cell * 0.27, -0.4, 1.2, Math.max(2, this.cell * 0.07), 0xe9d5ff, 0.85);
+        arc(x, y, this.cell * 0.27, 2.7, 4.3, Math.max(2, this.cell * 0.07), 0xe9d5ff, 0.85);
       }
     }
   }
@@ -779,6 +796,16 @@ export class BoardView {
         if (step.collected.length > 0) await this.animateCollected(step.collected);
       } else if (step.kind === 'belt') {
         await this.animateBelt(step.moves);
+      } else if (step.kind === 'shift') {
+        const textures = this.textures;
+        for (const e of step.entries) {
+          const v = this.viewAt(e.r, e.c);
+          if (!v) continue;
+          v.color = e.color;
+          if (textures) v.base.texture = textures.base[e.color] ?? textures.base[0]!;
+          this.sparkle(this.sx(e.c), this.sy(e.r));
+        }
+        audio.playUi();
       } else if (step.kind === 'shuffle') {
         const d = this.dur(300);
         const items: { v: TileView; x: number; y: number; r: number; c: number }[] = [];
@@ -1014,7 +1041,7 @@ export class BoardView {
       const s = fx[field];
       if (s) fade(s);
       delete fx[field];
-      if (!fx.blocker && !fx.ice && !fx.chain && !fx.fog && !fx.dark) this.cellFx.delete(key);
+      if (!fx.blocker && !fx.ice && !fx.chain && !fx.fog && !fx.dark && !fx.heat) this.cellFx.delete(key);
     };
     for (const hit of hits) {
       const key = hit.r * W + hit.c;
@@ -1023,6 +1050,7 @@ export class BoardView {
         else if (hit.kind === 'chain') drop(key, 'chain');
         else if (hit.kind === 'fog') drop(key, 'fog');
         else if (hit.kind === 'dark') drop(key, 'dark');
+        else if (hit.kind === 'heat') drop(key, 'heat');
         else drop(key, 'blocker');
         this.burst(this.sx(hit.c), this.sy(hit.r), hit.kind === 'ice' ? 1 : hit.kind === 'fog' ? 4 : 3, true);
         continue;
@@ -1083,6 +1111,7 @@ export class BoardView {
       if (fx.chain) fx.chain.texture = tex.chain[Math.min(1, Math.max(0, (board.get(r, c)?.chain ?? 1) - 1))] ?? tex.chain[0]!;
       if (fx.fog) fx.fog.texture = tex.fog;
       if (fx.dark) fx.dark.texture = tex.dark;
+      if (fx.heat) fx.heat.texture = tex.heat[Math.min(1, Math.max(0, board.heat[i]! - 1))] ?? tex.heat[0]!;
     }
     for (const av of this.artifactViews.values()) av.sprite.texture = tex.artifact;
   }

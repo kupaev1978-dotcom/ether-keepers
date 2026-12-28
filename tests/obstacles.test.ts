@@ -224,6 +224,56 @@ describe('Artifacts (артефакты)', () => {
   });
 });
 
+describe('Heat (перегрев)', () => {
+  it('locks its tile and survives a match in the cell', () => {
+    const b = withLayout(SIMPLE, { heat: [{ r: 0, c: 1, hp: 1 }] });
+    expect(b.isLockedTile(0, 1)).toBe(true);
+    expect(b.isValidSwap({ r: 0, c: 1 }, { r: 0, c: 2 })).toBe(false);
+    const res = b.applySwap({ r: 0, c: 2 }, { r: 0, c: 3 })!;
+    expect(res).not.toBeNull();
+    expect(res.breaks.heat).toBe(0);
+    expect(b.heat[b.idx(0, 1)]).toBe(1);
+  });
+
+  it('cools down when a blast hits the cell', () => {
+    const b = withLayout(SIMPLE, { heat: [{ r: 0, c: 1, hp: 1 }] });
+    b.get(0, 0)!.special = 'rocketH';
+    const res = b.applySwap({ r: 0, c: 2 }, { r: 0, c: 3 })!;
+    expect(res.breaks.heat).toBe(1);
+    expect(b.heat[b.idx(0, 1)]).toBe(0);
+    expect(clearHits(res.steps).some((h) => h.kind === 'heat' && h.destroyed)).toBe(true);
+  });
+});
+
+describe('Changing cells (изменяющиеся клетки)', () => {
+  it('recolour the tile in a shifting cell after a move', () => {
+    const b = withLayout(BOTTOM, { shift: [{ r: 0, c: 4 }] });
+    const before = b.get(0, 4)!.color;
+    const res = b.applySwap({ r: 4, c: 2 }, { r: 4, c: 3 })!;
+    expect(res).not.toBeNull();
+    const step = res.steps.find((s) => s.kind === 'shift') as Extract<Step, { kind: 'shift' }> | undefined;
+    expect(step).toBeDefined();
+    expect(step!.entries.some((e) => e.r === 0 && e.c === 4 && e.color !== before)).toBe(true);
+    expect(b.get(0, 4)!.color).not.toBe(before);
+  });
+});
+
+describe('Board mask (маска поля)', () => {
+  it('keeps holes empty, blocks swipes and lets tiles fill the cells below', () => {
+    const b = withLayout(SIMPLE, { holes: [{ r: 0, c: 4 }, { r: 1, c: 4 }] });
+    expect(b.get(0, 4)).toBeNull();
+    expect(b.get(1, 4)).toBeNull();
+    expect(b.isLockedTile(0, 4)).toBe(true);
+    const res = b.applySwap({ r: 0, c: 2 }, { r: 0, c: 3 })!;
+    expect(res).not.toBeNull();
+    expect(b.findMatches()).toHaveLength(0);
+    expect(b.get(0, 4)).toBeNull();
+    expect(b.get(1, 4)).toBeNull();
+    expect(b.get(2, 4)).not.toBeNull();
+    expect(b.get(4, 4)).not.toBeNull();
+  });
+});
+
 describe('Portals (порталы)', () => {
   it('a falling tile exits from the paired portal', () => {
     const b = withLayout(BOTTOM, { portals: [{ a: { r: 4, c: 0 }, b: { r: 4, c: 4 } }] });
@@ -289,19 +339,29 @@ describe('Goal progress helpers', () => {
       collected: [0, 2, 0, 0, 0, 0],
       breaks: { ...emptyObstacleCounts(), ice: 2, crate: 1, dark: 3 },
       dropped: 1,
+      points: 1500,
+      combos: 2,
     });
     expect(goalCurrent({ type: 'collect', color: 1, count: 2 }, p)).toBe(2);
     expect(goalCurrent({ type: 'break', obstacle: 'ice', count: 2 }, p)).toBe(2);
     expect(goalCurrent({ type: 'break', obstacle: 'crate', count: 1 }, p)).toBe(1);
     expect(goalCurrent({ type: 'light', count: 3 }, p)).toBe(3);
     expect(goalCurrent({ type: 'drop', count: 1 }, p)).toBe(1);
+    expect(goalCurrent({ type: 'clear', count: 5 }, p)).toBe(6);
+    expect(goalCurrent({ type: 'score', count: 1500 }, p)).toBe(1500);
+    expect(goalCurrent({ type: 'combo', count: 1 }, p)).toBe(2);
     const goals: LevelGoal[] = [
       { type: 'collect', color: 1, count: 2 },
       { type: 'break', obstacle: 'ice', count: 2 },
       { type: 'light', count: 3 },
       { type: 'drop', count: 1 },
+      { type: 'clear', count: 6 },
+      { type: 'score', count: 1500 },
+      { type: 'combo', count: 2 },
     ];
     expect(goalsComplete(goals, p)).toBe(true);
     expect(goalsComplete([{ type: 'break', obstacle: 'stone', count: 1 }], p)).toBe(false);
+    expect(goalsComplete([{ type: 'score', count: 1501 }], p)).toBe(false);
+    expect(goalsComplete([{ type: 'combo', count: 3 }], p)).toBe(false);
   });
 });

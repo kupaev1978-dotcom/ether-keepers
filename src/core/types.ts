@@ -5,7 +5,7 @@ export const COLOR_NAMES = ['Рубин', 'Капля', 'Лист', 'Молни�
 export type Special = 'none' | 'rocketH' | 'rocketV' | 'dragon' | 'bomb' | 'sphere';
 
 /** Все виды препятствий и клеточных механик, которые считаются в целях. */
-export type ObstacleKind = 'ice' | 'fog' | 'dark' | 'chain' | 'crate' | 'stone' | 'vine' | 'lock';
+export type ObstacleKind = 'ice' | 'fog' | 'dark' | 'chain' | 'crate' | 'stone' | 'vine' | 'lock' | 'heat';
 
 /** Препятствия, которые занимают клетку целиком (в ней нет фишки). */
 export type BlockerKind = 'crate' | 'stone' | 'vine' | 'lock';
@@ -19,6 +19,7 @@ export const OBSTACLE_NAMES: Record<ObstacleKind, string> = {
   stone: 'камень',
   vine: 'лианы',
   lock: 'замки',
+  heat: 'перегрев',
 };
 
 export const BLOCKER_KINDS: BlockerKind[] = ['crate', 'stone', 'vine', 'lock'];
@@ -57,7 +58,10 @@ export type LevelGoal =
   | { type: 'collect'; color: number; count: number }
   | { type: 'break'; obstacle: ObstacleKind; count: number }
   | { type: 'drop'; count: number }
-  | { type: 'light'; count: number };
+  | { type: 'light'; count: number }
+  | { type: 'clear'; count: number }
+  | { type: 'score'; count: number }
+  | { type: 'combo'; count: number };
 
 export interface LayoutBlocker {
   r: number;
@@ -84,6 +88,8 @@ export interface LayoutBelt {
 
 /** Необязательное описание препятствий и механизмов уровня. */
 export interface LevelLayout {
+  /** Клетки-дырки: маска нестандартной формы поля. */
+  holes?: Pos[];
   blockers?: LayoutBlocker[];
   ice?: LayoutCell[];
   fog?: LayoutCell[];
@@ -93,6 +99,10 @@ export interface LevelLayout {
   artifacts?: LayoutCell[];
   portals?: LayoutPortal[];
   belts?: LayoutBelt[];
+  /** Перегретые клетки: фишка не двигается, перегрев снимается взрывом. */
+  heat?: LayoutCell[];
+  /** Изменяющиеся клетки: после каждого хода цвет фишки в них меняется. */
+  shift?: LayoutCell[];
 }
 
 export interface LevelDef {
@@ -183,6 +193,7 @@ export type Step =
       collected: Pos[];
     }
   | { kind: 'belt'; moves: BeltMove[] }
+  | { kind: 'shift'; entries: { r: number; c: number; color: number }[] }
   | { kind: 'shuffle'; layout: ShuffleEntry[] };
 
 export interface MoveResult {
@@ -192,6 +203,8 @@ export interface MoveResult {
   collected: number[];
   breaks: ObstacleCounts;
   dropped: number;
+  /** Сколько комбо случилось за ход: связки двух бонусов и каскады от 2. */
+  combos: number;
   shuffled: boolean;
 }
 
@@ -207,7 +220,7 @@ export const SPECIAL_LABELS: Record<Special, string> = {
   none: '',
   rocketH: 'Ракета',
   rocketV: 'Ракета',
-  dragon: 'Дракончик',
+  dragon: 'Эфирный помощник',
   bomb: 'Бомба',
   sphere: 'Сфера',
 };

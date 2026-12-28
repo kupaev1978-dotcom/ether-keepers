@@ -1,9 +1,9 @@
 import type { LevelGoal, MoveResult, ObstacleCounts, ObstacleKind } from './types';
 
-export const OBSTACLE_KINDS: ObstacleKind[] = ['ice', 'fog', 'dark', 'chain', 'crate', 'stone', 'vine', 'lock'];
+export const OBSTACLE_KINDS: ObstacleKind[] = ['ice', 'fog', 'dark', 'chain', 'crate', 'stone', 'vine', 'lock', 'heat'];
 
 export function emptyObstacleCounts(): ObstacleCounts {
-  return { ice: 0, fog: 0, dark: 0, chain: 0, crate: 0, stone: 0, vine: 0, lock: 0 };
+  return { ice: 0, fog: 0, dark: 0, chain: 0, crate: 0, stone: 0, vine: 0, lock: 0, heat: 0 };
 }
 
 /** Накопленный прогресс по целям уровня. */
@@ -11,12 +11,20 @@ export interface GoalProgress {
   collected: number[];
   breaks: ObstacleCounts;
   dropped: number;
+  /** Сколько препятствий и объектов разбито всего (цель «уничтожить объекты»). */
+  cleared: number;
+  /** Набранные за уровень очки (цель «набрать очки»). */
+  score: number;
+  /** Комбо за уровень: связки бонусов и каскады от двух (цель «комбо»). */
+  combos: number;
 }
 
 export interface GoalSummary {
   collected: number[];
   breaks: ObstacleCounts;
   dropped: number;
+  points?: number;
+  combos?: number;
 }
 
 export function emptyProgress(colors: number): GoalProgress {
@@ -24,6 +32,9 @@ export function emptyProgress(colors: number): GoalProgress {
     collected: new Array<number>(Math.max(1, colors)).fill(0),
     breaks: emptyObstacleCounts(),
     dropped: 0,
+    cleared: 0,
+    score: 0,
+    combos: 0,
   };
 }
 
@@ -32,9 +43,13 @@ export function addSummary(progress: GoalProgress, summary: GoalSummary): void {
     progress.collected[i] = (progress.collected[i] ?? 0) + (summary.collected[i] ?? 0);
   }
   for (const kind of OBSTACLE_KINDS) {
-    progress.breaks[kind] += summary.breaks[kind] ?? 0;
+    const n = summary.breaks[kind] ?? 0;
+    progress.breaks[kind] += n;
+    progress.cleared += n;
   }
   progress.dropped += summary.dropped;
+  progress.score += summary.points ?? 0;
+  progress.combos += summary.combos ?? 0;
 }
 
 export function addResultToProgress(progress: GoalProgress, result: MoveResult): void {
@@ -51,6 +66,12 @@ export function goalCurrent(goal: LevelGoal, progress: GoalProgress): number {
       return progress.breaks.dark;
     case 'drop':
       return progress.dropped;
+    case 'clear':
+      return progress.cleared;
+    case 'score':
+      return progress.score;
+    case 'combo':
+      return progress.combos;
   }
 }
 

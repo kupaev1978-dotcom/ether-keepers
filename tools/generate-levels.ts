@@ -57,6 +57,7 @@ function buildLevel(plan: LevelPlan, scale: number): LevelDef {
   const shuffled = (): number[] => rng.shuffle([...allCells]);
 
   const layout: Required<LevelLayout> = {
+    holes: [],
     blockers: [],
     ice: [],
     fog: [],
@@ -66,12 +67,40 @@ function buildLevel(plan: LevelPlan, scale: number): LevelDef {
     artifacts: [],
     portals: [],
     belts: [],
+    heat: [],
+    shift: [],
   };
+
+  // 0. Маска поля: дырки по краям, не больше трети поля и не больше двух на линию.
+  const holeCols = new Set<number>();
+  const holeCount = plan.holes > 0 ? Math.min(10, Math.max(1, Math.floor((W * H) / 3)), scaled(plan.holes, scale)) : 0;
+  if (holeCount > 0) {
+    const edge: number[] = [];
+    for (let r = 0; r < H; r++) {
+      for (let c = 0; c < W; c++) {
+        if (r === 0 || r === H - 1 || c === 0 || c === W - 1) edge.push(idx(r, c));
+      }
+    }
+    rng.shuffle(edge);
+    const rowUse = new Array<number>(H).fill(0);
+    const colUse = new Array<number>(W).fill(0);
+    for (const i of edge) {
+      if (layout.holes.length >= holeCount) break;
+      const { r, c } = rc(i);
+      if (rowUse[r]! >= 2 || colUse[c]! >= 2) continue;
+      rowUse[r] = rowUse[r]! + 1;
+      colUse[c] = colUse[c]! + 1;
+      layout.holes.push({ r, c });
+      hard.add(i);
+      holeCols.add(c);
+    }
+  }
 
   // 1. Артефакты: разные колонки, предпоследний ряд (до низа — один шаг); путь вниз свободен.
   const artifactCount = scaled(plan.artifacts, scale);
   if (artifactCount > 0) {
-    for (const c of rng.shuffle(Array.from({ length: W }, (_, i) => i))) {
+    const cols = Array.from({ length: W }, (_, i) => i).filter((c) => !holeCols.has(c));
+    for (const c of rng.shuffle(cols)) {
       if (layout.artifacts.length >= artifactCount) break;
       const r = H - 2;
       const i = idx(r, c);
@@ -197,6 +226,10 @@ function buildLevel(plan: LevelPlan, scale: number): LevelDef {
   const chainHp2 = plan.chainHp2 > 0 ? Math.min(chainTotal, scaled(plan.chainHp2, scale)) : 0;
   const chainPlaced = placeSoft(chainTotal, (p, k) => layout.chains.push({ ...p, hp: k < chainHp2 ? 2 : 1 }));
   placeSoft(scaled(plan.keys, scale), (p) => layout.keys.push({ ...p }));
+  const heatTotal = scaled(plan.heat, scale);
+  const heatHp2 = plan.heatHp2 > 0 ? Math.min(heatTotal, scaled(plan.heatHp2, scale)) : 0;
+  const heatPlaced = placeSoft(heatTotal, (p, k) => layout.heat.push({ ...p, hp: k < heatHp2 ? 2 : 1 }));
+  placeSoft(scaled(plan.shift, scale), (p) => layout.shift.push({ ...p }));
 
   // Цели: препятствия считаются по факту расстановки.
   const goals: LevelGoal[] = [];
@@ -210,13 +243,26 @@ function buildLevel(plan: LevelPlan, scale: number): LevelDef {
     else if (kind === 'fog') count = fogPlaced;
     else if (kind === 'chain') count = chainPlaced + Math.min(chainPlaced, chainHp2);
     else if (kind === 'dark') count = darkPlaced;
+    else if (kind === 'heat') count = heatPlaced + Math.min(heatPlaced, heatHp2);
     else count = layout.blockers.filter((bl) => bl.kind === kind).length;
     if (count > 0) goals.push({ type: 'break', obstacle: kind, count });
   }
+  if (plan.clearGoal) {
+    let objects = 0;
+    for (const b of layout.blockers) objects += b.hp ?? 1;
+    for (const p of layout.ice) objects += p.hp ?? 1;
+    for (const p of layout.heat) objects += p.hp ?? 1;
+    for (const p of layout.chains) objects += p.hp ?? 1;
+    objects += layout.fog.length + layout.dark.length;
+    if (objects > 0) goals.push({ type: 'clear', count: objects });
+  }
+  if (plan.scoreGoal > 0) goals.push({ type: 'score', count: plan.scoreGoal });
+  if (plan.comboGoal > 0) goals.push({ type: 'combo', count: plan.comboGoal });
   if (plan.drop && layout.artifacts.length > 0) goals.push({ type: 'drop', count: layout.artifacts.length });
   if (plan.light && darkPlaced > 0) goals.push({ type: 'light', count: darkPlaced });
 
   const clean: LevelLayout = {};
+  if (layout.holes.length) clean.holes = layout.holes;
   if (layout.blockers.length) clean.blockers = layout.blockers;
   if (layout.ice.length) clean.ice = layout.ice;
   if (layout.fog.length) clean.fog = layout.fog;
@@ -226,6 +272,8 @@ function buildLevel(plan: LevelPlan, scale: number): LevelDef {
   if (layout.artifacts.length) clean.artifacts = layout.artifacts;
   if (layout.portals.length) clean.portals = layout.portals;
   if (layout.belts.length) clean.belts = layout.belts;
+  if (layout.heat.length) clean.heat = layout.heat;
+  if (layout.shift.length) clean.shift = layout.shift;
   const hasLayout = Object.keys(clean).length > 0;
 
   const level: LevelDef = {

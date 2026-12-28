@@ -1,4 +1,5 @@
 import { emptyObstacleCounts } from './goals';
+import { abilityById, type AbilityId } from './resonance';
 import { createRng, type Rng } from './rng';
 import type {
   Artifact,
@@ -49,6 +50,7 @@ interface MoveAcc {
   points: number;
   cascades: number;
   dropped: number;
+  combos: number;
 }
 
 const keyOf = (p: Pos, width: number): number => p.r * width + p.c;
@@ -62,14 +64,18 @@ const keyOf = (p: Pos, width: number): number => p.r * width + p.c;
  *  - ящик (crate): занимает клетку; его разбивает совпадение с соседней по стороне
  *    фишкой или взрыв в его клетке;
  *  - лианы (vine): занимают клетку; снимаются ТОЛЬКО совпадением рядом (взрыв не берёт);
- *  - камень (stone): занимает клетку; его берёт ТОЛЬКО взрыв (ракеты, бомбы, дракончик, сфера, комбо);
+ *  - камень (stone): занимает клетку; его берёт ТОЛЬКО взрыв (ракеты, бомбы, эфирный
+ *    помощник, сфера, комбо, способности);
  *  - замок (lock): занимает клетку; снимается ключами с фишек;
  *  - лёд (ice): клетка с фишкой; фишка не двигается; ряд с ней снимает один слой льда;
  *  - цепи (chain): на фишке; фишку нельзя двигать; совпадение рядом или взрыв рвёт слой цепей;
+ *  - перегрев (heat): на фишке; фишка не двигается; снимается только взрывом в клетке;
  *  - туман (fog): скрывает фишку; пропадает от совпадения или взрыва в клетке;
  *  - тьма (dark): рассеивается, когда в клетке исчезает фишка (цель «осветить поле»);
  *  - портал (portal): пара клеток; фишка, падающая в портал, выходит из парного портала;
- *  - конвейер (belt): после хода сдвигает фишки по кольцу на одну клетку;
+ *  - течение (belt): после хода сдвигает фишки по кольцу на одну клетку;
+ *  - изменяющаяся клетка (shift): после хода цвет фишки в ней меняется;
+ *  - дырка (hole): маска поля, клетки нет — сквозь неё ничего не падает;
  *  - артефакт (artifact): падает вниз и собирается на нижнем ряду.
  */
 export class Board {
@@ -85,6 +91,9 @@ export class Board {
   fog: number[];
   dark: number[];
   portal: number[];
+  heat: number[];
+  hole: boolean[];
+  shiftCell: boolean[];
   belts: BeltRing[] = [];
   nextId = 1;
   nextArtifactId = 1;
@@ -103,6 +112,9 @@ export class Board {
     this.fog = new Array<number>(n).fill(0);
     this.dark = new Array<number>(n).fill(0);
     this.portal = new Array<number>(n).fill(0);
+    this.heat = new Array<number>(n).fill(0);
+    this.hole = new Array<boolean>(n).fill(false);
+    this.shiftCell = new Array<boolean>(n).fill(false);
     this.fillInitial();
     let guard = 0;
     while (!this.hasValidMove() && guard++ < 50) this.shuffleLayout();
@@ -164,10 +176,24 @@ export class Board {
     const inside = (p: { r: number; c: number }): boolean =>
       Number.isInteger(p.r) && Number.isInteger(p.c) && p.r >= 0 && p.r < H && p.c >= 0 && p.c < W;
 
+    for (const p of layout.holes ?? []) {
+      if (!inside(p)) continue;
+      const i = p.r * W + p.c;
+      this.hole[i] = true;
+      this.grid[i] = null;
+      this.blockers[i] = null;
+      this.artifacts[i] = null;
+      this.ice[i] = 0;
+      this.fog[i] = 0;
+      this.dark[i] = 0;
+      this.portal[i] = 0;
+      this.heat[i] = 0;
+      this.shiftCell[i] = false;
+    }
     for (const b of layout.blockers ?? []) {
       if (!inside(b)) continue;
       const i = b.r * W + b.c;
-      if (this.ice[i]! > 0) continue;
+      if (this.hole[i] || this.ice[i]! > 0) continue;
       this.blockers[i] = { kind: b.kind, hp: Math.max(1, Math.min(3, Math.round(b.hp ?? 1))) };
       this.grid[i] = null;
       this.artifacts[i] = null;
@@ -175,54 +201,68 @@ export class Board {
     for (const a of layout.artifacts ?? []) {
       if (!inside(a)) continue;
       const i = a.r * W + a.c;
-      if (this.blockers[i] || this.ice[i]! > 0) continue;
+      if (this.hole[i] || this.blockers[i] || this.ice[i]! > 0) continue;
       this.artifacts[i] = { id: this.nextArtifactId++ };
       this.grid[i] = null;
     }
     for (const p of layout.ice ?? []) {
       if (!inside(p)) continue;
       const i = p.r * W + p.c;
-      if (this.blockers[i] || this.artifacts[i] || !this.grid[i]) continue;
+      if (this.hole[i] || this.blockers[i] || this.artifacts[i] || !this.grid[i]) continue;
       this.ice[i] = Math.max(1, Math.min(2, Math.round(p.hp ?? 1)));
     }
     for (const p of layout.fog ?? []) {
       if (!inside(p)) continue;
       const i = p.r * W + p.c;
-      if (!this.grid[i] || this.ice[i]! > 0) continue;
+      if (this.hole[i] || !this.grid[i] || this.ice[i]! > 0) continue;
       this.fog[i] = 1;
     }
     for (const p of layout.dark ?? []) {
       if (!inside(p)) continue;
       const i = p.r * W + p.c;
-      if (!this.grid[i] || this.ice[i]! > 0) continue;
+      if (this.hole[i] || !this.grid[i] || this.ice[i]! > 0) continue;
       this.dark[i] = 1;
     }
     for (const p of layout.chains ?? []) {
       if (!inside(p)) continue;
       const i = p.r * W + p.c;
       const t = this.grid[i];
-      if (!t || this.ice[i]! > 0) continue;
+      if (this.hole[i] || !t || this.ice[i]! > 0) continue;
       t.chain = Math.max(1, Math.min(2, Math.round(p.hp ?? 1)));
     }
     for (const p of layout.keys ?? []) {
       if (!inside(p)) continue;
       const i = p.r * W + p.c;
       const t = this.grid[i];
-      if (!t || t.chain || this.ice[i]! > 0) continue;
+      if (this.hole[i] || !t || t.chain || this.ice[i]! > 0) continue;
       t.key = true;
+    }
+    for (const p of layout.heat ?? []) {
+      if (!inside(p)) continue;
+      const i = p.r * W + p.c;
+      if (this.hole[i] || !this.grid[i] || this.ice[i]! > 0) continue;
+      this.heat[i] = Math.max(1, Math.min(2, Math.round(p.hp ?? 1)));
+    }
+    for (const p of layout.shift ?? []) {
+      if (!inside(p)) continue;
+      const i = p.r * W + p.c;
+      if (this.hole[i] || !this.grid[i]) continue;
+      this.shiftCell[i] = true;
     }
     for (const pair of layout.portals ?? []) {
       if (!inside(pair.a) || !inside(pair.b)) continue;
       const ia = pair.a.r * W + pair.a.c;
       const ib = pair.b.r * W + pair.b.c;
-      if (ia === ib) continue;
+      if (ia === ib || this.hole[ia] || this.hole[ib]) continue;
       if (this.blockers[ia] || this.blockers[ib] || this.artifacts[ia] || this.artifacts[ib]) continue;
       const id = ++this.nextPortalId;
       this.portal[ia] = id;
       this.portal[ib] = id;
     }
     for (const belt of layout.belts ?? []) {
-      const cells = (belt.cells ?? []).filter((p) => inside(p) && !this.blockers[p.r * W + p.c] && !this.artifacts[p.r * W + p.c]);
+      const cells = (belt.cells ?? []).filter(
+        (p) => inside(p) && !this.hole[p.r * W + p.c] && !this.blockers[p.r * W + p.c] && !this.artifacts[p.r * W + p.c],
+      );
       if (cells.length < 3) continue;
       this.belts.push({ cells, dir: belt.dir === -1 ? -1 : 1 });
     }
@@ -259,11 +299,13 @@ export class Board {
   isLockedTile(r: number, c: number): boolean {
     if (!this.inBounds(r, c)) return true;
     const i = r * this.width + c;
+    if (this.hole[i]) return true;
     if (this.blockers[i] || this.artifacts[i]) return true;
     const tile = this.grid[i];
     if (!tile) return true;
     if ((tile.chain ?? 0) > 0) return true;
     if (this.ice[i]! > 0) return true;
+    if (this.heat[i]! > 0) return true;
     return false;
   }
 
@@ -551,9 +593,11 @@ export class Board {
       points: 0,
       cascades: 0,
       dropped: 0,
+      combos: 0,
     };
     let comboSource: { pa: Pos; pb: Pos; ta: Tile; tb: Tile } | null = bothSpecial ? { pa: b, pb: a, ta, tb } : null;
     let beltsDone = this.belts.length === 0;
+    let shiftingDone = !this.shiftCell.some((v) => v);
 
     // Safety valve: a broken cascade must never freeze the board.
     for (let guard = 0; guard < 80; guard++) {
@@ -564,6 +608,7 @@ export class Board {
 
       if (comboSource) {
         acc.cascades++;
+        acc.combos++;
         const { pa, pb, ta: cta, tb: ctb } = comboSource;
         protectedKeys.add(keyOf(pa, W));
         protectedKeys.add(keyOf(pb, W));
@@ -589,6 +634,14 @@ export class Board {
               continue;
             }
           }
+          if (!shiftingDone) {
+            shiftingDone = true;
+            const entries = this.applyShifters();
+            if (entries.length > 0) {
+              acc.steps.push({ kind: 'shift', entries });
+              continue;
+            }
+          }
           break;
         }
         acc.cascades++;
@@ -597,6 +650,7 @@ export class Board {
         this.clearIteration(acc, clearSet, blastSet, matchSet, created, null);
       }
     }
+    if (acc.cascades >= 2) acc.combos++;
 
     let shuffled = false;
     if (!this.hasValidMove()) {
@@ -612,6 +666,7 @@ export class Board {
       collected: acc.collected,
       breaks: acc.breaks,
       dropped: acc.dropped,
+      combos: acc.combos,
       shuffled,
     };
   }
@@ -634,13 +689,17 @@ export class Board {
       points: 20,
       cascades: 1,
       dropped: 0,
+      combos: 0,
     };
     const clearSet = new Set<number>();
     const blastSet = new Set<number>();
     const matchSet = new Set<number>();
     const direct = new Set<number>();
     if (blocker) direct.add(i);
-    if (tile) clearSet.add(i);
+    if (tile) {
+      clearSet.add(i);
+      if (this.heat[i]! > 0) blastSet.add(i);
+    }
     this.clearIteration(acc, clearSet, blastSet, matchSet, [], null, direct);
 
     // Cascades caused by tiles that fell in after the strike.
@@ -670,6 +729,7 @@ export class Board {
       collected: acc.collected,
       breaks: acc.breaks,
       dropped: acc.dropped,
+      combos: 0,
       shuffled,
     };
   }
@@ -703,8 +763,286 @@ export class Board {
       collected: new Array<number>(this.colors).fill(0),
       breaks: emptyObstacleCounts(),
       dropped: 0,
+      combos: 0,
       shuffled: true,
     };
+  }
+
+  /**
+   * Активная способность Искры (Резонанс Эфира). Возвращает null, если
+   * способности сейчас нечего делать (ход и энергия при этом не тратятся).
+   */
+  applyAbility(id: AbilityId): MoveResult | null {
+    const def = abilityById(id);
+    if (!def) return null;
+    const W = this.width;
+    const H = this.height;
+    const acc: MoveAcc = {
+      steps: [],
+      collected: new Array<number>(this.colors).fill(0),
+      breaks: emptyObstacleCounts(),
+      points: 0,
+      cascades: 1,
+      dropped: 0,
+      combos: 0,
+    };
+
+    if (id === 'aether-whirl') {
+      const layout = this.whirlPlainTiles(def.attempts ?? 80);
+      if (!layout) return null;
+      return {
+        steps: [{ kind: 'shuffle', layout }],
+        cascades: 0,
+        points: 80,
+        collected: acc.collected,
+        breaks: acc.breaks,
+        dropped: 0,
+        combos: 0,
+        shuffled: true,
+      };
+    }
+    if (id === 'star-rain') {
+      const created = this.blessRandomTiles(def.stars ?? 4);
+      if (created.length === 0) return null;
+      return {
+        steps: [{ kind: 'clear', cells: [], created, combo: null, hits: [] }],
+        cascades: 0,
+        points: created.length * 60,
+        collected: acc.collected,
+        breaks: acc.breaks,
+        dropped: 0,
+        combos: 0,
+        shuffled: false,
+      };
+    }
+
+    const clearSet = new Set<number>();
+    const blastSet = new Set<number>();
+    const matchSet = new Set<number>();
+    const direct = new Set<number>();
+    const addBlast = (r: number, c: number): void => {
+      if (!this.inBounds(r, c)) return;
+      const k = r * W + c;
+      if (this.hole[k]) return;
+      blastSet.add(k);
+      if (this.grid[k]) clearSet.add(k);
+    };
+
+    if (id === 'fire-breath') {
+      const rows = Math.max(1, Math.min(H, def.rows ?? 3));
+      const start = Math.floor((H - rows) / 2);
+      for (let r = start; r < start + rows; r++) for (let c = 0; c < W; c++) addBlast(r, c);
+      acc.points += 120;
+    } else if (id === 'chain-lightning') {
+      for (const p of this.pickAbilityTargets(def.targets ?? 5)) addBlast(p.r, p.c);
+      acc.points += 120;
+    } else if (id === 'crystal-burst') {
+      const radius = Math.max(0, def.radius ?? 2);
+      const center = this.pickCrystalCenter();
+      for (let dr = -radius; dr <= radius; dr++) {
+        for (let dc = -radius; dc <= radius; dc++) addBlast(center.r + dr, center.c + dc);
+      }
+      for (let i = 0; i < this.grid.length; i++) {
+        if (this.hole[i]) continue;
+        if (this.ice[i]! > 0 || this.heat[i]! > 0 || (this.grid[i]?.chain ?? 0) > 0) {
+          blastSet.add(i);
+          if (this.grid[i]) clearSet.add(i);
+        }
+      }
+      acc.points += 140;
+    } else if (id === 'heart-of-aether') {
+      const rows = Math.max(1, Math.min(H, def.rows ?? 3));
+      const cols = Math.max(1, Math.min(W, def.cols ?? 3));
+      const r0 = Math.floor((H - rows) / 2);
+      const c0 = Math.floor((W - cols) / 2);
+      for (let r = r0; r < r0 + rows; r++) for (let c = 0; c < W; c++) addBlast(r, c);
+      for (let c = c0; c < c0 + cols; c++) for (let r = 0; r < H; r++) addBlast(r, c);
+      for (let i = 0; i < this.grid.length; i++) {
+        if (this.hole[i]) continue;
+        const t = this.grid[i];
+        if (this.ice[i]! > 0 || this.heat[i]! > 0 || this.fog[i]! > 0 || this.dark[i]! > 0 || (t?.chain ?? 0) > 0) {
+          blastSet.add(i);
+          if (t) clearSet.add(i);
+        }
+        if (this.blockers[i]) direct.add(i);
+      }
+      acc.points += 220;
+    }
+
+    this.expandSpecials(clearSet, blastSet, new Set<number>());
+    this.clearIteration(acc, clearSet, blastSet, matchSet, [], null, direct);
+
+    for (let guard = 0; guard < 40; guard++) {
+      const groups = this.findMatches();
+      if (groups.length === 0) break;
+      acc.cascades++;
+      const cs = new Set<number>();
+      const bs = new Set<number>();
+      const ms = new Set<number>();
+      const pk = new Set<number>();
+      const created = this.collectGroups(groups, cs, ms, pk);
+      this.expandSpecials(cs, bs, pk);
+      this.clearIteration(acc, cs, bs, ms, created, null);
+    }
+
+    let shuffled = false;
+    if (!this.hasValidMove()) {
+      const layout = this.shuffleLayout();
+      acc.steps.push({ kind: 'shuffle', layout });
+      shuffled = true;
+    }
+    return {
+      steps: acc.steps,
+      cascades: acc.cascades,
+      points: acc.points,
+      collected: acc.collected,
+      breaks: acc.breaks,
+      dropped: acc.dropped,
+      combos: 0,
+      shuffled,
+    };
+  }
+
+  /** Deterministic targets for chain lightning: obstacles, special cells and goal colours first. */
+  private pickAbilityTargets(count: number): Pos[] {
+    const scored: { p: Pos; s: number }[] = [];
+    for (let r = 0; r < this.height; r++) {
+      for (let c = 0; c < this.width; c++) {
+        const i = r * this.width + c;
+        if (this.hole[i]) continue;
+        const t = this.grid[i];
+        const blocker = this.blockers[i];
+        if (!t && !blocker) continue;
+        let s = blocker ? 6 : 0;
+        if (this.ice[i]! > 0) s += 4;
+        if (this.heat[i]! > 0) s += 4;
+        if (this.fog[i]! > 0) s += 2;
+        if (this.dark[i]! > 0) s += 2;
+        if (t && (t.chain ?? 0) > 0) s += 3;
+        if (t && t.key) s += 5;
+        if (t && this.goalColors.has(t.color)) s += 3;
+        if (s === 0) s = 1;
+        scored.push({ p: { r, c }, s: s + this.rng.int(3) });
+      }
+    }
+    scored.sort((a, b) => b.s - a.s || a.p.r - b.p.r || a.p.c - b.p.c);
+    return scored.slice(0, Math.max(1, count)).map((e) => e.p);
+  }
+
+  /** Centre for crystal burst: where ice, chains and heat are densest, else the middle. */
+  private pickCrystalCenter(): Pos {
+    const center: Pos = { r: Math.floor(this.height / 2), c: Math.floor(this.width / 2) };
+    let best = center;
+    let bestScore = -1;
+    for (let r = 0; r < this.height; r++) {
+      for (let c = 0; c < this.width; c++) {
+        const i = r * this.width + c;
+        if (this.hole[i]) continue;
+        let s = 0;
+        for (let dr = -2; dr <= 2; dr++) {
+          for (let dc = -2; dc <= 2; dc++) {
+            if (!this.inBounds(r + dr, c + dc)) continue;
+            const j = (r + dr) * this.width + (c + dc);
+            if (this.hole[j]) continue;
+            if (this.ice[j]! > 0) s += 2;
+            if (this.heat[j]! > 0) s += 2;
+            if (this.shiftCell[j]) s += 1;
+            const t = this.grid[j];
+            if (t && (t.chain ?? 0) > 0) s += 2;
+          }
+        }
+        const dist = Math.abs(r - center.r) + Math.abs(c - center.c);
+        const total = s * 10 - dist;
+        if (total > bestScore) {
+          bestScore = total;
+          best = { r, c };
+        }
+      }
+    }
+    return best;
+  }
+
+  /** Turns up to `count` plain tiles into rockets, bombs and aether helpers. */
+  private blessRandomTiles(count: number): CreatedSpecial[] {
+    const candidates: { p: Pos; s: number }[] = [];
+    for (let r = 0; r < this.height; r++) {
+      for (let c = 0; c < this.width; c++) {
+        const i = r * this.width + c;
+        if (this.hole[i]) continue;
+        const t = this.grid[i];
+        if (!t || t.special !== 'none' || this.ice[i]! > 0 || (t.chain ?? 0) > 0) continue;
+        let s = this.goalColors.has(t.color) ? 3 : 0;
+        if (this.heat[i]! > 0) s += 2;
+        if (this.fog[i]! > 0) s += 1;
+        if (this.dark[i]! > 0) s += 1;
+        candidates.push({ p: { r, c }, s: s + this.rng.int(3) });
+      }
+    }
+    candidates.sort((a, b) => b.s - a.s || a.p.r - b.p.r || a.p.c - b.p.c);
+    const kinds: Special[] = ['rocketH', 'rocketV', 'bomb', 'dragon'];
+    const created: CreatedSpecial[] = [];
+    for (const cand of candidates.slice(0, Math.max(1, count))) {
+      const t = this.get(cand.p.r, cand.p.c);
+      if (!t) continue;
+      const special = this.rng.pick(kinds);
+      t.special = special;
+      created.push({ id: t.id, pos: cand.p, special, color: t.color });
+    }
+    return created;
+  }
+
+  /** Shuffles colours of plain tiles only (bonuses, keys and obstacles stay in place). */
+  private whirlPlainTiles(attempts: number): ShuffleEntry[] | null {
+    const cells: number[] = [];
+    const colors: number[] = [];
+    for (let i = 0; i < this.grid.length; i++) {
+      if (this.hole[i] || this.blockers[i] || this.artifacts[i] || this.ice[i]! > 0) continue;
+      const t = this.grid[i];
+      if (!t || t.special !== 'none' || t.key || (t.chain ?? 0) > 0) continue;
+      cells.push(i);
+      colors.push(t.color);
+    }
+    if (cells.length < 4) return null;
+    const apply = (perm: number[]): void => {
+      for (let k = 0; k < cells.length; k++) {
+        const t = this.grid[cells[k]!];
+        if (t) t.color = perm[k]!;
+      }
+    };
+    let solved = false;
+    for (let a = 0; a < Math.max(1, attempts) && !solved; a++) {
+      apply(this.rng.shuffle([...colors]));
+      if (this.findMatches().length === 0 && this.hasValidMove()) solved = true;
+    }
+    if (!solved) {
+      apply(colors);
+      return null;
+    }
+    const layout: ShuffleEntry[] = [];
+    for (let r = 0; r < this.height; r++) {
+      for (let c = 0; c < this.width; c++) {
+        const t = this.get(r, c);
+        if (t) layout.push({ id: t.id, r, c, color: t.color, special: t.special });
+      }
+    }
+    return layout;
+  }
+
+  /** Changes the colour of the tile in every shifting cell once per move. */
+  private applyShifters(): { r: number; c: number; color: number }[] {
+    const entries: { r: number; c: number; color: number }[] = [];
+    for (let r = 0; r < this.height; r++) {
+      for (let c = 0; c < this.width; c++) {
+        const i = r * this.width + c;
+        if (!this.shiftCell[i]) continue;
+        const t = this.grid[i];
+        if (!t) continue;
+        const delta = 1 + this.rng.int(Math.max(1, this.colors - 1));
+        t.color = (t.color + delta) % this.colors;
+        entries.push({ r, c, color: t.color });
+      }
+    }
+    return entries;
   }
 
   /** Appends a gravity step to the accumulator when anything moved. */
@@ -833,6 +1171,15 @@ export class Board {
       hits.push({ r: Math.floor(key / W), c: key % W, kind: 'chain', hp: 0, destroyed: true });
     }
 
+    // Overheated cells cool down only when a blast hits the cell itself.
+    for (let i = 0; i < this.heat.length; i++) {
+      if (this.heat[i]! <= 0) continue;
+      if (!blastSet.has(i)) continue;
+      this.heat[i] = 0;
+      acc.breaks.heat++;
+      hits.push({ r: Math.floor(i / W), c: i % W, kind: 'heat', hp: 0, destroyed: true });
+    }
+
     // Fog and darkness clear when a tile disappears in the cell or a blast hits it.
     for (let i = 0; i < this.fog.length; i++) {
       if (this.fog[i]! <= 0) continue;
@@ -925,7 +1272,7 @@ export class Board {
   private effectCells(tile: Tile, pos: Pos): Pos[] {
     const out: Pos[] = [];
     const add = (r: number, c: number): void => {
-      if (this.inBounds(r, c)) out.push({ r, c });
+      if (this.inBounds(r, c) && !this.hole[r * this.width + c]) out.push({ r, c });
     };
     switch (tile.special) {
       case 'rocketH':
@@ -945,6 +1292,7 @@ export class Board {
       case 'sphere':
         for (let r = 0; r < this.height; r++) {
           for (let c = 0; c < this.width; c++) {
+            if (this.hole[r * this.width + c]) continue;
             const t = this.get(r, c);
             if (t && t.color === tile.color) out.push({ r, c });
           }
@@ -956,25 +1304,29 @@ export class Board {
     return out;
   }
 
-  /** Deterministic target for the flying dragon helper: prefers tiles that help the goals. */
+  /** Deterministic target for the flying aether helper: prefers tiles that help the goals. */
   private pickDragonTarget(): Pos {
     let best: Pos[] = [];
     let bestScore = -1;
     for (let r = 0; r < this.height; r++) {
       for (let c = 0; c < this.width; c++) {
+        const i = r * this.width + c;
+        if (this.hole[i]) continue;
         const t = this.get(r, c);
         if (!t || t.special !== 'none') continue;
-        const i = r * this.width + c;
         let score = 0;
         if (this.goalColors.has(t.color)) score += 4;
         if (t.key) score += 5;
         if (this.ice[i]! > 0) score += 2;
         if (this.dark[i]! > 0) score += 2;
         if (this.fog[i]! > 0) score += 1;
+        if (this.heat[i]! > 0) score += 2;
         for (let dr = -1; dr <= 1; dr++) {
           for (let dc = -1; dc <= 1; dc++) {
             if (!this.inBounds(r + dr, c + dc)) continue;
-            if (this.blockers[(r + dr) * this.width + (c + dc)]) score += 2;
+            const j = (r + dr) * this.width + (c + dc);
+            if (this.hole[j]) continue;
+            if (this.blockers[j]) score += 2;
           }
         }
         if (score > bestScore) {
@@ -985,14 +1337,23 @@ export class Board {
         }
       }
     }
-    if (best.length === 0) return { r: this.rng.int(this.height), c: this.rng.int(this.width) };
+    if (best.length === 0) {
+      const open: Pos[] = [];
+      for (let r = 0; r < this.height; r++) for (let c = 0; c < this.width; c++) if (!this.hole[r * this.width + c]) open.push({ r, c });
+      if (open.length === 0) return { r: 0, c: 0 };
+      return this.rng.pick(open);
+    }
     return this.rng.pick(best);
   }
 
   /** Adds cells of a special+special combo to the area set and returns its name. */
   private applyCombo(pa: Pos, pb: Pos, ta: Tile, tb: Tile, set: Set<number>): string {
+    const W = this.width;
     const add = (r: number, c: number): void => {
-      if (this.inBounds(r, c)) set.add(keyOf({ r, c }, this.width));
+      if (!this.inBounds(r, c)) return;
+      const k = r * W + c;
+      if (this.hole[k]) return;
+      set.add(k);
     };
     const addRow = (r: number): void => {
       for (let c = 0; c < this.width; c++) add(r, c);
@@ -1012,6 +1373,29 @@ export class Board {
           if (t && t.color === color) add(r, c);
         }
       }
+    };
+    /**
+     * Превращает все фишки цвета сферы в бонусы выбранного вида; сами фишки
+     * комбо остаются как есть и обрабатываются отдельно.
+     */
+    const convertColor = (color: number, kind: 'rocket' | 'bomb' | 'dragon'): number => {
+      let count = 0;
+      const paKey = keyOf(pa, W);
+      const pbKey = keyOf(pb, W);
+      for (let r = 0; r < this.height; r++) {
+        for (let c = 0; c < this.width; c++) {
+          const k = r * W + c;
+          if (this.hole[k] || k === paKey || k === pbKey) continue;
+          const t = this.grid[k];
+          if (!t || t.color !== color) continue;
+          if (t.special === 'none') {
+            t.special = kind === 'bomb' ? 'bomb' : kind === 'dragon' ? 'dragon' : (r + c) % 2 === 0 ? 'rocketH' : 'rocketV';
+            count++;
+          }
+          add(r, c);
+        }
+      }
+      return count;
     };
 
     add(pa.r, pa.c);
@@ -1042,7 +1426,7 @@ export class Board {
         addCol(rocketPos.c);
         addBox(dragonPos, 1);
         addBox(this.pickDragonTarget(), 1);
-        return 'Крылатый удар';
+        return 'Удар помощника';
       }
       case 'bomb+bomb':
         addBox(pa, 2);
@@ -1051,17 +1435,17 @@ export class Board {
         const bombPos = kind(ta.special) === 'bomb' ? pa : pb;
         addBox(bombPos, 2);
         addBox(this.pickDragonTarget(), 2);
-        return 'Драконья бомба';
+        return 'Эфирная бомба';
       }
       case 'dragon+dragon':
         addBox(this.pickDragonTarget(), 1);
         addBox(this.pickDragonTarget(), 1);
         addBox(this.pickDragonTarget(), 1);
-        return 'Эскадрилья';
+        return 'Хор помощников';
       case 'rocket+sphere': {
         const sphereTile = ta.special === 'sphere' ? ta : tb;
         const rocketPos = posOf('rocket');
-        addColor(sphereTile.color);
+        convertColor(sphereTile.color, 'rocket');
         addRow(rocketPos.r);
         addCol(rocketPos.c);
         return 'Радужный залп';
@@ -1069,19 +1453,20 @@ export class Board {
       case 'bomb+sphere': {
         const sphereTile = ta.special === 'sphere' ? ta : tb;
         const bombPos = kind(ta.special) === 'bomb' ? pa : pb;
-        addColor(sphereTile.color);
+        convertColor(sphereTile.color, 'bomb');
         addBox(bombPos, 2);
         return 'Радужный взрыв';
       }
       case 'dragon+sphere': {
         const sphereTile = ta.special === 'sphere' ? ta : tb;
         const dragonPos = kind(ta.special) === 'dragon' ? pa : pb;
-        addColor(sphereTile.color);
+        convertColor(sphereTile.color, 'dragon');
         addBox(dragonPos, 1);
         addBox(this.pickDragonTarget(), 1);
-        return 'Радужные крылья';
+        return 'Эфирный шторм';
       }
       case 'sphere+sphere': {
+        addColor(ta.color);
         for (let r = 0; r < this.height; r++) for (let c = 0; c < this.width; c++) add(r, c);
         return 'Вспышка Эфира';
       }
@@ -1198,6 +1583,7 @@ export class Board {
     const canHoldTile = (r: number, c: number): boolean => {
       if (!this.inBounds(r, c)) return false;
       const i = r * W + c;
+      if (this.hole[i]) return false;
       return !this.blockers[i] && !this.artifacts[i] && this.ice[i]! === 0;
     };
     const teleported = new Set<number>();
@@ -1257,6 +1643,7 @@ export class Board {
       for (let c = 0; c < W; c++) {
         for (let r = 0; r < H; r++) {
           const i = r * W + c;
+          if (this.hole[i]) continue;
           if (this.blockers[i] || this.artifacts[i]) continue;
           if (this.ice[i]! > 0) {
             if (!this.grid[i]) {
@@ -1272,7 +1659,7 @@ export class Board {
           let top = r;
           while (top > 0) {
             const up = (top - 1) * W + c;
-            if (this.ice[up]! > 0 || this.blockers[up] || this.artifacts[up]) break;
+            if (this.hole[up] || this.ice[up]! > 0 || this.blockers[up] || this.artifacts[up]) break;
             top--;
           }
           const fromAbove = top === 0;
@@ -1341,7 +1728,7 @@ export class Board {
     const movableCells: number[] = [];
     const tiles: Tile[] = [];
     for (let i = 0; i < this.grid.length; i++) {
-      if (this.blockers[i] || this.artifacts[i] || this.ice[i]! > 0) continue;
+      if (this.hole[i] || this.blockers[i] || this.artifacts[i] || this.ice[i]! > 0) continue;
       const t = this.grid[i];
       if (!t) continue;
       if ((t.chain ?? 0) > 0) continue;

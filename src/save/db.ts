@@ -15,11 +15,12 @@ import {
 } from '../core/economy';
 import { EVENT_MILESTONE_IDS, SEASON_IDS, defaultEventState, type EventState } from '../core/events';
 import { ISLAND_IDS } from '../core/islands';
+import { DEFAULT_ABILITY, isAbilityId } from '../core/resonance';
 import { SPARK_SKINS, type SparkState } from '../core/spark';
 
 /** IndexedDB persistence with explicit schema versioning and pure migrations. */
 
-export const SCHEMA_VERSION = 5;
+export const SCHEMA_VERSION = 6;
 const DB_NAME = 'ether-keepers';
 const DB_VERSION = 1;
 const STORE = 'kv';
@@ -63,6 +64,8 @@ export interface SaveData {
   bosses: { defeated: string[] };
   events: EventState;
   achievements: { claimed: string[] };
+  /** Выбранная перед уровнем активная способность Искры. */
+  resonance: { ability: string };
 }
 
 export function defaultSave(): SaveData {
@@ -83,6 +86,7 @@ export function defaultSave(): SaveData {
     bosses: { defeated: [] },
     events: defaultEventState(),
     achievements: { claimed: [] },
+    resonance: { ability: DEFAULT_ABILITY },
   };
 }
 
@@ -171,6 +175,7 @@ export function migrateSave(raw: unknown): SaveData {
   // v2 -> v3: spark growth, island restoration and collections are added below.
   // v3 -> v4: duels (rating, league stats) and defeated island bosses are added below.
   // v4 -> v5: seasonal events and claimed achievements are added below.
+  // v5 -> v6: the chosen resonance ability is added below.
 
   const progressSrc = isRecord(data.progress) ? data.progress : {};
   const settingsSrc = isRecord(data.settings) ? data.settings : {};
@@ -189,6 +194,7 @@ export function migrateSave(raw: unknown): SaveData {
   const bossesSrc = isRecord(data.bosses) ? data.bosses : {};
   const eventsSrc = isRecord(data.events) ? data.events : {};
   const achievementsSrc = isRecord(data.achievements) ? data.achievements : {};
+  const resonanceSrc = isRecord(data.resonance) ? data.resonance : {};
 
   const unlocked = Math.max(1, Math.floor(numberOf(progressSrc.unlocked, base.progress.unlocked)));
   const stars = numberMap(progressSrc.stars);
@@ -278,6 +284,9 @@ export function migrateSave(raw: unknown): SaveData {
     },
     achievements: {
       claimed: collectionIds(achievementsSrc.claimed, ACHIEVEMENT_IDS),
+    },
+    resonance: {
+      ability: isAbilityId(resonanceSrc.ability) ? resonanceSrc.ability : DEFAULT_ABILITY,
     },
   };
 }

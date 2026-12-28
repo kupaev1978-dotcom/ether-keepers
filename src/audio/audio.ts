@@ -131,6 +131,45 @@ export class AudioEngine {
     }
   }
 
+  /** Активная способность Искры: у каждой свой узнаваемый росчерк. */
+  playAbility(id: string): void {
+    switch (id) {
+      case 'fire-breath':
+        this.tone(240, 0.35, { type: 'sawtooth', gain: 0.12, slideTo: 90 });
+        this.tone(480, 0.28, { type: 'triangle', gain: 0.1, slideTo: 160, delay: 0.05 });
+        this.tone(120, 0.4, { type: 'sine', gain: 0.14, delay: 0.12 });
+        break;
+      case 'chain-lightning':
+        [0, 2, 4, 7, 12].forEach((s, i) =>
+          this.tone(880 * Math.pow(2, s / 12), 0.09, { type: 'square', gain: 0.07, delay: i * 0.045, slideTo: 1320 }),
+        );
+        break;
+      case 'aether-whirl':
+        [0, 3, 7, 10, 12, 7, 3].forEach((s, i) =>
+          this.tone(392 * Math.pow(2, s / 12), 0.16, { type: 'sine', gain: 0.11, delay: i * 0.05 }),
+        );
+        break;
+      case 'star-rain':
+        [12, 16, 19, 24].forEach((s, i) =>
+          this.tone(523 * Math.pow(2, s / 12), 0.24, { type: 'triangle', gain: 0.12, delay: i * 0.07 }),
+        );
+        break;
+      case 'crystal-burst':
+        this.tone(1320, 0.3, { type: 'sine', gain: 0.12, slideTo: 660 });
+        this.tone(990, 0.34, { type: 'triangle', gain: 0.08, delay: 0.05 });
+        this.tone(330, 0.36, { type: 'sine', gain: 0.12, delay: 0.1 });
+        break;
+      case 'heart-of-aether':
+        [0, 4, 7, 12, 16, 19].forEach((s, i) =>
+          this.tone(392 * Math.pow(2, s / 12), 0.4, { type: 'triangle', gain: 0.13, delay: i * 0.05 }),
+        );
+        this.tone(98, 0.5, { type: 'sine', gain: 0.16 });
+        break;
+      default:
+        this.playSpecial('sphere');
+    }
+  }
+
   playShuffle(): void {
     [0, 2, 4].forEach((s, i) => this.tone(330 * Math.pow(2, s / 12), 0.14, { type: 'triangle', gain: 0.1, delay: i * 0.05 }));
   }

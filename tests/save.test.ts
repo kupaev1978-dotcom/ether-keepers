@@ -249,4 +249,29 @@ describe('Save schema and migrations', () => {
     expect(migrated.events).toEqual(save.events);
     expect(migrated.achievements).toEqual(save.achievements);
   });
+
+  it('migrates v5 saves into v6 with the default resonance ability', () => {
+    const migrated = migrateSave({
+      version: 5,
+      progress: { unlocked: 45, stars: { '44': 3 } },
+      wallet: { coins: 180, hammer: 1 },
+      events: { season: 'winter', points: 70, claimed: ['m1'], completed: [] },
+      achievements: { claimed: ['ach-first-win'] },
+    });
+    expect(migrated.version).toBe(SCHEMA_VERSION);
+    expect(migrated.progress.unlocked).toBe(45);
+    expect(migrated.progress.stars['44']).toBe(3);
+    expect(migrated.events).toEqual({ season: 'winter', points: 70, claimed: ['m1'], completed: [] });
+    expect(migrated.achievements.claimed).toEqual(['ach-first-win']);
+    expect(migrated.resonance).toEqual({ ability: 'fire-breath' });
+  });
+
+  it('sanitises the resonance ability and keeps it through export and import', () => {
+    expect(migrateSave({ version: 6, resonance: { ability: 'nope' } }).resonance).toEqual({ ability: 'fire-breath' });
+    expect(migrateSave({ version: 6, resonance: { ability: 42 } }).resonance).toEqual({ ability: 'fire-breath' });
+    const save = defaultSave();
+    save.resonance.ability = 'heart-of-aether';
+    expect(importSaveText(exportSaveText(save))).toEqual(save);
+    expect(migrateSave(JSON.parse(exportSaveText(save))).resonance.ability).toBe('heart-of-aether');
+  });
 });

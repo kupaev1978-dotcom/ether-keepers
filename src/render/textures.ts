@@ -38,6 +38,8 @@ export interface TokenTextures {
   dark: Texture;
   artifact: Texture;
   key: Texture;
+  /** Перегрев: индекс — число слоёв минус один. */
+  heat: Texture[];
 }
 
 const SIZE = 160;
@@ -933,6 +935,42 @@ function chainCanvas(layers: number): HTMLCanvasElement {
   return canvas;
 }
 
+function heatCanvas(layers: number): HTMLCanvasElement {
+  const { canvas, ctx } = makeCanvas(SIZE);
+  ctx.save();
+  ctx.beginPath();
+  ctx.roundRect(12, 12, 136, 136, 34);
+  const g = ctx.createLinearGradient(0, 0, 0, SIZE);
+  if (layers >= 2) {
+    g.addColorStop(0, 'rgba(255,196,84,0.34)');
+    g.addColorStop(0.5, 'rgba(255,112,60,0.2)');
+    g.addColorStop(1, 'rgba(220,38,60,0.38)');
+  } else {
+    g.addColorStop(0, 'rgba(255,214,120,0.22)');
+    g.addColorStop(1, 'rgba(255,120,70,0.26)');
+  }
+  ctx.fillStyle = g;
+  ctx.fill();
+  ctx.strokeStyle = layers >= 2 ? 'rgba(255,140,66,0.95)' : 'rgba(255,176,84,0.8)';
+  ctx.lineWidth = layers >= 2 ? 9 : 6;
+  ctx.stroke();
+  ctx.fillStyle = layers >= 2 ? 'rgba(255,196,84,0.9)' : 'rgba(255,170,80,0.75)';
+  const flame = (x: number, y: number, s: number): void => {
+    ctx.beginPath();
+    ctx.moveTo(x, y - 26 * s);
+    ctx.quadraticCurveTo(x + 14 * s, y - 4 * s, x, y + 10 * s);
+    ctx.quadraticCurveTo(x - 14 * s, y - 4 * s, x, y - 26 * s);
+    ctx.fill();
+  };
+  flame(42, 42, 1.1);
+  flame(118, 42, 1.1);
+  flame(42, 118, 1.1);
+  flame(118, 118, 1.1);
+  if (layers >= 2) pips(ctx, layers);
+  ctx.restore();
+  return canvas;
+}
+
 function fogCanvas(): HTMLCanvasElement {
   const { canvas, ctx } = makeCanvas(SIZE);
   ctx.save();
@@ -1195,6 +1233,7 @@ export function getTokenTextures(colorblind: boolean): TokenTextures {
     dark: Texture.from(darkCanvas()),
     artifact: Texture.from(artifactCanvas()),
     key: Texture.from(keyCanvas()),
+    heat: [Texture.from(heatCanvas(1)), Texture.from(heatCanvas(2))],
   };
   return cached;
 }
@@ -1228,6 +1267,7 @@ export function destroyTokenTextures(textures: TokenTextures): void {
   textures.dark.destroy(true);
   textures.artifact.destroy(true);
   textures.key.destroy(true);
+  for (const t of textures.heat) t.destroy(true);
   textures.particle.destroy(true);
   textures.sparkle.destroy(true);
   if (cached === textures) cached = null;

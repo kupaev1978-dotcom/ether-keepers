@@ -42,6 +42,13 @@ export interface LevelPlan {
   belts: number;
   locks: number[];
   keys: number;
+  heat: number;
+  heatHp2: number;
+  shift: number;
+  holes: number;
+  scoreGoal: number;
+  comboGoal: number;
+  clearGoal: boolean;
   tip?: string;
 }
 
@@ -62,6 +69,9 @@ export const MECHANIC_INTRO = {
   portals: 51,
   belts: 51,
   locks: 56,
+  heat: 61,
+  shift: 91,
+  holes: 121,
 } as const;
 
 export const INTRO_LEVELS: number[] = [11, 16, 21, 26, 31, 36, 41, 46, 51, 56];
@@ -119,6 +129,13 @@ function plan(id: number, name: string, o: Partial<LevelPlan>): LevelPlan {
     belts: o.belts ?? 0,
     locks: o.locks ?? [],
     keys: o.keys ?? 0,
+    heat: o.heat ?? 0,
+    heatHp2: o.heatHp2 ?? 0,
+    shift: o.shift ?? 0,
+    holes: o.holes ?? 0,
+    scoreGoal: o.scoreGoal ?? 0,
+    comboGoal: o.comboGoal ?? 0,
+    clearGoal: o.clearGoal ?? false,
     ...(o.tip ? { tip: o.tip } : {}),
   };
 }
@@ -146,7 +163,7 @@ const CORE_CAMPAIGN: LevelPlan[] = [
       { color: 4, count: 12 },
       { color: 2, count: 8 },
     ],
-    tip: 'Квадрат 2×2 призывает дракончика',
+    tip: 'Квадрат 2×2 призывает эфирного помощника',
   }),
   plan(5, 'Аметистовая жила', {
     collect: [
@@ -177,7 +194,7 @@ const CORE_CAMPAIGN: LevelPlan[] = [
       { color: 3, count: 8 },
       { color: 4, count: 8 },
     ],
-    tip: 'Дракончик летит к цели и бьёт по площади',
+    tip: 'Эфирный помощник летит к цели и бьёт по площади',
   }),
   plan(9, 'Сердце острова', {
     collect: [
@@ -294,7 +311,7 @@ const CORE_CAMPAIGN: LevelPlan[] = [
       { color: 5, count: 10 },
     ],
   }),
-  plan(36, 'Каменный гребень', { stone: 3, breaks: ['stone'], tip: 'Камень бьётся только взрывом: ракетой, бомбой или дракончиком' }),
+  plan(36, 'Каменный гребень', { stone: 3, breaks: ['stone'], tip: 'Камень бьётся только взрывом: ракетой, бомбой или эфирным помощником' }),
   plan(37, 'Утёс молчания', { stone: 3, crate: 4, breaks: ['stone'], collect: [{ color: 0, count: 10 }] }),
   plan(38, 'Серые исполины', {
     stone: 4,
@@ -468,7 +485,21 @@ const LATE_NAMES: Record<number, string[]> = {
   ],
 };
 
-type LateFeature = 'ice' | 'crate' | 'fog' | 'chain' | 'vine' | 'stone' | 'dark' | 'artifacts' | 'portals' | 'belts' | 'locks';
+type LateFeature =
+  | 'ice'
+  | 'crate'
+  | 'fog'
+  | 'chain'
+  | 'vine'
+  | 'stone'
+  | 'dark'
+  | 'artifacts'
+  | 'portals'
+  | 'belts'
+  | 'locks'
+  | 'heat'
+  | 'shift'
+  | 'holes';
 
 function applyLateFeature(o: Partial<LevelPlan>, kind: LateFeature, island: number, rng: Rng): void {
   // После пятого острова сложность растёт волной и финалами, а не числом препятствий.
@@ -513,6 +544,16 @@ function applyLateFeature(o: Partial<LevelPlan>, kind: LateFeature, island: numb
       o.locks = [...(o.locks ?? []), 2].slice(0, 2);
       o.keys = Math.max(o.keys ?? 0, 2);
       break;
+    case 'heat':
+      o.heat = (o.heat ?? 0) + 3 + bump + rng.int(2);
+      if (island >= 7) o.heatHp2 = (o.heatHp2 ?? 0) + 1;
+      break;
+    case 'shift':
+      o.shift = (o.shift ?? 0) + 2 + Math.min(2, bump) + rng.int(2);
+      break;
+    case 'holes':
+      o.holes = Math.min(10, (o.holes ?? 0) + 4 + rng.int(3));
+      break;
   }
 }
 
@@ -524,9 +565,9 @@ const COLLECT_COUNTS: Record<Tier, number[]> = {
 };
 
 const LATE_TIPS: Record<number, string> = {
-  61: 'Новый остров — Солнечные террасы!',
-  91: 'Добро пожаловать в Лунный сад',
-  121: 'Аметистовые шпили ждут хранителя',
+  61: 'Новый остров — Солнечные террасы! Перегретые клетки остывают только от взрыва',
+  91: 'Добро пожаловать в Лунный сад! Изменяющиеся клетки меняют цвет после каждого хода',
+  121: 'Аметистовые шпили ждут хранителя. Поле здесь с маской — клетки-дырки не проходимы',
   151: 'Новый остров — Ветряные луга!',
   181: 'Добро пожаловать в Звёздную кузню',
   211: 'Кристальный храм открывает двери',
@@ -620,6 +661,37 @@ function synthesizeLate(id: number, name: string): LevelPlan {
       setCollect(1);
       o.light = true;
       o.breaks = [kind as ObstacleKind];
+    }
+  }
+  // Механики островов и новые цели мастер-промпта: перегрев с 61-го уровня,
+  // изменяющиеся клетки с 91-го, маска поля с 121-го.
+  if (id === 61) {
+    o.heat = 4;
+    o.breaks = ['heat' as ObstacleKind];
+  } else if (id === 91) {
+    o.shift = 4;
+  } else if (id === 121) {
+    o.holes = 6;
+  } else if (tier !== 'rest') {
+    if (island >= 3 && rng.next() < 0.3) {
+      applyLateFeature(o, 'heat', island, rng);
+      if (tier === 'growth' && !(o.breaks ?? []).includes('heat')) o.breaks = [...(o.breaks ?? []), 'heat' as ObstacleKind];
+    } else if (island >= 4 && rng.next() < 0.25) {
+      applyLateFeature(o, 'shift', island, rng);
+    } else if (island >= 5 && rng.next() < 0.25) {
+      applyLateFeature(o, 'holes', island, rng);
+    }
+  }
+  // Новые типы целей: очки, комбо и «уничтожить объекты».
+  if (id !== 61 && id !== 91 && id !== 121) {
+    if (tier === 'rest' && island >= 4 && rng.next() < 0.3) {
+      o.scoreGoal = 2000 + rng.int(4) * 400;
+      o.collect = [];
+    } else if (tier === 'growth' && island >= 3 && rng.next() < 0.25) {
+      o.comboGoal = island >= 6 ? 3 : 2;
+    } else if (tier === 'peak' && island >= 4 && rng.next() < 0.3) {
+      o.clearGoal = true;
+      o.breaks = [];
     }
   }
   return plan(id, name, o);

@@ -36,6 +36,12 @@ function usesMechanic(plan: (typeof CAMPAIGN)[number], key: MechanicKey): boolea
       return plan.belts > 0;
     case 'locks':
       return plan.locks.length > 0;
+    case 'heat':
+      return plan.heat > 0;
+    case 'shift':
+      return plan.shift > 0;
+    case 'holes':
+      return plan.holes > 0;
   }
 }
 
@@ -87,7 +93,10 @@ describe('Campaign plan', () => {
         plan.dark +
         plan.portals +
         plan.belts +
-        plan.locks.length;
+        plan.locks.length +
+        plan.heat +
+        plan.shift +
+        plan.holes;
       expect(obstacleCount).toBe(0);
       expect(plan.collect.length).toBeGreaterThan(0);
       expect(plan.tip).toBeTruthy();
@@ -141,6 +150,9 @@ describe('Campaign plan', () => {
       if (plan.stone > 0) expect((layout?.blockers ?? []).filter((b) => b.kind === 'stone').length, `камни ${plan.id}`).toBeGreaterThan(0);
       if (plan.vine > 0) expect((layout?.blockers ?? []).filter((b) => b.kind === 'vine').length, `лианы ${plan.id}`).toBeGreaterThan(0);
       if (plan.locks.length > 0) expect((layout?.blockers ?? []).filter((b) => b.kind === 'lock').length, `замки ${plan.id}`).toBeGreaterThan(0);
+      if (plan.heat > 0) expect((layout?.heat ?? []).length, `перегрев ${plan.id}`).toBeGreaterThan(0);
+      if (plan.shift > 0) expect((layout?.shift ?? []).length, `изменяющиеся клетки ${plan.id}`).toBeGreaterThan(0);
+      if (plan.holes > 0) expect((layout?.holes ?? []).length, `маска ${plan.id}`).toBeGreaterThan(0);
     }
   });
 
@@ -156,6 +168,9 @@ describe('Campaign plan', () => {
           } else if (g.obstacle === 'chain') {
             const layers = (layout?.chains ?? []).reduce((sum, c) => sum + (c.hp ?? 1), 0);
             expect(g.count, `цепи ${level.id}`).toBeLessThanOrEqual(layers);
+          } else if (g.obstacle === 'heat') {
+            const layers = (layout?.heat ?? []).reduce((sum, c) => sum + (c.hp ?? 1), 0);
+            expect(g.count, `перегрев ${level.id}`).toBeLessThanOrEqual(layers);
           } else if (g.obstacle === 'fog') {
             expect(g.count, `туман ${level.id}`).toBeLessThanOrEqual((layout?.fog ?? []).length);
           } else if (g.obstacle === 'dark') {
@@ -170,9 +185,31 @@ describe('Campaign plan', () => {
           expect(g.count, `свет ${level.id}`).toBeLessThanOrEqual((layout?.dark ?? []).length);
         } else if (g.type === 'collect') {
           expect(g.color).toBeLessThan(level.colors);
+        } else if (g.type === 'clear') {
+          const objects =
+            (layout?.blockers ?? []).reduce((sum, b) => sum + (b.hp ?? 1), 0) +
+            (layout?.ice ?? []).reduce((sum, c) => sum + (c.hp ?? 1), 0) +
+            (layout?.heat ?? []).reduce((sum, c) => sum + (c.hp ?? 1), 0) +
+            (layout?.chains ?? []).reduce((sum, c) => sum + (c.hp ?? 1), 0) +
+            (layout?.fog ?? []).length +
+            (layout?.dark ?? []).length;
+          expect(g.count, `объекты ${level.id}`).toBeGreaterThan(0);
+          expect(g.count, `объекты ${level.id}`).toBeLessThanOrEqual(objects);
+        } else if (g.type === 'score' || g.type === 'combo') {
+          expect(g.count, `${g.type} ${level.id}`).toBeGreaterThan(0);
         }
       }
       expect(board.grid.length).toBeGreaterThan(0);
     }
+  });
+
+  it('introduces the new island mechanics and goals in the late campaign', () => {
+    const allGoals = LEVELS.flatMap((l) => l.goals.map((g) => g.type));
+    expect(allGoals).toContain('score');
+    expect(allGoals).toContain('combo');
+    expect(allGoals).toContain('clear');
+    expect(LEVELS.find((l) => l.id === 61)?.layout?.heat?.length ?? 0).toBeGreaterThan(0);
+    expect(LEVELS.find((l) => l.id === 91)?.layout?.shift?.length ?? 0).toBeGreaterThan(0);
+    expect(LEVELS.find((l) => l.id === 121)?.layout?.holes?.length ?? 0).toBeGreaterThan(0);
   });
 });

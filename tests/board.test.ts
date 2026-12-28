@@ -41,7 +41,7 @@ describe('Board generation', () => {
       const board = Board.fromLevel(level);
       for (let i = 0; i < board.grid.length; i++) {
         const occupiedByObstacle = !!board.blockers[i] || !!board.artifacts[i];
-        expect(board.grid[i] === null).toBe(occupiedByObstacle);
+        expect(board.grid[i] === null).toBe(occupiedByObstacle || board.hole[i]);
       }
       expect(board.findMatches()).toHaveLength(0);
       expect(board.hasValidMove()).toBe(true);
@@ -261,7 +261,7 @@ describe('Special combos', () => {
     b.get(3, 3)!.special = 'dragon';
     b.get(3, 4)!.special = 'dragon';
     const clear = firstClear(b, { r: 3, c: 3 }, { r: 3, c: 4 });
-    expect(clear.combo).toBe('Эскадрилья');
+    expect(clear.combo).toBe('Хор помощников');
     expect(clear.cells.length).toBeGreaterThanOrEqual(9);
   });
 
@@ -277,6 +277,17 @@ describe('Special combos', () => {
         if ((r + c) % 4 === 0) expect(clear.cells.some((p) => p.r === r && p.c === c)).toBe(true);
       }
     }
+    expect(clear.cells.length).toBeGreaterThan(12);
+  });
+
+  it('helper + sphere turns the colour into helpers for a mass attack', () => {
+    const b = comboBoard(6, 4);
+    b.get(2, 2)!.color = 0;
+    b.get(2, 2)!.special = 'sphere';
+    b.get(2, 3)!.special = 'dragon';
+    const clear = firstClear(b, { r: 2, c: 2 }, { r: 2, c: 3 });
+    expect(clear.combo).toBe('Эфирный шторм');
+    expect(clear.cells.length).toBeGreaterThan(9);
   });
 
   it('sphere + bomb clears the sphere colour plus a 5x5 area', () => {
@@ -343,7 +354,7 @@ describe('Gravity, cascades and shuffle', () => {
         expect(res!.cascades).toBeGreaterThanOrEqual(1);
         for (let i = 0; i < b.grid.length; i++) {
           const occupiedByObstacle = !!b.blockers[i] || !!b.artifacts[i];
-          expect(b.grid[i] === null).toBe(occupiedByObstacle);
+          expect(b.grid[i] === null).toBe(occupiedByObstacle || b.hole[i]);
         }
         expect(b.findMatches()).toHaveLength(0);
       }

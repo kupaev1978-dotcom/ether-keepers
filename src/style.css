@@ -825,6 +825,65 @@ html[data-reduce-motion='1'] *::after {
 .booster-btn:disabled { opacity: 0.42; }
 .booster-btn.active { border-color: #ffe082; box-shadow: 0 0 0 2px rgba(255, 224, 130, 0.35), 0 0 14px rgba(255, 210, 90, 0.35); }
 
+/* ---------------- RESONANCE ---------------- */
+
+.resonance-bar {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 6px max(12px, var(--safe-left)) 0 max(12px, var(--safe-right));
+  padding: 6px 8px 6px 10px;
+  border-radius: 16px;
+  background: rgba(10, 6, 35, 0.55);
+  border: 1px solid rgba(167, 139, 250, 0.32);
+}
+.resonance-bar.ready { border-color: rgba(255, 224, 130, 0.8); box-shadow: 0 0 0 1px rgba(255, 224, 130, 0.25), 0 0 16px rgba(255, 210, 90, 0.28); }
+.resonance-icon { width: 28px; height: 28px; flex: 0 0 28px; border-radius: 10px; display: grid; place-items: center; color: #e9d5ff; background: rgba(139, 108, 255, 0.28); border: 1px solid rgba(180, 160, 255, 0.45); }
+.resonance-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.resonance-name { font-size: 11.5px; font-weight: 800; color: #f1eaff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.resonance-charge { height: 7px; border-radius: 99px; background: rgba(255, 255, 255, 0.12); overflow: hidden; }
+.resonance-charge i { display: block; height: 100%; width: 0; border-radius: 99px; background: linear-gradient(90deg, #7c3aed, #c084fc); transition: width 0.25s ease; }
+.resonance-charge i.ready { background: linear-gradient(90deg, #f59e0b, #ffe08a); box-shadow: 0 0 10px rgba(255, 210, 90, 0.7); }
+.resonance-btn {
+  flex: 0 0 auto;
+  min-width: 66px;
+  min-height: 32px;
+  padding: 5px 10px;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: 0.2px;
+  color: #2c1400;
+  background: linear-gradient(180deg, #ffe08a, #f0a52b);
+  border: 1px solid #fff3c9;
+  box-shadow: 0 3px 0 #a85f0a;
+}
+.resonance-btn:disabled { opacity: 0.6; box-shadow: none; background: rgba(255, 255, 255, 0.1); color: rgba(255, 255, 255, 0.72); border-color: rgba(255, 255, 255, 0.14); }
+.ability-sheet { max-width: 420px; }
+.ability-list { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.ability-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  text-align: left;
+  padding: 9px 9px 10px;
+  border-radius: 14px;
+  background: rgba(10, 6, 35, 0.55);
+  border: 1.5px solid rgba(255, 255, 255, 0.14);
+  color: #fff;
+}
+.ability-card.selected { border-color: #ffe082; background: rgba(255, 212, 101, 0.14); box-shadow: 0 0 0 2px rgba(255, 212, 101, 0.25); }
+.ability-icon { width: 34px; height: 34px; flex: 0 0 34px; border-radius: 11px; display: grid; place-items: center; color: #e9d5ff; background: rgba(139, 108, 255, 0.28); border: 1px solid rgba(180, 160, 255, 0.4); }
+.ability-card.selected .ability-icon { color: #3a1d00; background: linear-gradient(180deg, #ffe08a, #f0a52b); border-color: #fff3c9; }
+.ability-main { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.ability-name { font-size: 12px; font-weight: 900; line-height: 1.15; }
+.ability-desc { font-size: 10px; font-weight: 600; color: var(--muted); line-height: 1.28; }
+.ability-actions { display: grid; grid-template-columns: 1fr 1.4fr; gap: 8px; }
+.ability-actions .btn { min-height: 46px; padding: 10px 10px; font-size: 15px; }
+.ability-mark { color: #e9d5ff; }
+.goal-icon-clear, .goal-icon-score, .goal-icon-combo { color: var(--gold); font-size: 17px; text-shadow: 0 0 8px rgba(255, 212, 101, 0.6); }
+
 .result-rewards { display: flex; flex-direction: column; align-items: center; gap: 4px; margin-top: 2px; }
 .result-rewards .coins { font-size: 16px; font-weight: 900; color: var(--gold); }
 .result-rewards .note { font-size: 12.5px; font-weight: 700; color: var(--muted); }
