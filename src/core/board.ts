@@ -478,7 +478,7 @@ export class Board {
     let guard = 0;
     while (queue.length > 0 && guard++ < 5000) {
       const key = queue.shift() as number;
-      if (processed.has(key)) continue;
+      if (processed.has(key) || protectedKeys.has(key)) continue;
       processed.add(key);
       const r = Math.floor(key / W);
       const c = key % W;
@@ -576,10 +576,9 @@ export class Board {
 
     switch (pair) {
       case 'rocket+rocket':
+        // Clean cross through the combined rocket.
         addRow(pa.r);
         addCol(pa.c);
-        addRow(pb.r);
-        addCol(pb.c);
         return 'Крестовой залп';
       case 'bomb+rocket':
         addBox({ r: pa.r, c: pa.c }, 1);

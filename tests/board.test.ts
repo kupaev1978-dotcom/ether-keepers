@@ -212,19 +212,19 @@ describe('Special combos', () => {
   const comboBoard = (size: number, colors = 3): Board =>
     B(Array.from({ length: size }, (_, r) => Array.from({ length: size }, (_, c) => (r + c) % colors)));
 
-  it('rocket + rocket clears both crossing lines', () => {
+  it('rocket + rocket clears a full cross through the swap', () => {
     const b = comboBoard(5);
     b.get(2, 2)!.special = 'rocketH';
     b.get(2, 3)!.special = 'rocketV';
     const clear = firstClear(b, { r: 2, c: 2 }, { r: 2, c: 3 });
+    // pa = (2,3) holds the rocket after the swap: its row and column are cleared.
     for (let r = 0; r < 5; r++) {
-      expect(clear.cells.some((p) => p.r === r && p.c === 2)).toBe(true);
       expect(clear.cells.some((p) => p.r === r && p.c === 3)).toBe(true);
     }
     for (let c = 0; c < 5; c++) {
       expect(clear.cells.some((p) => p.r === 2 && p.c === c)).toBe(true);
-      expect(clear.cells.some((p) => p.r === 3 && p.c === c)).toBe(true);
     }
+    expect(clear.cells).toHaveLength(9);
   });
 
   it('bomb + bomb clears a 5x5 area', () => {
