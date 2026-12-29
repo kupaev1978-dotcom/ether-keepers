@@ -72,7 +72,7 @@ function specialGain(board: Board, special: Special, pos: Pos, sw: number, ow: n
       if (t.key) score += 20 * ow;
     }
     if (blocker) {
-      if (blocker.kind === 'crate' || blocker.kind === 'stone') score += 8 * ow;
+      if (blocker.kind === 'crate' || blocker.kind === 'stone' || blocker.kind === 'root') score += 8 * ow;
       else if (blocker.kind === 'lock') score += 3 * ow;
     }
     if (board.ice[i]! > 0) score += 10 * ow;
@@ -148,7 +148,7 @@ function scoreMove(board: Board, move: BotMove, weights: BotWeights = {}): numbe
       const blocker = board.blockers[ni];
       if (blocker) {
         if (blocker.kind === 'crate') score += 8 * ow;
-        else if (blocker.kind === 'vine') score += 9 * ow;
+        else if (blocker.kind === 'vine' || blocker.kind === 'root') score += 9 * ow;
         else if (blocker.kind === 'stone' && (usesSpecial || createsSpecial)) score += 12 * ow;
         else if (blocker.kind === 'lock') score += 3 * ow;
       }

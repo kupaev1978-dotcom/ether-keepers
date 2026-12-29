@@ -110,6 +110,24 @@ describe('Vines (лианы)', () => {
   });
 });
 
+describe('Roots (корни)', () => {
+  it('are cut by a match next to them and counted in breaks', () => {
+    const b = withLayout(SIMPLE, { blockers: [{ r: 1, c: 1, kind: 'root', hp: 1 }] });
+    const res = b.applySwap({ r: 0, c: 2 }, { r: 0, c: 3 })!;
+    expect(res.breaks.root).toBe(1);
+    expect(b.blockers[b.idx(1, 1)]).toBeNull();
+  });
+
+  it('need two adjacent matches for sturdy roots and survive explosions', () => {
+    const b = withLayout(BOTTOM, { blockers: [{ r: 4, c: 4, kind: 'root', hp: 2 }] });
+    makeBonus(b, 4, 1, 'rocketH');
+    const res = b.applySwap({ r: 4, c: 1 }, { r: 4, c: 2 })!;
+    expect(res.breaks.root).toBe(0);
+    expect(b.blockers[b.idx(4, 4)]?.kind).toBe('root');
+    expect(b.blockers[b.idx(4, 4)]?.hp).toBe(2);
+  });
+});
+
 describe('Ice (лёд)', () => {
   it('a frozen tile cannot be swapped', () => {
     const b = withLayout(SIMPLE, { ice: [{ r: 0, c: 2, hp: 1 }] });

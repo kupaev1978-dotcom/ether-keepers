@@ -52,7 +52,7 @@ function emptyResult(cells: { r: number; c: number }[]): MoveResult {
     cascades: 1,
     points: 0,
     collected: [],
-    breaks: { ice: 0, fog: 0, dark: 0, chain: 0, crate: 0, stone: 0, vine: 0, lock: 0, heat: 0 },
+    breaks: { ice: 0, fog: 0, dark: 0, chain: 0, crate: 0, stone: 0, vine: 0, lock: 0, heat: 0, root: 0 },
     dropped: 0,
     combos: 0,
     shuffled: false,

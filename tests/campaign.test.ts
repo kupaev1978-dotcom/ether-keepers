@@ -150,6 +150,7 @@ describe('Campaign plan', () => {
       if (plan.crate > 0) expect((layout?.blockers ?? []).filter((b) => b.kind === 'crate').length, `ящики ${plan.id}`).toBeGreaterThan(0);
       if (plan.stone > 0) expect((layout?.blockers ?? []).filter((b) => b.kind === 'stone').length, `камни ${plan.id}`).toBeGreaterThan(0);
       if (plan.vine > 0) expect((layout?.blockers ?? []).filter((b) => b.kind === 'vine').length, `лианы ${plan.id}`).toBeGreaterThan(0);
+      if (plan.root > 0) expect((layout?.blockers ?? []).filter((b) => b.kind === 'root').length, `корни ${plan.id}`).toBeGreaterThan(0);
       if (plan.locks.length > 0) expect((layout?.blockers ?? []).filter((b) => b.kind === 'lock').length, `замки ${plan.id}`).toBeGreaterThan(0);
       if (plan.heat > 0) expect((layout?.heat ?? []).length, `перегрев ${plan.id}`).toBeGreaterThan(0);
       if (plan.shift > 0) expect((layout?.shift ?? []).length, `изменяющиеся клетки ${plan.id}`).toBeGreaterThan(0);
@@ -235,6 +236,25 @@ describe('Campaign plan', () => {
     expect(
       (LEVELS.find((l) => l.id === 16)!.layout?.blockers ?? []).filter((b) => b.kind === 'crate').length,
     ).toBeGreaterThan(0);
+  });
+
+  it('hand-authors chapter finale levels 21–30 with lianas, roots and fog', () => {
+    for (const plan of CAMPAIGN.filter((p) => p.id >= 21 && p.id <= 30)) {
+      const manual = manualLevelDef(plan);
+      expect(manual, `ручной уровень ${plan.id}`).not.toBeNull();
+      expect(LEVELS.find((l) => l.id === plan.id)).toEqual(manual);
+      if (plan.tip) expect(manual!.tip, `подсказка ${plan.id}`).toBe(plan.tip);
+      const board = Board.fromLevel(manual!);
+      expect(board.findMatches(), `стартовые совпадения ${plan.id}`).toHaveLength(0);
+      expect(board.hasValidMove(), `нет ходов ${plan.id}`).toBe(true);
+    }
+    const level = (id: number) => LEVELS.find((l) => l.id === id)!;
+    expect((level(25).layout?.blockers ?? []).some((b) => b.kind === 'vine')).toBe(true);
+    expect((level(29).layout?.blockers ?? []).some((b) => b.kind === 'root')).toBe(true);
+    expect((level(30).layout?.blockers ?? []).filter((b) => b.kind === 'root')).toHaveLength(8);
+    for (const plan of CAMPAIGN.filter((p) => p.id > 30)) {
+      expect(LEVELS.find((l) => l.id === plan.id)!.reflection, `без Отражения ${plan.id}`).toBeUndefined();
+    }
   });
 
   it('introduces the new island mechanics and goals in the late campaign', () => {

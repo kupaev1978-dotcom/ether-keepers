@@ -5,16 +5,25 @@ import {
   BOSS_IDS,
   BOSS_LOSS_COINS,
   BOSS_SPARK_XP,
+  ROOT_GUARDIAN_BOSS_ID,
+  applyBossPhaseEvent,
   bossAttack,
   bossById,
   bossDamage,
   bossForIsland,
+  bossHeartCleansed,
+  bossHeartPhaseIndex,
   bossLevel,
+  bossPhaseAt,
+  bossPhaseIndex,
+  bossPhases,
   bossRepeatCoins,
+  bossRootsSplit,
   bossUnlocked,
   simulateBoss,
   validateBoss,
 } from '../src/core/bosses';
+import { guardianCapeMarkup } from '../src/render/guardian';
 import { defaultSave } from '../src/save/db';
 
 describe('Island bosses', () => {
@@ -36,6 +45,12 @@ describe('Island bosses', () => {
     expect(bossForIsland(11)).toBeUndefined();
     expect(BOSS_SPARK_XP).toBeGreaterThan(0);
     expect(BOSS_LOSS_COINS).toBeGreaterThan(0);
+
+    const guardian = bossForIsland(1)!;
+    expect(guardian.id).toBe(ROOT_GUARDIAN_BOSS_ID);
+    expect(bossPhases(guardian).map((p) => p.title)).toEqual(['Лианы', 'Корни', 'Сердце']);
+    expect(guardian.phases?.map((p) => p.event)).toEqual([undefined, 'roots', 'heart']);
+    expect(bossPhases(bossForIsland(2)!)).toHaveLength(1);
   });
 
   it('unlocks a boss only after its island finale has been beaten', () => {
@@ -122,7 +137,10 @@ describe('Boss attacks and damage', () => {
         if (boss.attack.kind === 'ice') expect(boardA.ice[i]).toBe(1);
         else if (boss.attack.kind === 'fog') expect(boardA.fog[i]).toBe(1);
         else if (boss.attack.kind === 'chain') expect(boardA.get(cell.r, cell.c)?.chain).toBe(1);
-        else {
+        else if (boss.attack.kind === 'vine') {
+          expect(boardA.blockers[i]?.kind).toBe('vine');
+          expect(boardA.get(cell.r, cell.c)).toBeNull();
+        } else {
           expect(boardA.blockers[i]?.kind).toBe('crate');
           expect(boardA.get(cell.r, cell.c)).toBeNull();
         }
@@ -131,6 +149,68 @@ describe('Boss attacks and damage', () => {
         expect(boardB.blockers[i]?.kind ?? null).toBe(boardA.blockers[i]?.kind ?? null);
       }
     }
+  });
+});
+
+describe('Three-phase Root Guardian fight', () => {
+  const boss = bossForIsland(1)!;
+
+  it('splits the fight into lianas, roots and heart phases by health', () => {
+    expect(bossPhases(boss)).toHaveLength(3);
+    expect(bossPhaseIndex(boss, boss.hp)).toBe(0);
+    expect(bossPhaseIndex(boss, Math.floor(boss.hp * 0.6))).toBe(1);
+    expect(bossPhaseIndex(boss, Math.floor(boss.hp * 0.2))).toBe(2);
+    expect(bossPhaseAt(boss, 0).title).toBe('Лианы');
+    expect(bossPhaseAt(boss, 1).event).toBe('roots');
+    expect(bossPhaseAt(boss, 2).event).toBe('heart');
+    expect(bossHeartPhaseIndex(boss)).toBe(2);
+    expect(bossHeartPhaseIndex(bossForIsland(2)!)).toBe(-1);
+    expect(applyBossPhaseEvent(Board.fromLevel(bossLevel(boss)), boss, 0)).toBeNull();
+  });
+
+  it('splits the arena with a wall of roots that keeps the board playable', () => {
+    const board = Board.fromLevel(bossLevel(boss));
+    const cells = bossRootsSplit(board);
+    const col = Math.floor((board.width - 1) / 2);
+    expect(cells).toHaveLength(board.height);
+    for (const cell of cells) {
+      expect(cell.c).toBe(col);
+      const blocker = board.blockers[board.idx(cell.r, cell.c)];
+      expect(blocker?.kind).toBe('root');
+      expect(blocker?.hp).toBe(2);
+      expect(board.get(cell.r, cell.c)).toBeNull();
+    }
+    expect(board.hasValidMove()).toBe(true);
+    expect(board.findMatches()).toHaveLength(0);
+  });
+
+  it('opens the heart, drops the roots and marks dark cells to cleanse', () => {
+    const board = Board.fromLevel(bossLevel(boss));
+    bossRootsSplit(board);
+    const event = applyBossPhaseEvent(board, boss, 2)!;
+    expect(event.event).toBe('heart');
+    expect(event.cells.length).toBeGreaterThanOrEqual(4);
+    expect(board.blockers.every((b) => !b || b.kind !== 'root')).toBe(true);
+    for (const cell of event.cells) expect(board.dark[board.idx(cell.r, cell.c)]).toBeGreaterThan(0);
+    expect(bossHeartCleansed(board)).toBe(false);
+    expect(board.hasValidMove()).toBe(true);
+    expect(board.findMatches()).toHaveLength(0);
+    for (let i = 0; i < board.dark.length; i++) board.dark[i] = 0;
+    expect(bossHeartCleansed(board)).toBe(true);
+  });
+
+  it('comes with calm guardian art for the island', () => {
+    const markup = guardianCapeMarkup('gx1');
+    expect(markup).toContain('cape-guardian');
+    expect(markup).not.toMatch(/https?:\/\//);
+    expect(markup).toContain('<g');
+  });
+
+  it('keeps the simulation deterministic for the phased guardian', () => {
+    const a = simulateBoss(boss, 5);
+    const b = simulateBoss(boss, 5);
+    expect(a).toEqual(b);
+    expect(a.runs).toBe(5);
   });
 });
 

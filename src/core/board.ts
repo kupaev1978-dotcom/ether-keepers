@@ -1015,7 +1015,7 @@ export class Board {
       if ((t.chain ?? 0) > 0) s += 3;
     }
     const b = this.blockers[i];
-    if (b) s += 4 + (b.kind === 'lock' || b.kind === 'vine' ? 2 : 0);
+    if (b) s += 4 + (b.kind === 'lock' || b.kind === 'vine' || b.kind === 'root' ? 2 : 0);
     if (this.ice[i]! > 0) s += 3;
     if (this.heat[i]! > 0) s += 3;
     if (this.fog[i]! > 0) s += 2;
@@ -1362,7 +1362,7 @@ export class Board {
         if (!blocker) continue;
         let damage = 0;
         if (blocker.kind === 'crate') damage = directBlockers?.has(i) || blastSet.has(i) || touchesRemoved(r, c) ? 1 : 0;
-        else if (blocker.kind === 'vine') damage = directBlockers?.has(i) || touchesMatch(r, c) ? 1 : 0;
+        else if (blocker.kind === 'vine' || blocker.kind === 'root') damage = directBlockers?.has(i) || touchesMatch(r, c) ? 1 : 0;
         else if (blocker.kind === 'stone') damage = directBlockers?.has(i) || blastSet.has(i) ? 1 : 0;
         else if (blocker.kind === 'lock') damage = directBlockers?.has(i) ? 1 : 0;
         if (damage <= 0) continue;
@@ -2015,6 +2015,20 @@ export class Board {
   /** Public booster: forces a reshuffle and returns the new layout. */
   reshuffle(): ShuffleEntry[] {
     return this.shuffleLayout();
+  }
+
+  /** Заполняет опустевшие клетки новыми фишками (события босса). */
+  fillEmptyCells(): void {
+    const W = this.width;
+    const H = this.height;
+    for (let c = 0; c < W; c++) {
+      for (let r = H - 1; r >= 0; r--) {
+        const i = r * W + c;
+        if (this.hole[i] || this.blockers[i] || this.artifacts[i]) continue;
+        if (!this.grid[i]) this.grid[i] = this.createSpawnTile();
+      }
+    }
+    if (this.findMatches().length > 0 || !this.hasValidMove()) this.shuffleLayout();
   }
 
   /** Finds a hint: prefers moves that make a special or clear goal colours. */

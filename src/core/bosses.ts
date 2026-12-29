@@ -7,13 +7,24 @@ import type { LevelDef, LevelLayout, MoveResult, Pos } from './types';
 
 /** Боссы островов: арены, здоровье, контратаки и награды. */
 
-export type BossAttackKind = 'ice' | 'fog' | 'chain' | 'crate';
+export type BossAttackKind = 'ice' | 'fog' | 'chain' | 'crate' | 'vine';
 
 export interface BossAttackDef {
   kind: BossAttackKind;
   count: number;
   /** Подпись для тоста: «Корнестраж опутывает фишку льдом!» */
   text: string;
+}
+
+/** Событие при переходе босса в новую фазу. */
+export type BossPhaseEvent = 'roots' | 'heart';
+
+export interface BossPhaseDef {
+  title: string;
+  attack: BossAttackDef;
+  event?: BossPhaseEvent;
+  /** Подпись события перехода фазы. */
+  eventText?: string;
 }
 
 export interface BossArenaDef {
@@ -35,6 +46,8 @@ export interface BossDef {
   moves: number;
   attackEvery: number;
   attack: BossAttackDef;
+  /** Особые фазы боя (например, три фазы Корнестража). */
+  phases?: BossPhaseDef[];
   reward: Reward;
   arena: BossArenaDef;
 }
@@ -46,7 +59,9 @@ export const BOSS_IDS: string[] = BOSS_DEFS.map((b) => b.id);
 export const BOSS_SPARK_XP = 25;
 export const BOSS_LOSS_COINS = 10;
 
-const BOSS_ATTACK_KINDS: BossAttackKind[] = ['ice', 'fog', 'chain', 'crate'];
+const BOSS_ATTACK_KINDS: BossAttackKind[] = ['ice', 'fog', 'chain', 'crate', 'vine'];
+const BOSS_PHASE_EVENTS: BossPhaseEvent[] = ['roots', 'heart'];
+export const ROOT_GUARDIAN_BOSS_ID = 'boss-roots';
 
 export function bossById(id: string): BossDef | undefined {
   return BOSS_DEFS.find((b) => b.id === id);
@@ -105,9 +120,9 @@ export interface BossAttackResult {
  * Контратака босса после каждого attackEvery-го хода игрока. Детерминирована:
  * клетки выбираются из rng поля, поэтому одинаковое поле и ходы дают один итог.
  */
-export function bossAttack(board: Board, boss: BossDef): BossAttackResult | null {
-  const kind = boss.attack.kind;
-  const want = Math.max(1, Math.round(boss.attack.count));
+export function bossAttack(board: Board, boss: BossDef, attackDef: BossAttackDef = boss.attack): BossAttackResult | null {
+  const kind = attackDef.kind;
+  const want = Math.max(1, Math.round(attackDef.count));
   const W = board.width;
   const H = board.height;
   const candidates: number[] = [];
@@ -118,7 +133,7 @@ export function bossAttack(board: Board, boss: BossDef): BossAttackResult | null
     if (board.ice[i]! > 0) continue;
     if ((tile.chain ?? 0) > 0) continue;
     if (kind === 'fog' && board.fog[i]! > 0) continue;
-    if ((kind === 'ice' || kind === 'chain') && board.fog[i]! > 0) continue;
+    if ((kind === 'ice' || kind === 'chain' || kind === 'vine') && board.fog[i]! > 0) continue;
     if (kind === 'crate' && tile.key) continue;
     candidates.push(i);
   }
@@ -135,6 +150,11 @@ export function bossAttack(board: Board, boss: BossDef): BossAttackResult | null
     } else if (kind === 'chain') {
       const tile = board.grid[i];
       if (tile) tile.chain = 1;
+    } else if (kind === 'vine') {
+      board.grid[i] = null;
+      board.fog[i] = 0;
+      board.dark[i] = 0;
+      board.blockers[i] = { kind: 'vine', hp: 1 };
     } else {
       board.grid[i] = null;
       board.blockers[i] = { kind: 'crate', hp: 1 };
@@ -146,7 +166,120 @@ export function bossAttack(board: Board, boss: BossDef): BossAttackResult | null
     board.reshuffle();
     reshuffled = true;
   }
-  return { kind, cells, text: boss.attack.text, reshuffled };
+  return { kind, cells, text: attackDef.text, reshuffled };
+}
+
+// ------------------------------------------------------------------ boss phases
+
+/** Фазы боя: у обычного босса одна фаза из его атаки. */
+export function bossPhases(boss: BossDef): BossPhaseDef[] {
+  return boss.phases && boss.phases.length > 0 ? boss.phases : [{ title: '', attack: boss.attack }];
+}
+
+/** Индекс текущей фазы по остатку здоровья (равные трети для трёх фаз). */
+export function bossPhaseIndex(boss: BossDef, hp: number): number {
+  const phases = bossPhases(boss);
+  if (phases.length <= 1) return 0;
+  const ratio = Math.max(0, Math.min(1, hp / Math.max(1, boss.hp)));
+  return Math.min(phases.length - 1, Math.max(0, phases.length - Math.ceil(ratio * phases.length)));
+}
+
+export function bossPhaseAt(boss: BossDef, index: number): BossPhaseDef {
+  const phases = bossPhases(boss);
+  return phases[Math.max(0, Math.min(phases.length - 1, index))]!;
+}
+
+/** Индекс фазы с очищением сердца или -1, если её нет. */
+export function bossHeartPhaseIndex(boss: BossDef): number {
+  return bossPhases(boss).findIndex((phase, index) => index > 0 && phase.event === 'heart');
+}
+
+export function bossHeartActive(boss: BossDef, phase: number): boolean {
+  const index = bossHeartPhaseIndex(boss);
+  return index >= 0 && phase >= index;
+}
+
+/** Сердце очищено, когда на поле не осталось тёмных клеток. */
+export function bossHeartCleansed(board: Board): boolean {
+  return !board.dark.some((value) => value > 0);
+}
+
+/**
+ * Разделяет поле корнями: вдоль центрального столбца вырастает стена
+ * непроходимых корней, пока игрок не срубит их совпадениями рядом.
+ */
+export function bossRootsSplit(board: Board): Pos[] {
+  const W = board.width;
+  const H = board.height;
+  const col = Math.floor((W - 1) / 2);
+  const cells: Pos[] = [];
+  for (let r = 0; r < H; r++) {
+    const i = r * W + col;
+    if (board.hole[i] || board.artifacts[i]) continue;
+    board.grid[i] = null;
+    board.blockers[i] = { kind: 'root', hp: 2 };
+    board.ice[i] = 0;
+    board.fog[i] = 0;
+    board.dark[i] = 0;
+    board.heat[i] = 0;
+    board.shiftCell[i] = false;
+    cells.push({ r, c: col });
+  }
+  if (!board.hasValidMove()) board.reshuffle();
+  return cells;
+}
+
+/**
+ * Открывает сердце: корни опадают, а в центре поля появляется скверна
+ * (тёмные клетки). Очистить сердце — убрать фишки в этих клетках.
+ */
+export function bossHeartCorruption(board: Board): Pos[] {
+  const W = board.width;
+  const H = board.height;
+  let removed = false;
+  for (let i = 0; i < board.blockers.length; i++) {
+    const blocker = board.blockers[i];
+    if (blocker && blocker.kind === 'root') {
+      board.blockers[i] = null;
+      removed = true;
+    }
+  }
+  if (removed) board.fillEmptyCells();
+  const r0 = Math.floor((H - 1) / 2);
+  const c0 = Math.floor((W - 1) / 2);
+  const cells: Pos[] = [];
+  for (const [dr, dc] of [[0, 0], [0, 1], [1, 0], [1, 1]] as [number, number][]) {
+    const r = r0 + dr;
+    const c = c0 + dc;
+    if (!board.inBounds(r, c)) continue;
+    const i = r * W + c;
+    if (board.hole[i] || board.blockers[i] || board.artifacts[i] || !board.grid[i]) continue;
+    board.ice[i] = 0;
+    board.fog[i] = 0;
+    board.heat[i] = 0;
+    const tile = board.grid[i];
+    if (tile?.chain) delete tile.chain;
+    board.dark[i] = 1;
+    cells.push({ r, c });
+  }
+  if (cells.length > 0 && !board.hasValidMove()) board.reshuffle();
+  return cells;
+}
+
+/** Событие входа в фазу: меняет поле и возвращает текст события. */
+export function applyBossPhaseEvent(
+  board: Board,
+  boss: BossDef,
+  phaseIndex: number,
+): { event: BossPhaseEvent; cells: Pos[]; text: string } | null {
+  const phase = bossPhaseAt(boss, phaseIndex);
+  if (!phase.event) return null;
+  if (phase.event === 'roots') {
+    const cells = bossRootsSplit(board);
+    return { event: 'roots', cells, text: phase.eventText ?? 'разделяет поле корнями' };
+  }
+  const cells = bossHeartCorruption(board);
+  return { event: 'heart', cells, text: phase.eventText ?? 'открывает сердце — очисти его от скверны' };
 }
 
 /** Проверка данных боссов: ловит опечатки в bosses.json. */
@@ -160,10 +293,24 @@ export function validateBoss(boss: BossDef): string[] {
   if (!Number.isFinite(boss.hp) || boss.hp < 10) errors.push('hp');
   if (!Number.isInteger(boss.moves) || boss.moves < 8) errors.push('moves');
   if (!Number.isInteger(boss.attackEvery) || boss.attackEvery < 2) errors.push('attackEvery');
-  const attack = boss.attack;
-  if (!attack || !BOSS_ATTACK_KINDS.includes(attack.kind)) errors.push('attack.kind');
-  if (!attack || !Number.isInteger(attack.count) || attack.count < 1) errors.push('attack.count');
-  if (!attack || !attack.text) errors.push('attack.text');
+  const checkAttack = (attack: BossAttackDef | undefined, label: string): void => {
+    if (!attack || !BOSS_ATTACK_KINDS.includes(attack.kind)) errors.push(`${label}.kind`);
+    if (!attack || !Number.isInteger(attack.count) || attack.count < 1) errors.push(`${label}.count`);
+    if (!attack || !attack.text) errors.push(`${label}.text`);
+  };
+  checkAttack(boss.attack, 'attack');
+  if (boss.phases !== undefined) {
+    if (!Array.isArray(boss.phases) || boss.phases.length < 2 || boss.phases.length > 4) {
+      errors.push('phases');
+    } else {
+      for (const phase of boss.phases) {
+        if (!phase.title) errors.push('phase.title');
+        checkAttack(phase.attack, 'phase.attack');
+        if (phase.event !== undefined && !BOSS_PHASE_EVENTS.includes(phase.event)) errors.push('phase.event');
+        if (phase.eventText !== undefined && !phase.eventText) errors.push('phase.eventText');
+      }
+    }
+  }
   if (typeof boss.reward?.coins !== 'number' || boss.reward.coins <= 0) errors.push('reward');
   const arena = boss.arena;
   if (!arena) {
@@ -211,12 +358,14 @@ export function simulateBoss(boss: BossDef, runs = 60, skill = 0.85): BossSimRes
   let wins = 0;
   let totalLeftOnWin = 0;
   let totalMovesUsed = 0;
+  const heartIndex = bossHeartPhaseIndex(boss);
   for (let run = 0; run < runs; run++) {
     const board = Board.fromLevel(bossLevel(boss));
     const rng = createRng(hashSeed('boss-sim', boss.id, run));
     let movesLeft = boss.moves;
     let movesUsed = 0;
     let hp = boss.hp;
+    let phase = 0;
     while (movesLeft > 0 && hp > 0) {
       const move = pickBotMove(board, rng, skill);
       if (!move) break;
@@ -225,13 +374,19 @@ export function simulateBoss(boss: BossDef, runs = 60, skill = 0.85): BossSimRes
       movesLeft--;
       movesUsed++;
       hp -= bossDamage(result);
+      const newPhase = bossPhaseIndex(boss, Math.max(0, hp));
+      while (phase < newPhase) {
+        phase++;
+        applyBossPhaseEvent(board, boss, phase);
+      }
+      if (heartIndex >= 0 && phase >= heartIndex && !bossHeartCleansed(board) && hp <= 0) hp = 1;
       if (hp <= 0) {
         wins++;
         totalLeftOnWin += movesLeft;
         break;
       }
       if (movesUsed % boss.attackEvery === 0 && movesLeft > 0) {
-        bossAttack(board, boss);
+        bossAttack(board, boss, bossPhaseAt(boss, phase).attack);
       }
     }
     totalMovesUsed += movesUsed;

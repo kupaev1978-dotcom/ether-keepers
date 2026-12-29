@@ -780,6 +780,8 @@ button:active { transform: scale(0.97); }
 .album-fox.fox-happy .fox-cub .fox-body { animation: foxHop 0.42s ease; transform-box: fill-box; transform-origin: center bottom; }
 .album-fox.fox-happy .fox-cub .fox-tail { animation: foxWag 0.28s ease-in-out alternate 4; }
 .cape-fox .fox-tail { transform-box: fill-box; transform-origin: right center; animation: capeFoxTail 4.4s ease-in-out infinite alternate; }
+.cape-guardian .guardian-heart { transform-box: fill-box; transform-origin: center; animation: guardianGlow 2.8s ease-in-out infinite alternate; }
+@keyframes guardianGlow { from { opacity: 0.72; } to { opacity: 1; } }
 @keyframes capeFoxTail { from { transform: rotate(-4deg); } to { transform: rotate(6deg); } }
 @keyframes foxHop { 45% { transform: translateY(-6px) scale(1.04); } }
 @keyframes foxWag { from { transform: rotate(-6deg); } to { transform: rotate(10deg); } }
@@ -843,7 +845,7 @@ html[data-reduce-motion='1'] *::after {
 @media (prefers-reduced-motion: reduce) {
   .stars-bg, .logo-crystal, .menu-spark, .spark, .result-spark, .moves.low, .fusion-chip.ready,
   .story-art .story-float, .story-art .story-glow, .story-art .story-rays,
-  .fox-cub .fox-tail, .album-fox.fox-happy .fox-cub .fox-body, .album-fox.fox-happy .fox-cub .fox-heart { animation: none; }
+  .fox-cub .fox-tail, .album-fox.fox-happy .fox-cub .fox-body, .album-fox.fox-happy .fox-cub .fox-heart, .cape-guardian .guardian-heart { animation: none; }
   .menu-sun, .menu-light,
   .menu-art .cape-cloud, .menu-art .cape-float, .menu-art .cape-birds,
   .menu-art .cape-foliage, .menu-art .cape-sway, .menu-art .cape-pine,
@@ -1932,6 +1934,8 @@ html[data-shake='0'] .boss-bar.hit { animation: none; }
 .boss-bar { margin: 3px max(8px, var(--safe-left)) 0 max(8px, var(--safe-right)); padding: 4px 9px; border-radius: 15px; gap: 7px; }
 .boss-avatar { width: 30px; height: 30px; flex: 0 0 30px; border-radius: 9px; font-size: 18px; }
 .boss-hp { height: 7px; margin-top: 2px; }
+.boss-phase { margin-top: 2px; font-size: 9.5px; font-weight: 800; color: #ffe6a8; letter-spacing: 0.2px; }
+.boss-phase[hidden] { display: none; }
 html[data-shake='0'] .boss-bar.hit { animation: none; }
 
 

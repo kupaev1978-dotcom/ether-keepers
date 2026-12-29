@@ -42,6 +42,7 @@ export interface LevelPlan {
   crateHp2: number;
   vine: number;
   vineHp2: number;
+  root: number;
   stone: number;
   stoneHp2: number;
   dark: number;
@@ -131,6 +132,7 @@ function plan(id: number, name: string, o: Partial<LevelPlan>): LevelPlan {
     crateHp2: o.crateHp2 ?? 0,
     vine: o.vine ?? 0,
     vineHp2: o.vineHp2 ?? 0,
+    root: o.root ?? 0,
     stone: o.stone ?? 0,
     stoneHp2: o.stoneHp2 ?? 0,
     dark: o.dark ?? 0,
@@ -613,51 +615,283 @@ const CORE_CAMPAIGN: LevelPlan[] = [
       reflection: reflectionDef(4, 3, [[6, 2], [5, 3], [4, 3]], [3, 4], 'Хранитель Отражения'),
     },
   }),
-  plan(21, 'Молочный туман', { fog: 6, breaks: ['fog'], tip: 'Туман скрывает фишку — совпадение в клетке рассеет его' }),
-  plan(22, 'Туманный лабиринт', { fog: 10, ice: 4, breaks: ['fog'], collect: [{ color: 1, count: 12 }] }),
+  plan(21, 'Молочный туман', {
+    fog: 6,
+    breaks: ['fog'],
+    manual: {
+      moves: 16,
+      goals: [{ type: 'break', obstacle: 'fog', count: 6 }],
+      layout: {
+        fog: [
+          { r: 2, c: 2 },
+          { r: 2, c: 5 },
+          { r: 4, c: 3 },
+          { r: 4, c: 4 },
+          { r: 5, c: 1 },
+          { r: 5, c: 6 },
+        ],
+      },
+    },
+    tip: 'Туман скрывает фишку — совпадение в клетке рассеет его',
+  }),
+  plan(22, 'Туманный лабиринт', {
+    fog: 8,
+    ice: 4,
+    breaks: ['fog'],
+    collect: [{ color: 1, count: 12 }],
+    manual: {
+      moves: 28,
+      goals: [
+        { type: 'collect', color: 1, count: 12 },
+        { type: 'break', obstacle: 'fog', count: 8 },
+      ],
+      layout: {
+        fog: [
+          { r: 1, c: 2 },
+          { r: 1, c: 5 },
+          { r: 3, c: 1 },
+          { r: 3, c: 6 },
+          { r: 4, c: 1 },
+          { r: 4, c: 6 },
+          { r: 6, c: 2 },
+          { r: 6, c: 5 },
+        ],
+        ice: [
+          { r: 0, c: 0, hp: 1 },
+          { r: 0, c: 7, hp: 1 },
+          { r: 7, c: 0, hp: 1 },
+          { r: 7, c: 7, hp: 1 },
+        ],
+      },
+    },
+  }),
   plan(23, 'Сквозь дымку', {
     fog: 6,
     collect: [
       { color: 2, count: 12 },
       { color: 4, count: 12 },
     ],
+    manual: {
+      moves: 12,
+      goals: [
+        { type: 'collect', color: 2, count: 12 },
+        { type: 'collect', color: 4, count: 12 },
+      ],
+      layout: {
+        fog: [
+          { r: 2, c: 1 },
+          { r: 2, c: 6 },
+          { r: 3, c: 4 },
+          { r: 4, c: 3 },
+          { r: 5, c: 2 },
+          { r: 5, c: 5 },
+        ],
+      },
+    },
   }),
-  plan(24, 'Затерянные огни', { fog: 8, crate: 2, breaks: ['fog'], collect: [{ color: 0, count: 10 }] }),
+  plan(24, 'Затерянные огни', {
+    fog: 8,
+    crate: 2,
+    crateHp2: 2,
+    breaks: ['fog'],
+    collect: [{ color: 0, count: 10 }],
+    manual: {
+      moves: 26,
+      goals: [
+        { type: 'collect', color: 0, count: 10 },
+        { type: 'break', obstacle: 'fog', count: 8 },
+      ],
+      layout: {
+        fog: [
+          { r: 0, c: 2 },
+          { r: 0, c: 5 },
+          { r: 2, c: 3 },
+          { r: 2, c: 4 },
+          { r: 5, c: 3 },
+          { r: 5, c: 4 },
+          { r: 7, c: 2 },
+          { r: 7, c: 5 },
+        ],
+        blockers: [
+          { r: 3, c: 1, kind: 'crate', hp: 2 },
+          { r: 4, c: 6, kind: 'crate', hp: 2 },
+        ],
+      },
+    },
+  }),
   plan(25, 'Ветреный утёс', {
+    vine: 4,
     collect: [
       { color: 4, count: 14 },
       { color: 5, count: 12 },
       { color: 2, count: 10 },
     ],
+    manual: {
+      moves: 20,
+      goals: [
+        { type: 'collect', color: 4, count: 14 },
+        { type: 'collect', color: 5, count: 12 },
+        { type: 'collect', color: 2, count: 10 },
+      ],
+      layout: {
+        blockers: [
+          { r: 2, c: 2, kind: 'vine', hp: 1 },
+          { r: 2, c: 5, kind: 'vine', hp: 1 },
+          { r: 5, c: 2, kind: 'vine', hp: 1 },
+          { r: 5, c: 5, kind: 'vine', hp: 1 },
+        ],
+      },
+    },
+    tip: 'Лианы снимаются только совпадением рядом — взрыв их не берёт',
   }),
-  plan(26, 'Цепи старого маяка', { chain: 4, breaks: ['chain'], tip: 'Цепи рвутся от совпадения рядом, фишка остаётся' }),
-  plan(27, 'Скованный источник', { chain: 5, chainHp2: 1, ice: 4, breaks: ['chain'], collect: [{ color: 1, count: 10 }] }),
+  plan(26, 'Цепи старого маяка', {
+    chain: 4,
+    breaks: ['chain'],
+    manual: {
+      moves: 26,
+      goals: [{ type: 'break', obstacle: 'chain', count: 4 }],
+      layout: {
+        chains: [
+          { r: 1, c: 1, hp: 1 },
+          { r: 1, c: 6, hp: 1 },
+          { r: 6, c: 1, hp: 1 },
+          { r: 6, c: 6, hp: 1 },
+        ],
+      },
+    },
+    tip: 'Цепи рвутся от совпадения рядом, фишка остаётся',
+  }),
+  plan(27, 'Скованный источник', {
+    chain: 5,
+    chainHp2: 1,
+    ice: 4,
+    breaks: ['chain'],
+    collect: [{ color: 1, count: 10 }],
+    manual: {
+      moves: 10,
+      goals: [
+        { type: 'collect', color: 1, count: 10 },
+        { type: 'break', obstacle: 'chain', count: 6 },
+      ],
+      layout: {
+        chains: [
+          { r: 1, c: 2, hp: 2 },
+          { r: 6, c: 5, hp: 1 },
+          { r: 3, c: 3, hp: 1 },
+          { r: 3, c: 4, hp: 1 },
+          { r: 4, c: 3, hp: 1 },
+        ],
+        ice: [
+          { r: 0, c: 0, hp: 1 },
+          { r: 0, c: 7, hp: 1 },
+          { r: 7, c: 0, hp: 1 },
+          { r: 7, c: 7, hp: 1 },
+        ],
+      },
+    },
+  }),
   plan(28, 'Звенья и искры', {
     chain: 4,
+    vine: 4,
     collect: [
       { color: 5, count: 12 },
       { color: 3, count: 12 },
     ],
+    manual: {
+      moves: 8,
+      goals: [
+        { type: 'collect', color: 5, count: 12 },
+        { type: 'collect', color: 3, count: 12 },
+      ],
+      layout: {
+        chains: [
+          { r: 2, c: 2, hp: 1 },
+          { r: 2, c: 5, hp: 1 },
+          { r: 5, c: 2, hp: 1 },
+          { r: 5, c: 5, hp: 1 },
+        ],
+        blockers: [
+          { r: 3, c: 3, kind: 'vine', hp: 1 },
+          { r: 3, c: 4, kind: 'vine', hp: 1 },
+          { r: 4, c: 3, kind: 'vine', hp: 1 },
+          { r: 4, c: 4, kind: 'vine', hp: 1 },
+        ],
+      },
+    },
   }),
   plan(29, 'Кованые врата', {
-    chain: 6,
+    root: 4,
     crate: 3,
-    breaks: ['chain'],
+    chain: 4,
     collect: [
       { color: 0, count: 10 },
       { color: 2, count: 10 },
     ],
+    manual: {
+      moves: 20,
+      goals: [
+        { type: 'collect', color: 0, count: 10 },
+        { type: 'collect', color: 2, count: 10 },
+        { type: 'break', obstacle: 'root', count: 4 },
+      ],
+      layout: {
+        blockers: [
+          { r: 2, c: 3, kind: 'root', hp: 1 },
+          { r: 3, c: 3, kind: 'root', hp: 1 },
+          { r: 4, c: 3, kind: 'root', hp: 1 },
+          { r: 5, c: 3, kind: 'root', hp: 1 },
+          { r: 2, c: 4, kind: 'crate', hp: 1 },
+          { r: 5, c: 4, kind: 'crate', hp: 1 },
+          { r: 7, c: 1, kind: 'crate', hp: 1 },
+        ],
+        chains: [
+          { r: 1, c: 1, hp: 1 },
+          { r: 1, c: 6, hp: 1 },
+          { r: 6, c: 1, hp: 1 },
+          { r: 6, c: 6, hp: 1 },
+        ],
+      },
+    },
+    tip: 'Корни не трогаются взрывом — руби их совпадением в соседней клетке',
   }),
   plan(30, 'Сердце мыса', {
-    ice: 5,
+    root: 8,
+    crate: 2,
+    crateHp2: 2,
     fog: 4,
-    chain: 4,
-    crate: 3,
-    breaks: ['ice', 'chain'],
     collect: [
       { color: 5, count: 12 },
       { color: 3, count: 10 },
     ],
+    manual: {
+      moves: 12,
+      goals: [
+        { type: 'collect', color: 5, count: 12 },
+        { type: 'collect', color: 3, count: 10 },
+        { type: 'break', obstacle: 'root', count: 4 },
+      ],
+      layout: {
+        blockers: [
+          { r: 0, c: 3, kind: 'root', hp: 1 },
+          { r: 1, c: 3, kind: 'root', hp: 1 },
+          { r: 2, c: 3, kind: 'root', hp: 1 },
+          { r: 3, c: 3, kind: 'root', hp: 1 },
+          { r: 4, c: 3, kind: 'root', hp: 1 },
+          { r: 5, c: 3, kind: 'root', hp: 1 },
+          { r: 6, c: 3, kind: 'root', hp: 1 },
+          { r: 7, c: 3, kind: 'root', hp: 1 },
+          { r: 2, c: 5, kind: 'crate', hp: 2 },
+          { r: 5, c: 1, kind: 'crate', hp: 2 },
+        ],
+        fog: [
+          { r: 1, c: 1 },
+          { r: 1, c: 6 },
+          { r: 6, c: 1 },
+          { r: 6, c: 6 },
+        ],
+      },
+    },
+    tip: 'Корни разделили поле — разруби их совпадениями рядом и собери свет сердца',
   }),
 
   // ───────────── Остров 2 · Лазурные пороги ─────────────

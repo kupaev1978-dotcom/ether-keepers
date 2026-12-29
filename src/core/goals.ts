@@ -1,9 +1,9 @@
 import type { LevelGoal, MoveResult, ObstacleCounts, ObstacleKind } from './types';
 
-export const OBSTACLE_KINDS: ObstacleKind[] = ['ice', 'fog', 'dark', 'chain', 'crate', 'stone', 'vine', 'lock', 'heat'];
+export const OBSTACLE_KINDS: ObstacleKind[] = ['ice', 'fog', 'dark', 'chain', 'crate', 'stone', 'vine', 'lock', 'heat', 'root'];
 
 export function emptyObstacleCounts(): ObstacleCounts {
-  return { ice: 0, fog: 0, dark: 0, chain: 0, crate: 0, stone: 0, vine: 0, lock: 0, heat: 0 };
+  return { ice: 0, fog: 0, dark: 0, chain: 0, crate: 0, stone: 0, vine: 0, lock: 0, heat: 0, root: 0 };
 }
 
 /** Накопленный прогресс по целям уровня. */

@@ -8,6 +8,7 @@ import {
   albumMemoryEntries,
   foxPhotoVariant,
   foxRescued,
+  guardianFreed,
   recordMemory,
   sanitizeFoxName,
   syncAlbum,
@@ -24,11 +25,18 @@ import { Board } from './core/board';
 import {
   BOSS_LOSS_COINS,
   BOSS_SPARK_XP,
+  ROOT_GUARDIAN_BOSS_ID,
+  applyBossPhaseEvent,
   bossAttack,
   bossById,
   bossDamage,
   bossForIsland,
+  bossHeartActive,
+  bossHeartCleansed,
   bossLevel,
+  bossPhaseAt,
+  bossPhaseIndex,
+  bossPhases,
   bossRepeatCoins,
   bossUnlocked,
   type BossDef,
@@ -192,7 +200,7 @@ import { abilityIcon } from './ui/abilityIcons';
 
 import { TOKEN_PALETTE, tokenImage } from './render/textures';
 
-const VERSION = '0.17.0';
+const VERSION = '0.18.0';
 const $ = <T extends HTMLElement>(id: string): T => {
   const el = document.getElementById(id);
   if (!el) throw new Error(`Элемент #${id} не найден`);
@@ -216,6 +224,7 @@ interface BossRuntime {
   maxHp: number;
   damage: number;
   attacks: number;
+  phase: number;
 }
 
 interface Session {
@@ -507,7 +516,7 @@ function renderMenu(): void {
   const restored = restoredCount(save, 1);
   const buildings = buildingsOf(1);
   const fresh = lastMenuRestored >= 0 && restored > lastMenuRestored ? restored - 1 : -1;
-  paintCape(restored, fresh, foxRescued(save));
+  paintCape(restored, fresh, foxRescued(save), guardianFreed(save));
   lastMenuRestored = restored;
   const islandArt = document.querySelector<SVGElement>('.menu-art');
   if (islandArt) {
@@ -674,7 +683,9 @@ function renderMapBoss(islandId: number): void {
   $('map-boss-desc').textContent = !unlocked
     ? `Победи уровень ${boss.island * LEVELS_PER_ISLAND} — и босс острова выйдет на бой.`
     : defeated
-      ? 'Босс побеждён! Можно сразиться снова.'
+      ? boss.id === ROOT_GUARDIAN_BOSS_ID
+        ? 'Корнестраж освобождён и снова охраняет мыс. Можно сразиться снова.'
+        : 'Босс побеждён! Можно сразиться снова.'
       : `Босс острова · Награда: ${rewardText(boss.reward)}`;
   const btn = $<HTMLButtonElement>('map-boss-btn');
   btn.disabled = !unlocked;
@@ -985,7 +996,11 @@ function renderAbilityBrief(): void {
   }
   el.innerHTML =
     `<div class="ability-brief-head"><strong>${escapeHtml(boss.icon)} ${escapeHtml(boss.name)}</strong><span>${level.moves} ходов</span></div>` +
-    `<div class="ability-brief-goals"><span class="ability-brief-goal"><span>Победить босса · ${boss.hp} прочности</span></span></div>`;
+    `<div class="ability-brief-goals"><span class="ability-brief-goal"><span>Победить босса · ${boss.hp} прочности</span></span>` +
+    (boss.phases && boss.phases.length > 1
+      ? `<span class="ability-brief-goal"><span>Фазы: ${boss.phases.map((p) => escapeHtml(p.title)).join(' → ')}</span></span>`
+      : '') +
+    `</div>`;
   el.hidden = false;
 }
 
@@ -1813,7 +1828,7 @@ function startBoss(bossId: string): void {
     ability: abilityForLevel(999),
     fusionOn: true,
     fusion: emptyFusionCharges(),
-    boss: { def: boss, hp: boss.hp, maxHp: boss.hp, damage: 0, attacks: 0 },
+    boss: { def: boss, hp: boss.hp, maxHp: boss.hp, damage: 0, attacks: 0, phase: 0 },
   };
   showScreen('game');
   applyGameMode();
@@ -1869,6 +1884,15 @@ function updateBossBar(): void {
   $('boss-name').textContent = `${b.def.name} · ${b.def.title}`;
   $('boss-hp-text').textContent = `${b.hp} / ${b.maxHp}`;
   $('boss-hp-fill').style.width = `${Math.max(0, Math.min(100, (b.hp / Math.max(1, b.maxHp)) * 100))}%`;
+  const phases = bossPhases(b.def);
+  const phaseEl = $('boss-phase');
+  if (phases.length > 1) {
+    phaseEl.hidden = false;
+    phaseEl.textContent = `Фаза ${b.phase + 1}/${phases.length} · ${bossPhaseAt(b.def, b.phase).title}`;
+  } else {
+    phaseEl.hidden = true;
+    phaseEl.textContent = '';
+  }
 }
 
 async function initGameView(): Promise<void> {
@@ -1983,6 +2007,7 @@ const OBSTACLE_ICONS: Record<ObstacleKind, string> = {
   vine: '🌿',
   lock: '🔒',
   heat: '🔥',
+  root: '🪵',
 };
 
 let flownGoalColors = new Set<number>();
@@ -2300,10 +2325,27 @@ async function botTurn(s: Session): Promise<void> {
 function applyBossDamage(result: MoveResult): void {
   const s = session;
   if (!s || !s.boss) return;
+  const b = s.boss;
   const dmg = bossDamage(result);
   if (dmg <= 0) return;
-  s.boss.hp = Math.max(0, s.boss.hp - dmg);
-  s.boss.damage += dmg;
+  b.hp = Math.max(0, b.hp - dmg);
+  b.damage += dmg;
+  const newPhase = bossPhaseIndex(b.def, b.hp);
+  if (newPhase > b.phase) {
+    for (let p = b.phase + 1; p <= newPhase; p++) {
+      b.phase = p;
+      const event = applyBossPhaseEvent(s.board, b.def, p);
+      if (event) {
+        toast(`${b.def.name} ${event.text}!`);
+        audio.playSpecial(event.event === 'heart' ? 'dragon' : 'bomb');
+        view?.refreshBoard();
+        if (event.event === 'heart') sparkReact('cheer');
+      }
+    }
+  }
+  if (bossHeartActive(b.def, b.phase) && !bossHeartCleansed(s.board) && b.hp <= 0) {
+    b.hp = 1;
+  }
   const bar = $('boss-bar');
   bar.classList.remove('hit');
   void bar.offsetWidth;
@@ -2314,7 +2356,7 @@ async function bossCounterAttack(s: Session): Promise<void> {
   const b = s.boss;
   if (!b || b.hp <= 0 || s.movesLeft <= 0) return;
   if (s.movesUsed % b.def.attackEvery !== 0) return;
-  const attack = bossAttack(s.board, b.def);
+  const attack = bossAttack(s.board, b.def, bossPhaseAt(b.def, b.phase).attack);
   if (!attack) return;
   b.attacks++;
   toast(`${b.def.name} ${attack.text}!`);
@@ -2416,7 +2458,15 @@ async function finishBoss(won: boolean): Promise<void> {
       const spark = addSparkXp(save, BOSS_SPARK_XP);
       if (spark.stageUp) notes.push(`🐉 Искра выросла: ${spark.stageUp.name}!`);
       notes.push(...collectUnlocks());
-      notes.push('Босс острова побеждён!');
+      if (def.id === ROOT_GUARDIAN_BOSS_ID) {
+        if (recordMemory(save.album, 'meet-guardian', localDayKey())) {
+          notes.push('🌳 Корнестраж освобождён и снова охраняет мыс — воспоминание в альбоме!');
+        } else {
+          notes.push('🌳 Корнестраж освобождён и снова охраняет мыс!');
+        }
+      } else {
+        notes.push('Босс острова побеждён!');
+      }
       applySparkCosmetics();
     } else {
       const coins = bossRepeatCoins(def);
@@ -2445,7 +2495,11 @@ function showBossResult(): void {
   const info = lastBossInfo;
   if (!info) return;
   const title = $('boss-result-title');
-  title.textContent = info.won ? 'Босс повержен!' : 'Босс устоял';
+  title.textContent = info.won
+    ? info.boss.id === ROOT_GUARDIAN_BOSS_ID
+      ? 'Страж освобождён!'
+      : 'Босс повержен!'
+    : 'Босс устоял';
   title.classList.toggle('lose', !info.won);
   $('boss-result-icon').textContent = info.boss.icon;
   $('boss-result-score').textContent = `${info.boss.name} · урон ${Math.min(info.damage, info.boss.hp)} из ${info.boss.hp}`;

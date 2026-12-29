@@ -829,6 +829,96 @@ function paintVine(ctx: CanvasRenderingContext2D, hp: number): void {
   ctx.restore();
 }
 
+function paintRoot(ctx: CanvasRenderingContext2D, hp: number): void {
+  ctx.save();
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  glow(ctx, 'rgba(180,120,60,0.75)', 14);
+  const roots: [number, number][][] = [
+    [
+      [18, 34],
+      [48, 66],
+      [74, 42],
+      [98, 76],
+      [142, 48],
+    ],
+    [
+      [22, 126],
+      [58, 94],
+      [82, 124],
+      [114, 92],
+      [144, 120],
+    ],
+    [
+      [40, 14],
+      [58, 48],
+      [60, 82],
+      [44, 114],
+      [30, 146],
+    ],
+    [
+      [124, 16],
+      [106, 50],
+      [102, 82],
+      [118, 114],
+      [132, 144],
+    ],
+    [
+      [16, 72],
+      [48, 84],
+      [78, 82],
+      [110, 88],
+      [146, 74],
+    ],
+  ];
+  const draw = (style: string | CanvasGradient, width: number): void => {
+    ctx.strokeStyle = style;
+    ctx.lineWidth = width;
+    for (const v of roots) {
+      const [p0, p1, p2, p3, p4] = v;
+      if (!p0 || !p1 || !p2 || !p3 || !p4) continue;
+      ctx.beginPath();
+      ctx.moveTo(p0[0], p0[1]);
+      ctx.quadraticCurveTo(p1[0], p1[1], p2[0], p2[1]);
+      ctx.quadraticCurveTo(p3[0], p3[1], p4[0], p4[1]);
+      ctx.stroke();
+    }
+  };
+  draw('rgba(42,24,12,0.85)', 22);
+  ctx.shadowBlur = 0;
+  const g = ctx.createLinearGradient(0, 0, 160, 160);
+  g.addColorStop(0, '#d6a56a');
+  g.addColorStop(0.5, '#9a6638');
+  g.addColorStop(1, '#5b3720');
+  draw(g, 12);
+  ctx.fillStyle = 'rgba(255,224,170,0.35)';
+  for (const [x, y] of [
+    [46, 56],
+    [96, 52],
+    [58, 106],
+    [112, 100],
+  ] as const) {
+    ctx.beginPath();
+    ctx.ellipse(x, y, 8, 2.6, 0.4, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.fillStyle = '#8bd65c';
+  for (const [lx, ly, rot] of [
+    [70, 40, -0.5],
+    [102, 124, 0.4],
+  ] as const) {
+    ctx.save();
+    ctx.translate(lx, ly);
+    ctx.rotate(rot);
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 11, 5, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+  pips(ctx, hp);
+  ctx.restore();
+}
+
 function paintLock(ctx: CanvasRenderingContext2D, hp: number): void {
   ctx.save();
   glow(ctx, 'rgba(250,204,21,0.85)', 14);
@@ -1259,6 +1349,7 @@ export function getTokenTextures(colorblind: boolean): TokenTextures {
       stone: [Texture.from(blockerCanvas('stone', 1)), Texture.from(blockerCanvas('stone', 2)), Texture.from(blockerCanvas('stone', 3))],
       vine: [Texture.from(blockerCanvas('vine', 1)), Texture.from(blockerCanvas('vine', 2))],
       lock: [Texture.from(blockerCanvas('lock', 1)), Texture.from(blockerCanvas('lock', 2)), Texture.from(blockerCanvas('lock', 3))],
+      root: [Texture.from(blockerCanvas('root', 1)), Texture.from(blockerCanvas('root', 2))],
     },
     ice: [Texture.from(iceCanvas(1)), Texture.from(iceCanvas(2))],
     chain: [Texture.from(chainCanvas(1)), Texture.from(chainCanvas(2))],
@@ -1285,6 +1376,9 @@ function blockerCanvas(kind: BlockerKind, hp: number): HTMLCanvasElement {
       break;
     case 'lock':
       paintLock(ctx, hp);
+      break;
+    case 'root':
+      paintRoot(ctx, hp);
       break;
   }
   return canvas;

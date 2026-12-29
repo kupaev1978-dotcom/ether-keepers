@@ -8,6 +8,7 @@ import {
   emptyAlbum,
   foxPhotoVariant,
   foxRescued,
+  guardianFreed,
   isKnownMemoryId,
   memoryInfo,
   normalizeAlbum,
@@ -46,6 +47,20 @@ describe('Inhabitant album: the cloud fox cub', () => {
     const viaStory = defaultSave();
     viaStory.story.seen = ['story-fox'];
     expect(foxRescued(viaStory)).toBe(true);
+  });
+
+  it('opens the guardian memory after the Root Guardian is freed', () => {
+    expect(memoryInfo('meet-guardian')?.kind).toBe('meeting');
+    const save = defaultSave();
+    expect(guardianFreed(save)).toBe(false);
+    save.bosses.defeated = ['boss-roots'];
+    expect(guardianFreed(save)).toBe(true);
+    const album = emptyAlbum();
+    expect(syncAlbum(album, save, '2026-12-29')).toBe(true);
+    expect(album.memories.map((m) => m.id)).toContain('meet-guardian');
+    expect(recordMemory(album, 'meet-guardian', '2026-12-30')).toBe(false);
+    expect(syncAlbum(album, save, '2026-12-30')).toBe(false);
+    expect(albumMemoryEntries(album, 'meeting').some((e) => e.id === 'meet-guardian')).toBe(true);
   });
 
   it('takes photos whose poses cycle deterministically', () => {

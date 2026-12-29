@@ -3,6 +3,7 @@
 // средствами CSS, а состояние построек берётся из сохранения.
 
 import { foxCapeMarkup } from './fox';
+import { guardianCapeMarkup } from './guardian';
 
 type Rand = () => number;
 
@@ -1078,7 +1079,7 @@ function foreground(p: string, rand: Rand): string {
 
 // ------------------------------------------------------------------ scene assembly
 
-function sceneMarkup(p: string, restored: number, fresh: number, fox = false): string {
+function sceneMarkup(p: string, restored: number, fresh: number, fox = false, guardian = false): string {
   const rand = seeded(48271);
   return `${defs(p)}
     <g class="cape-root">
@@ -1094,6 +1095,7 @@ function sceneMarkup(p: string, restored: number, fresh: number, fox = false): s
         ${groundDetails(p, rand)}
         ${waterLayer(p, rand)}
         ${buildingsLayer(p, restored, fresh)}
+        ${guardian ? guardianCapeMarkup(p) : ''}
         ${fox ? foxCapeMarkup(p) : ''}
       </g>
       ${cloudsFront(p)}
@@ -1102,17 +1104,17 @@ function sceneMarkup(p: string, restored: number, fresh: number, fox = false): s
     </g>`;
 }
 
-export function paintCape(restored = 0, fresh = -1, fox = false): void {
+export function paintCape(restored = 0, fresh = -1, fox = false, guardian = false): void {
   const art = document.querySelector<SVGSVGElement>('.menu-art');
   if (!art) return;
-  const key = `${restored}:${fresh}:${fox ? 1 : 0}`;
+  const key = `${restored}:${fresh}:${fox ? 1 : 0}:${guardian ? 1 : 0}`;
   if (key === menuKey && art.childNodes.length > 0) return;
   menuKey = key;
   const p = `ck${++instanceSeq}`;
-  art.innerHTML = sceneMarkup(p, restored, fresh, fox);
+  art.innerHTML = sceneMarkup(p, restored, fresh, fox, guardian);
 }
 
 export function paintIslandPreview(host: HTMLElement, restored: number, fresh = -1): void {
   const p = `cp${++instanceSeq}`;
-  host.innerHTML = `<svg class="cape-preview" viewBox="0 255 402 270" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${sceneMarkup(p, restored, fresh, false)}</svg>`;
+  host.innerHTML = `<svg class="cape-preview" viewBox="0 255 402 270" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${sceneMarkup(p, restored, fresh, false, false)}</svg>`;
 }

@@ -8,10 +8,10 @@ export const COLOR_NAMES = ['Рубин', 'Капля', 'Лист', 'Молни�
 export type Special = 'none' | 'rocketH' | 'rocketV' | 'dragon' | 'bomb' | 'sphere';
 
 /** Все виды препятствий и клеточных механик, которые считаются в целях. */
-export type ObstacleKind = 'ice' | 'fog' | 'dark' | 'chain' | 'crate' | 'stone' | 'vine' | 'lock' | 'heat';
+export type ObstacleKind = 'ice' | 'fog' | 'dark' | 'chain' | 'crate' | 'stone' | 'vine' | 'lock' | 'heat' | 'root';
 
 /** Препятствия, которые занимают клетку целиком (в ней нет фишки). */
-export type BlockerKind = 'crate' | 'stone' | 'vine' | 'lock';
+export type BlockerKind = 'crate' | 'stone' | 'vine' | 'lock' | 'root';
 
 export const OBSTACLE_NAMES: Record<ObstacleKind, string> = {
   ice: 'лёд',
@@ -23,9 +23,10 @@ export const OBSTACLE_NAMES: Record<ObstacleKind, string> = {
   vine: 'лианы',
   lock: 'замки',
   heat: 'перегрев',
+  root: 'корни',
 };
 
-export const BLOCKER_KINDS: BlockerKind[] = ['crate', 'stone', 'vine', 'lock'];
+export const BLOCKER_KINDS: BlockerKind[] = ['crate', 'stone', 'vine', 'lock', 'root'];
 
 export type ObstacleCounts = Record<ObstacleKind, number>;
 
@@ -40,7 +41,7 @@ export interface Tile {
   key?: boolean;
 }
 
-/** Блокер, занимающий клетку: ящик, камень, лианы или замок. */
+/** Блокер, занимающий клетку: ящик, камень, лианы, замок или корни. */
 export interface Blocker {
   kind: BlockerKind;
   hp: number;

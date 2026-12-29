@@ -1,3 +1,4 @@
+import { ROOT_GUARDIAN_BOSS_ID } from './bosses';
 import { FUSION_DEFS } from './fusion';
 import { ISLAND_IDS, buildingsOf, restoredCount } from './islands';
 import { getIsland } from './levels';
@@ -46,6 +47,7 @@ export interface AlbumHost {
   story: { seen: string[] };
   progress: { stars: Record<string, number> };
   islands: { restored: Record<string, number> };
+  bosses: { defeated: string[] };
 }
 
 export const DEFAULT_FOX_NAME = 'Лисёнок';
@@ -90,6 +92,11 @@ export function foxRescued(host: { story: { seen: string[] }; progress: { stars:
   return host.story.seen.includes('story-fox') || Number(host.progress.stars['10'] ?? 0) > 0;
 }
 
+/** Защитник свободен после победы над Корнестражем. */
+export function guardianFreed(host: { bosses: { defeated: string[] } }): boolean {
+  return host.bosses.defeated.includes(ROOT_GUARDIAN_BOSS_ID);
+}
+
 export function foxPhotoVariant(album: AlbumState): number {
   if (album.photo <= 0) return -1;
   return (album.photo - 1) % FOX_PHOTO_COUNT;
@@ -113,6 +120,13 @@ function memoryRegistry(): Map<string, AlbumMemoryInfo> {
     title: 'Встреча с облачным лисёнком',
     text: 'Искра спасла лисёнка на десятом уровне, и он остался жить на Изумрудном мысе.',
     emoji: '🦊',
+  });
+  map.set('meet-guardian', {
+    id: 'meet-guardian',
+    kind: 'meeting',
+    title: 'Освобождение Корнестража',
+    text: 'Искра очистила сердце древнего стража, и Корнестраж снова охраняет Изумрудный мыс.',
+    emoji: '🌳',
   });
   for (const def of ABILITY_DEFS) {
     map.set(`spell-${def.id}`, {
@@ -184,6 +198,7 @@ export function albumMemoryEntries(album: AlbumState, filter: MemoryFilter = 'al
 export function syncAlbum(album: AlbumState, host: AlbumHost, day: string): boolean {
   let changed = false;
   if (foxRescued(host) && recordMemory(album, 'meet-fox', day)) changed = true;
+  if (guardianFreed(host) && recordMemory(album, 'meet-guardian', day)) changed = true;
   for (const islandId of ISLAND_IDS) {
     const count = restoredCount(host, islandId);
     const buildings = buildingsOf(islandId);
