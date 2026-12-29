@@ -198,8 +198,9 @@ describe('Fusion spells on the board', () => {
     for (const kind of ['ice', 'chain', 'heat', 'crate', 'stone', 'vine', 'lock'] as const) {
       expect(first!.hits.some((h) => h.kind === kind), kind).toBe(true);
     }
-    expect(res!.breaks.lock).toBe(1);
-    expect(res!.breaks.stone).toBe(1);
+    // Замок и камень теряют по слою, но с первого удара ещё не разрушаются.
+    expect(res!.breaks.lock).toBe(0);
+    expect(res!.breaks.stone).toBe(0);
     expect(res!.breaks.crate).toBe(1);
     expect(res!.breaks.vine).toBe(1);
     expect(res!.breaks.heat).toBeGreaterThanOrEqual(1);
