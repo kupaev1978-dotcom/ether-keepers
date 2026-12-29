@@ -141,7 +141,7 @@ import { abilityIcon } from './ui/abilityIcons';
 
 import { tokenImage } from './render/textures';
 
-const VERSION = '0.12.1';
+const VERSION = '0.12.2';
 const $ = <T extends HTMLElement>(id: string): T => {
   const el = document.getElementById(id);
   if (!el) throw new Error(`Элемент #${id} не найден`);
@@ -636,7 +636,7 @@ function renderRestoreModal(fresh = -1): void {
     `<span class="restore-count">Восстановлено ${restored} из ${buildings.length}</span>` +
     `<span class="restore-total">Заработано звёзд: ${total} · потрачено: ${total - available}</span>`;
   const previewWrap = $('restore-preview-wrap');
-  const preview = $<HTMLCanvasElement>('restore-preview');
+  const preview = $<HTMLElement>('restore-preview');
   if (restoreIsland === 1) {
     previewWrap.hidden = false;
     previewWrap.classList.toggle('fresh', fresh >= 0);
@@ -684,8 +684,8 @@ function renderRestoreModal(fresh = -1): void {
 function doRestore(): void {
   audio.unlock();
   const previewWrap = $('restore-preview-wrap');
-  const preview = $<HTMLCanvasElement>('restore-preview');
-  const oldPreview = restoreIsland === 1 ? preview.toDataURL() : null;
+  const preview = $<HTMLElement>('restore-preview');
+  const oldPreview = restoreIsland === 1 ? preview.innerHTML : '';
   const result = restoreNextBuilding(save, restoreIsland);
   if (!result) {
     audio.playInvalid();
@@ -705,10 +705,9 @@ function doRestore(): void {
   renderMap();
   renderRestoreModal(result.restored - 1);
   if (oldPreview && !previewWrap.hidden) {
-    const before = document.createElement('img');
+    const before = document.createElement('div');
     before.className = 'restore-before';
-    before.alt = '';
-    before.src = oldPreview;
+    before.innerHTML = oldPreview;
     previewWrap.appendChild(before);
     window.setTimeout(() => before.remove(), 850);
   }

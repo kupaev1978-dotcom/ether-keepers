@@ -24,161 +24,7 @@
       <section id="screen-menu" class="screen menu-island">
         <div class="menu-scene" aria-hidden="true">
           <div class="menu-sun"></div>
-          <svg class="menu-art" viewBox="0 0 402 874" preserveAspectRatio="xMidYMid slice">
-            <g class="menu-scene-art"></g>
-            <defs>
-              <linearGradient id="mi-rock" x1="0" y1="0" x2="0.8" y2="1">
-                <stop offset="0" stop-color="#9385ad" />
-                <stop offset="0.42" stop-color="#5e5983" />
-                <stop offset="1" stop-color="#24284d" />
-              </linearGradient>
-              <linearGradient id="mi-grass" x1="0" y1="0" x2="0.25" y2="1">
-                <stop offset="0" stop-color="#c4f59a" />
-                <stop offset="0.4" stop-color="#52ce83" />
-                <stop offset="1" stop-color="#0d776b" />
-              </linearGradient>
-              <radialGradient id="mi-pond" cx="38%" cy="32%" r="78%">
-                <stop offset="0" stop-color="#e1ffff" />
-                <stop offset="0.33" stop-color="#65dcf1" />
-                <stop offset="1" stop-color="#146796" />
-              </radialGradient>
-              <linearGradient id="mi-fall" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0" stop-color="#f3ffff" />
-                <stop offset="0.3" stop-color="#73e5f7" />
-                <stop offset="0.78" stop-color="#38b9db" stop-opacity="0.8" />
-                <stop offset="1" stop-color="#b8eeff" stop-opacity="0" />
-              </linearGradient>
-              <radialGradient id="mi-tree" cx="35%" cy="26%" r="80%">
-                <stop offset="0" stop-color="#d9fc9f" />
-                <stop offset="0.45" stop-color="#52cc7d" />
-                <stop offset="1" stop-color="#12644f" />
-              </radialGradient>
-              <radialGradient id="mi-crystal">
-                <stop offset="0" stop-color="#fffef2" />
-                <stop offset="0.5" stop-color="#8ff1ca" />
-                <stop offset="1" stop-color="#2379a0" />
-              </radialGradient>
-            </defs>
-
-            <circle cx="344" cy="386" r="1.4" fill="#fff6c6" opacity="0.55" />
-            <circle cx="62" cy="274" r="1.1" fill="#ffffff" opacity="0.65" />
-            <circle cx="328" cy="282" r="1.2" fill="#e0ffff" opacity="0.5" />
-
-            <!-- Дальние острова и птицы -->
-            <g class="menu-far" opacity="0.62">
-              <path d="M282 278 Q300 254 332 252 Q356 252 372 270 Q347 280 313 282Z" fill="#72c8ba" />
-              <path d="M292 279 Q320 283 364 271 Q356 298 337 319 Q324 332 314 343 Q305 324 295 300Z" fill="#3f778d" />
-              <path d="M307 253 L313 237 L327 244 L338 231 L345 252Z" fill="#5fb496" />
-              <path d="M22 308 Q38 294 63 296 Q80 301 84 315 Q55 322 35 316Z" fill="#5ab0ad" opacity="0.8" />
-              <path d="M31 317 Q56 321 80 315 Q70 339 55 356 Q43 336 31 317Z" fill="#3a6686" opacity="0.85" />
-              <path d="M152 238q7-6 14 0q7-6 14 0M210 215q5-5 10 0q5-5 10 0" fill="none" stroke="#e9fff2" stroke-width="1.6" stroke-linecap="round" />
-            </g>
-
-            <!-- Облака за островом -->
-            <g class="cloud cloud-a" fill="#e3f9fa" opacity="0.58">
-              <ellipse cx="82" cy="362" rx="62" ry="17" />
-              <ellipse cx="112" cy="348" rx="44" ry="22" />
-              <ellipse cx="54" cy="355" rx="34" ry="13" />
-            </g>
-            <g class="cloud cloud-b" fill="#d5f3f2" opacity="0.46">
-              <ellipse cx="316" cy="248" rx="58" ry="13" />
-              <ellipse cx="340" cy="238" rx="35" ry="17" />
-              <ellipse cx="282" cy="244" rx="33" ry="11" />
-            </g>
-
-            <!-- Основной парящий остров -->
-            <g class="isle">
-              <path d="M34 391 Q72 425 152 438 Q248 452 368 401 Q354 460 318 492 Q293 512 263 529 Q247 553 221 570 Q203 594 188 622 Q164 592 148 567 Q116 547 88 524 Q57 493 40 444Z" fill="url(#mi-rock)" />
-              <path d="M62 468 Q109 510 149 536 Q168 559 188 588 Q215 564 236 544 Q267 511 295 489 Q222 515 145 499Z" fill="#393560" opacity="0.7" />
-              <path d="M83 444 Q126 478 167 486 Q235 496 305 465 Q340 443 354 418 Q312 472 249 486 Q177 500 113 466Z" fill="#716992" opacity="0.5" />
-              <path d="M139 557q4 14-2 27M154 573q-5 11 1 21M207 570q8 10 6 23M226 548q6 8 2 17" fill="none" stroke="#53cf8d" stroke-width="2.4" stroke-linecap="round" opacity="0.7" />
-              <path d="M48 396 Q84 425 155 436 Q252 447 359 404 Q324 376 265 360 Q167 340 98 358 Q61 374 48 396Z" fill="url(#mi-grass)" />
-              <path d="M49 395 Q98 419 168 430 Q260 441 358 404" fill="none" stroke="#d9ffb0" stroke-width="3" stroke-linecap="round" opacity="0.72" />
-              <path d="M158 412 Q194 422 236 410 Q219 434 186 437 Q164 430 158 412Z" fill="#043d4c" opacity="0.38" />
-
-              <!-- Роща слева -->
-              <g class="isle-tree">
-                <path d="M121 388 Q126 353 117 320 M122 346 L95 324 M123 337 L148 310 M119 366 L143 352" fill="none" stroke="#754f50" stroke-width="9" stroke-linecap="round" />
-                <path d="M121 388 Q126 353 117 320 M122 346 L95 324 M123 337 L148 310" fill="none" stroke="#b88970" stroke-width="3" stroke-linecap="round" opacity="0.7" />
-                <circle cx="112" cy="306" r="35" fill="url(#mi-tree)" />
-                <circle cx="79" cy="322" r="27" fill="url(#mi-tree)" />
-                <circle cx="147" cy="324" r="30" fill="url(#mi-tree)" />
-                <circle cx="124" cy="288" r="26" fill="url(#mi-tree)" />
-                <circle cx="96" cy="312" r="18" fill="#9be68a" opacity="0.55" />
-                <g fill="#f7ffb8">
-                  <circle cx="78" cy="322" r="2.3" /><circle cx="143" cy="320" r="2" /><circle cx="109" cy="289" r="2.4" /><circle cx="131" cy="313" r="1.8" />
-                </g>
-              </g>
-
-              <!-- Ели справа -->
-              <g class="isle-pines">
-                <path d="M324 370 L303 403 L317 403 L299 426 L349 426 L332 403 L345 403Z" fill="#1a8270" />
-                <path d="M324 370 L313 402 L329 402 L312 424 L336 424 L331 402Z" fill="#55cb88" opacity="0.55" />
-                <path d="M285 386 L268 414 L279 414 L263 434 L306 434 L293 414 L303 414Z" fill="#17776c" />
-                <path d="M285 386 L276 413 L288 413 L276 432 L294 432 L289 413Z" fill="#5ed291" opacity="0.5" />
-                <path d="M324 426h-2v-16h4v16zM284 434h-2v-13h4v13z" fill="#594b59" />
-              </g>
-
-              <!-- Пруд, ручей и водопад -->
-              <path d="M137 371 Q180 350 236 367 Q259 381 243 399 Q218 414 178 404 Q139 393 137 371Z" fill="url(#mi-pond)" />
-              <path d="M146 371 Q186 357 230 370" fill="none" stroke="#eaffff" stroke-width="2.4" stroke-linecap="round" opacity="0.75" />
-              <path class="ripple r1" d="M168 381 Q195 372 222 382" fill="none" stroke="#e5ffff" stroke-width="2" stroke-linecap="round" opacity="0.6" />
-              <path class="ripple r2" d="M180 391 Q201 383 220 391" fill="none" stroke="#c5f7ff" stroke-width="1.5" stroke-linecap="round" opacity="0.5" />
-              <path d="M246 381 Q258 390 252 404 L246 421 L273 417 L269 401 Q266 389 252 380Z" fill="#53d6ed" opacity="0.8" />
-              <path class="waterfall" d="M242 411 Q250 454 242 511 Q237 548 225 582 L258 582 Q268 549 267 511 Q270 459 270 408Z" fill="url(#mi-fall)" />
-              <path class="fall-streaks" d="M251 417 Q254 466 249 513 Q246 545 237 572 M260 419 Q261 465 259 512 Q258 541 251 564" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" opacity="0.7" stroke-dasharray="5 14" />
-              <ellipse cx="242" cy="584" rx="46" ry="15" fill="#dcffff" opacity="0.55" class="mist" />
-              <ellipse cx="219" cy="593" rx="28" ry="9" fill="#e8ffff" opacity="0.55" />
-
-              <!-- Камни, цветы и кристалл -->
-              <path d="M90 411 L108 395 L128 408 L117 423 L99 425Z" fill="#a6b7bd" />
-              <path d="M108 395 L128 408 L117 423 L111 406Z" fill="#e6fff0" opacity="0.64" />
-              <path d="M172 421 L185 407 L202 417 L193 432 L177 431Z" fill="#92aeb6" />
-              <path d="M185 407 L202 417 L193 432Z" fill="#e1f9ef" opacity="0.6" />
-              <g fill="#fff4ab">
-                <circle cx="76" cy="406" r="3" /><circle cx="82" cy="410" r="2" /><circle cx="155" cy="425" r="2.6" />
-                <circle cx="302" cy="416" r="3" /><circle cx="343" cy="391" r="2.4" /><circle cx="70" cy="386" r="2.2" />
-              </g>
-              <g class="isle-crystal">
-                <path d="M213 404 L220 382 L227 393 L234 375 L242 402 L228 408Z" fill="url(#mi-crystal)" />
-                <path d="M220 382 L223 402 L213 404Z" fill="#ffffff" opacity="0.45" />
-              </g>
-            </g>
-
-            <!-- Нижние облака, дающие глубину -->
-            <g class="cloud cloud-c" fill="#dcf8fa" opacity="0.5">
-              <ellipse cx="30" cy="602" rx="86" ry="22" />
-              <ellipse cx="80" cy="586" rx="52" ry="24" />
-              <ellipse cx="5" cy="579" rx="38" ry="15" />
-            </g>
-            <g class="cloud cloud-d" fill="#c7eef0" opacity="0.42">
-              <ellipse cx="368" cy="631" rx="79" ry="21" />
-              <ellipse cx="318" cy="616" rx="47" ry="23" />
-              <ellipse cx="398" cy="605" rx="37" ry="15" />
-            </g>
-
-            <!-- Светлячки -->
-            <g class="fireflies" fill="#fff8ac">
-              <g style="--fx:-13px;--fy:-18px;--ft:5.2s;--fd:0s"><circle cx="74" cy="452" r="7" opacity="0.16" /><circle cx="74" cy="452" r="2.1" /></g>
-              <g style="--fx:16px;--fy:-9px;--ft:6.1s;--fd:-2s"><circle cx="142" cy="385" r="6" opacity="0.14" /><circle cx="142" cy="385" r="1.8" /></g>
-              <g style="--fx:-10px;--fy:-24px;--ft:4.6s;--fd:-1s"><circle cx="278" cy="439" r="6" opacity="0.15" /><circle cx="278" cy="439" r="2" /></g>
-              <g style="--fx:12px;--fy:-15px;--ft:5.8s;--fd:-3.4s"><circle cx="335" cy="404" r="7" opacity="0.15" /><circle cx="335" cy="404" r="1.9" /></g>
-              <g style="--fx:-15px;--fy:-13px;--ft:6.5s;--fd:-0.8s"><circle cx="181" cy="473" r="7" opacity="0.14" /><circle cx="181" cy="473" r="2.2" /></g>
-              <g style="--fx:9px;--fy:-21px;--ft:5.1s;--fd:-4.2s"><circle cx="302" cy="351" r="6" opacity="0.14" /><circle cx="302" cy="351" r="1.7" /></g>
-            </g>
-
-            <!-- Передние облака -->
-            <g class="cloud cloud-e" fill="#d4f3f2" opacity="0.4">
-              <ellipse cx="32" cy="722" rx="104" ry="28" />
-              <ellipse cx="76" cy="706" rx="57" ry="25" />
-              <ellipse cx="0" cy="704" rx="48" ry="19" />
-            </g>
-            <g class="cloud cloud-f" fill="#bfe6e8" opacity="0.33">
-              <ellipse cx="377" cy="757" rx="100" ry="27" />
-              <ellipse cx="332" cy="739" rx="55" ry="24" />
-              <ellipse cx="406" cy="732" rx="46" ry="18" />
-            </g>
-          </svg>
+          <svg class="menu-art" viewBox="0 0 402 874" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>
           <div class="menu-light warm"></div>
           <div class="menu-light cool"></div>
         </div>
@@ -265,7 +111,7 @@
             </nav>
             <div class="menu-footer">
               <span id="menu-coins">Монеты · 0</span>
-              <span id="menu-version">v0.12.1</span>
+              <span id="menu-version">v0.12.2</span>
             </div>
           </div>
         </div>
@@ -540,7 +386,7 @@
         <div class="sheet">
           <h2 id="restore-title">Восстановление острова</h2>
           <div id="restore-preview-wrap" class="restore-preview-wrap" hidden>
-            <canvas id="restore-preview" class="restore-preview" aria-label="Вид острова"></canvas>
+            <div id="restore-preview" class="restore-preview" role="img" aria-label="Вид острова"></div>
           </div>
           <p class="restore-summary" id="restore-sub"></p>
           <div id="restore-list" class="restore-list"></div>

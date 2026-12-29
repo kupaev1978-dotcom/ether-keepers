@@ -113,7 +113,7 @@ button:active { transform: scale(0.97); }
 }
 .menu-sun {
   position: absolute;
-  z-index: 1;
+  z-index: 3;
   top: 64px;
   right: 9%;
   width: 174px;
@@ -125,7 +125,7 @@ button:active { transform: scale(0.97); }
 .menu-art { position: absolute; z-index: 2; inset: 0; width: 100%; height: 100%; }
 .menu-art .mist, .menu-art .ripple { transform-box: fill-box; transform-origin: center; }
 .menu-art g { transform-box: fill-box; transform-origin: center; }
-.menu-light { position: absolute; z-index: 3; inset: 0; pointer-events: none; }
+.menu-light { position: absolute; z-index: 4; inset: 0; pointer-events: none; }
 .menu-light.warm { background: linear-gradient(180deg, rgba(255, 190, 111, 0.4), transparent 54%, rgba(255, 139, 100, 0.35)); animation: menuWarm 32s ease-in-out infinite; }
 .menu-light.cool { background: linear-gradient(180deg, rgba(22, 25, 103, 0.55), transparent 55%, rgba(44, 119, 226, 0.22)); animation: menuCool 32s ease-in-out infinite; }
 
@@ -161,7 +161,7 @@ button:active { transform: scale(0.97); }
 
 .menu-inner {
   position: relative;
-  z-index: 4;
+  z-index: 5;
   flex: 1;
   display: flex;
   flex-direction: column;
@@ -665,7 +665,19 @@ html[data-reduce-motion='1'] *::after {
 
 @media (prefers-reduced-motion: reduce) {
   .stars-bg, .logo-crystal, .menu-spark, .spark, .result-spark, .moves.low { animation: none; }
-  .menu-art g, .menu-sun, .menu-light { animation: none !important; }
+  .menu-sun, .menu-light,
+  .menu-art .cape-cloud, .menu-art .cape-float, .menu-art .cape-birds,
+  .menu-art .cape-foliage, .menu-art .cape-sway, .menu-art .cape-pine,
+  .menu-art .cape-waves, .menu-art .cape-glints, .menu-art .cape-flow,
+  .menu-art .cape-fall-a, .menu-art .cape-fall-b, .menu-art .cape-mist,
+  .menu-art .cape-firefly, .menu-art .cape-twinkle, .menu-art .cape-lantern,
+  .menu-art .cape-beam-l, .menu-art .cape-beam-r, .menu-art .cape-smoke,
+  .menu-art .cape-bowl-glow, .menu-art .cape-heart-glow, .menu-art .cape-heart-core,
+  .menu-art .cape-heart-rays, .menu-art .cape-fresh-burst, .menu-art .cape-burst-ring,
+  .menu-art .cape-burst-spark, .menu-art .cape-building .b-ruined, .menu-art .cape-building .b-restored { animation: none !important; }
+  .cape-building.is-fresh .b-ruined { display: none; }
+  .cape-building.is-fresh .b-restored { opacity: 1; }
+  .menu-art .cape-fresh-burst { display: none; }
 }
 
 @media (max-height: 640px) {
@@ -1546,11 +1558,98 @@ html[data-shake='0'] .boss-bar.hit { animation: none; }
 
 
 
-/* ---------------- CAPE REDRAW & RESTORATION ---------------- */
+/* ---------------- ISLAND: LAYERED SVG ILLUSTRATION ---------------- */
 
-.menu-art > :not(.menu-scene-art):not(.fireflies):not(.cloud-e):not(.cloud-f):not(defs) { display: none; }
-.menu-art .menu-scene-art image { width: 100%; height: 100%; }
-.menu-art.restored-glow .menu-scene-art { animation: islandBloom 1.5s ease-out; }
+.menu-art.restored-glow .cape-root { animation: islandBloom 1.5s ease-out; }
+
+.cape-cloud { animation: capeCloud 26s ease-in-out infinite alternate; will-change: transform; }
+.cape-cloud-a { animation-duration: 25s; }
+.cape-cloud-b { animation-duration: 31s; animation-delay: -9s; }
+.cape-cloud-c { animation-duration: 23s; animation-delay: -4s; }
+.cape-cloud-d { animation-duration: 27s; animation-delay: -7s; }
+.cape-cloud-e { animation-duration: 33s; animation-delay: -17s; }
+.cape-cloud-f { animation-duration: 29s; animation-delay: -12s; }
+@keyframes capeCloud { from { transform: translateX(-15px); } to { transform: translateX(21px); } }
+
+.cape-float { animation: capeFloat 9s ease-in-out infinite alternate; }
+.cape-float-slow { animation-duration: 12s; }
+@keyframes capeFloat { from { transform: translateY(-2.5px); } to { transform: translateY(3px); } }
+.cape-birds { animation: capeBirds 18s ease-in-out infinite alternate; }
+@keyframes capeBirds { from { transform: translate(-10px, 2px); } to { transform: translate(14px, -4px); } }
+
+.cape-foliage { animation: capeSway 7.5s ease-in-out infinite alternate; }
+.cape-foliage-small { animation-duration: 9.5s; }
+.cape-sway { animation: capeSway 8s ease-in-out infinite alternate; }
+.cape-sway-a { animation-duration: 6.5s; }
+.cape-sway-b { animation-duration: 10s; animation-delay: -2.5s; }
+.cape-pine { animation: capePine 11s ease-in-out infinite alternate; transform-origin: 50% 100%; }
+@keyframes capeSway { from { transform: rotate(-1deg) skewX(-0.6deg); } to { transform: rotate(1.1deg) skewX(0.8deg); } }
+@keyframes capePine { from { transform: rotate(-0.6deg); } to { transform: rotate(0.7deg); } }
+
+.cape-waves-a { animation: capeWaveA 5.2s ease-in-out infinite alternate; }
+.cape-waves-b { animation: capeWaveB 6.4s ease-in-out infinite alternate; }
+@keyframes capeWaveA { from { transform: translateX(-2.2px); opacity: 0.58; } to { transform: translateX(2.4px); opacity: 0.96; } }
+@keyframes capeWaveB { from { transform: translateX(2.6px); opacity: 0.62; } to { transform: translateX(-2.2px); opacity: 1; } }
+.cape-glints { animation: capeGlints 3.6s ease-in-out infinite alternate; }
+@keyframes capeGlints { from { opacity: 0.35; } to { opacity: 0.95; } }
+.cape-flow { animation: capeFlow 2s linear infinite; }
+@keyframes capeFlow { to { stroke-dashoffset: -40; } }
+.cape-fall-a { animation: capeFall 1.15s linear infinite; }
+.cape-fall-b { animation: capeFall 1.55s linear infinite; animation-delay: -0.5s; }
+@keyframes capeFall { to { stroke-dashoffset: -48; } }
+.cape-mist { animation: capeMist 6.5s ease-in-out infinite alternate; }
+@keyframes capeMist { from { opacity: 0.74; transform: scaleX(0.96); } to { opacity: 1; transform: scaleX(1.06); } }
+
+.cape-firefly { animation: capeFirefly 5s ease-in-out infinite alternate; }
+@keyframes capeFirefly {
+  0% { transform: translate(0, 4px); opacity: 0.3; }
+  42% { opacity: 1; }
+  100% { transform: translate(var(--fx, 10px), var(--fy, -16px)); opacity: 0.48; }
+}
+.cape-twinkle { animation: capeTwinkle 3.2s ease-in-out infinite; }
+.cape-twinkle-late { animation-delay: -1.6s; }
+@keyframes capeTwinkle { 0%, 100% { opacity: 0.25; } 50% { opacity: 1; } }
+
+.cape-lantern { animation: capeLantern 2.8s ease-in-out infinite alternate; }
+@keyframes capeLantern { from { opacity: 0.74; } to { opacity: 1; } }
+.cape-beam-l { animation: capeBeamL 4.2s ease-in-out infinite alternate; }
+.cape-beam-r { animation: capeBeamR 4.2s ease-in-out infinite alternate; }
+@keyframes capeBeamL { from { opacity: 0.35; } to { opacity: 0.9; } }
+@keyframes capeBeamR { from { opacity: 0.18; } to { opacity: 0.62; } }
+.cape-smoke { animation: capeSmoke 3.6s ease-out infinite; }
+@keyframes capeSmoke {
+  0% { opacity: 0.25; transform: translateY(3px) scale(0.92); }
+  55% { opacity: 0.85; }
+  100% { opacity: 0; transform: translateY(-9px) scale(1.12); }
+}
+.cape-bowl-glow { animation: capeBowl 2.6s ease-in-out infinite alternate; }
+@keyframes capeBowl { from { opacity: 0.55; } to { opacity: 1; } }
+.cape-heart-glow { animation: capeHeartGlow 2.2s ease-in-out infinite alternate; }
+@keyframes capeHeartGlow { from { opacity: 0.55; transform: scale(0.92); } to { opacity: 1; transform: scale(1.08); } }
+.cape-heart-core { animation: capeHeartCore 2.2s ease-in-out infinite alternate; }
+@keyframes capeHeartCore { from { transform: scale(0.97); } to { transform: scale(1.05); } }
+.cape-heart-rays { animation: capeHeartRays 3.4s ease-in-out infinite alternate; }
+@keyframes capeHeartRays { from { opacity: 0.5; } to { opacity: 1; } }
+
+.cape-building .b-restored { display: none; transform-origin: 50% 100%; }
+.cape-building.is-built .b-restored { display: inline; }
+.cape-building.is-built .b-ruined { display: none; }
+.cape-building.is-fresh .b-ruined { display: inline; animation: capeBeforeOut 0.65s ease forwards; }
+.cape-building.is-fresh .b-restored { display: inline; opacity: 0; animation: capeAfterIn 0.9s ease 0.15s forwards; }
+@keyframes capeBeforeOut { from { opacity: 1; } to { opacity: 0; } }
+@keyframes capeAfterIn {
+  0% { opacity: 0; transform: scale(0.88) translateY(4px); }
+  60% { opacity: 1; }
+  100% { opacity: 1; transform: scale(1) translateY(0); }
+}
+.cape-fresh-burst { animation: capeBurstFade 1.4s ease forwards; }
+.cape-burst-ring { animation: capeRing 1.1s ease-out forwards; transform-box: fill-box; transform-origin: center; }
+.cape-burst-spark { animation: capeSparkPop 1.2s ease-out forwards; }
+@keyframes capeBurstFade { 0% { opacity: 1; } 70% { opacity: 0.8; } 100% { opacity: 0; } }
+@keyframes capeRing { from { transform: scale(0.2); opacity: 0.9; } to { transform: scale(1.6); opacity: 0; } }
+@keyframes capeSparkPop { 0% { opacity: 0; } 30% { opacity: 1; } 100% { opacity: 0; } }
+
+.cape-preview, .restore-preview svg, .restore-before svg { display: block; width: 100%; height: 100%; }
 @keyframes islandBloom {
   0% { filter: brightness(1.35) saturate(1.2); }
   45% { filter: brightness(1.16) saturate(1.1); }
