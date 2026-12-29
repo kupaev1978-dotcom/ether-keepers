@@ -1,7 +1,7 @@
 import { Board } from './board';
-import { addResultToProgress, emptyProgress, goalsComplete } from './goals';
+import { addResultToProgress, emptyProgress, goalNeeds, goalsComplete } from './goals';
 import { createRng, type Rng } from './rng';
-import type { LevelDef, MatchGroup, Pos } from './types';
+import type { LevelDef, MatchGroup, Pos, Special } from './types';
 
 export interface BotMove {
   a: Pos;
@@ -25,6 +25,53 @@ const NEIGHBOURS: [number, number][] = [
   [0, 1],
 ];
 
+const kindOf = (special: Special): string => (special === 'rocketH' || special === 'rocketV' ? 'rocket' : special);
+
+/** Оценка взрыва бонуса в клетке pos: что он снимет и насколько продвинет цели. */
+function specialGain(board: Board, special: Special, pos: Pos, sw: number, ow: number, gw: number): number {
+  const W = board.width;
+  const H = board.height;
+  const cells = new Set<number>();
+  const add = (r: number, c: number): void => {
+    if (r < 0 || r >= H || c < 0 || c >= W) return;
+    const i = r * W + c;
+    if (!board.hole[i]) cells.add(i);
+  };
+  if (special === 'rocketH') {
+    for (let c = 0; c < W; c++) add(pos.r, c);
+  } else if (special === 'rocketV') {
+    for (let r = 0; r < H; r++) add(r, pos.c);
+  } else if (special === 'bomb' || special === 'dragon') {
+    for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) add(pos.r + dr, pos.c + dc);
+  } else if (special === 'sphere') {
+    const color = board.sphereTargetColor();
+    for (let r = 0; r < H; r++) {
+      for (let c = 0; c < W; c++) {
+        const t = board.get(r, c);
+        if (t && t.special === 'none' && t.color === color) add(r, c);
+      }
+    }
+  }
+  let score = 0;
+  for (const i of cells) {
+    const t = board.grid[i];
+    const blocker = board.blockers[i];
+    if (t && t.special === 'none') {
+      if (board.goalColors.has(t.color)) score += 3 * gw;
+      if (t.key) score += 20 * ow;
+    }
+    if (blocker) {
+      if (blocker.kind === 'crate' || blocker.kind === 'stone') score += 8 * ow;
+      else if (blocker.kind === 'lock') score += 3 * ow;
+    }
+    if (board.ice[i]! > 0) score += 10 * ow;
+    if (board.dark[i]! > 0) score += 12 * ow;
+    if (board.fog[i]! > 0) score += 6 * ow;
+    if (board.heat[i]! > 0) score += 8 * ow;
+  }
+  return score + cells.size * 0.8 * sw;
+}
+
 function scoreMove(board: Board, move: BotMove, weights: BotWeights = {}): number {
   const sw = weights.special ?? 1;
   const ow = weights.obstacle ?? 1;
@@ -34,18 +81,27 @@ function scoreMove(board: Board, move: BotMove, weights: BotWeights = {}): numbe
   if (!ta || !tb) return -1;
   const W = board.width;
   const H = board.height;
+  const taBonus = ta.special !== 'none';
+  const tbBonus = tb.special !== 'none';
+  const sameBonus = taBonus && tbBonus && kindOf(ta.special) === kindOf(tb.special);
   let score = 0;
-  // Activating specials is almost always good, especially with blockers around.
-  if (ta.special !== 'none' && tb.special !== 'none') score += 60 * sw;
-  if (ta.special !== 'none') score += 8 * sw;
-  if (tb.special !== 'none') score += 8 * sw;
+  // Activating bonuses is good; identical pairs are stronger by about a third.
+  if (taBonus && tbBonus) score += (sameBonus ? 86 : 60) * sw;
+  if (taBonus) score += 8 * sw;
+  if (tbBonus) score += 8 * sw;
+  if (taBonus !== tbBonus) {
+    score += specialGain(board, taBonus ? ta.special : tb.special, taBonus ? move.b : move.a, sw, ow, gw);
+  } else if (taBonus && tbBonus) {
+    score += specialGain(board, ta.special, move.b, sw, ow, gw);
+    score += specialGain(board, tb.special, move.a, sw, ow, gw);
+  }
 
   board.set(move.a.r, move.a.c, tb);
   board.set(move.b.r, move.b.c, ta);
   const groups: MatchGroup[] = board.findMatches([move.b, move.a]);
   const matched = new Set<number>();
   let createsSpecial = false;
-  let usesSpecial = ta.special !== 'none' || tb.special !== 'none';
+  let usesSpecial = taBonus || tbBonus;
   for (const g of groups) {
     score += g.cells.length;
     if (g.special === 'sphere') score += 30 * sw;
@@ -144,6 +200,7 @@ export function simulateLevel(level: LevelDef, runs = 200, skill = 0.85): SimRes
     const board = Board.fromLevel(level);
     const rng = createRng(level.seed * 7919 + run * 104729 + 17);
     const progress = emptyProgress(board.colors);
+    board.setGoalNeeds(goalNeeds(level.goals, progress));
     let movesLeft = level.moves;
     let score = 0;
     while (movesLeft > 0) {
@@ -154,6 +211,7 @@ export function simulateLevel(level: LevelDef, runs = 200, skill = 0.85): SimRes
       movesLeft--;
       score += res.points;
       addResultToProgress(progress, res);
+      board.setGoalNeeds(goalNeeds(level.goals, progress));
       if (goalsComplete(level.goals, progress)) {
         wins++;
         totalLeft += movesLeft;

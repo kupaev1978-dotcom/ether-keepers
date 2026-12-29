@@ -7,7 +7,7 @@ import {
   goalCurrent,
   goalsComplete,
 } from '../src/core/goals';
-import type { LevelGoal, LevelLayout, Step } from '../src/core/types';
+import { NO_COLOR, type LevelGoal, type LevelLayout, type Step } from '../src/core/types';
 
 type ClearStep = Extract<Step, { kind: 'clear' }>;
 
@@ -37,6 +37,13 @@ function withLayout(rows: number[][], layout: LevelLayout, seed = 1): Board {
 
 function clearHits(steps: Step[]): Extract<Step, { kind: 'clear' }>['hits'] {
   return steps.flatMap((s) => (s.kind === 'clear' ? s.hits : []));
+}
+
+/** Делает из фишки самостоятельный бонус без цвета. */
+function makeBonus(b: Board, r: number, c: number, special: 'rocketH' | 'rocketV' | 'bomb' | 'dragon' | 'sphere'): void {
+  const t = b.get(r, c)!;
+  t.color = NO_COLOR;
+  t.special = special;
 }
 
 describe('Crates (ящики)', () => {
@@ -70,8 +77,8 @@ describe('Stones (камень)', () => {
 
   it('break from a rocket blast', () => {
     const b = withLayout(BOTTOM, { blockers: [{ r: 4, c: 4, kind: 'stone', hp: 1 }] });
-    b.get(4, 1)!.special = 'rocketH';
-    const res = b.applySwap({ r: 4, c: 2 }, { r: 4, c: 3 })!;
+    makeBonus(b, 4, 1, 'rocketH');
+    const res = b.applySwap({ r: 4, c: 1 }, { r: 4, c: 2 })!;
     expect(res).not.toBeNull();
     expect(res.breaks.stone).toBe(1);
     expect(b.blockers[b.idx(4, 4)]).toBeNull();
@@ -88,16 +95,16 @@ describe('Vines (лианы)', () => {
 
   it('survive an explosion that is not a match next to them', () => {
     const b = withLayout(BOTTOM, { blockers: [{ r: 4, c: 4, kind: 'vine', hp: 1 }] });
-    b.get(4, 1)!.special = 'rocketH';
-    const res = b.applySwap({ r: 4, c: 2 }, { r: 4, c: 3 })!;
+    makeBonus(b, 4, 1, 'rocketH');
+    const res = b.applySwap({ r: 4, c: 1 }, { r: 4, c: 2 })!;
     expect(res.breaks.vine).toBe(0);
     expect(b.blockers[b.idx(4, 4)]?.kind).toBe('vine');
   });
 
   it('a crate in the same blast does break', () => {
     const b = withLayout(BOTTOM, { blockers: [{ r: 4, c: 4, kind: 'crate', hp: 1 }] });
-    b.get(4, 1)!.special = 'rocketH';
-    const res = b.applySwap({ r: 4, c: 2 }, { r: 4, c: 3 })!;
+    makeBonus(b, 4, 1, 'rocketH');
+    const res = b.applySwap({ r: 4, c: 1 }, { r: 4, c: 2 })!;
     expect(res.breaks.crate).toBe(1);
     expect(b.blockers[b.idx(4, 4)]).toBeNull();
   });
@@ -237,8 +244,8 @@ describe('Heat (перегрев)', () => {
 
   it('cools down when a blast hits the cell', () => {
     const b = withLayout(SIMPLE, { heat: [{ r: 0, c: 1, hp: 1 }] });
-    b.get(0, 0)!.special = 'rocketH';
-    const res = b.applySwap({ r: 0, c: 2 }, { r: 0, c: 3 })!;
+    makeBonus(b, 0, 0, 'rocketH');
+    const res = b.activateBonus(0, 0)!;
     expect(res.breaks.heat).toBe(1);
     expect(b.heat[b.idx(0, 1)]).toBe(0);
     expect(clearHits(res.steps).some((h) => h.kind === 'heat' && h.destroyed)).toBe(true);
@@ -278,9 +285,9 @@ describe('Board mask (маска поля)', () => {
 describe('Portals (порталы)', () => {
   it('a falling tile exits from the paired portal', () => {
     const b = withLayout(BOTTOM, { portals: [{ a: { r: 4, c: 0 }, b: { r: 4, c: 4 } }] });
-    b.get(4, 1)!.special = 'rocketH';
+    makeBonus(b, 4, 1, 'rocketH');
     const fallingId = b.get(3, 0)!.id;
-    const res = b.applySwap({ r: 4, c: 2 }, { r: 4, c: 3 })!;
+    const res = b.applySwap({ r: 4, c: 1 }, { r: 4, c: 0 })!;
     expect(res).not.toBeNull();
     const teleported = res.steps.some(
       (s) => s.kind === 'fall' && s.moves.some((m) => m.id === fallingId && m.teleport?.r === 4 && m.teleport?.c === 4),

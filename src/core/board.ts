@@ -1,6 +1,7 @@
 import { emptyObstacleCounts } from './goals';
 import { abilityById, type AbilityId } from './resonance';
 import { createRng, type Rng } from './rng';
+import { NO_COLOR } from './types';
 import type {
   Artifact,
   ArtifactMove,
@@ -55,6 +56,14 @@ interface MoveAcc {
 
 const keyOf = (p: Pos, width: number): number => p.r * width + p.c;
 
+/** Цвет фишки для совпадений: у бонуса цвета нет. */
+const colorOf = (tile: Cell): number => (tile && tile.special === 'none' && tile.color >= 0 ? tile.color : NO_COLOR);
+
+const sameColor = (a: Cell, b: Cell): boolean => {
+  const color = colorOf(a);
+  return color >= 0 && color === colorOf(b);
+};
+
 /**
  * Pure, deterministic match-3 board with obstacles. Knows nothing about
  * rendering or the DOM. Every random choice comes from the seeded Rng, so
@@ -84,6 +93,8 @@ export class Board {
   readonly colors: number;
   readonly rng: Rng;
   readonly goalColors = new Set<number>();
+  /** Сколько ещё нужно собрать по целям каждого цвета (для выбора цвета сферы). */
+  private goalNeeds = new Map<number, number>();
   grid: Cell[];
   blockers: (Blocker | null)[];
   artifacts: (Artifact | null)[];
@@ -123,6 +134,11 @@ export class Board {
   static fromLevel(level: LevelDef): Board {
     const board = new Board(level.width, level.height, level.colors, level.seed);
     board.setGoalColors(level.goals.filter((g) => g.type === 'collect').map((g) => g.color));
+    const needs = new Map<number, number>();
+    for (const g of level.goals) {
+      if (g.type === 'collect' && g.count > 0) needs.set(g.color, (needs.get(g.color) ?? 0) + g.count);
+    }
+    board.setGoalNeeds(needs);
     board.applyLayout(level.layout);
     let guard = 0;
     while ((board.findMatches().length > 0 || !board.hasValidMove()) && guard++ < 30) board.shuffleLayout();
@@ -149,6 +165,42 @@ export class Board {
   setGoalColors(colors: number[]): void {
     this.goalColors.clear();
     for (const c of colors) this.goalColors.add(c);
+  }
+
+  /** Обновляет остаток целей сбора; сфера выбирает цвет по невыполненной цели. */
+  setGoalNeeds(needs: ReadonlyMap<number, number>): void {
+    this.goalNeeds = new Map(needs);
+  }
+
+  private countGemsOfColor(color: number): number {
+    let count = 0;
+    for (const tile of this.grid) {
+      if (tile && tile.special === 'none' && tile.color === color) count++;
+    }
+    return count;
+  }
+
+  /**
+   * Цвет, который уберёт сфера: цвет невыполненной цели с наибольшим остатком,
+   * а если таких фишек на поле нет — самый частый цвет на поле.
+   */
+  sphereTargetColor(): number {
+    const unfinished = [...this.goalNeeds.entries()]
+      .filter(([, need]) => need > 0)
+      .sort((a, b) => b[1] - a[1] || a[0] - b[0]);
+    for (const [color] of unfinished) {
+      if (this.countGemsOfColor(color) > 0) return color;
+    }
+    let bestColor = 0;
+    let bestCount = -1;
+    for (let color = 0; color < this.colors; color++) {
+      const count = this.countGemsOfColor(color);
+      if (count > bestCount) {
+        bestCount = count;
+        bestColor = color;
+      }
+    }
+    return bestColor;
   }
 
   idx(r: number, c: number): number {
@@ -321,13 +373,13 @@ export class Board {
       for (let c = 1; c <= W; c++) {
         const prev = this.get(r, c - 1);
         const cur = c < W ? this.get(r, c) : null;
-        const same = !!prev && !!cur && prev.color === cur.color;
+        const same = sameColor(prev, cur);
         if (!same) {
           const len = c - start;
-          if (len >= 3 && prev) {
+          if (len >= 3 && prev && colorOf(prev) >= 0) {
             const cells: Pos[] = [];
             for (let k = start; k < c; k++) cells.push({ r, c: k });
-            units.push({ cells, dir: 'h', color: prev.color });
+            units.push({ cells, dir: 'h', color: colorOf(prev) });
           }
           start = c;
         }
@@ -339,13 +391,13 @@ export class Board {
       for (let r = 1; r <= H; r++) {
         const prev = this.get(r - 1, c);
         const cur = r < H ? this.get(r, c) : null;
-        const same = !!prev && !!cur && prev.color === cur.color;
+        const same = sameColor(prev, cur);
         if (!same) {
           const len = r - start;
-          if (len >= 3 && prev) {
+          if (len >= 3 && prev && colorOf(prev) >= 0) {
             const cells: Pos[] = [];
             for (let k = start; k < r; k++) cells.push({ r: k, c });
-            units.push({ cells, dir: 'v', color: prev.color });
+            units.push({ cells, dir: 'v', color: colorOf(prev) });
           }
           start = r;
         }
@@ -358,7 +410,8 @@ export class Board {
         const b = this.get(r, c + 1);
         const d = this.get(r + 1, c);
         const e = this.get(r + 1, c + 1);
-        if (a && b && d && e && a.color === b.color && a.color === d.color && a.color === e.color) {
+        const color = colorOf(a);
+        if (color >= 0 && color === colorOf(b) && color === colorOf(d) && color === colorOf(e)) {
           units.push({
             cells: [
               { r, c },
@@ -367,7 +420,7 @@ export class Board {
               { r: r + 1, c: c + 1 },
             ],
             dir: 'sq',
-            color: a.color,
+            color,
           });
         }
       }
@@ -515,29 +568,29 @@ export class Board {
   /** Fast local check: is there a run of 3+ through (r, c)? */
   private isMatchAt(r: number, c: number): boolean {
     const tile = this.get(r, c);
-    if (!tile) return false;
-    const color = tile.color;
+    const color = colorOf(tile);
+    if (color < 0) return false;
     let count = 1;
     for (let cc = c - 1; cc >= 0; cc--) {
       const t = this.get(r, cc);
-      if (t && t.color === color) count++;
+      if (colorOf(t) === color) count++;
       else break;
     }
     for (let cc = c + 1; cc < this.width; cc++) {
       const t = this.get(r, cc);
-      if (t && t.color === color) count++;
+      if (colorOf(t) === color) count++;
       else break;
     }
     if (count >= 3) return true;
     count = 1;
     for (let rr = r - 1; rr >= 0; rr--) {
       const t = this.get(rr, c);
-      if (t && t.color === color) count++;
+      if (colorOf(t) === color) count++;
       else break;
     }
     for (let rr = r + 1; rr < this.height; rr++) {
       const t = this.get(rr, c);
-      if (t && t.color === color) count++;
+      if (colorOf(t) === color) count++;
       else break;
     }
     return count >= 3;
@@ -546,8 +599,8 @@ export class Board {
   /** Fast local check: is (r, c) part of a monochrome 2x2 square? */
   private isSquareAt(r: number, c: number): boolean {
     const tile = this.get(r, c);
-    if (!tile) return false;
-    const color = tile.color;
+    const color = colorOf(tile);
+    if (color < 0) return false;
     for (const dr of [-1, 0]) {
       for (const dc of [-1, 0]) {
         const r0 = r + dr;
@@ -556,16 +609,45 @@ export class Board {
         const b = this.get(r0, c0 + 1);
         const d = this.get(r0 + 1, c0);
         const e = this.get(r0 + 1, c0 + 1);
-        if (a && b && d && e && a.color === color && b.color === color && d.color === color && e.color === color) return true;
+        if (colorOf(a) === color && colorOf(b) === color && colorOf(d) === color && colorOf(e) === color) return true;
       }
     }
     return false;
+  }
+
+  private newAcc(steps: Step[] = []): MoveAcc {
+    return {
+      steps,
+      collected: new Array<number>(this.colors).fill(0),
+      breaks: emptyObstacleCounts(),
+      points: 0,
+      cascades: 0,
+      dropped: 0,
+      combos: 0,
+    };
+  }
+
+  private moveResult(acc: MoveAcc, shuffled: boolean): MoveResult {
+    return {
+      steps: acc.steps,
+      cascades: acc.cascades,
+      points: acc.points,
+      collected: acc.collected,
+      breaks: acc.breaks,
+      dropped: acc.dropped,
+      combos: acc.combos,
+      shuffled,
+    };
   }
 
   /**
    * Applies a swap. Returns null (board untouched) when the swap is illegal.
    * The returned result contains every visual step and the final board state
    * is already updated when the call returns.
+   *
+   * Бонусы — самостоятельные фишки без цвета: обмен бонуса с любой соседней
+   * фишкой допустим, бонус срабатывает из новой клетки; обмен двух бонусов
+   * даёт комбо.
    */
   applySwap(a: Pos, b: Pos): MoveResult | null {
     if (!this.inBounds(a.r, a.c) || !this.inBounds(b.r, b.c)) return null;
@@ -575,31 +657,65 @@ export class Board {
     const tb = this.get(b.r, b.c);
     if (!ta || !tb) return null;
 
+    const taBonus = ta.special !== 'none';
+    const tbBonus = tb.special !== 'none';
     this.set(a.r, a.c, tb);
     this.set(b.r, b.c, ta);
 
-    const bothSpecial = ta.special !== 'none' && tb.special !== 'none';
-    const singleSpecial = !bothSpecial && (ta.special !== 'none' || tb.special !== 'none');
-    let firstGroups: MatchGroup[] | null = bothSpecial || singleSpecial ? null : this.findMatches([b, a]);
-    if (!bothSpecial && !singleSpecial && (!firstGroups || firstGroups.length === 0)) {
-      this.set(a.r, a.c, ta);
-      this.set(b.r, b.c, tb);
-      return null;
+    let firstGroups: MatchGroup[] | null = null;
+    if (!taBonus && !tbBonus) {
+      firstGroups = this.findMatches([b, a]);
+      if (firstGroups.length === 0) {
+        this.set(a.r, a.c, ta);
+        this.set(b.r, b.c, tb);
+        return null;
+      }
     }
 
+    const acc = this.newAcc([{ kind: 'swap', a, b }]);
+    const comboSource = taBonus && tbBonus ? { pa: b, pb: a, ta, tb } : null;
+    const specialSource: Pos | null = taBonus !== tbBonus ? (taBonus ? b : a) : null;
+    this.runCascades(acc, { comboSource, specialSource, firstGroups });
+
+    let shuffled = false;
+    if (!this.hasValidMove()) {
+      acc.steps.push({ kind: 'shuffle', layout: this.shuffleLayout() });
+      shuffled = true;
+    }
+    return this.moveResult(acc, shuffled);
+  }
+
+  /**
+   * Двойное касание по бонусу: бонус срабатывает на месте, не меняясь с соседом.
+   * Ход тратит вызывающий код; цепная реакция от взрыва бесплатна.
+   */
+  activateBonus(r: number, c: number): MoveResult | null {
+    if (!this.inBounds(r, c) || this.isLockedTile(r, c)) return null;
+    const tile = this.get(r, c);
+    if (!tile || tile.special === 'none') return null;
+    const acc = this.newAcc();
+    this.runCascades(acc, { specialSource: { r, c } });
+    let shuffled = false;
+    if (!this.hasValidMove()) {
+      acc.steps.push({ kind: 'shuffle', layout: this.shuffleLayout() });
+      shuffled = true;
+    }
+    return this.moveResult(acc, shuffled);
+  }
+
+  /** Resolves a combo, bonus activation or match chains and the cascades that follow. */
+  private runCascades(
+    acc: MoveAcc,
+    initial: {
+      comboSource?: { pa: Pos; pb: Pos; ta: Tile; tb: Tile } | null;
+      specialSource?: Pos | null;
+      firstGroups?: MatchGroup[] | null;
+    },
+  ): void {
     const W = this.width;
-    const acc: MoveAcc = {
-      steps: [{ kind: 'swap', a, b }],
-      collected: new Array<number>(this.colors).fill(0),
-      breaks: emptyObstacleCounts(),
-      points: 0,
-      cascades: 0,
-      dropped: 0,
-      combos: 0,
-    };
-    let comboSource: { pa: Pos; pb: Pos; ta: Tile; tb: Tile } | null = bothSpecial ? { pa: b, pb: a, ta, tb } : null;
-    // A single bonus swapped with a plain tile fires from its new cell on the first iteration.
-    let specialSource: Pos | null = singleSpecial ? (ta.special !== 'none' ? b : a) : null;
+    let comboSource = initial.comboSource ?? null;
+    let specialSource = initial.specialSource ?? null;
+    let firstGroups = initial.firstGroups ?? null;
     let beltsDone = this.belts.length === 0;
     let shiftingDone = !this.shiftCell.some((v) => v);
 
@@ -617,14 +733,15 @@ export class Board {
         protectedKeys.add(keyOf(pa, W));
         protectedKeys.add(keyOf(pb, W));
         const area = new Set<number>();
-        const comboName = this.applyCombo(pa, pb, cta, ctb, area);
+        const direct = new Set<number>();
+        const comboName = this.applyCombo(pa, pb, cta, ctb, area, direct);
         comboSource = null;
         for (const k of area) {
           blastSet.add(k);
           if (this.grid[k]) clearSet.add(k);
         }
         this.expandSpecials(clearSet, blastSet, protectedKeys);
-        this.clearIteration(acc, clearSet, blastSet, matchSet, [], comboName);
+        this.clearIteration(acc, clearSet, blastSet, matchSet, [], comboName, direct.size > 0 ? direct : undefined);
       } else if (specialSource) {
         const sp = specialSource;
         specialSource = null;
@@ -659,30 +776,12 @@ export class Board {
           break;
         }
         acc.cascades++;
-        const created = this.collectGroups(groups, clearSet, matchSet, protectedKeys);
+        const created = this.collectGroups(groups, clearSet, matchSet);
         this.expandSpecials(clearSet, blastSet, protectedKeys);
         this.clearIteration(acc, clearSet, blastSet, matchSet, created, null);
       }
     }
     if (acc.cascades >= 2) acc.combos++;
-
-    let shuffled = false;
-    if (!this.hasValidMove()) {
-      const layout = this.shuffleLayout();
-      acc.steps.push({ kind: 'shuffle', layout });
-      shuffled = true;
-    }
-
-    return {
-      steps: acc.steps,
-      cascades: acc.cascades,
-      points: acc.points,
-      collected: acc.collected,
-      breaks: acc.breaks,
-      dropped: acc.dropped,
-      combos: acc.combos,
-      shuffled,
-    };
   }
 
   /**
@@ -696,15 +795,9 @@ export class Board {
     const blocker = this.blockers[i];
     const tile = this.grid[i];
     if (!blocker && !tile) return null;
-    const acc: MoveAcc = {
-      steps: [],
-      collected: new Array<number>(this.colors).fill(0),
-      breaks: emptyObstacleCounts(),
-      points: 20,
-      cascades: 1,
-      dropped: 0,
-      combos: 0,
-    };
+    const acc = this.newAcc();
+    acc.points = 20;
+    acc.cascades = 1;
     const clearSet = new Set<number>();
     const blastSet = new Set<number>();
     const matchSet = new Set<number>();
@@ -724,31 +817,22 @@ export class Board {
       const cs = new Set<number>();
       const bs = new Set<number>();
       const ms = new Set<number>();
-      const pk = new Set<number>();
-      const created = this.collectGroups(groups, cs, ms, pk);
-      this.expandSpecials(cs, bs, pk);
+      const created = this.collectGroups(groups, cs, ms);
+      this.expandSpecials(cs, bs, new Set<number>());
       this.clearIteration(acc, cs, bs, ms, created, null);
     }
 
     let shuffled = false;
     if (!this.hasValidMove()) {
-      const layout = this.shuffleLayout();
-      acc.steps.push({ kind: 'shuffle', layout });
+      acc.steps.push({ kind: 'shuffle', layout: this.shuffleLayout() });
       shuffled = true;
     }
-    return {
-      steps: acc.steps,
-      cascades: acc.cascades,
-      points: acc.points,
-      collected: acc.collected,
-      breaks: acc.breaks,
-      dropped: acc.dropped,
-      combos: 0,
-      shuffled,
-    };
+    const result = this.moveResult(acc, shuffled);
+    result.combos = 0;
+    return result;
   }
 
-  /** Booster «Стартовый бонус»: случайная обычная фишка получает случайный бонус. */
+  /** Booster «Стартовый бонус»: случайная обычная фишка заменяется бонусом. */
   addStartingSpecial(): { pos: Pos; special: Special } | null {
     const candidates: Pos[] = [];
     for (let r = 0; r < this.height; r++) {
@@ -763,6 +847,7 @@ export class Board {
     if (!tile) return null;
     const kinds: Special[] = ['rocketH', 'rocketV', 'bomb', 'dragon'];
     const special = this.rng.pick(kinds);
+    tile.color = NO_COLOR;
     tile.special = special;
     return { pos, special };
   }
@@ -893,9 +978,8 @@ export class Board {
       const cs = new Set<number>();
       const bs = new Set<number>();
       const ms = new Set<number>();
-      const pk = new Set<number>();
-      const created = this.collectGroups(groups, cs, ms, pk);
-      this.expandSpecials(cs, bs, pk);
+      const created = this.collectGroups(groups, cs, ms);
+      this.expandSpecials(cs, bs, new Set<number>());
       this.clearIteration(acc, cs, bs, ms, created, null);
     }
 
@@ -934,7 +1018,7 @@ export class Board {
         if (this.dark[i]! > 0) s += 2;
         if (t && (t.chain ?? 0) > 0) s += 3;
         if (t && t.key) s += 5;
-        if (t && this.goalColors.has(t.color)) s += 3;
+        if (t && t.special === 'none' && this.goalColors.has(t.color)) s += 3;
         if (s === 0) s = 1;
         scored.push({ p: { r, c }, s: s + this.rng.int(3) });
       }
@@ -976,7 +1060,7 @@ export class Board {
     return best;
   }
 
-  /** Turns up to `count` plain tiles into rockets, bombs and aether helpers. */
+  /** Заменяет до `count` обычных фишек самостоятельными бонусами. */
   private blessRandomTiles(count: number): CreatedSpecial[] {
     const candidates: { p: Pos; s: number }[] = [];
     for (let r = 0; r < this.height; r++) {
@@ -999,8 +1083,9 @@ export class Board {
       const t = this.get(cand.p.r, cand.p.c);
       if (!t) continue;
       const special = this.rng.pick(kinds);
+      t.color = NO_COLOR;
       t.special = special;
-      created.push({ id: t.id, pos: cand.p, special, color: t.color });
+      created.push({ id: t.id, pos: cand.p, special, color: NO_COLOR });
     }
     return created;
   }
@@ -1036,7 +1121,7 @@ export class Board {
     for (let r = 0; r < this.height; r++) {
       for (let c = 0; c < this.width; c++) {
         const t = this.get(r, c);
-        if (t) layout.push({ id: t.id, r, c, color: t.color, special: t.special });
+        if (t) layout.push({ id: t.id, r, c, color: colorOf(t), special: t.special });
       }
     }
     return layout;
@@ -1050,7 +1135,7 @@ export class Board {
         const i = r * this.width + c;
         if (!this.shiftCell[i]) continue;
         const t = this.grid[i];
-        if (!t) continue;
+        if (!t || t.special !== 'none' || t.color < 0) continue;
         const delta = 1 + this.rng.int(Math.max(1, this.colors - 1));
         t.color = (t.color + delta) % this.colors;
         entries.push({ r, c, color: t.color });
@@ -1067,13 +1152,11 @@ export class Board {
     acc.steps.push({ kind: 'fall', moves: g.moves, spawns: g.spawns, artifactMoves: g.artifactMoves, collected: g.collected });
   }
 
-  /** Marks the specials born from the matched groups and fills the clear/match sets. */
-  private collectGroups(
-    groups: MatchGroup[],
-    clearSet: Set<number>,
-    matchSet: Set<number>,
-    protectedKeys: Set<number>,
-  ): CreatedSpecial[] {
+  /**
+   * Отмечает все фишки совпавшей группы к исчезновению (они идут в цели) и
+   * заказывает появление новых бонусов в опорных клетках.
+   */
+  private collectGroups(groups: MatchGroup[], clearSet: Set<number>, matchSet: Set<number>): CreatedSpecial[] {
     const W = this.width;
     const created: CreatedSpecial[] = [];
     const pivots = new Set<number>();
@@ -1087,14 +1170,9 @@ export class Board {
     for (const g of groups) {
       if (g.special === 'none') continue;
       const key = keyOf(g.pivot, W);
-      const tile = this.get(g.pivot.r, g.pivot.c);
-      if (!tile || pivots.has(key)) continue;
+      if (pivots.has(key)) continue;
       pivots.add(key);
-      protectedKeys.add(key);
-      clearSet.delete(key);
-      // Upgrading an existing special keeps the placement rule of the new shape.
-      tile.special = g.special;
-      created.push({ id: tile.id, pos: g.pivot, special: g.special, color: tile.color });
+      created.push({ id: 0, pos: g.pivot, special: g.special, color: NO_COLOR });
     }
     return created;
   }
@@ -1246,8 +1324,17 @@ export class Board {
       this.grid[key] = null;
       const r = Math.floor(key / W);
       const c = key % W;
-      acc.collected[tile.color] = (acc.collected[tile.color] ?? 0) + 1;
+      const color = colorOf(tile);
+      if (color >= 0) acc.collected[color] = (acc.collected[color] ?? 0) + 1;
       cells.push({ r, c });
+    }
+    // A new bonus stays on its cell instead of the vanished gem (it falls with gravity).
+    for (const spec of created) {
+      const idx = keyOf(spec.pos, W);
+      if (this.hole[idx] || this.blockers[idx] || this.artifacts[idx]) continue;
+      const bonus: Tile = { id: this.nextId++, color: NO_COLOR, special: spec.special };
+      this.grid[idx] = bonus;
+      spec.id = bonus.id;
     }
     cells.sort((p, q) => p.r - q.r || p.c - q.c);
     acc.points += cells.length * 30 * acc.cascades;
@@ -1303,15 +1390,17 @@ export class Board {
         for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) add(target.r + dr, target.c + dc);
         break;
       }
-      case 'sphere':
+      case 'sphere': {
+        const color = this.sphereTargetColor();
         for (let r = 0; r < this.height; r++) {
           for (let c = 0; c < this.width; c++) {
             if (this.hole[r * this.width + c]) continue;
             const t = this.get(r, c);
-            if (t && t.color === tile.color) out.push({ r, c });
+            if (t && t.special === 'none' && t.color === color) out.push({ r, c });
           }
         }
         break;
+      }
       case 'none':
         break;
     }
@@ -1360,8 +1449,11 @@ export class Board {
     return this.rng.pick(best);
   }
 
-  /** Adds cells of a special+special combo to the area set and returns its name. */
-  private applyCombo(pa: Pos, pb: Pos, ta: Tile, tb: Tile, set: Set<number>): string {
+  /**
+   * Adds cells of a bonus+bonus combo to the area set and returns its name.
+   * Одинаковые бонусы дают усиленный примерно на треть эффект.
+   */
+  private applyCombo(pa: Pos, pb: Pos, ta: Tile, tb: Tile, set: Set<number>, direct: Set<number>): string {
     const W = this.width;
     const add = (r: number, c: number): void => {
       if (!this.inBounds(r, c)) return;
@@ -1380,17 +1472,9 @@ export class Board {
         for (let dc = -radius; dc <= radius; dc++) add(center.r + dr, center.c + dc);
       }
     };
-    const addColor = (color: number): void => {
-      for (let r = 0; r < this.height; r++) {
-        for (let c = 0; c < this.width; c++) {
-          const t = this.get(r, c);
-          if (t && t.color === color) add(r, c);
-        }
-      }
-    };
     /**
-     * Превращает все фишки цвета сферы в бонусы выбранного вида; сами фишки
-     * комбо остаются как есть и обрабатываются отдельно.
+     * Превращает все фишки выбранного цвета в самостоятельные бонусы; они
+     * добавляются в область комбо и сразу срабатывают цепной реакцией.
      */
     const convertColor = (color: number, kind: 'rocket' | 'bomb' | 'dragon'): number => {
       let count = 0;
@@ -1401,11 +1485,10 @@ export class Board {
           const k = r * W + c;
           if (this.hole[k] || k === paKey || k === pbKey) continue;
           const t = this.grid[k];
-          if (!t || t.color !== color) continue;
-          if (t.special === 'none') {
-            t.special = kind === 'bomb' ? 'bomb' : kind === 'dragon' ? 'dragon' : (r + c) % 2 === 0 ? 'rocketH' : 'rocketV';
-            count++;
-          }
+          if (!t || t.special !== 'none' || t.color !== color) continue;
+          t.color = NO_COLOR;
+          t.special = kind === 'bomb' ? 'bomb' : kind === 'dragon' ? 'dragon' : (r + c) % 2 === 0 ? 'rocketH' : 'rocketV';
+          count++;
           add(r, c);
         }
       }
@@ -1421,9 +1504,9 @@ export class Board {
 
     switch (pair) {
       case 'rocket+rocket':
-        // Clean cross through the combined rocket.
-        addRow(pa.r);
-        addCol(pa.c);
+        // Усиленный дуэт: тройной крест через место обмена.
+        for (let dr = -1; dr <= 1; dr++) addRow(pa.r + dr);
+        for (let dc = -1; dc <= 1; dc++) addCol(pa.c + dc);
         return 'Крестовой залп';
       case 'bomb+rocket':
         addBox({ r: pa.r, c: pa.c }, 1);
@@ -1442,9 +1525,16 @@ export class Board {
         addBox(this.pickDragonTarget(), 1);
         return 'Удар помощника';
       }
-      case 'bomb+bomb':
+      case 'bomb+bomb': {
+        // Усиленный дуэт: область 5×5 и восемь клеток по краям (33 клетки).
         addBox(pa, 2);
+        for (let dr = -3; dr <= 3; dr++) {
+          for (let dc = -3; dc <= 3; dc++) {
+            if (Math.max(Math.abs(dr), Math.abs(dc)) === 3 && Math.abs(dr) + Math.abs(dc) === 5) add(pa.r + dr, pa.c + dc);
+          }
+        }
         return 'Большой взрыв';
+      }
       case 'bomb+dragon': {
         const bombPos = kind(ta.special) === 'bomb' ? pa : pb;
         addBox(bombPos, 2);
@@ -1452,36 +1542,36 @@ export class Board {
         return 'Эфирная бомба';
       }
       case 'dragon+dragon':
-        addBox(this.pickDragonTarget(), 1);
-        addBox(this.pickDragonTarget(), 1);
-        addBox(this.pickDragonTarget(), 1);
+        // Усиленный дуэт: четыре удара 3×3 по лучшим целям.
+        for (let i = 0; i < 4; i++) addBox(this.pickDragonTarget(), 1);
         return 'Хор помощников';
       case 'rocket+sphere': {
-        const sphereTile = ta.special === 'sphere' ? ta : tb;
+        const color = this.sphereTargetColor();
         const rocketPos = posOf('rocket');
-        convertColor(sphereTile.color, 'rocket');
+        convertColor(color, 'rocket');
         addRow(rocketPos.r);
         addCol(rocketPos.c);
         return 'Радужный залп';
       }
       case 'bomb+sphere': {
-        const sphereTile = ta.special === 'sphere' ? ta : tb;
+        const color = this.sphereTargetColor();
         const bombPos = kind(ta.special) === 'bomb' ? pa : pb;
-        convertColor(sphereTile.color, 'bomb');
+        convertColor(color, 'bomb');
         addBox(bombPos, 2);
         return 'Радужный взрыв';
       }
       case 'dragon+sphere': {
-        const sphereTile = ta.special === 'sphere' ? ta : tb;
+        const color = this.sphereTargetColor();
         const dragonPos = kind(ta.special) === 'dragon' ? pa : pb;
-        convertColor(sphereTile.color, 'dragon');
+        convertColor(color, 'dragon');
         addBox(dragonPos, 1);
         addBox(this.pickDragonTarget(), 1);
         return 'Эфирный шторм';
       }
       case 'sphere+sphere': {
-        addColor(ta.color);
+        // Усиленный дуэт: всё поле и удар по всем препятствиям, включая замки.
         for (let r = 0; r < this.height; r++) for (let c = 0; c < this.width; c++) add(r, c);
+        for (let i = 0; i < this.blockers.length; i++) if (this.blockers[i]) direct.add(i);
         return 'Вспышка Эфира';
       }
       default:
@@ -1762,8 +1852,9 @@ export class Board {
     }
     if (!solved) {
       // Last resort: recolour movable tiles until the board is playable.
+      const gems = tiles.filter((t) => t.special === 'none');
       for (let attempt = 0; attempt < 400 && !solved; attempt++) {
-        for (const t of tiles) t.color = this.rng.int(this.colors);
+        for (const t of gems) t.color = this.rng.int(this.colors);
         if (ok()) solved = true;
       }
     }
@@ -1771,7 +1862,7 @@ export class Board {
     for (let r = 0; r < H; r++) {
       for (let c = 0; c < W; c++) {
         const t = this.get(r, c);
-        if (t) layout.push({ id: t.id, r, c, color: t.color, special: t.special });
+        if (t) layout.push({ id: t.id, r, c, color: colorOf(t), special: t.special });
       }
     }
     return layout;

@@ -45,15 +45,16 @@ export interface BoardViewCallbacks {
   fastAnimations: () => boolean;
   shakeEnabled: () => boolean;
   onSwapRequest: (a: Pos, b: Pos) => void;
+  /** Двойное касание по бонусу: запуск на месте. */
+  onActivateBonus?: (pos: Pos) => void;
+  /** Первое выделение бонуса — подсказка игроку. */
+  onBonusSelected?: (special: Special) => void;
   onCollectToken?: (color: number, clientX: number, clientY: number) => void;
 }
 
 const easeOutCubic = (t: number): number => 1 - Math.pow(1 - t, 3);
-/** A bonus is a separate emblem pinned to the corner, so the gem keeps showing its colour. */
-const BADGE_RATIO = 0.64;
-const SPECIAL_BASE_RATIO = 0.88;
-const SPECIAL_SHIFT = 0.08;
-const BADGE_SHIFT = 0.15;
+/** Standalone bonus medallion diameter relative to a cell (no gem underneath). */
+const BONUS_RATIO = 0.86;
 /** Cell overlays (blockers, ice, fog, darkness) fill the whole cell. */
 const OVERLAY_RATIO = 1.04;
 const ARTIFACT_RATIO = 0.98;
@@ -418,14 +419,11 @@ export class BoardView {
 
   private applySize(v: TileView): void {
     if (v.special !== 'none') {
-      const size = this.cell * SPECIAL_BASE_RATIO;
-      v.base.width = size;
-      v.base.height = size;
-      v.base.position.set(-this.cell * SPECIAL_SHIFT, -this.cell * SPECIAL_SHIFT);
-      const bs = this.cell * BADGE_RATIO;
+      v.base.position.set(0, 0);
+      const bs = this.cell * BONUS_RATIO;
       v.badge.width = bs;
       v.badge.height = bs;
-      v.badge.position.set(this.cell * BADGE_SHIFT, this.cell * BADGE_SHIFT);
+      v.badge.position.set(0, 0);
     } else {
       const size = this.cell * 1.06;
       v.base.width = size;
@@ -436,6 +434,23 @@ export class BoardView {
     const ks = (this.cell * KEY_RATIO) / KEY_TEXTURE_SIZE;
     v.keySprite.scale.set(ks, ks);
     v.keySprite.position.set(-this.cell * 0.3, -this.cell * 0.3);
+  }
+
+  /** Синхронизирует внешний вид фишки с её цветом и бонусом. */
+  private applyLook(v: TileView): void {
+    const tex = this.textures;
+    if (!tex) return;
+    const isBonus = v.special !== 'none';
+    if (isBonus) v.color = -1;
+    v.base.visible = !isBonus;
+    if (!isBonus) {
+      const idx = Math.max(0, Math.min(tex.base.length - 1, v.color));
+      v.base.texture = tex.base[idx] ?? tex.base[0]!;
+    }
+    const badgeTex = isBonus ? tex.badges[v.special] : null;
+    v.badge.visible = !!badgeTex;
+    if (badgeTex) v.badge.texture = badgeTex;
+    this.applySize(v);
   }
 
   private cx(c: number): number {
@@ -478,7 +493,8 @@ export class BoardView {
       keySprite.anchor.set(0.5);
       container.addChild(base, badge, keySprite);
     }
-    base.texture = textures.base[color] ?? textures.base[0]!;
+    base.visible = true;
+    base.texture = textures.base[Math.max(0, color)] ?? textures.base[0]!;
     const badgeTex = textures.badges[special];
     badge.visible = !!badgeTex;
     if (badgeTex) badge.texture = badgeTex;
@@ -488,7 +504,7 @@ export class BoardView {
     container.alpha = 1;
     container.position.set(this.cx(c), this.cy(r));
     const view: TileView = { id, color, special, r, c, container, base, badge, keySprite };
-    this.applySize(view);
+    this.applyLook(view);
     this.tilesLayer.addChild(container);
     this.views.set(id, view);
     if (pop && !this.reduce) {
@@ -654,7 +670,10 @@ export class BoardView {
     }
     const prev = this.selected;
     if (prev.r === cell.r && prev.c === cell.c) {
+      const tile = this.board?.get(cell.r, cell.c);
       this.clearSelection();
+      // Повторное касание по выбранному бонусу запускает его на месте.
+      if (tile && tile.special !== 'none') this.callbacks?.onActivateBonus?.(cell);
       return;
     }
     if (Math.abs(prev.r - cell.r) + Math.abs(prev.c - cell.c) === 1) {
@@ -668,6 +687,8 @@ export class BoardView {
   private setSelection(cell: Pos): void {
     this.selected = cell;
     this.drawSelection();
+    const tile = this.board?.get(cell.r, cell.c);
+    if (tile && tile.special !== 'none') this.callbacks?.onBonusSelected?.(tile.special);
   }
 
   clearSelection(): void {
@@ -685,12 +706,13 @@ export class BoardView {
     this.pickCallback = null;
   }
 
-  /** Shows a special created outside a match (starter booster). */
+  /** Shows a bonus created outside a match (starter booster or star rain). */
   applyCreatedSpecial(pos: Pos, special: Special): void {
     if (!this.app) return;
     const v = this.viewAt(pos.r, pos.c);
     if (!v) return;
     v.special = special;
+    v.color = -1;
     this.applyBadge(v);
     this.sparkle(this.sx(pos.c), this.sy(pos.r));
     audio.playSpecial(special);
@@ -820,28 +842,31 @@ export class BoardView {
             this.views.delete(v.id);
           }
         }
-        for (const created of step.created) {
-          const v = this.viewAt(created.pos.r, created.pos.c);
-          if (v) {
-            v.special = created.special;
-            this.applyBadge(v);
-            this.sparkle(this.sx(v.c), this.sy(v.r));
-            audio.playSpecial(created.special);
-          }
-        }
         if (dying.length > 0) await this.animateClearTiles(dying, step.combo !== null);
+        for (const created of step.created) {
+          const existing = this.viewAt(created.pos.r, created.pos.c);
+          if (existing) {
+            existing.special = created.special;
+            existing.color = -1;
+            this.applyBadge(existing);
+          } else {
+            this.addView(created.id, -1, created.special, created.pos.r, created.pos.c, true, false);
+          }
+          this.sparkle(this.sx(created.pos.c), this.sy(created.pos.r));
+          audio.playSpecial(created.special);
+        }
       } else if (step.kind === 'fall') {
         await Promise.all([this.animateFallMoves(step), this.animateArtifactMoves(step)]);
         if (step.collected.length > 0) await this.animateCollected(step.collected);
       } else if (step.kind === 'belt') {
         await this.animateBelt(step.moves);
       } else if (step.kind === 'shift') {
-        const textures = this.textures;
         for (const e of step.entries) {
           const v = this.viewAt(e.r, e.c);
           if (!v) continue;
           v.color = e.color;
-          if (textures) v.base.texture = textures.base[e.color] ?? textures.base[0]!;
+          v.special = 'none';
+          this.applyLook(v);
           this.sparkle(this.sx(e.c), this.sy(e.r));
         }
         audio.playUi();
@@ -851,10 +876,10 @@ export class BoardView {
         for (const e of step.layout) {
           const v = this.viewById(e.id);
           if (!v) continue;
-          if (v.color !== e.color) {
-            v.color = e.color;
-            const textures = this.textures;
-            if (textures) v.base.texture = textures.base[e.color] ?? textures.base[0]!;
+          if (v.special !== e.special || (e.special === 'none' && v.color !== e.color)) {
+            v.special = e.special;
+            v.color = e.special !== 'none' ? -1 : e.color;
+            this.applyLook(v);
           }
           items.push({ v, x: this.cx(e.c), y: this.cy(e.r), r: e.r, c: e.c });
           v.r = e.r;
@@ -1205,13 +1230,10 @@ export class BoardView {
   private applyBadge(v: TileView): void {
     const textures = this.textures;
     if (!textures) return;
-    const tex = textures.badges[v.special];
-    v.badge.visible = !!tex;
-    if (tex) v.badge.texture = tex;
-    this.applySize(v);
-    if (tex && !this.reduce) {
+    this.applyLook(v);
+    if (v.badge.visible && !this.reduce) {
       v.badge.scale.set(0.2);
-      const target = this.cell * BADGE_RATIO;
+      const target = this.cell * BONUS_RATIO;
       void this.anim(this.dur(280), (t) => {
         const s = 0.2 + 0.8 * t;
         v.badge.scale.set((target / Math.max(1, v.badge.texture.width)) * s);
@@ -1225,12 +1247,8 @@ export class BoardView {
     const tex = this.textures;
     const board = this.board;
     for (const v of this.views.values()) {
-      v.base.texture = tex.base[v.color] ?? tex.base[0]!;
-      const badgeTex = tex.badges[v.special];
-      v.badge.visible = !!badgeTex;
-      if (badgeTex) v.badge.texture = badgeTex;
       v.keySprite.texture = tex.key;
-      this.applySize(v);
+      this.applyLook(v);
     }
     if (!board) return;
     const W = board.width;
@@ -1252,8 +1270,8 @@ export class BoardView {
 
   private burst(x: number, y: number, colorIndex: number, strong: boolean): void {
     if (!this.textures || this.reduce) return;
-    const palette = TOKEN_PALETTE[colorIndex] ?? TOKEN_PALETTE[0]!;
-    const tint = parseInt(palette.base.slice(1), 16);
+    const palette = TOKEN_PALETTE[Math.max(0, colorIndex)] ?? TOKEN_PALETTE[0]!;
+    const tint = colorIndex < 0 ? 0xffe082 : parseInt(palette.base.slice(1), 16);
     const count = strong ? 8 : 4;
     for (let i = 0; i < count; i++) {
       if (this.activeParticles >= 160) break;

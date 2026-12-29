@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { Board } from '../src/core/board';
+import { NO_COLOR } from '../src/core/types';
 
 const ROWS: number[][] = [
   [0, 0, 2, 0, 1],
@@ -76,7 +77,7 @@ describe('Hammer booster', () => {
 });
 
 describe('Starter bonus and shuffle boosters', () => {
-  it('addStartingSpecial turns a random plain tile into a random special', () => {
+  it('addStartingSpecial replaces a plain tile with a standalone bonus', () => {
     const a = Board.fromColors(ROWS, 5);
     const b = Board.fromColors(ROWS, 5);
     const createdA = a.addStartingSpecial();
@@ -84,7 +85,10 @@ describe('Starter bonus and shuffle boosters', () => {
     expect(createdA).not.toBeNull();
     expect(createdA).toEqual(createdB);
     expect(['rocketH', 'rocketV', 'bomb', 'dragon']).toContain(createdA!.special);
-    expect(a.get(createdA!.pos.r, createdA!.pos.c)?.special).toBe(createdA!.special);
+    const tile = a.get(createdA!.pos.r, createdA!.pos.c);
+    expect(tile?.special).toBe(createdA!.special);
+    expect(tile?.color).toBe(NO_COLOR);
+    expect(a.findMatches()).toHaveLength(0);
   });
 
   it('reshuffleResult returns one shuffle step and a playable board', () => {

@@ -56,6 +56,18 @@ export function addResultToProgress(progress: GoalProgress, result: MoveResult):
   addSummary(progress, result);
 }
 
+/** Сколько ещё собрать каждого цвета по невыполненным целям сбора. */
+export function goalNeeds(goals: LevelGoal[], progress: GoalProgress): Map<number, number> {
+  const needs = new Map<number, number>();
+  for (const g of goals) {
+    if (g.type !== 'collect') continue;
+    const left = Math.max(0, g.count - goalCurrent(g, progress));
+    if (left <= 0) continue;
+    needs.set(g.color, (needs.get(g.color) ?? 0) + left);
+  }
+  return needs;
+}
+
 export function goalCurrent(goal: LevelGoal, progress: GoalProgress): number {
   switch (goal.type) {
     case 'collect':

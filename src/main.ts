@@ -80,6 +80,7 @@ import {
   addResultToProgress,
   emptyProgress,
   goalCurrent,
+  goalNeeds,
   goalsComplete,
   type GoalProgress,
 } from './core/goals';
@@ -141,7 +142,7 @@ import { abilityIcon } from './ui/abilityIcons';
 
 import { tokenImage } from './render/textures';
 
-const VERSION = '0.12.2';
+const VERSION = '0.13.0';
 const $ = <T extends HTMLElement>(id: string): T => {
   const el = document.getElementById(id);
   if (!el) throw new Error(`Элемент #${id} не найден`);
@@ -226,6 +227,7 @@ let restoreIsland = 1;
 let sparkTimer: number | null = null;
 let pendingLevel: { kind: 'level'; id: number } | { kind: 'boss'; id: string } | null = null;
 let bufferedMove: { a: Pos; b: Pos; session: Session } | null = null;
+let bonusHintShown = false;
 let lastMenuRestored = -1;
 
 // ------------------------------------------------------------------ screens
@@ -982,6 +984,7 @@ async function useAbility(): Promise<void> {
   });
   if (session !== s) return;
   addResultToProgress(s.progress, result);
+  s.board.setGoalNeeds(goalNeeds(s.level.goals, s.progress));
   s.score += result.points;
   s.lastActionAt = performance.now();
   trackMoveQuests(result);
@@ -1014,11 +1017,11 @@ async function useAbility(): Promise<void> {
 const TIPS: Record<number, string> = {
   1: 'Собери 3 одинаковые фишки в ряд',
   2: 'Свайпни фишку или тапни две соседние',
-  3: '4 в ряд рождают ракету',
+  3: '4 в ряд рождают ракету: фишки линии исчезают, бонус остаётся',
   4: 'Квадрат 2×2 призывает эфирного помощника',
   5: 'Форма буквы Г или Т — это бомба',
-  6: '5 в ряд — сфера, убирающая целый цвет',
-  7: 'Бонус сработает с любой фишкой, а два бонуса дают комбо',
+  6: '5 в ряд — сфера, бьющая по невыполненной цели',
+  7: 'Нажми по бонусу дважды, чтобы взорвать его на месте',
   8: 'Эфирный помощник летит к цели и бьёт по площади',
   9: 'Ракета плюс бомба выжигают крест из линий',
   10: 'Искра верит в тебя!',
@@ -1041,6 +1044,7 @@ function startLevel(levelId: number): void {
   closeOverlay('modal-boss-result');
   hammerPick = false;
   clearBufferedMove();
+  bonusHintShown = false;
   lastOutcome = null;
   lastWinNotes = [];
   ensureQuests(save, localDayKey());
@@ -1079,6 +1083,7 @@ function startLevel(levelId: number): void {
       energy: 0,
       ability: currentAbility().id,
     };
+    board.setGoalNeeds(goalNeeds(level.goals, session.progress));
   }
   applyGameMode();
   updateHud();
@@ -1105,6 +1110,7 @@ function startDuel(opponent: DuelistDef): void {
   closeOverlay('modal-boss-result');
   hammerPick = false;
   clearBufferedMove();
+  bonusHintShown = false;
   lastOutcome = null;
   lastWinNotes = [];
   ensureQuests(save, localDayKey());
@@ -1165,6 +1171,7 @@ function startBoss(bossId: string): void {
   closeOverlay('modal-boss-result');
   hammerPick = false;
   clearBufferedMove();
+  bonusHintShown = false;
   lastOutcome = null;
   lastWinNotes = [];
   ensureQuests(save, localDayKey());
@@ -1254,6 +1261,15 @@ async function initGameView(): Promise<void> {
     shakeEnabled: () => save.settings.shake,
     onSwapRequest: (a, b) => {
       void handleSwap(a, b);
+    },
+    onActivateBonus: (pos) => {
+      void handleActivateBonus(pos);
+    },
+    onBonusSelected: () => {
+      if (!bonusHintShown) {
+        bonusHintShown = true;
+        toast('Нажми по бонусу ещё раз, чтобы запустить его на месте');
+      }
     },
     onCollectToken: (color, x, y) => flyTokenToGoal(color, x, y),
   });
@@ -1509,6 +1525,43 @@ async function handleSwap(a: Pos, b: Pos): Promise<void> {
   await view.animateResult(result, (n) => {
     if (n >= 2) toast(`Каскад ×${n}!`);
   });
+  await resolvePlayerAction(s, result);
+}
+
+/** Двойное касание по бонусу: запуск на месте, ход тратится как обычно. */
+async function handleActivateBonus(pos: Pos): Promise<void> {
+  const s = session;
+  const v = view;
+  if (!s || !v || s.paused || s.finished) return;
+  if (s.busy || (s.duel && s.duel.turn !== 'player')) return;
+  const board = s.board;
+  const tile = board.get(pos.r, pos.c);
+  if (!tile || tile.special === 'none') return;
+  if (board.isLockedTile(pos.r, pos.c)) {
+    audio.playInvalid();
+    toast('Бонус скован — сначала освободи клетку');
+    return;
+  }
+  s.busy = true;
+  cancelHint();
+  audio.playSpecial(tile.special);
+  const result = board.activateBonus(pos.r, pos.c);
+  if (!result) {
+    s.busy = false;
+    audio.playInvalid();
+    scheduleHint();
+    return;
+  }
+  flownGoalColors = new Set();
+  await v.animateResult(result, (n) => {
+    if (n >= 2) toast(`Каскад ×${n}!`);
+  });
+  if (session !== s) return;
+  await resolvePlayerAction(s, result);
+}
+
+/** Общая часть хода после анимации: расход хода, цели, энергия, дуэли и босс. */
+async function resolvePlayerAction(s: Session, result: MoveResult): Promise<void> {
   ensureGoalFlights(s, result);
   sparkReact(result.cascades >= 2 ? 'cheer' : 'move');
 
@@ -1516,6 +1569,7 @@ async function handleSwap(a: Pos, b: Pos): Promise<void> {
   s.movesUsed++;
   const progressBefore = snapshotProgress(s.progress);
   addResultToProgress(s.progress, result);
+  s.board.setGoalNeeds(goalNeeds(s.level.goals, s.progress));
   s.score += result.points;
   s.lastActionAt = performance.now();
   addEnergy(s, result, goalStepsFor(s, progressBefore));
@@ -2105,6 +2159,7 @@ async function applyHammerAt(pos: Pos): Promise<void> {
   sparkReact('move');
   const progressBefore = snapshotProgress(s.progress);
   addResultToProgress(s.progress, result);
+  s.board.setGoalNeeds(goalNeeds(s.level.goals, s.progress));
   s.score += result.points;
   s.lastActionAt = performance.now();
   addEnergy(s, result, goalStepsFor(s, progressBefore));

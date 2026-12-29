@@ -1,5 +1,8 @@
 export const COLOR_COUNT = 6;
 
+/** Цвет бонуса: бонус — самостоятельная фишка без стихии. */
+export const NO_COLOR = -1;
+
 export const COLOR_NAMES = ['Рубин', 'Капля', 'Лист', 'Молния', 'Снежинка', 'Аметист'] as const;
 
 export type Special = 'none' | 'rocketH' | 'rocketV' | 'dragon' | 'bomb' | 'sphere';
@@ -28,6 +31,7 @@ export type ObstacleCounts = Record<ObstacleKind, number>;
 
 export interface Tile {
   id: number;
+  /** Цвет стихии; у бонуса NO_COLOR (-1). */
   color: number;
   special: Special;
   /** Цепи на фишке: пока больше нуля, фишку нельзя двигать. */
