@@ -141,7 +141,7 @@ import { abilityIcon } from './ui/abilityIcons';
 
 import { tokenImage } from './render/textures';
 
-const VERSION = '0.12.0';
+const VERSION = '0.12.1';
 const $ = <T extends HTMLElement>(id: string): T => {
   const el = document.getElementById(id);
   if (!el) throw new Error(`Элемент #${id} не найден`);
@@ -1019,7 +1019,7 @@ const TIPS: Record<number, string> = {
   4: 'Квадрат 2×2 призывает эфирного помощника',
   5: 'Форма буквы Г или Т — это бомба',
   6: '5 в ряд — сфера, убирающая целый цвет',
-  7: 'Поменяй два бонуса местами — вспыхнет комбо',
+  7: 'Бонус сработает с любой фишкой, а два бонуса дают комбо',
   8: 'Эфирный помощник летит к цели и бьёт по площади',
   9: 'Ракета плюс бомба выжигают крест из линий',
   10: 'Искра верит в тебя!',

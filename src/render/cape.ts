@@ -293,83 +293,185 @@ function paintIsland(c: C2D, rand: () => number): void {
     0.85,
   );
 
-  const pond = 'M137 405 C148 392 186 388 207 399 C221 407 214 422 194 428 C169 435 140 429 131 417 C127 411 130 407 137 405 Z';
-  strokeP(c, pond, '#254a42', 5.5, 0.85);
-  fillP(c, pond, grad(c, 150, 391, 193, 432, [[0, '#167d8c'], [0.45, '#35c1c5'], [0.78, '#88f0dd'], [1, '#cffff7']]));
-  c.save();
-  c.clip(new Path2D(pond));
-  for (let i = 0; i < 36; i++) {
-    const x = 136 + rand() * 72;
-    const y = 398 + rand() * 27;
-    strokeP(c, `M${x} ${y} h${8 + rand() * 18}`, 'rgba(245,255,255,0.5)', 0.8 + rand() * 1, 0.35);
-  }
-  fillP(c, 'M148 410 Q160 398 181 399 Q169 404 160 414 Z', 'rgba(19,61,60,0.24)');
-  fillP(c, 'M186 407 Q201 404 213 409 L210 421 Q197 416 185 419 Z', 'rgba(32,112,108,0.25)');
-  c.restore();
-  for (const [lx, ly] of [[153, 418], [166, 409], [196, 414]]) {
-    oval(c, lx, ly, 6, 3, '#3f8a4c', -0.1, 0.92);
-    fillP(c, `M${lx} ${ly} l6 -2 l-1 4 Z`, '#9bd874', 0.7);
-    if (lx === 166) oval(c, lx - 1, ly - 2, 2.2, 1.4, '#ffd7e7', 0, 0.92);
-  }
-  for (let i = 0; i < 16; i++) {
-    const x = 132 + rand() * 18;
-    const y = 420 - rand() * 8;
-    strokeP(c, `M${x} ${y} q${rand() * 4 - 2} ${-7 - rand() * 9} ${rand() * 5 - 2} ${-12 - rand() * 8}`, '#2c7660', 1, 0.8);
-  }
+}
+
+function insideLake(x: number, y: number): boolean {
+  const main = ((x - 170) / 76) ** 2 + ((y - 420) / 22) ** 2 < 0.86;
+  const bay = ((x - 192) / 26) ** 2 + ((y - 400) / 8.5) ** 2 < 0.85;
+  const right = ((x - 222) / 21) ** 2 + ((y - 414) / 12) ** 2 < 0.82;
+  return main || bay || right;
+}
+
+function paintWater(c: C2D, rand: () => number): void {
+  const lake =
+    'M94 419 C94 411 105 405 118 403 C132 401 148 402 160 401 C171 400 180 391 192 391 C203 391 210 397 221 400 C232 402 243 403 248 410 C251 415 247 421 238 426 C230 432 218 439 203 443 C185 448 162 449 144 445 C125 441 108 435 100 428 C96 425 94 423 94 419 Z';
+  const stream =
+    'M222 408 C236 410 249 416 261 422 C271 427 282 431 292 436 L282 451 C268 445 254 440 241 436 C230 433 218 430 208 426 Z';
+  // Banks first, then the fills hide every bank line inside the joined water.
+  strokeP(c, lake, '#214f45', 8, 0.85);
+  strokeP(c, stream, '#214f45', 7.5, 0.85);
   fillP(
     c,
-    'M200 408 C216 410 231 415 244 421 L250 431 C239 426 224 421 207 418 C196 416 192 411 200 408 Z',
-    grad(c, 198, 410, 249, 429, [[0, '#43cbd0'], [0.7, '#8ff3e3'], [1, '#d8ffff']]),
+    stream,
+    grad(c, 212, 409, 294, 450, [
+      [0, '#4acdd1'],
+      [0.5, '#5fd6d8'],
+      [0.82, '#7fe3dc'],
+      [1, '#9aeee3'],
+    ]),
   );
-  strokeP(c, 'M207 411 C220 413 233 418 243 423', 'rgba(244,255,255,0.75)', 1.6, 0.82);
+  fillP(
+    c,
+    lake,
+    grad(c, 104, 391, 244, 449, [
+      [0, '#0d6784'],
+      [0.3, '#148da5'],
+      [0.58, '#2fb9c7'],
+      [0.82, '#5cd6d5'],
+      [1, '#93ecdf'],
+    ]),
+  );
+  c.save();
+  c.clip(new Path2D(lake));
+  // Depth: cooler northern shallows, sunlit middle, bright shallow rim.
+  oval(c, 148, 402, 40, 9, 'rgba(7,58,76,0.32)', -0.08);
+  oval(c, 202, 404, 34, 8, 'rgba(8,66,80,0.24)', 0.1);
+  oval(c, 158, 432, 50, 10, 'rgba(196,250,240,0.2)', 0.04);
+  fillP(c, 'M118 414 Q146 396 186 395 Q162 404 142 419 Q126 426 118 414 Z', 'rgba(12,70,84,0.24)');
+  fillP(c, 'M176 428 Q200 420 236 424 Q216 435 190 439 Q172 437 176 428 Z', 'rgba(224,255,250,0.2)');
+  strokeP(c, lake, 'rgba(234,255,255,0.42)', 3, 0.6);
+  // Small waves and glints on the surface.
+  for (let i = 0; i < 60; i++) {
+    const x = 100 + rand() * 142;
+    const y = 396 + rand() * 50;
+    if (!insideLake(x, y)) continue;
+    const w = 5 + rand() * 7;
+    const amp = 1.4 + rand() * 1.2;
+    const light = rand() > 0.35;
+    strokeP(
+      c,
+      `M${x} ${y} q${w * 0.5} -${amp} ${w} 0 q${w * 0.5} ${amp} ${w} 0`,
+      light ? 'rgba(242,255,255,0.62)' : 'rgba(10,72,90,0.46)',
+      1 + rand() * 0.9,
+      light ? 0.5 + rand() * 0.3 : 0.4 + rand() * 0.22,
+    );
+  }
+  for (let i = 0; i < 20; i++) {
+    const x = 108 + rand() * 124;
+    const y = 400 + rand() * 40;
+    if (!insideLake(x, y)) continue;
+    strokeP(c, `M${x} ${y} h${5 + rand() * 9}`, 'rgba(255,255,255,0.82)', 1.2, 0.62);
+  }
+  c.restore();
+  // Stream flow lines and the bright riffle where it leaves the lake.
+  c.save();
+  c.clip(new Path2D(stream));
+  for (let i = 0; i < 6; i++) {
+    const off = i * 4.6;
+    strokeP(
+      c,
+      `M${218 + off * 0.5} ${411 + off * 0.9} C${240 + off * 0.4} ${416 + off * 0.8} ${262 + off * 0.25} ${423 + off * 0.6} ${290 - off * 0.3} ${438 + off * 0.5}`,
+      i % 2 ? 'rgba(244,255,255,0.68)' : 'rgba(16,84,100,0.4)',
+      1.1 + (i % 2 ? 0.5 : 0.2),
+      i % 2 ? 0.6 : 0.38,
+    );
+  }
+  c.restore();
+  strokeP(c, 'M225 411 Q238 414 250 421', 'rgba(244,255,255,0.72)', 1.8, 0.7);
+  // Lily pads with two blossoms.
+  const pads: [number, number, number][] = [
+    [128, 420, 7],
+    [152, 409, 5.5],
+    [195, 404, 5],
+    [205, 433, 6.5],
+    [170, 438, 5.5],
+  ];
+  for (const [lx, ly, lr] of pads) {
+    oval(c, lx + 1, ly + 1.6, lr * 1.15, lr * 0.6, 'rgba(8,66,74,0.3)');
+    oval(c, lx, ly, lr, lr * 0.52, '#3d8a4f', -0.12, 0.95);
+    fillP(c, `M${lx} ${ly} l${lr * 0.9} -${lr * 0.22} l-${lr * 0.34} ${lr * 0.26} Z`, '#a6e37e', 0.72);
+    strokeP(c, `M${lx - lr * 0.5} ${ly} q${lr * 0.5} -${lr * 0.3} ${lr} 0`, 'rgba(17,74,58,0.5)', 0.8, 0.7);
+  }
+  for (const [lx, ly] of [
+    [152, 408],
+    [205, 432],
+  ]) {
+    for (let p = 0; p < 6; p++) {
+      const a = (p * Math.PI) / 3 + 0.3;
+      oval(c, lx + Math.cos(a) * 2.4, ly - 1 + Math.sin(a) * 1.5, 2, 1.2, p % 2 ? '#ffe4f0' : '#fff7fc', a, 0.95);
+    }
+    oval(c, lx, ly - 1, 1.5, 1.2, '#ffd15c', 0, 0.96);
+  }
+  // Reeds on the western and southern banks.
+  for (let i = 0; i < 12; i++) {
+    const x = 96 + rand() * 12;
+    const y = 423 + rand() * 10;
+    const h = 9 + rand() * 10;
+    strokeP(c, `M${x} ${y} q${rand() * 5 - 2.5} -${h * 0.5} ${rand() * 4 - 2} -${h}`, '#2c7660', 1.1, 0.84);
+    if (rand() > 0.55) oval(c, x + rand() * 2 - 1, y - h, 1.7, 3.6, '#6b4b3a', rand() * 0.3 - 0.15, 0.92);
+  }
+  for (let i = 0; i < 10; i++) {
+    const x = 150 + rand() * 36;
+    const y = 447 + rand() * 4;
+    const h = 8 + rand() * 9;
+    strokeP(c, `M${x} ${y} q${rand() * 4 - 2} -${h * 0.5} ${rand() * 3 - 1.5} -${h}`, '#2c7660', 1, 0.82);
+  }
   paintWaterfall(c, rand);
 }
 
 function paintWaterfall(c: C2D, rand: () => number): void {
+  // Foamy pool where the stream spills over the edge.
+  strokeP(c, 'M236 448 C242 453 254 456 268 456 C280 456 290 452 292 447', '#214f45', 6, 0.8);
   fillP(
     c,
-    'M243 424 C250 422 259 423 263 428 C261 438 258 452 254 466 C247 459 243 446 240 435 Z',
-    grad(c, 243, 423, 256, 466, [[0, '#d8ffff'], [0.35, '#62d4ee'], [1, '#2582aa']]),
+    'M236 440 C244 436 262 435 274 438 C282 440 288 443 290 447 C288 452 280 455 268 456 C254 457 242 453 236 448 C233 445 233 442 236 440 Z',
+    grad(c, 236, 438, 288, 456, [[0, '#c8f7f6'], [0.45, '#5bd2e8'], [1, '#2b8fb8']]),
   );
-  strokeP(c, 'M239 428 q6 6 25 1', '#eaffff', 2.2, 0.85);
-  for (let i = 0; i < 20; i++) {
-    const x = 242 + rand() * 19;
-    const y = 431 + rand() * 9;
-    oval(c, x, y, 1.5 + rand() * 3.2, 1 + rand() * 2, 'rgba(244,255,255,0.75)', 0, 0.65);
+  strokeP(c, 'M239 443 q14 7 32 4 q10 -2 15 -6', '#f2ffff', 2.4, 0.85);
+  for (let i = 0; i < 16; i++) {
+    const x = 240 + rand() * 46;
+    const y = 441 + rand() * 7;
+    oval(c, x, y, 1.8 + rand() * 3.6, 1.1 + rand() * 2.2, 'rgba(246,255,255,0.78)', 0, 0.6);
   }
   const fall =
-    'M244 432 C249 430 256 430 261 433 C263 476 260 520 253 563 C250 584 244 606 236 623 C231 607 229 585 230 562 C232 519 236 473 244 432 Z';
+    'M238 444 C250 438 270 438 282 446 C282 482 276 522 266 560 C259 588 248 612 236 630 C227 614 221 590 219 564 C218 520 224 478 238 444 Z';
   fillP(
     c,
     fall,
-    grad(c, 244, 432, 244, 623, [
-      [0, 'rgba(240,255,255,0.92)'],
-      [0.25, 'rgba(128,229,247,0.78)'],
-      [0.7, 'rgba(56,171,210,0.62)'],
-      [1, 'rgba(190,240,255,0.08)'],
+    grad(c, 238, 444, 250, 630, [
+      [0, 'rgba(242,255,255,0.94)'],
+      [0.22, 'rgba(136,231,248,0.82)'],
+      [0.62, 'rgba(56,172,212,0.66)'],
+      [1, 'rgba(190,240,255,0.1)'],
     ]),
   );
   c.save();
   c.clip(new Path2D(fall));
-  for (let i = 0; i < 42; i++) {
-    const x = 238 + rand() * 24;
-    const y0 = 434 + rand() * 30;
-    const y1 = 520 + rand() * 102;
+  fillP(
+    c,
+    'M238 444 C246 440 252 440 254 441 C248 500 240 566 230 610 L219 564 C218 520 224 478 238 444 Z',
+    'rgba(32,120,160,0.28)',
+  );
+  for (let i = 0; i < 68; i++) {
+    const x = 222 + rand() * 62;
+    const y0 = 446 + rand() * 34;
+    const y1 = 530 + rand() * 104;
     strokeP(
       c,
-      `M${x} ${y0} C${x + rand() * 7 - 3} ${y0 + 48} ${x + rand() * 9 - 4} ${y1 - 45} ${x + rand() * 5 - 2.5} ${y1}`,
-      'rgba(245,255,255,0.55)',
-      0.7 + rand() * 1.7,
+      `M${x} ${y0} C${x + rand() * 9 - 4.5} ${y0 + 48} ${x + rand() * 12 - 6} ${y1 - 48} ${x + rand() * 7 - 3.5} ${y1}`,
+      'rgba(246,255,255,0.55)',
+      0.8 + rand() * 2.1,
       0.15 + rand() * 0.5,
     );
   }
   c.restore();
-  for (let i = 0; i < 18; i++) {
-    const x = 234 + rand() * 34;
-    const y = 625 + rand() * 20;
-    oval(c, x, y, 12 + rand() * 16, 4 + rand() * 5, 'rgba(242,255,255,0.35)', 0, 0.7);
+  strokeP(c, 'M238 445 C250 439 270 439 281 446', '#f4ffff', 2.8, 0.86);
+  for (let i = 0; i < 22; i++) {
+    const x = 214 + rand() * 58;
+    const y = 630 + rand() * 22;
+    oval(c, x, y, 13 + rand() * 18, 4 + rand() * 5.5, 'rgba(242,255,255,0.35)', 0, 0.7);
   }
-  glow(c, 248, 628, 38, 'rgba(224,255,255,0.38)');
+  glow(c, 244, 636, 46, 'rgba(224,255,255,0.4)');
 }
 
 function paintPine(c: C2D, x: number, y: number, h: number, rand: () => number, alpha = 1): void {
@@ -446,7 +548,7 @@ function paintPinesAndBushes(c: C2D, rand: () => number): void {
     oval(c, x, y, 2 + rand() * 3, 1.2 + rand() * 2, `hsl(${128 + rand() * 30},${38 + rand() * 20}%,${18 + rand() * 17}%)`, rand() * 3, 0.8);
   }
   for (const [bx, by, br] of [
-    [112, 402, 11],
+    [108, 396, 10],
     [236, 402, 8],
     [308, 398, 10],
     [87, 425, 9],
@@ -778,8 +880,8 @@ function paintGroundDetails(c: C2D, rand: () => number): void {
   }
   for (const [rx, ry, rw, rh] of [
     [49, 423, 7, 5],
-    [111, 437, 9, 6],
-    [292, 436, 8, 5],
+    [96, 441, 8, 5],
+    [316, 438, 8, 5],
     [344, 414, 10, 6],
     [76, 434, 6, 4],
   ]) {
@@ -820,8 +922,9 @@ function drawScene(c: C2D, restored: number, fresh: number): void {
   drawGarden(c, restored > 4, rand);
   drawHut(c, restored > 3, rand);
   drawBridge(c, restored > 0, rand);
-  drawPier(c, restored > 1);
   paintGroundDetails(c, rand);
+  paintWater(c, rand);
+  drawPier(c, restored > 1);
   paintFresh(c, fresh, rand);
 }
 

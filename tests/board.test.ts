@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { Board } from '../src/core/board';
 import { createRng, hashSeed } from '../src/core/rng';
 import { LEVELS, validateLevel } from '../src/core/levels';
-import type { Step } from '../src/core/types';
+import type { Pos, Step } from '../src/core/types';
 
 const B = (rows: number[][], seed = 1): Board => Board.fromColors(rows, seed);
 type ClearStep = Extract<Step, { kind: 'clear' }>;
@@ -208,6 +208,73 @@ describe('Specials on the board', () => {
         expect(clear.cells.some((p) => p.r === r && p.c === c)).toBe(true);
       }
     }
+  });
+
+  it('a rocket fires when swapped with a tile of another colour, even without a match', () => {
+    const b = B([
+      [0, 1, 2, 0, 1],
+      [1, 2, 0, 1, 2],
+      [2, 0, 1, 2, 0],
+      [0, 1, 2, 0, 1],
+      [1, 2, 0, 1, 2],
+    ]);
+    expect(b.findMatches()).toHaveLength(0);
+    b.get(2, 2)!.special = 'rocketH';
+    expect(b.isValidSwap({ r: 2, c: 2 }, { r: 2, c: 3 })).toBe(true);
+    const res = b.applySwap({ r: 2, c: 2 }, { r: 2, c: 3 });
+    expect(res).not.toBeNull();
+    const clear = res!.steps.find((s): s is ClearStep => s.kind === 'clear');
+    expect(clear).toBeDefined();
+    for (let c = 0; c < 5; c++) expect(clear!.cells.some((p) => p.r === 2 && p.c === c)).toBe(true);
+    expect(res!.cascades).toBeGreaterThanOrEqual(1);
+    expect(b.grid.every((c) => c !== null)).toBe(true);
+  });
+
+  it('a bomb fires when swapped with a tile of another colour', () => {
+    const b = B([
+      [0, 1, 2, 0, 1],
+      [1, 2, 0, 1, 2],
+      [2, 0, 1, 2, 0],
+      [0, 1, 2, 0, 1],
+      [1, 2, 0, 1, 2],
+    ]);
+    expect(b.findMatches()).toHaveLength(0);
+    b.get(2, 2)!.special = 'bomb';
+    const res = b.applySwap({ r: 2, c: 2 }, { r: 2, c: 3 });
+    expect(res).not.toBeNull();
+    const clear = res!.steps.find((s): s is ClearStep => s.kind === 'clear');
+    expect(clear).toBeDefined();
+    for (let r = 1; r <= 3; r++) {
+      for (let c = 2; c <= 4; c++) {
+        expect(clear!.cells.some((p) => p.r === r && p.c === c)).toBe(true);
+      }
+    }
+  });
+
+  it('a sphere fires with any neighbour and removes its own colour', () => {
+    const b = B([
+      [0, 1, 2, 0, 1],
+      [1, 2, 0, 1, 2],
+      [2, 0, 1, 2, 0],
+      [0, 1, 2, 0, 1],
+      [1, 2, 0, 1, 2],
+    ]);
+    expect(b.findMatches()).toHaveLength(0);
+    b.get(2, 2)!.color = 0;
+    b.get(2, 2)!.special = 'sphere';
+    const expected: Pos[] = [{ r: 2, c: 3 }];
+    for (let r = 0; r < 5; r++) {
+      for (let c = 0; c < 5; c++) {
+        const t = b.get(r, c)!;
+        if (t.color === 0 && !(r === 2 && c === 2)) expected.push({ r, c });
+      }
+    }
+    const res = b.applySwap({ r: 2, c: 2 }, { r: 2, c: 3 });
+    expect(res).not.toBeNull();
+    const clear = res!.steps.find((s): s is ClearStep => s.kind === 'clear');
+    expect(clear).toBeDefined();
+    for (const p of expected) expect(clear!.cells.some((q) => q.r === p.r && q.c === p.c)).toBe(true);
+    expect(clear!.cells.some((p) => p.r === 2 && p.c === 2)).toBe(false);
   });
 });
 

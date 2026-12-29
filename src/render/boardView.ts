@@ -49,8 +49,11 @@ export interface BoardViewCallbacks {
 }
 
 const easeOutCubic = (t: number): number => 1 - Math.pow(1 - t, 3);
-/** Special badge diameter relative to a cell: big enough to read at a glance. */
-const BADGE_RATIO = 0.86;
+/** A bonus is a separate emblem pinned to the corner, so the gem keeps showing its colour. */
+const BADGE_RATIO = 0.64;
+const SPECIAL_BASE_RATIO = 0.88;
+const SPECIAL_SHIFT = 0.08;
+const BADGE_SHIFT = 0.15;
 /** Cell overlays (blockers, ice, fog, darkness) fill the whole cell. */
 const OVERLAY_RATIO = 1.04;
 const ARTIFACT_RATIO = 0.98;
@@ -414,13 +417,21 @@ export class BoardView {
   }
 
   private applySize(v: TileView): void {
-    const size = this.cell * 1.06;
-    v.base.width = size;
-    v.base.height = size;
     if (v.special !== 'none') {
+      const size = this.cell * SPECIAL_BASE_RATIO;
+      v.base.width = size;
+      v.base.height = size;
+      v.base.position.set(-this.cell * SPECIAL_SHIFT, -this.cell * SPECIAL_SHIFT);
       const bs = this.cell * BADGE_RATIO;
       v.badge.width = bs;
       v.badge.height = bs;
+      v.badge.position.set(this.cell * BADGE_SHIFT, this.cell * BADGE_SHIFT);
+    } else {
+      const size = this.cell * 1.06;
+      v.base.width = size;
+      v.base.height = size;
+      v.base.position.set(0, 0);
+      v.badge.position.set(0, 0);
     }
     const ks = (this.cell * KEY_RATIO) / KEY_TEXTURE_SIZE;
     v.keySprite.scale.set(ks, ks);
@@ -806,7 +817,6 @@ export class BoardView {
               flying++;
             }
             dying.push(v);
-            this.burst(this.sx(p.c), this.sy(p.r), v.color, v.special !== 'none');
             this.views.delete(v.id);
           }
         }
@@ -819,16 +829,7 @@ export class BoardView {
             audio.playSpecial(created.special);
           }
         }
-        if (dying.length > 0) {
-          const d = this.dur(150);
-          await this.anim(d, (t) => {
-            for (const v of dying) {
-              v.container.scale.set(1 - 0.55 * t);
-              v.container.alpha = 1 - t;
-            }
-          });
-          for (const v of dying) this.releaseView(v);
-        }
+        if (dying.length > 0) await this.animateClearTiles(dying, step.combo !== null);
       } else if (step.kind === 'fall') {
         await Promise.all([this.animateFallMoves(step), this.animateArtifactMoves(step)]);
         if (step.collected.length > 0) await this.animateCollected(step.collected);
@@ -873,6 +874,96 @@ export class BoardView {
         }
       }
     }
+  }
+
+  /**
+   * Matches pop quickly. A bonus or a combo charges briefly, sends a shockwave
+   * from the firing cell and wipes its area in a visible outward wave.
+   */
+  private async animateClearTiles(dying: TileView[], combo: boolean): Promise<void> {
+    if (dying.length === 0) return;
+    if (this.reduce) {
+      for (const v of dying) this.releaseView(v);
+      return;
+    }
+    const origins = dying.filter((v) => v.special !== 'none');
+    if (!combo && origins.length === 0) {
+      const d = this.dur(160);
+      for (const v of dying) this.burst(this.sx(v.c), this.sy(v.r), v.color, false);
+      await this.anim(d, (t) => {
+        const lift = Math.sin(Math.min(1, t * 2.2) * Math.PI * 0.5);
+        const scale = (1 + 0.12 * lift) * (1 - 0.55 * t);
+        const alpha = 1 - t * t;
+        for (const v of dying) {
+          v.container.scale.set(scale);
+          v.container.alpha = alpha;
+        }
+      });
+      for (const v of dying) this.releaseView(v);
+      return;
+    }
+
+    const centers = origins.length > 0 ? origins : [dying[Math.floor(dying.length / 2)]!];
+    for (const o of centers.slice(0, 4)) {
+      const x = this.sx(o.c);
+      const y = this.sy(o.r);
+      this.ring(x, y, 0xffe692, this.cell * (combo ? 3.4 : 2.6), this.dur(combo ? 540 : 440), 4.5);
+      this.ring(x, y, 0x9ff6ff, this.cell * (combo ? 2.1 : 1.6), this.dur(360), 2.5);
+    }
+    this.shake(Math.min(10, (combo ? 5 : 3.4) + Math.min(5, dying.length * 0.14)));
+
+    const baseDur = Math.max(1, this.dur(combo ? 340 : 280));
+    const maxDelay = this.dur(combo ? 150 : 110);
+    const items = dying.map((v) => {
+      let dist = 99;
+      for (const o of centers) dist = Math.min(dist, Math.abs(v.r - o.r) + Math.abs(v.c - o.c));
+      return {
+        v,
+        x: this.sx(v.c),
+        y: this.sy(v.r),
+        delay: Math.min(maxDelay, dist * (maxDelay / 5)),
+        burst: false,
+      };
+    });
+    const total = baseDur + maxDelay;
+    await this.anim(total, (t) => {
+      const time = t * total;
+      for (const it of items) {
+        const local = Math.min(1, Math.max(0, (time - it.delay) / baseDur));
+        if (!it.burst && local >= 0.22) {
+          it.burst = true;
+          this.burst(it.x, it.y, it.v.color, it.v.special !== 'none' || combo);
+        }
+        const v = it.v;
+        if (local < 0.22) {
+          v.container.scale.set(1 + 0.16 * (local / 0.22));
+          v.container.alpha = 1;
+        } else {
+          const k = (local - 0.22) / 0.78;
+          v.container.scale.set(1.16 * (1 - 0.62 * k * k));
+          v.container.alpha = 1 - k * k;
+        }
+      }
+    });
+    for (const v of dying) this.releaseView(v);
+  }
+
+  private ring(x: number, y: number, color: number, radius: number, durMs: number, width: number): void {
+    if (!this.app || this.reduce) return;
+    const g = new Graphics();
+    g.circle(0, 0, radius).stroke({ width, color, alpha: 0.85 });
+    g.position.set(x, y);
+    g.scale.set(0.12);
+    this.fxLayer.addChild(g);
+    void this.anim(durMs, (t) => {
+      const k = easeOutCubic(t);
+      g.scale.set(0.12 + 0.88 * k);
+      g.alpha = 1 - t;
+    }).then(() => {
+      if (this.destroyed) return;
+      this.fxLayer.removeChild(g);
+      g.destroy();
+    });
   }
 
   private async animateFallMoves(step: Extract<Step, { kind: 'fall' }>): Promise<void> {

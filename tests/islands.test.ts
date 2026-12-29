@@ -89,7 +89,7 @@ describe('Island restoration for stars', () => {
     expect(availableStars(save)).toBe(0);
     expect(JSON.stringify(save)).toBe(snapshot);
     expect(restoreNextBuilding(save, 1)).toBeNull();
-    save.progress.stars['4'] = 2;
+    save.progress.stars['4'] = 5;
     expect(restoreNextBuilding(save, 1)?.building.name).toBe('Хижина хранителя');
     expect(restoredCount(save, 1)).toBe(4);
   });

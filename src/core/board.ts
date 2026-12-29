@@ -465,7 +465,7 @@ export class Board {
     return result;
   }
 
-  /** All adjacent swaps that produce a match or combine two specials. */
+  /** All adjacent swaps that produce a match or involve a special (any special fires when swapped). */
   findValidMoves(): { a: Pos; b: Pos }[] {
     const moves: { a: Pos; b: Pos }[] = [];
     for (let r = 0; r < this.height; r++) {
@@ -502,7 +502,8 @@ export class Board {
     const ta = this.get(a.r, a.c);
     const tb = this.get(b.r, b.c);
     if (!ta || !tb) return false;
-    if (ta.special !== 'none' && tb.special !== 'none') return true;
+    // A bonus is attached to its cell, not to a colour: it fires with any neighbour.
+    if (ta.special !== 'none' || tb.special !== 'none') return true;
     this.set(a.r, a.c, tb);
     this.set(b.r, b.c, ta);
     const ok = this.isMatchAt(a.r, a.c) || this.isMatchAt(b.r, b.c) || this.isSquareAt(a.r, a.c) || this.isSquareAt(b.r, b.c);
@@ -578,8 +579,9 @@ export class Board {
     this.set(b.r, b.c, ta);
 
     const bothSpecial = ta.special !== 'none' && tb.special !== 'none';
-    let firstGroups: MatchGroup[] | null = bothSpecial ? null : this.findMatches([b, a]);
-    if (!bothSpecial && (!firstGroups || firstGroups.length === 0)) {
+    const singleSpecial = !bothSpecial && (ta.special !== 'none' || tb.special !== 'none');
+    let firstGroups: MatchGroup[] | null = bothSpecial || singleSpecial ? null : this.findMatches([b, a]);
+    if (!bothSpecial && !singleSpecial && (!firstGroups || firstGroups.length === 0)) {
       this.set(a.r, a.c, ta);
       this.set(b.r, b.c, tb);
       return null;
@@ -596,6 +598,8 @@ export class Board {
       combos: 0,
     };
     let comboSource: { pa: Pos; pb: Pos; ta: Tile; tb: Tile } | null = bothSpecial ? { pa: b, pb: a, ta, tb } : null;
+    // A single bonus swapped with a plain tile fires from its new cell on the first iteration.
+    let specialSource: Pos | null = singleSpecial ? (ta.special !== 'none' ? b : a) : null;
     let beltsDone = this.belts.length === 0;
     let shiftingDone = !this.shiftCell.some((v) => v);
 
@@ -621,6 +625,16 @@ export class Board {
         }
         this.expandSpecials(clearSet, blastSet, protectedKeys);
         this.clearIteration(acc, clearSet, blastSet, matchSet, [], comboName);
+      } else if (specialSource) {
+        const sp = specialSource;
+        specialSource = null;
+        acc.cascades++;
+        const tile = this.get(sp.r, sp.c);
+        if (tile && tile.special !== 'none') {
+          clearSet.add(keyOf(sp, W));
+          this.expandSpecials(clearSet, blastSet, protectedKeys);
+          this.clearIteration(acc, clearSet, blastSet, matchSet, [], null);
+        }
       } else {
         const groups = firstGroups ?? this.findMatches();
         firstGroups = null;
