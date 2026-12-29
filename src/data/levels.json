@@ -6286,18 +6286,18 @@
       "name": "Серебряные пруды",
       "width": 8,
       "height": 8,
-      "moves": 48,
+      "moves": 12,
       "colors": 6,
       "seed": 2112,
       "goals": [
         {
           "type": "collect",
           "color": 3,
-          "count": 5
+          "count": 11
         },
         {
           "type": "clear",
-          "count": 6
+          "count": 7
         }
       ],
       "layout": {
@@ -6313,6 +6313,24 @@
             "c": 5,
             "kind": "vine",
             "hp": 1
+          },
+          {
+            "r": 1,
+            "c": 4,
+            "kind": "vine",
+            "hp": 1
+          },
+          {
+            "r": 5,
+            "c": 1,
+            "kind": "vine",
+            "hp": 1
+          },
+          {
+            "r": 1,
+            "c": 3,
+            "kind": "vine",
+            "hp": 1
           }
         ],
         "ice": [
@@ -6325,6 +6343,21 @@
             "r": 2,
             "c": 3,
             "hp": 1
+          },
+          {
+            "r": 4,
+            "c": 4,
+            "hp": 1
+          },
+          {
+            "r": 6,
+            "c": 0,
+            "hp": 1
+          },
+          {
+            "r": 0,
+            "c": 6,
+            "hp": 1
           }
         ],
         "shift": [
@@ -6333,8 +6366,16 @@
             "c": 3
           },
           {
-            "r": 0,
-            "c": 6
+            "r": 5,
+            "c": 4
+          },
+          {
+            "r": 5,
+            "c": 2
+          },
+          {
+            "r": 4,
+            "c": 1
           }
         ]
       }
@@ -8308,18 +8349,18 @@
       "name": "Барьер",
       "width": 8,
       "height": 8,
-      "moves": 48,
+      "moves": 24,
       "colors": 6,
       "seed": 2140,
       "goals": [
         {
           "type": "collect",
           "color": 5,
-          "count": 5
+          "count": 8
         },
         {
           "type": "clear",
-          "count": 2
+          "count": 1
         },
         {
           "type": "drop",
@@ -8522,14 +8563,14 @@
       "name": "Пылающий самоцвет",
       "width": 8,
       "height": 8,
-      "moves": 48,
+      "moves": 12,
       "colors": 6,
       "seed": 2144,
       "goals": [
         {
           "type": "collect",
           "color": 3,
-          "count": 5
+          "count": 11
         },
         {
           "type": "clear",
@@ -8549,6 +8590,18 @@
             "c": 2,
             "kind": "stone",
             "hp": 1
+          },
+          {
+            "r": 2,
+            "c": 7,
+            "kind": "stone",
+            "hp": 1
+          },
+          {
+            "r": 7,
+            "c": 5,
+            "kind": "stone",
+            "hp": 1
           }
         ],
         "ice": [
@@ -8565,6 +8618,21 @@
           {
             "r": 6,
             "c": 3,
+            "hp": 1
+          },
+          {
+            "r": 2,
+            "c": 3,
+            "hp": 1
+          },
+          {
+            "r": 2,
+            "c": 0,
+            "hp": 1
+          },
+          {
+            "r": 0,
+            "c": 4,
             "hp": 1
           }
         ]
@@ -9593,22 +9661,22 @@
       "name": "Стан пастухов",
       "width": 8,
       "height": 8,
-      "moves": 37,
+      "moves": 36,
       "colors": 6,
       "seed": 2160,
       "goals": [
         {
           "type": "collect",
           "color": 3,
-          "count": 8
+          "count": 11
         },
         {
           "type": "clear",
-          "count": 14
+          "count": 12
         },
         {
           "type": "light",
-          "count": 8
+          "count": 12
         }
       ],
       "layout": {
@@ -9636,6 +9704,16 @@
           {
             "r": 0,
             "c": 1,
+            "hp": 1
+          },
+          {
+            "r": 7,
+            "c": 4,
+            "hp": 1
+          },
+          {
+            "r": 2,
+            "c": 7,
             "hp": 1
           }
         ],
@@ -9671,6 +9749,22 @@
           {
             "r": 7,
             "c": 2
+          },
+          {
+            "r": 1,
+            "c": 1
+          },
+          {
+            "r": 2,
+            "c": 2
+          },
+          {
+            "r": 1,
+            "c": 2
+          },
+          {
+            "r": 5,
+            "c": 3
           }
         ],
         "portals": [
@@ -9907,22 +10001,22 @@
       "name": "Свист в траве",
       "width": 8,
       "height": 8,
-      "moves": 48,
+      "moves": 16,
       "colors": 6,
       "seed": 2164,
       "goals": [
         {
           "type": "collect",
           "color": 1,
-          "count": 5
+          "count": 11
         },
         {
           "type": "clear",
-          "count": 7
+          "count": 8
         },
         {
           "type": "light",
-          "count": 5
+          "count": 12
         }
       ],
       "layout": {
@@ -9954,12 +10048,44 @@
           {
             "r": 4,
             "c": 2
+          },
+          {
+            "r": 3,
+            "c": 2
+          },
+          {
+            "r": 4,
+            "c": 5
+          },
+          {
+            "r": 5,
+            "c": 0
+          },
+          {
+            "r": 0,
+            "c": 1
+          },
+          {
+            "r": 6,
+            "c": 2
+          },
+          {
+            "r": 5,
+            "c": 3
+          },
+          {
+            "r": 3,
+            "c": 1
           }
         ],
         "keys": [
           {
             "r": 2,
             "c": 7
+          },
+          {
+            "r": 6,
+            "c": 5
           }
         ]
       }
@@ -11252,7 +11378,7 @@
       "name": "Наковальня звёзд",
       "width": 8,
       "height": 8,
-      "moves": 48,
+      "moves": 46,
       "colors": 6,
       "seed": 2183,
       "goals": [
@@ -11641,14 +11767,14 @@
       "name": "Звёздная плавка",
       "width": 8,
       "height": 8,
-      "moves": 48,
+      "moves": 12,
       "colors": 6,
       "seed": 2188,
       "goals": [
         {
           "type": "collect",
           "color": 0,
-          "count": 5
+          "count": 11
         },
         {
           "type": "clear",
@@ -11674,6 +11800,24 @@
             "c": 1,
             "kind": "crate",
             "hp": 1
+          },
+          {
+            "r": 2,
+            "c": 4,
+            "kind": "crate",
+            "hp": 1
+          },
+          {
+            "r": 3,
+            "c": 1,
+            "kind": "crate",
+            "hp": 1
+          },
+          {
+            "r": 7,
+            "c": 1,
+            "kind": "crate",
+            "hp": 1
           }
         ],
         "ice": [
@@ -11690,6 +11834,21 @@
           {
             "r": 5,
             "c": 5,
+            "hp": 1
+          },
+          {
+            "r": 2,
+            "c": 5,
+            "hp": 1
+          },
+          {
+            "r": 4,
+            "c": 1,
+            "hp": 1
+          },
+          {
+            "r": 7,
+            "c": 3,
             "hp": 1
           }
         ]
@@ -11861,11 +12020,11 @@
         {
           "type": "collect",
           "color": 1,
-          "count": 5
+          "count": 3
         },
         {
           "type": "clear",
-          "count": 2
+          "count": 1
         },
         {
           "type": "drop",
@@ -12068,29 +12227,29 @@
       "name": "Звон наковален",
       "width": 8,
       "height": 8,
-      "moves": 48,
+      "moves": 44,
       "colors": 6,
       "seed": 2195,
       "goals": [
         {
           "type": "collect",
           "color": 3,
-          "count": 5
+          "count": 10
         },
         {
           "type": "collect",
           "color": 5,
-          "count": 5
+          "count": 9
         },
         {
           "type": "break",
           "obstacle": "ice",
-          "count": 4
+          "count": 7
         },
         {
           "type": "break",
           "obstacle": "heat",
-          "count": 4
+          "count": 6
         }
       ],
       "layout": {
@@ -12109,6 +12268,21 @@
             "r": 7,
             "c": 7,
             "hp": 1
+          },
+          {
+            "r": 7,
+            "c": 4,
+            "hp": 1
+          },
+          {
+            "r": 1,
+            "c": 5,
+            "hp": 1
+          },
+          {
+            "r": 6,
+            "c": 5,
+            "hp": 1
           }
         ],
         "heat": [
@@ -12125,6 +12299,16 @@
           {
             "r": 5,
             "c": 0,
+            "hp": 1
+          },
+          {
+            "r": 7,
+            "c": 5,
+            "hp": 1
+          },
+          {
+            "r": 2,
+            "c": 5,
             "hp": 1
           }
         ]
@@ -12847,7 +13031,7 @@
       "name": "Остывшие слитки",
       "width": 8,
       "height": 8,
-      "moves": 48,
+      "moves": 46,
       "colors": 6,
       "seed": 2206,
       "goals": [
@@ -12912,24 +13096,24 @@
       "name": "Тусклый горн",
       "width": 8,
       "height": 8,
-      "moves": 48,
+      "moves": 44,
       "colors": 6,
       "seed": 2207,
       "goals": [
         {
           "type": "collect",
           "color": 1,
-          "count": 5
+          "count": 8
         },
         {
           "type": "collect",
           "color": 2,
-          "count": 5
+          "count": 7
         },
         {
           "type": "break",
           "obstacle": "heat",
-          "count": 4
+          "count": 5
         }
       ],
       "layout": {
@@ -12949,6 +13133,18 @@
           {
             "r": 4,
             "c": 4,
+            "kind": "crate",
+            "hp": 1
+          },
+          {
+            "r": 4,
+            "c": 1,
+            "kind": "crate",
+            "hp": 1
+          },
+          {
+            "r": 0,
+            "c": 3,
             "kind": "crate",
             "hp": 1
           }
@@ -12980,6 +13176,11 @@
             "r": 2,
             "c": 0,
             "hp": 1
+          },
+          {
+            "r": 6,
+            "c": 1,
+            "hp": 1
           }
         ]
       }
@@ -12990,14 +13191,14 @@
       "name": "Последняя ковка",
       "width": 8,
       "height": 8,
-      "moves": 48,
+      "moves": 37,
       "colors": 6,
       "seed": 2208,
       "goals": [
         {
           "type": "collect",
           "color": 4,
-          "count": 5
+          "count": 8
         },
         {
           "type": "clear",
@@ -13009,7 +13210,7 @@
         },
         {
           "type": "light",
-          "count": 5
+          "count": 8
         }
       ],
       "layout": {
@@ -13033,6 +13234,18 @@
           {
             "r": 2,
             "c": 1
+          },
+          {
+            "r": 5,
+            "c": 7
+          },
+          {
+            "r": 7,
+            "c": 3
+          },
+          {
+            "r": 2,
+            "c": 3
           }
         ],
         "artifacts": [
@@ -13055,6 +13268,16 @@
           {
             "r": 4,
             "c": 7,
+            "hp": 1
+          },
+          {
+            "r": 3,
+            "c": 3,
+            "hp": 1
+          },
+          {
+            "r": 0,
+            "c": 0,
             "hp": 1
           }
         ]
@@ -13294,22 +13517,22 @@
       "name": "Белые колонны",
       "width": 8,
       "height": 8,
-      "moves": 44,
+      "moves": 38,
       "colors": 6,
       "seed": 2212,
       "goals": [
         {
           "type": "collect",
           "color": 2,
-          "count": 11
+          "count": 8
         },
         {
           "type": "drop",
-          "count": 2
+          "count": 1
         },
         {
           "type": "light",
-          "count": 12
+          "count": 8
         }
       ],
       "layout": {
@@ -13345,32 +13568,12 @@
           {
             "r": 4,
             "c": 2
-          },
-          {
-            "r": 0,
-            "c": 1
-          },
-          {
-            "r": 1,
-            "c": 7
-          },
-          {
-            "r": 0,
-            "c": 3
-          },
-          {
-            "r": 5,
-            "c": 1
           }
         ],
         "artifacts": [
           {
             "r": 6,
             "c": 4
-          },
-          {
-            "r": 6,
-            "c": 2
           }
         ],
         "portals": [
@@ -13397,22 +13600,12 @@
             "hp": 1
           },
           {
-            "r": 1,
+            "r": 0,
             "c": 3,
             "hp": 1
           },
           {
-            "r": 7,
-            "c": 7,
-            "hp": 1
-          },
-          {
-            "r": 6,
-            "c": 7,
-            "hp": 1
-          },
-          {
-            "r": 5,
+            "r": 1,
             "c": 3,
             "hp": 1
           }
@@ -13829,7 +14022,7 @@
       "name": "Ледяная часовня",
       "width": 8,
       "height": 8,
-      "moves": 48,
+      "moves": 44,
       "colors": 6,
       "seed": 2219,
       "goals": [
@@ -14170,18 +14363,18 @@
       "name": "Серебряные чаши",
       "width": 8,
       "height": 8,
-      "moves": 48,
+      "moves": 12,
       "colors": 6,
       "seed": 2224,
       "goals": [
         {
           "type": "collect",
           "color": 5,
-          "count": 5
+          "count": 11
         },
         {
           "type": "clear",
-          "count": 8
+          "count": 9
         }
       ],
       "layout": {
@@ -14203,6 +14396,30 @@
             "c": 0,
             "kind": "crate",
             "hp": 1
+          },
+          {
+            "r": 2,
+            "c": 3,
+            "kind": "crate",
+            "hp": 1
+          },
+          {
+            "r": 6,
+            "c": 6,
+            "kind": "crate",
+            "hp": 1
+          },
+          {
+            "r": 1,
+            "c": 6,
+            "kind": "crate",
+            "hp": 1
+          },
+          {
+            "r": 0,
+            "c": 4,
+            "kind": "crate",
+            "hp": 1
           }
         ],
         "ice": [
@@ -14220,6 +14437,26 @@
             "r": 4,
             "c": 1,
             "hp": 1
+          },
+          {
+            "r": 0,
+            "c": 0,
+            "hp": 1
+          },
+          {
+            "r": 7,
+            "c": 4,
+            "hp": 1
+          },
+          {
+            "r": 3,
+            "c": 6,
+            "hp": 1
+          },
+          {
+            "r": 2,
+            "c": 0,
+            "hp": 1
           }
         ],
         "shift": [
@@ -14228,8 +14465,16 @@
             "c": 7
           },
           {
-            "r": 3,
-            "c": 6
+            "r": 6,
+            "c": 0
+          },
+          {
+            "r": 2,
+            "c": 7
+          },
+          {
+            "r": 4,
+            "c": 3
           }
         ]
       }
@@ -14708,18 +14953,18 @@
       "name": "Ледяные ступени",
       "width": 8,
       "height": 8,
-      "moves": 48,
+      "moves": 12,
       "colors": 6,
       "seed": 2232,
       "goals": [
         {
           "type": "collect",
           "color": 2,
-          "count": 5
+          "count": 11
         },
         {
           "type": "clear",
-          "count": 8
+          "count": 10
         }
       ],
       "layout": {
@@ -14741,6 +14986,30 @@
             "c": 6,
             "kind": "crate",
             "hp": 1
+          },
+          {
+            "r": 2,
+            "c": 1,
+            "kind": "crate",
+            "hp": 1
+          },
+          {
+            "r": 6,
+            "c": 7,
+            "kind": "crate",
+            "hp": 1
+          },
+          {
+            "r": 5,
+            "c": 3,
+            "kind": "crate",
+            "hp": 1
+          },
+          {
+            "r": 6,
+            "c": 5,
+            "kind": "crate",
+            "hp": 1
           }
         ],
         "fog": [
@@ -14759,6 +15028,26 @@
           {
             "r": 1,
             "c": 7
+          },
+          {
+            "r": 7,
+            "c": 1
+          },
+          {
+            "r": 6,
+            "c": 6
+          },
+          {
+            "r": 5,
+            "c": 1
+          },
+          {
+            "r": 3,
+            "c": 7
+          },
+          {
+            "r": 2,
+            "c": 5
           }
         ],
         "shift": [
@@ -14769,6 +15058,14 @@
           {
             "r": 4,
             "c": 3
+          },
+          {
+            "r": 2,
+            "c": 4
+          },
+          {
+            "r": 0,
+            "c": 6
           }
         ]
       }
@@ -14904,24 +15201,24 @@
       "name": "Кристальный хор",
       "width": 8,
       "height": 8,
-      "moves": 48,
+      "moves": 40,
       "colors": 6,
       "seed": 2235,
       "goals": [
         {
           "type": "collect",
           "color": 1,
-          "count": 5
+          "count": 10
         },
         {
           "type": "collect",
           "color": 3,
-          "count": 5
+          "count": 9
         },
         {
           "type": "break",
           "obstacle": "heat",
-          "count": 4
+          "count": 7
         }
       ],
       "layout": {
@@ -14939,6 +15236,21 @@
           {
             "r": 4,
             "c": 2,
+            "hp": 1
+          },
+          {
+            "r": 1,
+            "c": 1,
+            "hp": 1
+          },
+          {
+            "r": 7,
+            "c": 7,
+            "hp": 1
+          },
+          {
+            "r": 5,
+            "c": 3,
             "hp": 1
           }
         ],
@@ -14996,6 +15308,21 @@
             "r": 2,
             "c": 5,
             "hp": 1
+          },
+          {
+            "r": 6,
+            "c": 3,
+            "hp": 1
+          },
+          {
+            "r": 1,
+            "c": 2,
+            "hp": 1
+          },
+          {
+            "r": 3,
+            "c": 2,
+            "hp": 1
           }
         ]
       }
@@ -15017,7 +15344,7 @@
         },
         {
           "type": "clear",
-          "count": 12
+          "count": 8
         },
         {
           "type": "drop",
@@ -15165,24 +15492,24 @@
       "name": "Трещина в куполе",
       "width": 8,
       "height": 8,
-      "moves": 48,
+      "moves": 44,
       "colors": 6,
       "seed": 2238,
       "goals": [
         {
           "type": "collect",
           "color": 3,
-          "count": 5
+          "count": 8
         },
         {
           "type": "collect",
           "color": 4,
-          "count": 5
+          "count": 7
         },
         {
           "type": "break",
           "obstacle": "heat",
-          "count": 4
+          "count": 5
         },
         {
           "type": "drop",
@@ -15210,6 +15537,11 @@
           {
             "r": 1,
             "c": 5,
+            "hp": 1
+          },
+          {
+            "r": 0,
+            "c": 3,
             "hp": 1
           }
         ]
@@ -15613,7 +15945,7 @@
       "name": "Висячий мост",
       "width": 8,
       "height": 8,
-      "moves": 48,
+      "moves": 44,
       "colors": 6,
       "seed": 2243,
       "goals": [
@@ -15684,24 +16016,24 @@
       "name": "Каменные стражи",
       "width": 8,
       "height": 8,
-      "moves": 44,
+      "moves": 37,
       "colors": 6,
       "seed": 2244,
       "goals": [
         {
           "type": "collect",
           "color": 3,
-          "count": 9
+          "count": 8
         },
         {
           "type": "break",
           "obstacle": "crate",
-          "count": 6
+          "count": 5
         },
         {
           "type": "break",
           "obstacle": "stone",
-          "count": 3
+          "count": 2
         }
       ],
       "layout": {
@@ -15737,12 +16069,6 @@
             "hp": 1
           },
           {
-            "r": 7,
-            "c": 4,
-            "kind": "crate",
-            "hp": 1
-          },
-          {
             "r": 1,
             "c": 6,
             "kind": "stone",
@@ -15751,12 +16077,6 @@
           {
             "r": 4,
             "c": 7,
-            "kind": "stone",
-            "hp": 1
-          },
-          {
-            "r": 7,
-            "c": 2,
             "kind": "stone",
             "hp": 1
           }
@@ -15780,11 +16100,6 @@
           {
             "r": 2,
             "c": 0,
-            "hp": 1
-          },
-          {
-            "r": 2,
-            "c": 3,
             "hp": 1
           }
         ]
@@ -15812,24 +16127,24 @@
       "name": "Ветер в проломах",
       "width": 8,
       "height": 8,
-      "moves": 48,
+      "moves": 44,
       "colors": 6,
       "seed": 2246,
       "goals": [
         {
           "type": "collect",
           "color": 5,
-          "count": 5
+          "count": 8
         },
         {
           "type": "collect",
           "color": 3,
-          "count": 5
+          "count": 7
         },
         {
           "type": "break",
           "obstacle": "heat",
-          "count": 4
+          "count": 6
         },
         {
           "type": "drop",
@@ -15857,6 +16172,16 @@
           {
             "r": 7,
             "c": 0,
+            "hp": 1
+          },
+          {
+            "r": 6,
+            "c": 3,
+            "hp": 1
+          },
+          {
+            "r": 1,
+            "c": 4,
             "hp": 1
           }
         ]
@@ -16409,7 +16734,7 @@
       "name": "Мшистые стены",
       "width": 8,
       "height": 8,
-      "moves": 48,
+      "moves": 44,
       "colors": 6,
       "seed": 2254,
       "goals": [
@@ -16484,7 +16809,7 @@
       "name": "Забытая башня",
       "width": 8,
       "height": 8,
-      "moves": 48,
+      "moves": 44,
       "colors": 6,
       "seed": 2255,
       "goals": [
@@ -16563,7 +16888,7 @@
         },
         {
           "type": "clear",
-          "count": 5
+          "count": 3
         },
         {
           "type": "drop",
@@ -17137,22 +17462,22 @@
       "name": "Древний механизм",
       "width": 8,
       "height": 8,
-      "moves": 24,
+      "moves": 18,
       "colors": 6,
       "seed": 2264,
       "goals": [
         {
           "type": "collect",
           "color": 2,
-          "count": 9
+          "count": 11
         },
         {
           "type": "clear",
-          "count": 19
+          "count": 14
         },
         {
           "type": "light",
-          "count": 11
+          "count": 13
         }
       ],
       "layout": {
@@ -17188,6 +17513,10 @@
           {
             "r": 2,
             "c": 1
+          },
+          {
+            "r": 1,
+            "c": 3
           }
         ],
         "dark": [
@@ -17234,6 +17563,14 @@
           {
             "r": 6,
             "c": 3
+          },
+          {
+            "r": 2,
+            "c": 4
+          },
+          {
+            "r": 1,
+            "c": 1
           }
         ]
       }
@@ -17439,24 +17776,24 @@
       "name": "Последний рывок",
       "width": 8,
       "height": 8,
-      "moves": 35,
+      "moves": 26,
       "colors": 6,
       "seed": 2268,
       "goals": [
         {
           "type": "collect",
           "color": 4,
-          "count": 11
+          "count": 8
         },
         {
           "type": "break",
           "obstacle": "chain",
-          "count": 7
+          "count": 5
         },
         {
           "type": "break",
           "obstacle": "stone",
-          "count": 3
+          "count": 2
         }
       ],
       "layout": {
@@ -17470,12 +17807,6 @@
           {
             "r": 5,
             "c": 3,
-            "kind": "stone",
-            "hp": 1
-          },
-          {
-            "r": 6,
-            "c": 1,
             "kind": "stone",
             "hp": 1
           }
@@ -17499,16 +17830,6 @@
           {
             "r": 5,
             "c": 4,
-            "hp": 1
-          },
-          {
-            "r": 2,
-            "c": 1,
-            "hp": 1
-          },
-          {
-            "r": 6,
-            "c": 7,
             "hp": 1
           }
         ],
@@ -17536,16 +17857,6 @@
           {
             "r": 3,
             "c": 6,
-            "hp": 1
-          },
-          {
-            "r": 7,
-            "c": 0,
-            "hp": 1
-          },
-          {
-            "r": 1,
-            "c": 3,
             "hp": 1
           }
         ]
@@ -18140,14 +18451,14 @@
       "name": "Источник жизни",
       "width": 8,
       "height": 8,
-      "moves": 48,
+      "moves": 42,
       "colors": 6,
       "seed": 2276,
       "goals": [
         {
           "type": "collect",
           "color": 2,
-          "count": 5
+          "count": 9
         },
         {
           "type": "clear",
@@ -18155,11 +18466,11 @@
         },
         {
           "type": "drop",
-          "count": 1
+          "count": 2
         },
         {
           "type": "light",
-          "count": 5
+          "count": 9
         }
       ],
       "layout": {
@@ -18183,12 +18494,32 @@
           {
             "r": 7,
             "c": 7
+          },
+          {
+            "r": 1,
+            "c": 3
+          },
+          {
+            "r": 7,
+            "c": 4
+          },
+          {
+            "r": 4,
+            "c": 1
+          },
+          {
+            "r": 7,
+            "c": 3
           }
         ],
         "artifacts": [
           {
             "r": 6,
             "c": 2
+          },
+          {
+            "r": 6,
+            "c": 5
           }
         ],
         "belts": [
@@ -18228,6 +18559,16 @@
           {
             "r": 3,
             "c": 1,
+            "hp": 1
+          },
+          {
+            "r": 3,
+            "c": 2,
+            "hp": 1
+          },
+          {
+            "r": 5,
+            "c": 3,
             "hp": 1
           }
         ]
@@ -18368,29 +18709,29 @@
       "name": "Око Эфира",
       "width": 8,
       "height": 8,
-      "moves": 48,
+      "moves": 44,
       "colors": 6,
       "seed": 2279,
       "goals": [
         {
           "type": "collect",
           "color": 2,
-          "count": 5
+          "count": 7
         },
         {
           "type": "collect",
           "color": 0,
-          "count": 5
+          "count": 6
         },
         {
           "type": "break",
           "obstacle": "crate",
-          "count": 3
+          "count": 4
         },
         {
           "type": "break",
           "obstacle": "heat",
-          "count": 4
+          "count": 5
         }
       ],
       "layout": {
@@ -18412,6 +18753,12 @@
             "c": 1,
             "kind": "crate",
             "hp": 1
+          },
+          {
+            "r": 1,
+            "c": 2,
+            "kind": "crate",
+            "hp": 1
           }
         ],
         "heat": [
@@ -18429,6 +18776,11 @@
             "r": 4,
             "c": 5,
             "hp": 1
+          },
+          {
+            "r": 3,
+            "c": 3,
+            "hp": 1
           }
         ]
       }
@@ -18439,7 +18791,7 @@
       "name": "Тропа звёзд",
       "width": 8,
       "height": 8,
-      "moves": 23,
+      "moves": 22,
       "colors": 6,
       "seed": 2280,
       "goals": [
@@ -18450,7 +18802,7 @@
         },
         {
           "type": "clear",
-          "count": 20
+          "count": 12
         },
         {
           "type": "light",
@@ -18716,24 +19068,24 @@
       "name": "Хор светил",
       "width": 8,
       "height": 8,
-      "moves": 48,
+      "moves": 44,
       "colors": 6,
       "seed": 2283,
       "goals": [
         {
           "type": "collect",
           "color": 0,
-          "count": 5
+          "count": 10
         },
         {
           "type": "collect",
           "color": 5,
-          "count": 5
+          "count": 9
         },
         {
           "type": "break",
           "obstacle": "heat",
-          "count": 4
+          "count": 7
         },
         {
           "type": "combo",
@@ -18757,6 +19109,18 @@
           {
             "r": 6,
             "c": 3,
+            "kind": "crate",
+            "hp": 1
+          },
+          {
+            "r": 6,
+            "c": 0,
+            "kind": "crate",
+            "hp": 1
+          },
+          {
+            "r": 6,
+            "c": 7,
             "kind": "crate",
             "hp": 1
           }
@@ -18814,6 +19178,21 @@
           {
             "r": 0,
             "c": 2,
+            "hp": 1
+          },
+          {
+            "r": 4,
+            "c": 2,
+            "hp": 1
+          },
+          {
+            "r": 3,
+            "c": 5,
+            "hp": 1
+          },
+          {
+            "r": 0,
+            "c": 1,
             "hp": 1
           }
         ]
@@ -18983,7 +19362,7 @@
       "name": "Белый огонь",
       "width": 8,
       "height": 8,
-      "moves": 48,
+      "moves": 44,
       "colors": 6,
       "seed": 2286,
       "goals": [
@@ -19405,18 +19784,18 @@
       "name": "Врата рассвета",
       "width": 8,
       "height": 8,
-      "moves": 48,
+      "moves": 12,
       "colors": 6,
       "seed": 2292,
       "goals": [
         {
           "type": "collect",
           "color": 3,
-          "count": 5
+          "count": 11
         },
         {
           "type": "clear",
-          "count": 7
+          "count": 9
         }
       ],
       "layout": {
@@ -19438,6 +19817,30 @@
             "c": 1,
             "kind": "vine",
             "hp": 1
+          },
+          {
+            "r": 0,
+            "c": 2,
+            "kind": "vine",
+            "hp": 1
+          },
+          {
+            "r": 0,
+            "c": 7,
+            "kind": "vine",
+            "hp": 1
+          },
+          {
+            "r": 4,
+            "c": 6,
+            "kind": "vine",
+            "hp": 1
+          },
+          {
+            "r": 3,
+            "c": 1,
+            "kind": "vine",
+            "hp": 1
           }
         ],
         "fog": [
@@ -19450,8 +19853,24 @@
             "c": 4
           },
           {
+            "r": 6,
+            "c": 1
+          },
+          {
+            "r": 7,
+            "c": 2
+          },
+          {
+            "r": 6,
+            "c": 5
+          },
+          {
+            "r": 3,
+            "c": 2
+          },
+          {
             "r": 0,
-            "c": 7
+            "c": 4
           }
         ]
       }
@@ -19674,18 +20093,18 @@
       "name": "Эфирный шторм",
       "width": 8,
       "height": 8,
-      "moves": 48,
+      "moves": 22,
       "colors": 6,
       "seed": 2296,
       "goals": [
         {
           "type": "collect",
           "color": 2,
-          "count": 5
+          "count": 11
         },
         {
           "type": "clear",
-          "count": 8
+          "count": 10
         }
       ],
       "layout": {
@@ -19705,6 +20124,26 @@
           {
             "r": 3,
             "c": 4
+          },
+          {
+            "r": 1,
+            "c": 2
+          },
+          {
+            "r": 6,
+            "c": 6
+          },
+          {
+            "r": 6,
+            "c": 5
+          },
+          {
+            "r": 3,
+            "c": 7
+          },
+          {
+            "r": 6,
+            "c": 7
           }
         ],
         "heat": [
@@ -19719,8 +20158,23 @@
             "hp": 1
           },
           {
-            "r": 3,
-            "c": 7,
+            "r": 0,
+            "c": 0,
+            "hp": 1
+          },
+          {
+            "r": 7,
+            "c": 2,
+            "hp": 1
+          },
+          {
+            "r": 1,
+            "c": 4,
+            "hp": 1
+          },
+          {
+            "r": 6,
+            "c": 0,
             "hp": 1
           }
         ]
