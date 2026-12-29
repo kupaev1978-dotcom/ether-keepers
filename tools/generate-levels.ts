@@ -1,7 +1,7 @@
 import { writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { CAMPAIGN, type LevelPlan, type Tier } from '../src/core/campaign';
+import { CAMPAIGN, manualLevelDef, type LevelPlan, type Tier } from '../src/core/campaign';
 import { simulateLevel, type SimResult } from '../src/core/bot';
 import { validateLevel } from '../src/core/levels';
 import { createRng, hashSeed } from '../src/core/rng';
@@ -303,6 +303,24 @@ interface BalanceRow {
 }
 
 function calibrate(plan: LevelPlan): { level: LevelDef; balance: BalanceRow } {
+  const manual = manualLevelDef(plan);
+  if (manual) {
+    const errors = validateLevel(manual);
+    if (errors.length > 0) throw new Error(`Ручной уровень ${plan.id} не прошёл проверку: ${errors.join(', ')}`);
+    const sim = simulateLevel(manual, FINAL_RUNS);
+    if (sim.winRate < 0.5) throw new Error(`Ручной уровень ${plan.id} слишком сложный: ${sim.winRate}`);
+    return {
+      level: manual,
+      balance: {
+        id: manual.id,
+        runs: FINAL_RUNS,
+        winRate: Math.round(sim.winRate * 10000) / 10000,
+        avgMovesLeft: Math.round(sim.avgMovesLeft * 100) / 100,
+        avgScore: Math.round(sim.avgScore),
+        moves: manual.moves,
+      },
+    };
+  }
   const targets = TARGETS[plan.tier];
   const scales = [1, 0.85, 0.7, 0.55, 0.45];
   let chosen: LevelDef | null = null;

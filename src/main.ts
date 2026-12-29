@@ -79,11 +79,13 @@ import {
 import {
   FUSION_DEFS,
   FUSION_NEED,
+  FUSION_UNLOCK_LEVEL,
   addFusionCharges,
   elementName,
   emptyFusionCharges,
   fusionById,
   fusionReady,
+  fusionUnlockedAt,
   type FusionCharges,
   type FusionDef,
   type FusionId,
@@ -109,6 +111,7 @@ import { getIsland, getLevel, ISLANDS, LEVELS, LEVELS_PER_ISLAND, levelsOfIsland
 import {
   ABILITY_DEFS,
   RESONANCE_MAX,
+  abilitiesUnlockedAt,
   abilityById,
   energyAfter,
   energyForResult,
@@ -141,7 +144,9 @@ import {
   type Special,
   type Step,
 } from './core/types';
+import { firstUnseenScene, markSceneSeen, type StorySceneDef } from './core/story';
 import { BoardView } from './render/boardView';
+import { storyArtSvg } from './render/storyArt';
 import {
   defaultSave,
   downloadSaveFile,
@@ -154,7 +159,7 @@ import { abilityIcon } from './ui/abilityIcons';
 
 import { TOKEN_PALETTE, tokenImage } from './render/textures';
 
-const VERSION = '0.14.0';
+const VERSION = '0.15.0';
 const $ = <T extends HTMLElement>(id: string): T => {
   const el = document.getElementById(id);
   if (!el) throw new Error(`Элемент #${id} не найден`);
@@ -196,8 +201,10 @@ interface Session {
   lastActionAt: number;
   /** Энергия Резонанса Эфира (0..RESONANCE_MAX). */
   energy: number;
-  /** Выбранная перед уровнем активная способность Искры. */
-  ability: AbilityId;
+  /** Выбранная активная способность; null, пока резонанс ещё не открыт. */
+  ability: AbilityId | null;
+  /** Открыты ли слияния стихий на этом уровне (с пятого уровня). */
+  fusionOn: boolean;
   /** Заряды слияний стихий: два цвета-стихии на каждое слияние. */
   fusion: FusionCharges;
   duel?: DuelRuntime;
@@ -247,6 +254,8 @@ let fusionSelected: FusionId | null = null;
 let sessionTipText = '';
 const fusionChips = new Map<FusionId, { chip: HTMLButtonElement; fills: HTMLElement[]; flasks: HTMLElement[] }>();
 let fusionCastBtn: HTMLButtonElement | null = null;
+let storyTimer: number | null = null;
+let storyRun: { scene: StorySceneDef; slide: number; onDone: () => void } | null = null;
 
 // ------------------------------------------------------------------ screens
 
@@ -599,7 +608,7 @@ function renderMap(): void {
     btn.addEventListener('click', () => {
       audio.unlock();
       audio.playUi();
-      openAbilityPick({ kind: 'level', id: level.id });
+      requestLevelStart(level.id);
     });
     grid.appendChild(btn);
   }
@@ -856,11 +865,43 @@ function renderSparkScreen(): void {
 
 // ------------------------------------------------------------------ resonance
 
-function currentAbility(): AbilityDef {
-  return abilityById(save.resonance.ability) ?? ABILITY_DEFS[0]!;
+type LevelTarget = { kind: 'level'; id: number } | { kind: 'boss'; id: string };
+
+/** Открытые способности для цели: у боссов и поздних уровней — все шесть. */
+function targetAbilities(target: LevelTarget): AbilityDef[] {
+  return target.kind === 'boss' ? ABILITY_DEFS : abilitiesUnlockedAt(target.id);
 }
 
-function openAbilityPick(target: { kind: 'level'; id: number } | { kind: 'boss'; id: string }): void {
+function effectiveAbilityFor(target: LevelTarget): AbilityDef | null {
+  const unlocked = targetAbilities(target);
+  if (unlocked.length === 0) return null;
+  const saved = abilityById(save.resonance.ability);
+  return saved && unlocked.some((a) => a.id === saved.id) ? saved : unlocked[0]!;
+}
+
+function abilityForLevel(levelId: number): AbilityId | null {
+  return effectiveAbilityFor({ kind: 'level', id: levelId })?.id ?? null;
+}
+
+/** Запуск уровня: сначала непросмотренная сцена, затем выбор открытой способности. */
+function requestLevelStart(levelId: number): void {
+  const scene = firstUnseenScene(save.story.seen, levelId, 'before');
+  if (scene) {
+    playStoryScene(scene, () => openAbilityPick({ kind: 'level', id: levelId }));
+    return;
+  }
+  openAbilityPick({ kind: 'level', id: levelId });
+}
+
+function openAbilityPick(target: LevelTarget): void {
+  const unlocked = targetAbilities(target);
+  if (unlocked.length === 0) {
+    // Первые уровни проходят без резонанса: шесть способностей не показываем.
+    pendingLevel = null;
+    if (target.kind === 'level') startLevel(target.id);
+    else startBoss(target.id);
+    return;
+  }
   if (!abilityById(save.resonance.ability)) save.resonance.ability = ABILITY_DEFS[0]!.id;
   pendingLevel = target;
   renderAbilityPick();
@@ -909,8 +950,10 @@ function renderAbilityPick(): void {
   renderAbilityBrief();
   const list = $('ability-list');
   list.innerHTML = '';
-  const chosen = currentAbility().id;
-  for (const def of ABILITY_DEFS) {
+  const target = pendingLevel;
+  const unlocked = target ? targetAbilities(target) : ABILITY_DEFS;
+  const chosen = target ? effectiveAbilityFor(target)?.id : undefined;
+  for (const def of unlocked) {
     const card = document.createElement('button');
     card.type = 'button';
     card.className = `ability-card${def.id === chosen ? ' selected' : ''}`;
@@ -928,13 +971,19 @@ function renderAbilityPick(): void {
     });
     list.appendChild(card);
   }
-  renderFusionBrief();
+  const showFusions = !target || target.kind === 'boss' || target.id >= FUSION_UNLOCK_LEVEL;
+  renderFusionBrief(showFusions);
 }
 
 /** Краткий список первых слияний стихий в окне выбора способности. */
-function renderFusionBrief(): void {
+function renderFusionBrief(visible: boolean): void {
   const host = document.getElementById('fusion-brief');
   if (!host) return;
+  host.hidden = !visible;
+  if (!visible) {
+    host.innerHTML = '';
+    return;
+  }
   host.innerHTML =
     `<div class="fusion-brief-head">Слияния стихий · два заряда из собранных цветов</div>` +
     FUSION_DEFS.map(
@@ -951,16 +1000,32 @@ function updateResonanceBar(): void {
   if (!s) return;
   const bar = $('resonance-bar');
   bar.hidden = !!s.duel;
-  const def = abilityById(s.ability) ?? ABILITY_DEFS[0]!;
+  const def = s.ability ? abilityById(s.ability) : undefined;
+  const fill = $('resonance-fill');
+  const btn = $<HTMLButtonElement>('resonance-btn');
+  if (!def) {
+    // Искра уже родилась, но резонанс ещё спит (уровни 1–2).
+    bar.classList.add('dormant');
+    bar.classList.remove('ready');
+    $('resonance-icon').innerHTML = abilityIcon('star', 18);
+    $('resonance-name').textContent = 'Искра только проснулась';
+    fill.style.width = '0%';
+    fill.classList.remove('ready');
+    btn.hidden = true;
+    btn.disabled = true;
+    btn.textContent = 'Спит';
+    btn.setAttribute('aria-label', 'Резонанс ещё не открыт');
+    return;
+  }
+  bar.classList.remove('dormant');
+  btn.hidden = false;
   const ready = s.energy >= def.cost;
   $('resonance-icon').innerHTML = abilityIcon(def.icon, 18);
   $('resonance-name').textContent = def.name;
   const pct = Math.max(0, Math.min(100, Math.round((s.energy / RESONANCE_MAX) * 100)));
-  const fill = $('resonance-fill');
   fill.style.width = `${pct}%`;
   fill.classList.toggle('ready', ready);
   bar.classList.toggle('ready', ready);
-  const btn = $<HTMLButtonElement>('resonance-btn');
   btn.disabled = !ready || s.busy || s.paused || s.finished || !!s.duel;
   btn.textContent = ready ? 'Искра!' : `${Math.floor(s.energy)}/${def.cost}`;
   btn.setAttribute(
@@ -983,7 +1048,7 @@ function goalStepsFor(s: Session, before: GoalProgress): number {
 }
 
 function addEnergy(s: Session, result: MoveResult, goalSteps: number): void {
-  if (s.duel) return;
+  if (s.duel || !s.ability) return;
   const def = abilityById(s.ability) ?? ABILITY_DEFS[0]!;
   const before = s.energy;
   s.energy = energyAfter(s.energy, energyForResult(result, goalSteps));
@@ -996,7 +1061,7 @@ function addEnergy(s: Session, result: MoveResult, goalSteps: number): void {
 async function useAbility(): Promise<void> {
   const s = session;
   const v = view;
-  if (!s || !v || s.busy || s.paused || s.finished || s.duel) return;
+  if (!s || !v || s.busy || s.paused || s.finished || s.duel || !s.ability) return;
   const def = abilityById(s.ability) ?? ABILITY_DEFS[0]!;
   if (s.energy < def.cost) {
     audio.playInvalid();
@@ -1058,7 +1123,7 @@ async function finishSparkAction(s: Session, result: MoveResult): Promise<void> 
 
 /** Наполняет заряды слияний собранными цветами и сообщает о готовых. */
 function addFusionFromResult(s: Session, result: MoveResult): void {
-  if (s.duel) return;
+  if (s.duel || !s.fusionOn) return;
   const fresh = addFusionCharges(s.fusion, result.collected);
   if (fresh.length === 0) return;
   const names = fresh.map((id) => fusionById(id)?.name ?? '').filter(Boolean).join(' и ');
@@ -1166,7 +1231,7 @@ function syncFusionUi(): void {
   const s = session;
   const v = view;
   const bar = $('fusion-bar');
-  if (!s || s.duel) {
+  if (!s || s.duel || !s.fusionOn) {
     bar.hidden = true;
     fusionSelected = null;
     v?.clearFusionPreview();
@@ -1247,7 +1312,7 @@ function syncFusionUi(): void {
 async function castFusion(): Promise<void> {
   const s = session;
   const v = view;
-  if (!s || !v || s.busy || s.paused || s.finished || s.duel) return;
+  if (!s || !v || s.busy || s.paused || s.finished || s.duel || !s.fusionOn) return;
   const id = fusionSelected;
   if (!id) return;
   const def = fusionById(id);
@@ -1283,20 +1348,74 @@ async function castFusion(): Promise<void> {
   await finishSparkAction(s, result);
 }
 
-// ------------------------------------------------------------------ game
+// ------------------------------------------------------------------ story
 
-const TIPS: Record<number, string> = {
-  1: 'Собери 3 одинаковые фишки в ряд',
-  2: 'Свайпни фишку или тапни две соседние',
-  3: '4 в ряд рождают ракету: фишки линии исчезают, бонус остаётся',
-  4: 'Квадрат 2×2 призывает эфирного помощника',
-  5: 'Форма буквы Г или Т — это бомба',
-  6: '5 в ряд — сфера, бьющая по невыполненной цели',
-  7: 'Нажми по бонусу дважды, чтобы взорвать его на месте',
-  8: 'Эфирный помощник летит к цели и бьёт по площади',
-  9: 'Ракета плюс бомба выжигают крест из линий',
-  10: 'Искра верит в тебя!',
-};
+/** Проигрывает сюжетную сцену с автопереходом и кнопкой пропуска. */
+function playStoryScene(scene: StorySceneDef, onDone: () => void): void {
+  if (storyTimer !== null) {
+    window.clearTimeout(storyTimer);
+    storyTimer = null;
+  }
+  storyRun = { scene, slide: 0, onDone };
+  $('story-title').textContent = scene.title;
+  $('story-art').innerHTML = storyArtSvg(scene.art);
+  const dots = $('story-dots');
+  dots.innerHTML = scene.slides.map(() => '<i></i>').join('');
+  openOverlay('modal-story');
+  showStorySlide(0);
+}
+
+function showStorySlide(index: number): void {
+  const run = storyRun;
+  if (!run) return;
+  const slides = run.scene.slides;
+  const slide = slides[Math.max(0, Math.min(slides.length - 1, index))];
+  if (!slide) {
+    finishStoryScene();
+    return;
+  }
+  run.slide = index;
+  $('story-text').textContent = slide.text;
+  const dots = $('story-dots').children;
+  for (let i = 0; i < dots.length; i++) dots[i]!.classList.toggle('on', i <= index);
+  const next = $<HTMLButtonElement>('story-next');
+  const last = index >= slides.length - 1;
+  next.textContent = last ? 'Готово' : 'Дальше';
+  next.setAttribute('aria-label', last ? 'Закрыть сцену' : 'Следующий кадр');
+  if (storyTimer !== null) window.clearTimeout(storyTimer);
+  storyTimer = window.setTimeout(
+    () => {
+      storyTimer = null;
+      if (!storyRun) return;
+      if (storyRun.slide >= slides.length - 1) finishStoryScene();
+      else showStorySlide(storyRun.slide + 1);
+    },
+    Math.max(1200, slide.ms),
+  );
+}
+
+function advanceStoryScene(): void {
+  const run = storyRun;
+  if (!run) return;
+  if (run.slide >= run.scene.slides.length - 1) finishStoryScene();
+  else showStorySlide(run.slide + 1);
+}
+
+function finishStoryScene(): void {
+  const run = storyRun;
+  if (!run) return;
+  storyRun = null;
+  if (storyTimer !== null) {
+    window.clearTimeout(storyTimer);
+    storyTimer = null;
+  }
+  if (markSceneSeen(save.story, run.scene.id)) scheduleSave();
+  closeOverlay('modal-story');
+  const done = run.onDone;
+  done();
+}
+
+// ------------------------------------------------------------------ game
 
 function startLevel(levelId: number): void {
   const level = getLevel(levelId);
@@ -1353,14 +1472,15 @@ function startLevel(levelId: number): void {
       pendingStarters,
       lastActionAt: performance.now(),
       energy: 0,
-      ability: currentAbility().id,
+      ability: abilityForLevel(level.id),
+      fusionOn: fusionUnlockedAt(level.id),
       fusion: emptyFusionCharges(),
     };
     board.setGoalNeeds(goalNeeds(level.goals, session.progress));
   }
   applyGameMode();
   const tip = $('tip');
-  let tipText = TIPS[levelId] ?? level.tip ?? '';
+  let tipText = level.tip ?? '';
   if (starterNote) tipText = `${tipText} · ${starterNote}`.trim();
   sessionTipText = tipText;
   updateHud();
@@ -1413,7 +1533,8 @@ function startDuel(opponent: DuelistDef): void {
     pendingStarters: [],
     lastActionAt: performance.now(),
     energy: 0,
-    ability: currentAbility().id,
+    ability: abilityForLevel(999),
+    fusionOn: false,
     fusion: emptyFusionCharges(),
     duel: {
       opponent,
@@ -1473,7 +1594,8 @@ function startBoss(bossId: string): void {
     pendingStarters: [],
     lastActionAt: performance.now(),
     energy: 0,
-    ability: currentAbility().id,
+    ability: abilityForLevel(999),
+    fusionOn: true,
     fusion: emptyFusionCharges(),
     boss: { def: boss, hp: boss.hp, maxHp: boss.hp, damage: 0, attacks: 0 },
   };
@@ -1499,7 +1621,7 @@ function applyGameMode(): void {
   $('duel-bar').hidden = !duel;
   $('boss-bar').hidden = !boss;
   $('resonance-bar').hidden = duel;
-  $('fusion-bar').hidden = duel || !s;
+  $('fusion-bar').hidden = duel || !s || !s.fusionOn;
   $('booster-bar').hidden = duel;
   $('game-sub').hidden = duel;
   $('screen-game').classList.toggle('mode-duel', duel);
@@ -2183,6 +2305,12 @@ async function finishLevel(won: boolean): Promise<void> {
     audio.playLose();
   }
   scheduleSave();
+  const afterScene = won ? firstUnseenScene(save.story.seen, level.id, 'after') : null;
+  if (afterScene) {
+    await new Promise<void>((resolve) => {
+      playStoryScene(afterScene, resolve);
+    });
+  }
   await showResult(won, stars);
 }
 
@@ -2299,13 +2427,13 @@ async function showResult(won: boolean, stars: number): Promise<void> {
   next.onclick = () => {
     audio.playUi();
     closeOverlay('modal-result');
-    if (hasNext) openAbilityPick({ kind: 'level', id: level.id + 1 });
+    if (hasNext) requestLevelStart(level.id + 1);
   };
   retry.onclick = () => {
     audio.playUi();
     closeOverlay('modal-result');
     session = null;
-    openAbilityPick({ kind: 'level', id: level.id });
+    requestLevelStart(level.id);
   };
   $('result-map').onclick = () => {
     audio.playUi();
@@ -2958,7 +3086,7 @@ function bindButtons(): void {
     audio.unlock();
     audio.playUi();
     const next = nextUnfinishedLevel();
-    if (next) openAbilityPick({ kind: 'level', id: next.id });
+    if (next) requestLevelStart(next.id);
     else showScreen('map');
   });
   $('btn-map').addEventListener('click', () => {
@@ -3207,6 +3335,21 @@ function bindButtons(): void {
   $('booster-starter').addEventListener('click', () => {
     audio.unlock();
     useStarterBooster();
+  });
+
+  $('story-skip').addEventListener('click', () => {
+    audio.unlock();
+    audio.playUi();
+    finishStoryScene();
+  });
+  $('story-next').addEventListener('click', () => {
+    audio.unlock();
+    audio.playUi();
+    advanceStoryScene();
+  });
+  $('story-art').addEventListener('click', () => {
+    audio.unlock();
+    advanceStoryScene();
   });
 
   $('resonance-btn').addEventListener('click', () => {

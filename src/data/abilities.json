@@ -16,6 +16,7 @@
       "icon": "fire",
       "desc": "Три ряда в центре поля: бьёт лёд, туман и тьму.",
       "cost": 100,
+      "unlockLevel": 3,
       "rows": 3
     },
     {
@@ -24,6 +25,7 @@
       "icon": "bolt",
       "desc": "Пять разрядов по фишкам, льду и препятствиям.",
       "cost": 100,
+      "unlockLevel": 4,
       "targets": 5
     },
     {
@@ -32,6 +34,7 @@
       "icon": "whirl",
       "desc": "Перемешивает обычные фишки, не трогая бонусы.",
       "cost": 100,
+      "unlockLevel": 5,
       "attempts": 80
     },
     {
@@ -40,6 +43,7 @@
       "icon": "star",
       "desc": "Превращает четыре фишки в бонусы.",
       "cost": 100,
+      "unlockLevel": 6,
       "stars": 4
     },
     {
@@ -48,6 +52,7 @@
       "icon": "crystal",
       "desc": "Взрыв 5×5 и удар по льду, цепям и перегреву.",
       "cost": 100,
+      "unlockLevel": 7,
       "radius": 2
     },
     {
@@ -56,12 +61,14 @@
       "icon": "heart",
       "desc": "Крест из трёх рядов и столбцов, удар по всем препятствиям.",
       "cost": 100,
+      "unlockLevel": 8,
       "rows": 3,
       "cols": 3
     }
   ],
   "fusions": {
     "need": 10,
+    "unlockLevel": 5,
     "spells": [
       {
         "id": "steam-burst",

@@ -5,6 +5,7 @@ import {
   INTRO_LEVELS,
   LEVELS_PER_ISLAND,
   MECHANIC_INTRO,
+  manualLevelDef,
   tierForLevel,
   type Tier,
 } from '../src/core/campaign';
@@ -68,6 +69,8 @@ describe('Campaign plan', () => {
   it('never shows a mechanic before its introduction level and introduces it there', () => {
     const keys = Object.keys(MECHANIC_INTRO) as MechanicKey[];
     for (const plan of CAMPAIGN) {
+      // Ручные обучающие уровни 1–10 заданы вручную: на пятом туман объясняет первое слияние.
+      if (plan.manual) continue;
       for (const key of keys) {
         if (usesMechanic(plan, key)) {
           expect(plan.id, `${key} в уровне ${plan.id}`).toBeGreaterThanOrEqual(MECHANIC_INTRO[key]);
@@ -80,27 +83,25 @@ describe('Campaign plan', () => {
     }
   });
 
-  it('keeps the first ten levels as tutorials without obstacles', () => {
+  it('hand-authors the first ten story levels and ships them verbatim', () => {
     for (const plan of CAMPAIGN.filter((p) => p.id <= 10)) {
-      const obstacleCount =
-        plan.ice +
-        plan.crate +
-        plan.fog +
-        plan.chain +
-        plan.vine +
-        plan.stone +
-        plan.artifacts +
-        plan.dark +
-        plan.portals +
-        plan.belts +
-        plan.locks.length +
-        plan.heat +
-        plan.shift +
-        plan.holes;
-      expect(obstacleCount).toBe(0);
-      expect(plan.collect.length).toBeGreaterThan(0);
+      const manual = manualLevelDef(plan);
+      expect(manual, `ручной уровень ${plan.id}`).not.toBeNull();
+      expect(manual!.moves).toBe(plan.manual!.moves);
+      expect(manual!.goals).toEqual(plan.manual!.goals);
       expect(plan.tip).toBeTruthy();
       expect(plan.colors === 5 || plan.colors === 6).toBe(true);
+      expect(plan.collect.length).toBeGreaterThan(0);
+      expect(LEVELS.find((l) => l.id === plan.id)).toEqual(manual);
+      const board = Board.fromLevel(manual!);
+      expect(board.findMatches(), `стартовые совпадения ${plan.id}`).toHaveLength(0);
+      expect(board.hasValidMove(), `нет ходов ${plan.id}`).toBe(true);
+    }
+    const level5 = CAMPAIGN.find((p) => p.id === 5)!;
+    expect(level5.manual?.layout?.fog).toHaveLength(3);
+    expect(level5.manual?.goals.some((g) => g.type === 'break' && g.obstacle === 'fog')).toBe(true);
+    for (const plan of CAMPAIGN.filter((p) => p.id <= 10 && p.id !== 5)) {
+      expect(plan.manual?.layout, `раскладка ${plan.id}`).toBeUndefined();
     }
   });
 

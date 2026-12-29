@@ -291,4 +291,26 @@ describe('Save schema and migrations', () => {
     expect(junk.settings.fastAnimations).toBe(false);
     expect(junk.settings.shake).toBe(true);
   });
+
+  it('migrates v7 saves into v8 with empty story progress and sanitises seen scenes', () => {
+    const migrated = migrateSave({
+      version: 7,
+      progress: { unlocked: 11, stars: { '10': 3 } },
+      resonance: { ability: 'heart-of-aether' },
+    });
+    expect(migrated.version).toBe(SCHEMA_VERSION);
+    expect(migrated.progress.unlocked).toBe(11);
+    expect(migrated.progress.stars['10']).toBe(3);
+    expect(migrated.resonance.ability).toBe('heart-of-aether');
+    expect(migrated.story).toEqual({ seen: [] });
+    const junk = migrateSave({
+      version: 8,
+      story: { seen: ['story-egg', 'story-egg', 'fake', 42, 'story-fox'] },
+    });
+    expect(junk.story).toEqual({ seen: ['story-egg', 'story-fox'] });
+    const save = defaultSave();
+    save.story.seen = ['story-tree'];
+    expect(importSaveText(exportSaveText(save))).toEqual(save);
+    expect(migrateSave(JSON.parse(exportSaveText(save))).story.seen).toEqual(['story-tree']);
+  });
 });

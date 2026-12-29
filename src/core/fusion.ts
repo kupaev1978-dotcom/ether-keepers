@@ -27,6 +27,7 @@ export interface FusionDef {
 
 interface FusionFile {
   need: number;
+  unlockLevel?: number;
   spells: FusionDef[];
 }
 
@@ -39,7 +40,13 @@ const file: FusionFile = raw.fusions ?? { need: 10, spells: [] };
 
 export const FUSION_DEFS: FusionDef[] = file.spells;
 export const FUSION_NEED: number = Math.max(1, Math.round(file.need));
+export const FUSION_UNLOCK_LEVEL: number = Math.max(1, Math.round(file.unlockLevel ?? 5));
 export const FUSION_IDS: FusionId[] = FUSION_DEFS.map((f) => f.id);
+
+/** Слияния стихий открываются на пятом уровне — после первых уроков Искры. */
+export function fusionUnlockedAt(levelId: number): boolean {
+  return levelId >= FUSION_UNLOCK_LEVEL;
+}
 
 /** Названия стихий для зарядов и подсказок. */
 export const ELEMENT_NAMES = ['Огонь', 'Вода', 'Лист', 'Молния', 'Лёд', 'Аметист'] as const;

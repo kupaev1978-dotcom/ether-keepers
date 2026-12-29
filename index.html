@@ -76,7 +76,7 @@
           <div class="menu-dock">
             <button id="btn-play" class="menu-cta" type="button">
               <span class="cta-title">Играть</span>
-              <span class="cta-sub" id="menu-next-sub">Уровень 1 · Первый луч</span>
+              <span class="cta-sub" id="menu-next-sub">Уровень 1 · Яйцо на мысе</span>
             </button>
             <nav class="menu-nav" aria-label="Разделы игры">
               <button id="btn-rewards" class="menu-tab" type="button" aria-label="Награды и лавка">
@@ -111,7 +111,7 @@
             </nav>
             <div class="menu-footer">
               <span id="menu-coins">Монеты · 0</span>
-              <span id="menu-version">v0.14.0</span>
+              <span id="menu-version">v0.15.0</span>
             </div>
           </div>
         </div>
@@ -373,12 +373,26 @@
         <div class="sheet ability-sheet">
           <h2 id="ability-title">Резонанс Эфира</h2>
           <div id="ability-brief" class="ability-brief" hidden></div>
-          <p class="muted" id="ability-sub">Выбери активную способность Искры на этот бой. Шкала энергии заполняется за фишки, препятствия, бонусы, каскады, комбо и продвижение целей. Слияния стихий копят два заряда из собранных цветов и запускаются кнопкой Искры.</p>
+          <p class="muted" id="ability-sub">Открытые способности Искры появляются по мере прохождения первых уровней. Выбери одну на этот бой: шкала энергии заполняется за фишки, препятствия, бонусы, каскады, комбо и продвижение целей.</p>
           <div id="ability-list" class="ability-list"></div>
           <div class="fusion-brief" id="fusion-brief"></div>
           <div class="ability-actions">
             <button id="ability-close" class="btn btn-ghost" type="button">Назад</button>
             <button id="ability-start" class="btn btn-primary" type="button">В бой</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- СЮЖЕТНАЯ СЦЕНА -->
+      <div id="modal-story" class="overlay story-overlay" role="dialog" aria-modal="true" aria-labelledby="story-title">
+        <div class="story-card">
+          <div class="story-art" id="story-art" aria-hidden="true"></div>
+          <h2 class="story-title" id="story-title">История</h2>
+          <p class="story-text" id="story-text" aria-live="polite"></p>
+          <div class="story-dots" id="story-dots" aria-hidden="true"></div>
+          <div class="story-actions">
+            <button id="story-skip" class="btn btn-ghost" type="button">Пропустить</button>
+            <button id="story-next" class="btn btn-primary" type="button">Дальше</button>
           </div>
         </div>
       </div>

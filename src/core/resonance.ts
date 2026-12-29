@@ -22,6 +22,8 @@ export interface AbilityDef {
   icon: string;
   desc: string;
   cost: number;
+  /** Уровень, с которого способность открыта игроку. */
+  unlockLevel: number;
   /** Огненное дыхание: число выжигаемых рядов в центре. */
   rows?: number;
   /** Сердце Эфира: число столбцов в кресте. */
@@ -66,6 +68,16 @@ export function isAbilityId(value: unknown): value is AbilityId {
 
 export function abilityById(id: string): AbilityDef | undefined {
   return ABILITY_DEFS.find((a) => a.id === id);
+}
+
+/** Открытые способности на уровне: на первых уровнях их меньше шести. */
+export function abilitiesUnlockedAt(levelId: number): AbilityDef[] {
+  return ABILITY_DEFS.filter((a) => levelId >= a.unlockLevel);
+}
+
+export function abilityUnlockedAt(id: string, levelId: number): boolean {
+  const def = abilityById(id);
+  return !!def && levelId >= def.unlockLevel;
 }
 
 /** Сколько энергии даёт одно событие хода. */

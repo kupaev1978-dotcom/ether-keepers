@@ -1,5 +1,5 @@
 import { createRng, hashSeed, type Rng } from './rng';
-import type { ObstacleKind } from './types';
+import type { LevelDef, LevelGoal, LevelLayout, ObstacleKind } from './types';
 
 export type Tier = 'intro' | 'growth' | 'peak' | 'rest';
 
@@ -8,6 +8,13 @@ export const LEVELS_PER_ISLAND = 30;
 export interface CollectPlan {
   color: number;
   count: number;
+}
+
+/** Ручной уровень: цели, ходы и раскладка заданы вручную и не генерируются. */
+export interface ManualLevel {
+  moves: number;
+  goals: LevelGoal[];
+  layout?: LevelLayout;
 }
 
 /** План уровня для генератора: механики, цели и стартовые числа до калибровки. */
@@ -49,6 +56,8 @@ export interface LevelPlan {
   scoreGoal: number;
   comboGoal: number;
   clearGoal: boolean;
+  /** Ручные уровни 1–10: генератор и калибровка их не меняют. */
+  manual?: ManualLevel;
   tip?: string;
 }
 
@@ -136,81 +145,195 @@ function plan(id: number, name: string, o: Partial<LevelPlan>): LevelPlan {
     scoreGoal: o.scoreGoal ?? 0,
     comboGoal: o.comboGoal ?? 0,
     clearGoal: o.clearGoal ?? false,
+    ...(o.manual ? { manual: o.manual } : {}),
     ...(o.tip ? { tip: o.tip } : {}),
   };
 }
 
+/**
+ * Готовая ручная раскладка уровня 1–10: цели, ходы и раскладка берутся из плана
+ * без генерации и калибровки.
+ */
+export function manualLevelDef(plan: LevelPlan): LevelDef | null {
+  const m = plan.manual;
+  if (!m) return null;
+  const level: LevelDef = {
+    id: plan.id,
+    island: plan.island,
+    name: plan.name,
+    width: plan.width,
+    height: plan.height,
+    moves: m.moves,
+    colors: plan.colors,
+    seed: plan.seed,
+    goals: m.goals.map((g) => ({ ...g })),
+  };
+  if (plan.tip) level.tip = plan.tip;
+  if (m.layout) level.layout = m.layout;
+  return level;
+}
+
 const CORE_CAMPAIGN: LevelPlan[] = [
   // ───────────── Остров 1 · Изумрудный мыс ─────────────
-  plan(1, 'Первый луч', { colors: 5, collect: [{ color: 0, count: 8 }], tip: 'Собери 3 одинаковые фишки в ряд' }),
-  plan(2, 'Роса на листьях', {
+  // Первые десять уровней — ручная история Искры с обучением через игру.
+  plan(1, 'Яйцо на мысе', {
+    colors: 5,
+    collect: [{ color: 0, count: 8 }],
+    manual: { moves: 20, goals: [{ type: 'collect', color: 0, count: 8 }] },
+    tip: 'Собери 3 одинаковые фишки в ряд',
+  }),
+  plan(2, 'Древо Эфира', {
     colors: 5,
     collect: [
       { color: 2, count: 10 },
       { color: 1, count: 8 },
     ],
+    manual: {
+      moves: 22,
+      goals: [
+        { type: 'collect', color: 2, count: 10 },
+        { type: 'collect', color: 1, count: 8 },
+      ],
+    },
     tip: 'Свайпни фишку или тапни две соседние',
   }),
-  plan(3, 'Солнечная поляна', {
+  plan(3, 'Первое дыхание', {
+    colors: 5,
     collect: [
-      { color: 3, count: 10 },
       { color: 0, count: 10 },
+      { color: 3, count: 10 },
     ],
-    tip: '4 в ряд рождают ракету: фишки линии исчезают, бонус остаётся',
+    manual: {
+      moves: 24,
+      goals: [
+        { type: 'collect', color: 0, count: 10 },
+        { type: 'collect', color: 3, count: 10 },
+      ],
+    },
+    tip: 'Искра научилась дышать огнём: когда шкала полна, нажми «Искра!»',
   }),
   plan(4, 'Лунная тропа', {
+    colors: 6,
     collect: [
-      { color: 4, count: 12 },
+      { color: 4, count: 10 },
       { color: 2, count: 8 },
     ],
-    tip: 'Квадрат 2×2 призывает эфирного помощника',
+    manual: {
+      moves: 24,
+      goals: [
+        { type: 'collect', color: 4, count: 10 },
+        { type: 'collect', color: 2, count: 8 },
+      ],
+    },
+    tip: '4 в ряд рождают ракету, а квадрат 2×2 — эфирного помощника',
   }),
-  plan(5, 'Аметистовая жила', {
+  plan(5, 'Первое слияние', {
+    colors: 6,
     collect: [
-      { color: 5, count: 12 },
+      { color: 0, count: 10 },
       { color: 1, count: 10 },
     ],
-    tip: 'Форма буквы Г или Т — это бомба',
+    fog: 3,
+    breaks: ['fog'],
+    manual: {
+      moves: 30,
+      goals: [
+        { type: 'collect', color: 0, count: 10 },
+        { type: 'collect', color: 1, count: 10 },
+        { type: 'break', obstacle: 'fog', count: 3 },
+      ],
+      layout: {
+        fog: [
+          { r: 2, c: 2 },
+          { r: 4, c: 5 },
+          { r: 6, c: 1 },
+        ],
+      },
+    },
+    tip: 'Собери огонь и воду: когда оба заряда полны, запусти «Паровой взрыв» Искрой',
   }),
   plan(6, 'Эфирный вихрь', {
+    colors: 6,
     collect: [
-      { color: 0, count: 12 },
       { color: 3, count: 10 },
-      { color: 4, count: 8 },
+      { color: 4, count: 10 },
     ],
+    manual: {
+      moves: 24,
+      goals: [
+        { type: 'collect', color: 3, count: 10 },
+        { type: 'collect', color: 4, count: 10 },
+      ],
+    },
     tip: '5 в ряд — сфера, бьющая по невыполненной цели',
   }),
   plan(7, 'Искры в ночи', {
+    colors: 6,
     collect: [
       { color: 0, count: 12 },
       { color: 5, count: 12 },
     ],
+    manual: {
+      moves: 26,
+      goals: [
+        { type: 'collect', color: 0, count: 12 },
+        { type: 'collect', color: 5, count: 12 },
+      ],
+    },
     tip: 'Нажми по бонусу дважды, чтобы взорвать его на месте',
   }),
   plan(8, 'Танец стихий', {
+    colors: 6,
     collect: [
       { color: 1, count: 8 },
       { color: 2, count: 8 },
       { color: 3, count: 8 },
       { color: 4, count: 8 },
     ],
+    manual: {
+      moves: 26,
+      goals: [
+        { type: 'collect', color: 1, count: 8 },
+        { type: 'collect', color: 2, count: 8 },
+        { type: 'collect', color: 3, count: 8 },
+        { type: 'collect', color: 4, count: 8 },
+      ],
+    },
     tip: 'Эфирный помощник летит к цели и бьёт по площади',
   }),
   plan(9, 'Сердце острова', {
+    colors: 6,
     collect: [
       { color: 0, count: 12 },
       { color: 2, count: 10 },
       { color: 5, count: 12 },
     ],
+    manual: {
+      moves: 28,
+      goals: [
+        { type: 'collect', color: 0, count: 12 },
+        { type: 'collect', color: 2, count: 10 },
+        { type: 'collect', color: 5, count: 12 },
+      ],
+    },
     tip: 'Ракета плюс бомба выжигают крест из линий',
   }),
-  plan(10, 'Пробуждение Искры', {
+  plan(10, 'Облачный лисёнок', {
+    colors: 6,
     collect: [
       { color: 5, count: 12 },
       { color: 3, count: 10 },
       { color: 0, count: 8 },
     ],
-    tip: 'Искра верит в тебя!',
+    manual: {
+      moves: 28,
+      goals: [
+        { type: 'collect', color: 5, count: 12 },
+        { type: 'collect', color: 3, count: 10 },
+        { type: 'collect', color: 0, count: 8 },
+      ],
+    },
+    tip: 'Освободи облачного лисёнка!',
   }),
   plan(11, 'Ледяной ручей', { ice: 5, breaks: ['ice'], tip: 'Лёд держит фишку: собери с ней ряд, чтобы разбить лёд' }),
   plan(12, 'Студёные ступени', { ice: 6, iceHp2: 1, breaks: ['ice'], collect: [{ color: 0, count: 12 }] }),

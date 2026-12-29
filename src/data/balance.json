@@ -7,81 +7,81 @@
       "id": 1,
       "runs": 200,
       "winRate": 1,
-      "avgMovesLeft": 19.61,
-      "avgScore": 5720,
-      "moves": 24
+      "avgMovesLeft": 15.61,
+      "avgScore": 5240,
+      "moves": 20
     },
     {
       "id": 2,
       "runs": 200,
       "winRate": 1,
-      "avgMovesLeft": 19.22,
-      "avgScore": 4608,
-      "moves": 24
+      "avgMovesLeft": 17.22,
+      "avgScore": 4368,
+      "moves": 22
     },
     {
       "id": 3,
       "runs": 200,
       "winRate": 1,
-      "avgMovesLeft": 12.26,
-      "avgScore": 4419,
+      "avgMovesLeft": 15.38,
+      "avgScore": 6986,
       "moves": 24
     },
     {
       "id": 4,
       "runs": 200,
       "winRate": 1,
-      "avgMovesLeft": 18.34,
-      "avgScore": 6522,
+      "avgMovesLeft": 18.57,
+      "avgScore": 6409,
       "moves": 24
     },
     {
       "id": 5,
       "runs": 200,
-      "winRate": 1,
-      "avgMovesLeft": 12.98,
-      "avgScore": 4575,
-      "moves": 24
+      "winRate": 0.985,
+      "avgMovesLeft": 18.41,
+      "avgScore": 7090,
+      "moves": 30
     },
     {
       "id": 6,
       "runs": 200,
       "winRate": 1,
-      "avgMovesLeft": 14.36,
-      "avgScore": 5687,
+      "avgMovesLeft": 15.48,
+      "avgScore": 5521,
       "moves": 24
     },
     {
       "id": 7,
       "runs": 200,
       "winRate": 1,
-      "avgMovesLeft": 17.59,
-      "avgScore": 5274,
-      "moves": 24
+      "avgMovesLeft": 19.59,
+      "avgScore": 5514,
+      "moves": 26
     },
     {
       "id": 8,
       "runs": 200,
       "winRate": 1,
-      "avgMovesLeft": 15.36,
-      "avgScore": 5523,
-      "moves": 24
+      "avgMovesLeft": 17.36,
+      "avgScore": 5763,
+      "moves": 26
     },
     {
       "id": 9,
       "runs": 200,
       "winRate": 1,
-      "avgMovesLeft": 13.55,
-      "avgScore": 6425,
-      "moves": 24
+      "avgMovesLeft": 17.55,
+      "avgScore": 6905,
+      "moves": 28
     },
     {
       "id": 10,
       "runs": 200,
       "winRate": 1,
-      "avgMovesLeft": 13.86,
-      "avgScore": 5720,
-      "moves": 24
+      "avgMovesLeft": 17.86,
+      "avgScore": 6200,
+      "moves": 28
     },
     {
       "id": 11,

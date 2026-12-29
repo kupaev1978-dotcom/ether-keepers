@@ -4,10 +4,10 @@
     {
       "id": 1,
       "island": 1,
-      "name": "Первый луч",
+      "name": "Яйцо на мысе",
       "width": 8,
       "height": 8,
-      "moves": 24,
+      "moves": 20,
       "colors": 5,
       "seed": 1001,
       "goals": [
@@ -22,10 +22,10 @@
     {
       "id": 2,
       "island": 1,
-      "name": "Роса на листьях",
+      "name": "Древо Эфира",
       "width": 8,
       "height": 8,
-      "moves": 24,
+      "moves": 22,
       "colors": 5,
       "seed": 1002,
       "goals": [
@@ -45,25 +45,25 @@
     {
       "id": 3,
       "island": 1,
-      "name": "Солнечная поляна",
+      "name": "Первое дыхание",
       "width": 8,
       "height": 8,
       "moves": 24,
-      "colors": 6,
+      "colors": 5,
       "seed": 1003,
       "goals": [
         {
           "type": "collect",
-          "color": 3,
+          "color": 0,
           "count": 10
         },
         {
           "type": "collect",
-          "color": 0,
+          "color": 3,
           "count": 10
         }
       ],
-      "tip": "4 в ряд рождают ракету: фишки линии исчезают, бонус остаётся"
+      "tip": "Искра научилась дышать огнём: когда шкала полна, нажми «Искра!»"
     },
     {
       "id": 4,
@@ -78,7 +78,7 @@
         {
           "type": "collect",
           "color": 4,
-          "count": 12
+          "count": 10
         },
         {
           "type": "collect",
@@ -86,30 +86,51 @@
           "count": 8
         }
       ],
-      "tip": "Квадрат 2×2 призывает эфирного помощника"
+      "tip": "4 в ряд рождают ракету, а квадрат 2×2 — эфирного помощника"
     },
     {
       "id": 5,
       "island": 1,
-      "name": "Аметистовая жила",
+      "name": "Первое слияние",
       "width": 8,
       "height": 8,
-      "moves": 24,
+      "moves": 30,
       "colors": 6,
       "seed": 1005,
       "goals": [
         {
           "type": "collect",
-          "color": 5,
-          "count": 12
+          "color": 0,
+          "count": 10
         },
         {
           "type": "collect",
           "color": 1,
           "count": 10
+        },
+        {
+          "type": "break",
+          "obstacle": "fog",
+          "count": 3
         }
       ],
-      "tip": "Форма буквы Г или Т — это бомба"
+      "tip": "Собери огонь и воду: когда оба заряда полны, запусти «Паровой взрыв» Искрой",
+      "layout": {
+        "fog": [
+          {
+            "r": 2,
+            "c": 2
+          },
+          {
+            "r": 4,
+            "c": 5
+          },
+          {
+            "r": 6,
+            "c": 1
+          }
+        ]
+      }
     },
     {
       "id": 6,
@@ -123,18 +144,13 @@
       "goals": [
         {
           "type": "collect",
-          "color": 0,
-          "count": 12
-        },
-        {
-          "type": "collect",
           "color": 3,
           "count": 10
         },
         {
           "type": "collect",
           "color": 4,
-          "count": 8
+          "count": 10
         }
       ],
       "tip": "5 в ряд — сфера, бьющая по невыполненной цели"
@@ -145,7 +161,7 @@
       "name": "Искры в ночи",
       "width": 8,
       "height": 8,
-      "moves": 24,
+      "moves": 26,
       "colors": 6,
       "seed": 1007,
       "goals": [
@@ -168,7 +184,7 @@
       "name": "Танец стихий",
       "width": 8,
       "height": 8,
-      "moves": 24,
+      "moves": 26,
       "colors": 6,
       "seed": 1008,
       "goals": [
@@ -201,7 +217,7 @@
       "name": "Сердце острова",
       "width": 8,
       "height": 8,
-      "moves": 24,
+      "moves": 28,
       "colors": 6,
       "seed": 1009,
       "goals": [
@@ -226,10 +242,10 @@
     {
       "id": 10,
       "island": 1,
-      "name": "Пробуждение Искры",
+      "name": "Облачный лисёнок",
       "width": 8,
       "height": 8,
-      "moves": 24,
+      "moves": 28,
       "colors": 6,
       "seed": 1010,
       "goals": [
@@ -249,7 +265,7 @@
           "count": 8
         }
       ],
-      "tip": "Искра верит в тебя!"
+      "tip": "Освободи облачного лисёнка!"
     },
     {
       "id": 11,

@@ -17,10 +17,11 @@ import { EVENT_MILESTONE_IDS, SEASON_IDS, defaultEventState, type EventState } f
 import { ISLAND_IDS } from '../core/islands';
 import { DEFAULT_ABILITY, isAbilityId } from '../core/resonance';
 import { SPARK_SKINS, type SparkState } from '../core/spark';
+import { STORY_IDS } from '../core/story';
 
 /** IndexedDB persistence with explicit schema versioning and pure migrations. */
 
-export const SCHEMA_VERSION = 7;
+export const SCHEMA_VERSION = 8;
 const DB_NAME = 'ether-keepers';
 const DB_VERSION = 1;
 const STORE = 'kv';
@@ -68,6 +69,8 @@ export interface SaveData {
   achievements: { claimed: string[] };
   /** Выбранная перед уровнем активная способность Искры. */
   resonance: { ability: string };
+  /** Просмотренные сюжетные сцены первых десяти уровней. */
+  story: { seen: string[] };
 }
 
 export function defaultSave(): SaveData {
@@ -97,6 +100,7 @@ export function defaultSave(): SaveData {
     events: defaultEventState(),
     achievements: { claimed: [] },
     resonance: { ability: DEFAULT_ABILITY },
+    story: { seen: [] },
   };
 }
 
@@ -187,6 +191,7 @@ export function migrateSave(raw: unknown): SaveData {
   // v4 -> v5: seasonal events and claimed achievements are added below.
   // v5 -> v6: the chosen resonance ability is added below.
   // v6 -> v7: animation speed and board shake preferences are added below.
+  // v7 -> v8: seen story scenes are added below.
 
   const progressSrc = isRecord(data.progress) ? data.progress : {};
   const settingsSrc = isRecord(data.settings) ? data.settings : {};
@@ -206,6 +211,7 @@ export function migrateSave(raw: unknown): SaveData {
   const eventsSrc = isRecord(data.events) ? data.events : {};
   const achievementsSrc = isRecord(data.achievements) ? data.achievements : {};
   const resonanceSrc = isRecord(data.resonance) ? data.resonance : {};
+  const storySrc = isRecord(data.story) ? data.story : {};
 
   const unlocked = Math.max(1, Math.floor(numberOf(progressSrc.unlocked, base.progress.unlocked)));
   const stars = numberMap(progressSrc.stars);
@@ -300,6 +306,9 @@ export function migrateSave(raw: unknown): SaveData {
     },
     resonance: {
       ability: isAbilityId(resonanceSrc.ability) ? resonanceSrc.ability : DEFAULT_ABILITY,
+    },
+    story: {
+      seen: collectionIds(storySrc.seen, STORY_IDS),
     },
   };
 }
