@@ -111,7 +111,7 @@
             </nav>
             <div class="menu-footer">
               <span id="menu-coins">Монеты · 0</span>
-              <span id="menu-version">v0.13.0</span>
+              <span id="menu-version">v0.14.0</span>
             </div>
           </div>
         </div>
@@ -246,6 +246,7 @@
           </div>
           <button id="resonance-btn" class="resonance-btn" type="button">0/100</button>
         </div>
+        <div id="fusion-bar" class="fusion-bar" role="group" aria-label="Слияния стихий" hidden></div>
         <div class="board-wrap" id="board-wrap">
           <div id="board" class="board"></div>
           <div id="spark" class="spark" aria-hidden="true"></div>
@@ -372,8 +373,9 @@
         <div class="sheet ability-sheet">
           <h2 id="ability-title">Резонанс Эфира</h2>
           <div id="ability-brief" class="ability-brief" hidden></div>
-          <p class="muted" id="ability-sub">Выбери активную способность Искры на этот бой. Шкала энергии заполняется за фишки, препятствия, бонусы, каскады, комбо и продвижение целей.</p>
+          <p class="muted" id="ability-sub">Выбери активную способность Искры на этот бой. Шкала энергии заполняется за фишки, препятствия, бонусы, каскады, комбо и продвижение целей. Слияния стихий копят два заряда из собранных цветов и запускаются кнопкой Искры.</p>
           <div id="ability-list" class="ability-list"></div>
+          <div class="fusion-brief" id="fusion-brief"></div>
           <div class="ability-actions">
             <button id="ability-close" class="btn btn-ghost" type="button">Назад</button>
             <button id="ability-start" class="btn btn-primary" type="button">В бой</button>

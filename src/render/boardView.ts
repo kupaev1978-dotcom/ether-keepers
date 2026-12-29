@@ -119,6 +119,9 @@ export class BoardView {
   private pickCallback: ((pos: Pos) => void) | null = null;
   private selG: Graphics | null = null;
   private hintG: Graphics | null = null;
+  private fusionG: Graphics | null = null;
+  private fusionCells: Pos[] = [];
+  private fusionColor = 0xffe082;
 
   private shaking = false;
   private shakeUntil = 0;
@@ -168,6 +171,7 @@ export class BoardView {
     this.pickCallback = null;
     this.clearSelection();
     this.clearHint();
+    this.clearFusionPreview();
     for (const v of [...this.views.values()]) this.releaseView(v);
     this.views.clear();
     this.clearOverlays();
@@ -333,6 +337,7 @@ export class BoardView {
       v.container.position.set(this.cx(v.c), this.cy(v.r));
     }
     this.positionOverlays();
+    this.drawFusionPreview();
   }
 
   /** Portals and conveyors live under the tiles and never move. */
@@ -759,6 +764,51 @@ export class BoardView {
       this.hintG.destroy();
       this.hintG = null;
     }
+  }
+
+  // ---------------------------------------------------------------- fusion preview
+
+  /** Подсвечивает клетки, которые затронет выбранное слияние стихий. */
+  showFusionPreview(cells: Pos[], color = 0xffe082): void {
+    this.fusionCells = cells;
+    this.fusionColor = color;
+    this.drawFusionPreview();
+  }
+
+  clearFusionPreview(): void {
+    this.fusionCells = [];
+    if (this.fusionG) {
+      this.fusionG.destroy();
+      this.fusionG = null;
+    }
+  }
+
+  private drawFusionPreview(): void {
+    if (!this.app) return;
+    if (this.fusionG) {
+      this.fusionG.destroy();
+      this.fusionG = null;
+    }
+    if (this.fusionCells.length === 0) return;
+    const g = new Graphics();
+    const color = this.fusionColor;
+    for (const p of this.fusionCells) {
+      const x = this.originX + p.c * this.cell;
+      const y = this.originY + p.r * this.cell;
+      g.roundRect(x + 2, y + 2, this.cell - 4, this.cell - 4, this.cell * 0.22)
+        .fill({ color, alpha: 0.16 })
+        .stroke({ width: 3, color, alpha: 0.9 });
+    }
+    g.alpha = 0.85;
+    this.fxLayer.addChild(g);
+    this.fusionG = g;
+    if (this.reduce) return;
+    const loop = (): void => {
+      if (this.fusionG !== g) return;
+      g.alpha = 0.5 + 0.5 * Math.abs(Math.sin(performance.now() / 360));
+      requestAnimationFrame(loop);
+    };
+    requestAnimationFrame(loop);
   }
 
   // ---------------------------------------------------------------- animation
@@ -1387,6 +1437,9 @@ export class BoardView {
     this.resizeObserver = null;
     this.hintG?.destroy();
     this.selG?.destroy();
+    this.fusionG?.destroy();
+    this.fusionG = null;
+    this.fusionCells = [];
     if (this.app) {
       const app = this.app;
       this.app = null;

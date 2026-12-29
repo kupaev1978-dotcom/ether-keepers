@@ -170,6 +170,30 @@ export class AudioEngine {
     }
   }
 
+  /** Слияния стихий: у каждого своя узнаваемая интонация. */
+  playFusion(id: string): void {
+    switch (id) {
+      case 'steam-burst':
+        this.tone(520, 0.4, { type: 'sine', gain: 0.1, slideTo: 180 });
+        this.tone(260, 0.45, { type: 'triangle', gain: 0.12, delay: 0.05, slideTo: 90 });
+        this.tone(780, 0.2, { type: 'sine', gain: 0.06, delay: 0.12 });
+        break;
+      case 'plasma-storm':
+        [0, 3, 7, 12].forEach((s, i) =>
+          this.tone(660 * Math.pow(2, s / 12), 0.12, { type: 'sawtooth', gain: 0.07, delay: i * 0.05, slideTo: 1320 }),
+        );
+        this.tone(140, 0.4, { type: 'square', gain: 0.09, delay: 0.08, slideTo: 70 });
+        break;
+      case 'crystal-thunder':
+        this.tone(1320, 0.28, { type: 'sine', gain: 0.11, slideTo: 440 });
+        this.tone(196, 0.45, { type: 'square', gain: 0.09, delay: 0.06, slideTo: 60 });
+        this.tone(990, 0.25, { type: 'triangle', gain: 0.08, delay: 0.14 });
+        break;
+      default:
+        this.playSpecial('sphere');
+    }
+  }
+
   playShuffle(): void {
     [0, 2, 4].forEach((s, i) => this.tone(330 * Math.pow(2, s / 12), 0.14, { type: 'triangle', gain: 0.1, delay: i * 0.05 }));
   }

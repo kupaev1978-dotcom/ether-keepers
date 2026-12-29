@@ -1,4 +1,5 @@
 import { emptyObstacleCounts } from './goals';
+import { fusionById, type FusionId } from './fusion';
 import { abilityById, type AbilityId } from './resonance';
 import { createRng, type Rng } from './rng';
 import { NO_COLOR } from './types';
@@ -987,6 +988,149 @@ export class Board {
     if (!this.hasValidMove()) {
       const layout = this.shuffleLayout();
       acc.steps.push({ kind: 'shuffle', layout });
+      shuffled = true;
+    }
+    return {
+      steps: acc.steps,
+      cascades: acc.cascades,
+      points: acc.points,
+      collected: acc.collected,
+      breaks: acc.breaks,
+      dropped: acc.dropped,
+      combos: 0,
+      shuffled,
+    };
+  }
+
+  /** Ценность клетки для выбора линий заклинания слияния. */
+  private fusionCellValue(r: number, c: number): number {
+    const i = r * this.width + c;
+    if (this.hole[i]) return 0;
+    let s = 0;
+    const t = this.grid[i];
+    if (t) {
+      s += 1;
+      if (t.special === 'none' && this.goalColors.has(t.color)) s += 4;
+      if (t.key) s += 5;
+      if ((t.chain ?? 0) > 0) s += 3;
+    }
+    const b = this.blockers[i];
+    if (b) s += 4 + (b.kind === 'lock' || b.kind === 'vine' ? 2 : 0);
+    if (this.ice[i]! > 0) s += 3;
+    if (this.heat[i]! > 0) s += 3;
+    if (this.fog[i]! > 0) s += 2;
+    if (this.dark[i]! > 0) s += 2;
+    return s;
+  }
+
+  /** Лучшие по ценности ряды и столбцы (детерминированно, при равенстве — выше/левее). */
+  private bestLines(rowCount: number, colCount: number): { rows: number[]; cols: number[] } {
+    const rows = Array.from({ length: this.height }, (_, r) => {
+      let s = 0;
+      for (let c = 0; c < this.width; c++) s += this.fusionCellValue(r, c);
+      return { index: r, s };
+    });
+    const cols = Array.from({ length: this.width }, (_, c) => {
+      let s = 0;
+      for (let r = 0; r < this.height; r++) s += this.fusionCellValue(r, c);
+      return { index: c, s };
+    });
+    const pick = (rank: { index: number; s: number }[], count: number): number[] => {
+      rank.sort((a, b) => b.s - a.s || a.index - b.index);
+      return rank.slice(0, Math.max(1, Math.min(rank.length, count))).map((e) => e.index);
+    };
+    return { rows: pick(rows, rowCount), cols: pick(cols, colCount) };
+  }
+
+  /**
+   * Клетки, которые заклинание слияния затронет на текущем поле. Ничего не
+   * меняет: используется для предпросмотра и для самого запуска.
+   */
+  fusionTargets(id: FusionId): Pos[] {
+    const def = fusionById(id);
+    if (!def) return [];
+    const W = this.width;
+    const H = this.height;
+    const out: Pos[] = [];
+    if (id === 'steam-burst') {
+      for (let r = 0; r < H; r++) {
+        for (let c = 0; c < W; c++) {
+          const i = r * W + c;
+          if (!this.hole[i] && this.fog[i]! > 0) out.push({ r, c });
+        }
+      }
+      return out;
+    }
+    if (id === 'plasma-storm') {
+      const { rows, cols } = this.bestLines(def.rows ?? 1, def.cols ?? 1);
+      const rowSet = new Set(rows);
+      const colSet = new Set(cols);
+      for (let r = 0; r < H; r++) {
+        for (let c = 0; c < W; c++) {
+          if (this.hole[r * W + c]) continue;
+          if (rowSet.has(r) || colSet.has(c)) out.push({ r, c });
+        }
+      }
+      return out;
+    }
+    if (id === 'crystal-thunder') {
+      for (let r = 0; r < H; r++) {
+        for (let c = 0; c < W; c++) {
+          const i = r * W + c;
+          if (this.hole[i]) continue;
+          const t = this.grid[i];
+          if (this.ice[i]! > 0 || this.heat[i]! > 0 || (t?.chain ?? 0) > 0 || this.blockers[i]) {
+            out.push({ r, c });
+          }
+        }
+      }
+      return out;
+    }
+    return out;
+  }
+
+  /**
+   * Заклинание слияния стихий (запуск через Искру). Возвращает null, если
+   * цели на поле нет (заряды тогда не тратятся). После удара идут обычные
+   * каскады и гравитация; детерминизм сохраняется.
+   */
+  applyFusion(id: FusionId): MoveResult | null {
+    const def = fusionById(id);
+    if (!def) return null;
+    const targets = this.fusionTargets(id);
+    if (targets.length === 0) return null;
+    const W = this.width;
+    const acc = this.newAcc();
+    acc.cascades = 1;
+    acc.points = id === 'steam-burst' ? 100 : id === 'plasma-storm' ? 140 : 160;
+    const clearSet = new Set<number>();
+    const blastSet = new Set<number>();
+    const matchSet = new Set<number>();
+    const direct = new Set<number>();
+    for (const p of targets) {
+      const k = p.r * W + p.c;
+      blastSet.add(k);
+      if (this.grid[k]) clearSet.add(k);
+      if (this.blockers[k]) direct.add(k);
+    }
+    this.expandSpecials(clearSet, blastSet, new Set<number>());
+    this.clearIteration(acc, clearSet, blastSet, matchSet, [], def.name, direct.size > 0 ? direct : undefined);
+
+    for (let guard = 0; guard < 40; guard++) {
+      const groups = this.findMatches();
+      if (groups.length === 0) break;
+      acc.cascades++;
+      const cs = new Set<number>();
+      const bs = new Set<number>();
+      const ms = new Set<number>();
+      const created = this.collectGroups(groups, cs, ms);
+      this.expandSpecials(cs, bs, new Set<number>());
+      this.clearIteration(acc, cs, bs, ms, created, null);
+    }
+
+    let shuffled = false;
+    if (!this.hasValidMove()) {
+      acc.steps.push({ kind: 'shuffle', layout: this.shuffleLayout() });
       shuffled = true;
     }
     return {

@@ -664,7 +664,7 @@ html[data-reduce-motion='1'] *::after {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .stars-bg, .logo-crystal, .menu-spark, .spark, .result-spark, .moves.low { animation: none; }
+  .stars-bg, .logo-crystal, .menu-spark, .spark, .result-spark, .moves.low, .fusion-chip.ready { animation: none; }
   .menu-sun, .menu-light,
   .menu-art .cape-cloud, .menu-art .cape-float, .menu-art .cape-birds,
   .menu-art .cape-foliage, .menu-art .cape-sway, .menu-art .cape-pine,
@@ -941,6 +941,114 @@ html[data-reduce-motion='1'] *::after {
   box-shadow: 0 2px 0 #a85f0a;
 }
 .resonance-btn:disabled { opacity: 0.6; box-shadow: none; background: rgba(255, 255, 255, 0.1); color: rgba(255, 255, 255, 0.72); border-color: rgba(255, 255, 255, 0.14); }
+
+/* ---------------- FUSIONS ---------------- */
+
+.fusion-bar {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin: 3px max(8px, var(--safe-left)) 0 max(8px, var(--safe-right));
+  padding: 3px 5px;
+  border-radius: 15px;
+  background: rgba(10, 6, 35, 0.55);
+  border: 1px solid rgba(125, 211, 252, 0.24);
+}
+.fusion-bar[hidden] { display: none; }
+.fusion-list { flex: 1; min-width: 0; display: flex; gap: 5px; }
+.fusion-chip {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 34px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 3px 4px;
+  border-radius: 11px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1.5px solid rgba(255, 255, 255, 0.14);
+  color: #e8e0ff;
+}
+.fusion-chip:disabled { opacity: 0.55; }
+.fusion-chip.charged { border-color: rgba(255, 224, 130, 0.55); }
+.fusion-chip.ready {
+  border-color: #ffe082;
+  background: rgba(255, 212, 101, 0.14);
+  box-shadow: 0 0 10px rgba(255, 210, 90, 0.35);
+  animation: fusionReady 1.5s ease-in-out infinite alternate;
+}
+.fusion-chip.selected {
+  box-shadow: 0 0 0 2px rgba(125, 211, 252, 0.6);
+  background: rgba(125, 211, 252, 0.16);
+}
+@keyframes fusionReady {
+  from { box-shadow: 0 0 5px rgba(255, 210, 90, 0.25); }
+  to { box-shadow: 0 0 15px rgba(255, 210, 90, 0.7); }
+}
+.fusion-icon { flex: 0 0 16px; width: 16px; height: 16px; display: grid; place-items: center; color: #cfe9ff; }
+.fusion-icon svg { width: 16px; height: 16px; }
+.fusion-flasks { display: flex; align-items: flex-end; gap: 3px; }
+.fusion-flask { display: flex; flex-direction: column; align-items: center; gap: 1px; }
+.fusion-gem { width: 12px; height: 12px; display: block; object-fit: contain; }
+.fusion-tube {
+  position: relative;
+  width: 5px;
+  height: 14px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  overflow: hidden;
+}
+.fusion-tube b {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 0;
+  background: var(--charge, #fff);
+  transition: height 0.25s ease;
+}
+.fusion-flask.full .fusion-tube { box-shadow: 0 0 6px var(--charge, #fff); }
+.fusion-cast {
+  flex: 0 0 auto;
+  min-width: 62px;
+  min-height: 30px;
+  padding: 4px 7px;
+  border-radius: 11px;
+  font-size: 10.5px;
+  font-weight: 900;
+  letter-spacing: 0.2px;
+  color: #2c1400;
+  background: linear-gradient(180deg, #ffe08a, #f0a52b);
+  border: 1px solid #fff3c9;
+  box-shadow: 0 2px 0 #a85f0a;
+  white-space: nowrap;
+}
+.fusion-cast:disabled {
+  opacity: 0.55;
+  box-shadow: none;
+  background: rgba(255, 255, 255, 0.1);
+  color: rgba(255, 255, 255, 0.72);
+  border-color: rgba(255, 255, 255, 0.14);
+}
+.tip.preview { border-radius: 14px; font-size: 11px; padding: 6px 10px; }
+.fusion-brief {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px 10px;
+  border-radius: 14px;
+  border: 1px solid rgba(125, 211, 252, 0.28);
+  background: rgba(10, 6, 35, 0.45);
+}
+.fusion-brief-head { font-size: 11px; font-weight: 900; color: #bfe4ff; letter-spacing: 0.2px; }
+.fusion-brief-row { display: flex; align-items: flex-start; gap: 6px; font-size: 10px; line-height: 1.25; color: var(--muted); }
+.fusion-brief-row b { color: #f1eaff; font-size: 10.5px; }
+.fusion-brief-icon { flex: 0 0 14px; width: 14px; height: 14px; display: grid; place-items: center; color: #cfe9ff; }
+.fusion-brief-icon svg { width: 14px; height: 14px; }
+.fusion-brief-main { min-width: 0; }
 .ability-sheet { max-width: 420px; gap: 8px; padding: 18px 16px; }
 .ability-sheet h2 { font-size: 21px; }
 .ability-brief {

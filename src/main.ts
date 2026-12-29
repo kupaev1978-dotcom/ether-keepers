@@ -77,6 +77,18 @@ import {
   eventView,
 } from './core/events';
 import {
+  FUSION_DEFS,
+  FUSION_NEED,
+  addFusionCharges,
+  elementName,
+  emptyFusionCharges,
+  fusionById,
+  fusionReady,
+  type FusionCharges,
+  type FusionDef,
+  type FusionId,
+} from './core/fusion';
+import {
   addResultToProgress,
   emptyProgress,
   goalCurrent,
@@ -140,9 +152,9 @@ import {
 } from './save/db';
 import { abilityIcon } from './ui/abilityIcons';
 
-import { tokenImage } from './render/textures';
+import { TOKEN_PALETTE, tokenImage } from './render/textures';
 
-const VERSION = '0.13.0';
+const VERSION = '0.14.0';
 const $ = <T extends HTMLElement>(id: string): T => {
   const el = document.getElementById(id);
   if (!el) throw new Error(`Элемент #${id} не найден`);
@@ -186,6 +198,8 @@ interface Session {
   energy: number;
   /** Выбранная перед уровнем активная способность Искры. */
   ability: AbilityId;
+  /** Заряды слияний стихий: два цвета-стихии на каждое слияние. */
+  fusion: FusionCharges;
   duel?: DuelRuntime;
   boss?: BossRuntime;
 }
@@ -229,6 +243,10 @@ let pendingLevel: { kind: 'level'; id: number } | { kind: 'boss'; id: string } |
 let bufferedMove: { a: Pos; b: Pos; session: Session } | null = null;
 let bonusHintShown = false;
 let lastMenuRestored = -1;
+let fusionSelected: FusionId | null = null;
+let sessionTipText = '';
+const fusionChips = new Map<FusionId, { chip: HTMLButtonElement; fills: HTMLElement[]; flasks: HTMLElement[] }>();
+let fusionCastBtn: HTMLButtonElement | null = null;
 
 // ------------------------------------------------------------------ screens
 
@@ -265,6 +283,7 @@ function applySettings(): void {
   $<HTMLInputElement>('opt-lives').checked = save.settings.lives;
   $('menu-version').textContent = `v${VERSION}`;
   applySparkCosmetics();
+  updateFusionGems();
 }
 
 // ------------------------------------------------------------------ spark & collections
@@ -909,6 +928,22 @@ function renderAbilityPick(): void {
     });
     list.appendChild(card);
   }
+  renderFusionBrief();
+}
+
+/** Краткий список первых слияний стихий в окне выбора способности. */
+function renderFusionBrief(): void {
+  const host = document.getElementById('fusion-brief');
+  if (!host) return;
+  host.innerHTML =
+    `<div class="fusion-brief-head">Слияния стихий · два заряда из собранных цветов</div>` +
+    FUSION_DEFS.map(
+      (def) =>
+        `<div class="fusion-brief-row">` +
+        `<span class="fusion-brief-icon" aria-hidden="true">${abilityIcon(def.icon, 14)}</span>` +
+        `<span class="fusion-brief-main"><b>${escapeHtml(def.name)}</b> · ${escapeHtml(def.desc)}</span>` +
+        `</div>`,
+    ).join('');
 }
 
 function updateResonanceBar(): void {
@@ -976,6 +1011,7 @@ async function useAbility(): Promise<void> {
   s.energy = Math.max(0, s.energy - def.cost);
   s.busy = true;
   cancelHint();
+  v.clearFusionPreview();
   audio.playAbility(def.id);
   sparkReact('cheer');
   updateHud();
@@ -983,11 +1019,17 @@ async function useAbility(): Promise<void> {
     if (n >= 2) toast(`Каскад ×${n}!`);
   });
   if (session !== s) return;
+  await finishSparkAction(s, result);
+}
+
+/** Общий финал способности или слияния: цели, очки, босс, победа и каскады. */
+async function finishSparkAction(s: Session, result: MoveResult): Promise<void> {
   addResultToProgress(s.progress, result);
   s.board.setGoalNeeds(goalNeeds(s.level.goals, s.progress));
   s.score += result.points;
   s.lastActionAt = performance.now();
   trackMoveQuests(result);
+  addFusionFromResult(s, result);
   if (s.boss) applyBossDamage(result);
   updateHud();
   scheduleSave();
@@ -1010,6 +1052,235 @@ async function useAbility(): Promise<void> {
   updateBoosterBar();
   scheduleHint();
   flushBufferedMove();
+}
+
+// ------------------------------------------------------------------ fusions
+
+/** Наполняет заряды слияний собранными цветами и сообщает о готовых. */
+function addFusionFromResult(s: Session, result: MoveResult): void {
+  if (s.duel) return;
+  const fresh = addFusionCharges(s.fusion, result.collected);
+  if (fresh.length === 0) return;
+  const names = fresh.map((id) => fusionById(id)?.name ?? '').filter(Boolean).join(' и ');
+  if (names) toast(fresh.length === 1 ? `Слияние готово: ${names}!` : `Слияния готовы: ${names}!`);
+  audio.playStar(2);
+  sparkReact('cheer');
+}
+
+function initFusionBar(): void {
+  const bar = $('fusion-bar');
+  bar.innerHTML = '';
+  fusionChips.clear();
+  const list = document.createElement('div');
+  list.className = 'fusion-list';
+  for (const def of FUSION_DEFS) {
+    const chip = document.createElement('button');
+    chip.type = 'button';
+    chip.className = 'fusion-chip';
+    chip.dataset.fusion = def.id;
+    chip.setAttribute('aria-pressed', 'false');
+    chip.innerHTML =
+      `<span class="fusion-icon" aria-hidden="true">${abilityIcon(def.icon, 16)}</span>` +
+      `<span class="fusion-flasks">` +
+      def.colors
+        .map((color, k) => {
+          const tint = TOKEN_PALETTE[color]?.base ?? '#ffffff';
+          return (
+            `<span class="fusion-flask" data-charge="${k}">` +
+            `<img class="fusion-gem" alt="" src="${tokenImage(color, save.settings.colorblind)}">` +
+            `<i class="fusion-tube" style="--charge:${tint}"><b></b></i>` +
+            `</span>`
+          );
+        })
+        .join('') +
+      `</span>`;
+    chip.addEventListener('click', () => {
+      audio.unlock();
+      audio.playUi();
+      if (!session || session.busy || session.paused || session.finished) return;
+      fusionSelected = fusionSelected === def.id ? null : def.id;
+      syncFusionUi();
+    });
+    list.appendChild(chip);
+    fusionChips.set(def.id, {
+      chip,
+      fills: [...chip.querySelectorAll<HTMLElement>('.fusion-tube b')],
+      flasks: [...chip.querySelectorAll<HTMLElement>('.fusion-flask')],
+    });
+  }
+  bar.appendChild(list);
+  const cast = document.createElement('button');
+  cast.type = 'button';
+  cast.id = 'fusion-cast';
+  cast.className = 'fusion-cast';
+  cast.innerHTML = '<span aria-hidden="true">✦</span> Искра';
+  cast.disabled = true;
+  cast.addEventListener('click', () => {
+    audio.unlock();
+    void castFusion();
+  });
+  bar.appendChild(cast);
+  fusionCastBtn = cast;
+  updateFusionGems();
+}
+
+/** Обновляет картинки стихий на зарядах при смене режима для дальтоников. */
+function updateFusionGems(): void {
+  for (const def of FUSION_DEFS) {
+    const refs = fusionChips.get(def.id);
+    if (!refs) continue;
+    const gems = refs.chip.querySelectorAll<HTMLImageElement>('.fusion-gem');
+    def.colors.forEach((color, k) => {
+      const img = gems[k];
+      if (img) img.src = tokenImage(color, save.settings.colorblind);
+    });
+  }
+}
+
+function restoreSessionTip(): void {
+  const tip = $('tip');
+  tip.classList.remove('preview');
+  if (!sessionTipText) {
+    tip.textContent = '';
+    tip.classList.remove('visible');
+    return;
+  }
+  tip.textContent = sessionTipText;
+  tip.classList.add('visible');
+}
+
+/** Текст предпросмотра выбранного слияния: заряды, цели или подсказка. */
+function fusionPreviewText(s: Session, def: FusionDef): string {
+  const pair = s.fusion[def.id] ?? [0, 0];
+  if (fusionReady(s.fusion, def.id)) {
+    const targets = s.board.fusionTargets(def.id);
+    if (targets.length === 0) return `${def.name} · ${def.hint}`;
+    return `${def.name} · клеток: ${targets.length} · жми «Искра»`;
+  }
+  const charges = def.colors.map((color, k) => `${elementName(color)} ${pair[k] ?? 0}/${FUSION_NEED}`);
+  return `${def.name} · ${charges.join(', ')}`;
+}
+
+/** Полоса слияний, предпросмотр на поле, подсказка и кнопка Искры. */
+function syncFusionUi(): void {
+  const s = session;
+  const v = view;
+  const bar = $('fusion-bar');
+  if (!s || s.duel) {
+    bar.hidden = true;
+    fusionSelected = null;
+    v?.clearFusionPreview();
+    if (fusionCastBtn) fusionCastBtn.disabled = true;
+    restoreSessionTip();
+    return;
+  }
+  bar.hidden = false;
+  if (!FUSION_DEFS.some((def) => def.id === fusionSelected)) fusionSelected = null;
+  let selectedDef: FusionDef | null = null;
+  for (const def of FUSION_DEFS) {
+    const refs = fusionChips.get(def.id);
+    if (!refs) continue;
+    const pair = s.fusion[def.id] ?? [0, 0];
+    const ready = fusionReady(s.fusion, def.id);
+    const hasTargets = s.board.fusionTargets(def.id).length > 0;
+    const selected = fusionSelected === def.id;
+    def.colors.forEach((color, k) => {
+      const have = pair[k] ?? 0;
+      const pct = Math.max(0, Math.min(100, Math.round((have / FUSION_NEED) * 100)));
+      const fill = refs.fills[k];
+      if (fill) fill.style.height = `${pct}%`;
+      const flask = refs.flasks[k];
+      if (flask) {
+        flask.classList.toggle('full', have >= FUSION_NEED);
+        flask.title = `${elementName(color)}: ${have}/${FUSION_NEED}`;
+        flask.setAttribute('aria-label', `${elementName(color)}: ${have} из ${FUSION_NEED}`);
+      }
+    });
+    const usable = ready && hasTargets;
+    refs.chip.classList.toggle('ready', usable);
+    refs.chip.classList.toggle('charged', ready);
+    refs.chip.classList.toggle('selected', selected);
+    refs.chip.disabled = s.busy || s.paused || s.finished;
+    refs.chip.setAttribute('aria-pressed', selected ? 'true' : 'false');
+    refs.chip.setAttribute(
+      'aria-label',
+      `${def.name}: ${def.colors.map((c, k) => `${elementName(c)} ${pair[k] ?? 0} из ${FUSION_NEED}`).join(', ')}${usable ? ', готово' : ''}`,
+    );
+    if (selected) selectedDef = def;
+  }
+  const selectedTargets = selectedDef ? s.board.fusionTargets(selectedDef.id) : [];
+  const canCast =
+    !!selectedDef &&
+    fusionReady(s.fusion, selectedDef.id) &&
+    selectedTargets.length > 0 &&
+    !s.busy &&
+    !s.paused &&
+    !s.finished;
+  if (fusionCastBtn) {
+    fusionCastBtn.disabled = !canCast;
+    fusionCastBtn.setAttribute(
+      'aria-label',
+      selectedDef
+        ? canCast
+          ? `Искра, запусти «${selectedDef.name}»`
+          : `Запуск «${selectedDef.name}» пока недоступен`
+        : 'Искра, запусти слияние',
+    );
+  }
+  const tip = $('tip');
+  if (selectedDef) {
+    tip.textContent = fusionPreviewText(s, selectedDef);
+    tip.classList.add('visible', 'preview');
+    if (v && selectedTargets.length > 0 && !s.busy && !s.paused && !s.finished) {
+      const tint = parseInt(selectedDef.tint.replace('#', ''), 16) || 0xffe082;
+      v.showFusionPreview(selectedTargets, tint);
+    } else {
+      v?.clearFusionPreview();
+    }
+  } else {
+    v?.clearFusionPreview();
+    restoreSessionTip();
+  }
+}
+
+/** Запуск выбранного слияния через Искру: без траты хода и энергии резонанса. */
+async function castFusion(): Promise<void> {
+  const s = session;
+  const v = view;
+  if (!s || !v || s.busy || s.paused || s.finished || s.duel) return;
+  const id = fusionSelected;
+  if (!id) return;
+  const def = fusionById(id);
+  if (!def) return;
+  if (!fusionReady(s.fusion, id)) {
+    audio.playInvalid();
+    toast(`Заряды «${def.name}» ещё не полны`);
+    return;
+  }
+  const targets = s.board.fusionTargets(id);
+  if (targets.length === 0) {
+    audio.playInvalid();
+    toast(def.hint);
+    return;
+  }
+  const result = s.board.applyFusion(id);
+  if (!result) {
+    audio.playInvalid();
+    return;
+  }
+  s.fusion[id] = [0, 0];
+  s.busy = true;
+  cancelHint();
+  fusionSelected = null;
+  v.clearFusionPreview();
+  audio.playFusion(id);
+  sparkReact('cheer');
+  updateHud();
+  await v.animateResult(result, (n) => {
+    if (n >= 2) toast(`Каскад ×${n}!`);
+  });
+  if (session !== s) return;
+  await finishSparkAction(s, result);
 }
 
 // ------------------------------------------------------------------ game
@@ -1045,6 +1316,7 @@ function startLevel(levelId: number): void {
   hammerPick = false;
   clearBufferedMove();
   bonusHintShown = false;
+  fusionSelected = null;
   lastOutcome = null;
   lastWinNotes = [];
   ensureQuests(save, localDayKey());
@@ -1082,14 +1354,17 @@ function startLevel(levelId: number): void {
       lastActionAt: performance.now(),
       energy: 0,
       ability: currentAbility().id,
+      fusion: emptyFusionCharges(),
     };
     board.setGoalNeeds(goalNeeds(level.goals, session.progress));
   }
   applyGameMode();
-  updateHud();
   const tip = $('tip');
   let tipText = TIPS[levelId] ?? level.tip ?? '';
   if (starterNote) tipText = `${tipText} · ${starterNote}`.trim();
+  sessionTipText = tipText;
+  updateHud();
+  tip.classList.remove('preview');
   tip.textContent = tipText;
   tip.classList.toggle('visible', !!tipText);
 
@@ -1111,6 +1386,7 @@ function startDuel(opponent: DuelistDef): void {
   hammerPick = false;
   clearBufferedMove();
   bonusHintShown = false;
+  fusionSelected = null;
   lastOutcome = null;
   lastWinNotes = [];
   ensureQuests(save, localDayKey());
@@ -1138,6 +1414,7 @@ function startDuel(opponent: DuelistDef): void {
     lastActionAt: performance.now(),
     energy: 0,
     ability: currentAbility().id,
+    fusion: emptyFusionCharges(),
     duel: {
       opponent,
       opponentScore: 0,
@@ -1148,9 +1425,11 @@ function startDuel(opponent: DuelistDef): void {
   };
   showScreen('game');
   applyGameMode();
+  sessionTipText = `Бот ${opponent.name}: ${opponent.intro}`;
   updateHud();
   const tip = $('tip');
-  tip.textContent = `Бот ${opponent.name}: ${opponent.intro}`;
+  tip.classList.remove('preview');
+  tip.textContent = sessionTipText;
   tip.classList.add('visible');
   const theme = getIsland(level.island);
   applyIslandTheme(theme);
@@ -1172,6 +1451,7 @@ function startBoss(bossId: string): void {
   hammerPick = false;
   clearBufferedMove();
   bonusHintShown = false;
+  fusionSelected = null;
   lastOutcome = null;
   lastWinNotes = [];
   ensureQuests(save, localDayKey());
@@ -1194,12 +1474,15 @@ function startBoss(bossId: string): void {
     lastActionAt: performance.now(),
     energy: 0,
     ability: currentAbility().id,
+    fusion: emptyFusionCharges(),
     boss: { def: boss, hp: boss.hp, maxHp: boss.hp, damage: 0, attacks: 0 },
   };
   showScreen('game');
   applyGameMode();
+  sessionTipText = boss.intro;
   updateHud();
   const tip = $('tip');
+  tip.classList.remove('preview');
   tip.textContent = boss.intro;
   tip.classList.add('visible');
   const theme = getIsland(boss.island);
@@ -1216,6 +1499,7 @@ function applyGameMode(): void {
   $('duel-bar').hidden = !duel;
   $('boss-bar').hidden = !boss;
   $('resonance-bar').hidden = duel;
+  $('fusion-bar').hidden = duel || !s;
   $('booster-bar').hidden = duel;
   $('game-sub').hidden = duel;
   $('screen-game').classList.toggle('mode-duel', duel);
@@ -1277,7 +1561,10 @@ async function initGameView(): Promise<void> {
     for (const starter of current.pendingStarters) v.applyCreatedSpecial(starter.pos, starter.special);
     current.pendingStarters = [];
   }
-  if (session === current) scheduleHint();
+  if (session === current) {
+    scheduleHint();
+    syncFusionUi();
+  }
 }
 
 function launchGameView(): void {
@@ -1341,6 +1628,7 @@ function updateBoosterBar(): void {
   $<HTMLButtonElement>('booster-moves').disabled = !active || w.moves <= 0;
   $<HTMLButtonElement>('booster-starter').disabled =
     !active || w.starter <= 0 || !s || s.starterUsed || s.movesUsed > 0;
+  syncFusionUi();
 }
 
 const OBSTACLE_ICONS: Record<ObstacleKind, string> = {
@@ -1496,6 +1784,7 @@ async function handleSwap(a: Pos, b: Pos): Promise<void> {
 
   s.busy = true;
   cancelHint();
+  view.clearFusionPreview();
   audio.playSwap();
 
   const valid = board.isValidSwap(a, b);
@@ -1544,6 +1833,7 @@ async function handleActivateBonus(pos: Pos): Promise<void> {
   }
   s.busy = true;
   cancelHint();
+  v.clearFusionPreview();
   audio.playSpecial(tile.special);
   const result = board.activateBonus(pos.r, pos.c);
   if (!result) {
@@ -1573,6 +1863,7 @@ async function resolvePlayerAction(s: Session, result: MoveResult): Promise<void
   s.score += result.points;
   s.lastActionAt = performance.now();
   addEnergy(s, result, goalStepsFor(s, progressBefore));
+  addFusionFromResult(s, result);
   trackMoveQuests(result);
 
   if (s.duel) {
@@ -2163,6 +2454,7 @@ async function applyHammerAt(pos: Pos): Promise<void> {
   s.score += result.points;
   s.lastActionAt = performance.now();
   addEnergy(s, result, goalStepsFor(s, progressBefore));
+  addFusionFromResult(s, result);
   addQuestProgress(save, 'boosters', 1);
   trackMoveQuests(result);
   if (s.boss) applyBossDamage(result);
@@ -2661,6 +2953,7 @@ function escapeHtml(s: string): string {
 // ------------------------------------------------------------------ boot
 
 function bindButtons(): void {
+  initFusionBar();
   $('btn-play').addEventListener('click', () => {
     audio.unlock();
     audio.playUi();
@@ -2775,6 +3068,7 @@ function bindButtons(): void {
   $('opt-colorblind').addEventListener('change', (e) => {
     save.settings.colorblind = (e.target as HTMLInputElement).checked;
     view?.refreshTextures();
+    updateFusionGems();
     scheduleSave();
   });
   $('opt-fast').addEventListener('change', (e) => {
