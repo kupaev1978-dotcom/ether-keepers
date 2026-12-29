@@ -1171,13 +1171,13 @@ export class Board {
       hits.push({ r: Math.floor(key / W), c: key % W, kind: 'chain', hp: 0, destroyed: true });
     }
 
-    // Overheated cells cool down only when a blast hits the cell itself.
+    // Overheated cells cool down one layer at a time when a blast hits the cell itself.
     for (let i = 0; i < this.heat.length; i++) {
       if (this.heat[i]! <= 0) continue;
       if (!blastSet.has(i)) continue;
-      this.heat[i] = 0;
+      this.heat[i] = this.heat[i]! - 1;
       acc.breaks.heat++;
-      hits.push({ r: Math.floor(i / W), c: i % W, kind: 'heat', hp: 0, destroyed: true });
+      hits.push({ r: Math.floor(i / W), c: i % W, kind: 'heat', hp: this.heat[i]!, destroyed: this.heat[i] === 0 });
     }
 
     // Fog and darkness clear when a tile disappears in the cell or a blast hits it.

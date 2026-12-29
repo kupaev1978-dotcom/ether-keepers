@@ -1063,6 +1063,9 @@ export class BoardView {
       } else if (hit.kind === 'chain' && fx.chain) {
         fx.chain.texture = tex.chain[Math.min(1, Math.max(0, hit.hp - 1))] ?? tex.chain[0]!;
         pop(fx.chain);
+      } else if (hit.kind === 'heat' && fx.heat) {
+        fx.heat.texture = tex.heat[Math.min(1, Math.max(0, hit.hp - 1))] ?? tex.heat[0]!;
+        pop(fx.heat);
       } else if (fx.blocker) {
         fx.blocker.texture = this.blockerTexture(hit.kind as BlockerKind, hit.hp);
         pop(fx.blocker);

@@ -248,13 +248,14 @@ function buildLevel(plan: LevelPlan, scale: number): LevelDef {
     if (count > 0) goals.push({ type: 'break', obstacle: kind, count });
   }
   if (plan.clearGoal) {
-    let objects = 0;
-    for (const b of layout.blockers) objects += b.hp ?? 1;
+    // Считаем так же, как игра: блокер засчитывается один раз при разрушении,
+    // лёд, цепи и перегрев — по слоям. Цель — снять большую часть объектов.
+    let objects = layout.blockers.length;
     for (const p of layout.ice) objects += p.hp ?? 1;
     for (const p of layout.heat) objects += p.hp ?? 1;
     for (const p of layout.chains) objects += p.hp ?? 1;
     objects += layout.fog.length + layout.dark.length;
-    if (objects > 0) goals.push({ type: 'clear', count: objects });
+    if (objects > 0) goals.push({ type: 'clear', count: Math.min(objects, Math.max(1, Math.ceil(objects * 0.6))) });
   }
   if (plan.scoreGoal > 0) goals.push({ type: 'score', count: plan.scoreGoal });
   if (plan.comboGoal > 0) goals.push({ type: 'combo', count: plan.comboGoal });

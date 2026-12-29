@@ -187,7 +187,7 @@ describe('Campaign plan', () => {
           expect(g.color).toBeLessThan(level.colors);
         } else if (g.type === 'clear') {
           const objects =
-            (layout?.blockers ?? []).reduce((sum, b) => sum + (b.hp ?? 1), 0) +
+            (layout?.blockers ?? []).length +
             (layout?.ice ?? []).reduce((sum, c) => sum + (c.hp ?? 1), 0) +
             (layout?.heat ?? []).reduce((sum, c) => sum + (c.hp ?? 1), 0) +
             (layout?.chains ?? []).reduce((sum, c) => sum + (c.hp ?? 1), 0) +
@@ -195,6 +195,7 @@ describe('Campaign plan', () => {
             (layout?.dark ?? []).length;
           expect(g.count, `объекты ${level.id}`).toBeGreaterThan(0);
           expect(g.count, `объекты ${level.id}`).toBeLessThanOrEqual(objects);
+          expect(g.count, `объекты ${level.id}`).toBeLessThanOrEqual(Math.max(1, Math.ceil(objects * 0.6)));
         } else if (g.type === 'score' || g.type === 'combo') {
           expect(g.count, `${g.type} ${level.id}`).toBeGreaterThan(0);
         }

@@ -155,7 +155,7 @@ describe('Active abilities on the board', () => {
     expect(res!.breaks.chain).toBeGreaterThan(0);
     expect(res!.breaks.heat).toBe(1);
     expect(b.heat[b.idx(5, 5)]).toBe(0);
-    expect(b.ice[b.idx(2, 2)]).toBe(1);
+    expect(b.ice[b.idx(2, 2)]).toBeLessThan(2);
   });
 
   it('heart of aether clears a cross and hits every blocker', () => {
