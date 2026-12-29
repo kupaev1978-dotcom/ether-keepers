@@ -20,7 +20,7 @@ import { SPARK_SKINS, type SparkState } from '../core/spark';
 
 /** IndexedDB persistence with explicit schema versioning and pure migrations. */
 
-export const SCHEMA_VERSION = 6;
+export const SCHEMA_VERSION = 7;
 const DB_NAME = 'ether-keepers';
 const DB_VERSION = 1;
 const STORE = 'kv';
@@ -33,6 +33,8 @@ export interface Settings {
   reduceMotion: boolean;
   colorblind: boolean;
   lives: boolean;
+  fastAnimations: boolean;
+  shake: boolean;
 }
 
 export interface Progress {
@@ -72,7 +74,15 @@ export function defaultSave(): SaveData {
   return {
     version: SCHEMA_VERSION,
     progress: { unlocked: 1, stars: {}, best: {} },
-    settings: { sound: true, music: true, reduceMotion: false, colorblind: false, lives: false },
+    settings: {
+      sound: true,
+      music: true,
+      reduceMotion: false,
+      colorblind: false,
+      lives: false,
+      fastAnimations: false,
+      shake: true,
+    },
     stats: { wins: 0, losses: 0, totalScore: 0 },
     wallet: { coins: 0, hammer: 0, shuffle: 0, moves: 0, starter: 0 },
     streak: { current: 0, best: 0 },
@@ -176,6 +186,7 @@ export function migrateSave(raw: unknown): SaveData {
   // v3 -> v4: duels (rating, league stats) and defeated island bosses are added below.
   // v4 -> v5: seasonal events and claimed achievements are added below.
   // v5 -> v6: the chosen resonance ability is added below.
+  // v6 -> v7: animation speed and board shake preferences are added below.
 
   const progressSrc = isRecord(data.progress) ? data.progress : {};
   const settingsSrc = isRecord(data.settings) ? data.settings : {};
@@ -224,6 +235,8 @@ export function migrateSave(raw: unknown): SaveData {
       reduceMotion: booleanOf(settingsSrc.reduceMotion, base.settings.reduceMotion),
       colorblind: booleanOf(settingsSrc.colorblind, base.settings.colorblind),
       lives: booleanOf(settingsSrc.lives, base.settings.lives),
+      fastAnimations: booleanOf(settingsSrc.fastAnimations, base.settings.fastAnimations),
+      shake: booleanOf(settingsSrc.shake, base.settings.shake),
     },
     stats: {
       wins: Math.max(0, Math.floor(numberOf(statsSrc.wins, 0))),

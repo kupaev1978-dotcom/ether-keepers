@@ -86,7 +86,7 @@ function paintRuby(ctx: CanvasRenderingContext2D, p: Palette): void {
     [50, 122],
     [38, 52],
   ];
-  glow(ctx, p.glow, 18);
+  ctx.lineJoin = 'round';
   ctx.beginPath();
   pts.forEach(([x, y], i) => (i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y)));
   ctx.closePath();
@@ -112,7 +112,7 @@ function paintRuby(ctx: CanvasRenderingContext2D, p: Palette): void {
 }
 
 function paintDrop(ctx: CanvasRenderingContext2D, p: Palette): void {
-  glow(ctx, p.glow, 18);
+  ctx.lineJoin = 'round';
   ctx.beginPath();
   ctx.moveTo(80, 14);
   ctx.bezierCurveTo(112, 52, 132, 82, 132, 104);
@@ -133,7 +133,7 @@ function paintDrop(ctx: CanvasRenderingContext2D, p: Palette): void {
 }
 
 function paintLeaf(ctx: CanvasRenderingContext2D, p: Palette): void {
-  glow(ctx, p.glow, 18);
+  ctx.lineJoin = 'round';
   ctx.beginPath();
   ctx.moveTo(26, 132);
   ctx.bezierCurveTo(20, 78, 58, 30, 132, 24);
@@ -168,7 +168,7 @@ function paintBolt(ctx: CanvasRenderingContext2D, p: Palette): void {
     [134, 58],
     [92, 58],
   ];
-  glow(ctx, p.glow, 18);
+  ctx.lineJoin = 'round';
   ctx.beginPath();
   pts.forEach(([x, y], i) => (i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y)));
   ctx.closePath();
@@ -197,7 +197,7 @@ function paintBolt(ctx: CanvasRenderingContext2D, p: Palette): void {
 }
 
 function paintSnow(ctx: CanvasRenderingContext2D, p: Palette): void {
-  glow(ctx, p.glow, 18);
+  ctx.lineJoin = 'round';
   ctx.save();
   ctx.translate(80, 80);
   ctx.lineCap = 'round';
@@ -260,7 +260,7 @@ function paintAmethyst(ctx: CanvasRenderingContext2D, p: Palette): void {
     [56, 148],
     [42, 52],
   ];
-  glow(ctx, p.glow, 18);
+  ctx.lineJoin = 'round';
   ctx.beginPath();
   pts.forEach(([x, y], i) => (i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y)));
   ctx.closePath();
@@ -291,7 +291,25 @@ const PAINTERS = [paintRuby, paintDrop, paintLeaf, paintBolt, paintSnow, paintAm
 function drawBase(color: number, colorblind: boolean): HTMLCanvasElement {
   const p = TOKEN_PALETTE[color] ?? TOKEN_PALETTE[0]!;
   const { canvas, ctx } = makeCanvas(SIZE);
-  (PAINTERS[color] ?? paintRuby)(ctx, p);
+  const face = makeCanvas(SIZE);
+  face.ctx.save();
+  if (color === 0) face.ctx.setTransform(1.24, 0, 0, 1.13, -19, -4);
+  if (color === 1) face.ctx.setTransform(1, 0, 0, 0.92, 0, -1);
+  (PAINTERS[color] ?? paintRuby)(face.ctx, p);
+  face.ctx.restore();
+  finishMaterial(face.ctx, color);
+  // A solid lower bevel follows the exact alpha mask, including the snow branches.
+  ctx.save();
+  ctx.shadowColor = '#060920cc';
+  ctx.shadowBlur = 7;
+  ctx.shadowOffsetY = 4;
+  ctx.drawImage(face.canvas, 2, 6);
+  ctx.restore();
+  ctx.globalCompositeOperation = 'source-atop';
+  ctx.fillStyle = p.dark;
+  ctx.fillRect(0, 0, SIZE, SIZE);
+  ctx.globalCompositeOperation = 'source-over';
+  ctx.drawImage(face.canvas, 0, 0);
   if (colorblind) {
     // High-contrast ring plus one white pip per colour for colour-blind players.
     ctx.save();
@@ -331,16 +349,31 @@ function badgePlate(ctx: CanvasRenderingContext2D, rim: string, glowColor: strin
   ctx.fillStyle = pg;
   ctx.fill();
   ctx.shadowBlur = 0;
+  const metal = ctx.createLinearGradient(30, 18, 94, 110);
+  metal.addColorStop(0, '#ffffef');
+  metal.addColorStop(0.23, rim);
+  metal.addColorStop(0.48, rim === '#ffe082' ? '#af5317' : '#582792');
+  metal.addColorStop(0.72, rim);
+  metal.addColorStop(1, '#fff8e0');
   ctx.beginPath();
-  ctx.arc(c, c, 52, 0, Math.PI * 2);
-  ctx.strokeStyle = 'rgba(255,255,255,0.85)';
-  ctx.lineWidth = 3;
+  ctx.arc(c, c + 4, 51, 0, Math.PI * 2);
+  ctx.lineWidth = 11;
+  ctx.strokeStyle = '#180f35';
   ctx.stroke();
   ctx.beginPath();
-  ctx.arc(c, c, 48, 0, Math.PI * 2);
-  ctx.strokeStyle = rim;
-  ctx.lineWidth = 5;
+  ctx.arc(c, c, 51, 0, Math.PI * 2);
+  ctx.lineWidth = 9;
+  ctx.strokeStyle = metal;
   ctx.stroke();
+  const enamel = ctx.createRadialGradient(43, 32, 2, c, c, 47);
+  enamel.addColorStop(0, '#605492');
+  enamel.addColorStop(0.62, '#241843');
+  enamel.addColorStop(1, '#0b0d29');
+  ctx.fillStyle = enamel;
+  ctx.beginPath();
+  ctx.arc(c, c, 46, 0, Math.PI * 2);
+  ctx.fill();
+  highlight(ctx, 38, 31, 16, 4, -0.7);
   ctx.restore();
 }
 
@@ -1271,4 +1304,66 @@ export function destroyTokenTextures(textures: TokenTextures): void {
   textures.particle.destroy(true);
   textures.sparkle.destroy(true);
   if (cached === textures) cached = null;
+}
+
+
+const goalImages = new Map<string, string>();
+export function tokenImage(color: number, colorblind: boolean): string {
+  const key = `${color}:${colorblind}`;
+  const cachedImage = goalImages.get(key);
+  if (cachedImage) return cachedImage;
+  const image = drawBase(color, colorblind).toDataURL();
+  goalImages.set(key, image);
+  return image;
+}
+
+function finishMaterial(ctx: CanvasRenderingContext2D, color: number): void {
+  ctx.save();
+  ctx.globalCompositeOperation = 'source-atop';
+  const facet = (path: string, fill: string): void => {
+    ctx.fillStyle = fill;
+    ctx.fill(new Path2D(path));
+  };
+  switch (color) {
+    case 0:
+      facet('M27 55L80 15L66 77Z', '#fff4de88');
+      facet('M66 77L133 55L117 134L94 106Z', '#89003588');
+      facet('M43 134L66 77L94 106L117 134Z', '#ff947266');
+      facet('M27 55L66 77L43 134Z', '#e0004055');
+      facet('M33 54L78 20L57 48Z', '#ffffffcc');
+      break;
+    case 1:
+      facet('M44 103Q64 142 123 94Q112 140 75 135Q51 130 44 103', '#6affffbb');
+      facet('M42 88Q49 56 79 24Q68 67 42 88', '#ffffffbd');
+      highlight(ctx, 57, 76, 9, 16, 0.48);
+      break;
+    case 2:
+      facet('M23 135Q96 74 133 22L146 142Z', '#00573570');
+      facet('M30 116Q44 45 123 27Q59 55 30 116', '#ecffadb0');
+      facet('M31 129Q97 61 125 32Q91 82 31 129', '#f3ffcaba');
+      facet('M58 125Q113 106 128 62Q115 116 58 125', '#a0ff7666');
+      break;
+    case 3:
+      facet('M26 94L100 8L72 64L50 82Z', '#ffffcecc');
+      facet('M100 8L92 58L72 64Z', '#dc6800ac');
+      facet('M52 152L106 72L134 58Z', '#b5410099');
+      facet('M50 82L134 58L105 74Z', '#fff9b5de');
+      break;
+    case 4:
+      ctx.translate(80, 80);
+      for (let i = 0; i < 6; i++) {
+        facet('M0 -65L0 -18L-5 -18L-5 -64Z', '#ffffffad');
+        facet('M0 -16L14 -8L0 0Z', i < 2 ? '#97bcff' : '#efffff');
+        ctx.rotate(Math.PI / 3);
+      }
+      break;
+    case 5:
+      facet('M42 52L80 10L72 60Z', '#fffaffad');
+      facet('M72 60L118 52L104 148L91 127Z', '#6310be80');
+      facet('M72 60L80 148L56 148Z', '#fff0ff75');
+      facet('M56 148L91 127L104 148Z', '#ffaffac9');
+      facet('M42 52L72 60L118 52L73 67Z', '#ffffffa6');
+      break;
+  }
+  ctx.restore();
 }

@@ -75,6 +75,25 @@ describe('Island restoration for stars', () => {
     expect(save.wallet.moves).toBe(1);
   });
 
+  it('restores the Emerald Cape view from old saves without charging again', () => {
+    const save = defaultSave();
+    save.progress.stars = { '1': 3, '2': 3, '3': 3 };
+    save.islands.restored = { '1': 3 };
+    expect(restoredCount(save, 1)).toBe(3);
+    expect(spentStars(save)).toBe(2 + 3 + 4);
+    expect(availableStars(save)).toBe(9 - 9);
+    expect(buildingsOf(1).slice(0, 3).map((b) => b.name)).toEqual(['Мостик', 'Фонарь у причала', 'Маяк']);
+    // Reading the restored scene does not modify the save or charge stars.
+    const snapshot = JSON.stringify(save);
+    expect(restoredCount(save, 1)).toBe(3);
+    expect(availableStars(save)).toBe(0);
+    expect(JSON.stringify(save)).toBe(snapshot);
+    expect(restoreNextBuilding(save, 1)).toBeNull();
+    save.progress.stars['4'] = 2;
+    expect(restoreNextBuilding(save, 1)?.building.name).toBe('Хижина хранителя');
+    expect(restoredCount(save, 1)).toBe(4);
+  });
+
   it('islands restore independently and corrupted counts are clamped', () => {
     const save = defaultSave();
     save.islands.restored = { '1': 99, '2': 2 };

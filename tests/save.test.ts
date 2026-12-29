@@ -274,4 +274,21 @@ describe('Save schema and migrations', () => {
     expect(importSaveText(exportSaveText(save))).toEqual(save);
     expect(migrateSave(JSON.parse(exportSaveText(save))).resonance.ability).toBe('heart-of-aether');
   });
+
+  it('migrates v6 saves into v7 with fast animations off and shake on', () => {
+    const migrated = migrateSave({
+      version: 6,
+      progress: { unlocked: 18, stars: { '17': 3 } },
+      settings: { sound: false, music: false, colorblind: true },
+    });
+    expect(migrated.version).toBe(SCHEMA_VERSION);
+    expect(migrated.progress.unlocked).toBe(18);
+    expect(migrated.settings.sound).toBe(false);
+    expect(migrated.settings.colorblind).toBe(true);
+    expect(migrated.settings.fastAnimations).toBe(false);
+    expect(migrated.settings.shake).toBe(true);
+    const junk = migrateSave({ version: 7, settings: { fastAnimations: 'yes', shake: 0 } });
+    expect(junk.settings.fastAnimations).toBe(false);
+    expect(junk.settings.shake).toBe(true);
+  });
 });

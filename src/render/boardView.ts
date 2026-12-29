@@ -42,7 +42,10 @@ interface ArtifactView {
 export interface BoardViewCallbacks {
   reduceMotion: () => boolean;
   colorblind: () => boolean;
+  fastAnimations: () => boolean;
+  shakeEnabled: () => boolean;
   onSwapRequest: (a: Pos, b: Pos) => void;
+  onCollectToken?: (color: number, clientX: number, clientY: number) => void;
 }
 
 const easeOutCubic = (t: number): number => 1 - Math.pow(1 - t, 3);
@@ -290,11 +293,11 @@ export class BoardView {
     const w = app.screen.width;
     const h = app.screen.height;
     if (w < 20 || h < 20) return;
-    const pad = 4;
-    const cell = Math.floor(Math.min((w - pad * 2) / board.width, (h - pad * 2) / board.height));
+    const pad = 2;
+    const cell = Math.min((w - pad * 2) / board.width, (h - pad * 2) / board.height);
     this.cell = Math.max(20, cell);
-    this.originX = Math.round((w - this.cell * board.width) / 2);
-    this.originY = Math.round((h - this.cell * board.height) / 2);
+    this.originX = (w - this.cell * board.width) / 2;
+    this.originY = (h - this.cell * board.height) / 2;
     this.boardLayer.position.set(this.originX, this.originY);
 
     const bw = this.cell * board.width;
@@ -479,7 +482,7 @@ export class BoardView {
     this.views.set(id, view);
     if (pop && !this.reduce) {
       container.scale.set(0.3);
-      void this.anim(260, (t) => container.scale.set(0.3 + 0.7 * t), easeOutBack);
+      void this.anim(this.dur(280), (t) => container.scale.set(0.3 + 0.7 * t), easeOutBack);
     }
     return view;
   }
@@ -508,7 +511,8 @@ export class BoardView {
   }
 
   private dur(ms: number): number {
-    return this.reduce ? 0 : ms;
+    if (this.reduce) return 0;
+    return ms / (this.callbacks?.fastAnimations() ? 1.6 : 1);
   }
 
   /** Tween that never touches Pixi objects after the view was destroyed. */
@@ -532,6 +536,7 @@ export class BoardView {
     let startY = 0;
     let startCell: Pos | null = null;
     let swiped = false;
+    let activePointer: number | null = null;
 
     const pointToPos = (clientX: number, clientY: number): { x: number; y: number } => {
       const rect = el.getBoundingClientRect();
@@ -543,6 +548,9 @@ export class BoardView {
 
     el.addEventListener('pointerdown', (e) => {
       audio.unlock();
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      if (activePointer !== null) return;
+      activePointer = e.pointerId;
       const p = pointToPos(e.clientX, e.clientY);
       startX = p.x;
       startY = p.y;
@@ -556,11 +564,11 @@ export class BoardView {
     });
 
     el.addEventListener('pointermove', (e) => {
-      if (!startCell || swiped || this.pickCallback) return;
+      if (e.pointerId !== activePointer || !startCell || swiped || this.pickCallback) return;
       const p = pointToPos(e.clientX, e.clientY);
       const dx = p.x - startX;
       const dy = p.y - startY;
-      const threshold = Math.max(16, this.cell * 0.28);
+      const threshold = Math.max(14, this.cell * 0.26);
       if (Math.max(Math.abs(dx), Math.abs(dy)) < threshold) return;
       swiped = true;
       const dir: Pos =
@@ -573,15 +581,32 @@ export class BoardView {
     });
 
     el.addEventListener('pointerup', (e) => {
+      if (e.pointerId !== activePointer) return;
       if (!swiped && startCell) {
         const p = pointToPos(e.clientX, e.clientY);
-        this.handleTap(this.posFromPoint(p.x, p.y) ?? startCell);
+        const upCell = this.posFromPoint(p.x, p.y);
+        this.handleTap(upCell ?? startCell);
       }
+      activePointer = null;
+      startCell = null;
+      swiped = false;
+      try {
+        el.releasePointerCapture(e.pointerId);
+      } catch {
+        // already released by the browser
+      }
+    });
+
+    el.addEventListener('pointercancel', (e) => {
+      if (e.pointerId !== activePointer) return;
+      activePointer = null;
       startCell = null;
       swiped = false;
     });
 
-    el.addEventListener('pointercancel', () => {
+    el.addEventListener('lostpointercapture', (e) => {
+      if (e.pointerId !== activePointer) return;
+      activePointer = null;
       startCell = null;
       swiped = false;
     });
@@ -764,9 +789,22 @@ export class BoardView {
         }
 
         const dying: TileView[] = [];
+        const liveApp = this.app;
+        const canvasRect = liveApp?.canvas.getBoundingClientRect();
+        let flying = 0;
         for (const p of step.cells) {
           const v = this.viewAt(p.r, p.c);
           if (v) {
+            if (flying < 3 && canvasRect && liveApp && v.special === 'none' && this.callbacks?.onCollectToken) {
+              const scaleX = canvasRect.width / Math.max(1, liveApp.screen.width);
+              const scaleY = canvasRect.height / Math.max(1, liveApp.screen.height);
+              this.callbacks.onCollectToken(
+                v.color,
+                canvasRect.left + (this.originX + this.sx(p.c)) * scaleX,
+                canvasRect.top + (this.originY + this.sy(p.r)) * scaleY,
+              );
+              flying++;
+            }
             dying.push(v);
             this.burst(this.sx(p.c), this.sy(p.r), v.color, v.special !== 'none');
             this.views.delete(v.id);
@@ -882,7 +920,7 @@ export class BoardView {
         v.container.position.set(this.cx(s.col), this.cy(s.row));
         if (!this.reduce) {
           v.container.scale.set(0.4);
-          void this.anim(220, (t) => v.container.scale.set(0.4 + 0.6 * t), easeOutBack);
+          void this.anim(this.dur(220), (t) => v.container.scale.set(0.4 + 0.6 * t), easeOutBack);
         }
         continue;
       }
@@ -917,8 +955,8 @@ export class BoardView {
           }
           const y = a.fromY + (a.toY - a.fromY) * t;
           a.v.container.position.set(a.toX, y);
-          const squash = Math.sin(Math.min(1, Math.max(0, (t - 0.82) / 0.18)) * Math.PI);
-          a.v.container.scale.set(1 + 0.07 * squash, 1 - 0.09 * squash);
+          const bounce = Math.sin(Math.min(1, Math.max(0, (t - 0.78) / 0.22)) * Math.PI);
+          a.v.container.scale.set(1 + 0.12 * bounce, 1 - 0.15 * bounce);
         }
       },
       easeOutBack,
@@ -1018,7 +1056,7 @@ export class BoardView {
     const k = (this.cell * OVERLAY_RATIO) / TEXTURE_SIZE;
     const pop = (s: Sprite): void => {
       if (this.reduce) return;
-      void this.anim(150, (t) => s.scale.set(k * (1 + 0.16 * (1 - t)), k * (1 + 0.16 * (1 - t))));
+      void this.anim(this.dur(150), (t) => s.scale.set(k * (1 + 0.16 * (1 - t)), k * (1 + 0.16 * (1 - t))));
     };
     const fade = (s: Sprite): void => {
       if (this.reduce) {
@@ -1026,7 +1064,7 @@ export class BoardView {
         s.destroy();
         return;
       }
-      void this.anim(220, (t) => {
+      void this.anim(this.dur(220), (t) => {
         s.alpha = 1 - t;
         s.scale.set(k * (1 + 0.3 * t), k * (1 + 0.3 * t));
       }).then(() => {
@@ -1083,7 +1121,7 @@ export class BoardView {
     if (tex && !this.reduce) {
       v.badge.scale.set(0.2);
       const target = this.cell * BADGE_RATIO;
-      void this.anim(280, (t) => {
+      void this.anim(this.dur(280), (t) => {
         const s = 0.2 + 0.8 * t;
         v.badge.scale.set((target / Math.max(1, v.badge.texture.width)) * s);
       }, easeOutBack);
@@ -1141,7 +1179,7 @@ export class BoardView {
       this.activeParticles++;
       const angle = Math.random() * Math.PI * 2;
       const dist = 12 + Math.random() * this.cell * (strong ? 0.85 : 0.55);
-      const dur = 300 + Math.random() * 220;
+      const dur = (300 + Math.random() * 220) / (this.callbacks?.fastAnimations() ? 1.6 : 1);
       void this.anim(dur, (t) => {
         s.position.set(x + Math.cos(angle) * dist * t, y + Math.sin(angle) * dist * t + this.cell * 0.5 * t * t);
         s.alpha = 1 - t;
@@ -1165,7 +1203,7 @@ export class BoardView {
     s.scale.set(0.2);
     s.tint = 0xfff4c0;
     this.fxLayer.addChild(s);
-    void this.anim(360, (t) => {
+    void this.anim(this.dur(360), (t) => {
       s.scale.set(0.2 + 0.9 * t);
       s.alpha = 1 - t;
       s.rotation = t * 1.2;
@@ -1191,7 +1229,7 @@ export class BoardView {
     t.anchor.set(0.5);
     t.position.set(x, y);
     this.fxLayer.addChild(t);
-    const dur = 650 + holdMs;
+    const dur = this.dur(650 + holdMs);
     void this.anim(dur, (k) => {
       t.position.y = y - 46 * k;
       t.alpha = k > 0.65 ? Math.max(0, 1 - (k - 0.65) / 0.35) : 1;
@@ -1203,14 +1241,14 @@ export class BoardView {
   }
 
   private shake(power: number): void {
-    if (this.reduce) return;
+    if (this.reduce || !(this.callbacks?.shakeEnabled() ?? true)) return;
     this.shakePower = power;
     this.shakeUntil = performance.now() + 180;
     if (this.shaking) return;
     this.shaking = true;
     const loop = (): void => {
       const now = performance.now();
-      if (now >= this.shakeUntil || this.reduce || !this.app) {
+      if (now >= this.shakeUntil || this.reduce || !(this.callbacks?.shakeEnabled() ?? true) || !this.app) {
         this.boardLayer.position.set(this.originX, this.originY);
         this.shaking = false;
         return;

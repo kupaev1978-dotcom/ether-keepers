@@ -1,4 +1,5 @@
 import './style.css';
+import { paintCape, paintIslandPreview } from './render/cape';
 import roadmapData from '../roadmap.json';
 import { achievementList, claimAchievement, claimableAchievements } from './core/achievements';
 import { audio } from './audio/audio';
@@ -138,7 +139,9 @@ import {
 } from './save/db';
 import { abilityIcon } from './ui/abilityIcons';
 
-const VERSION = '0.7.0';
+import { tokenImage } from './render/textures';
+
+const VERSION = '0.12.0';
 const $ = <T extends HTMLElement>(id: string): T => {
   const el = document.getElementById(id);
   if (!el) throw new Error(`Элемент #${id} не найден`);
@@ -222,6 +225,8 @@ let mapIslandId = 1;
 let restoreIsland = 1;
 let sparkTimer: number | null = null;
 let pendingLevel: { kind: 'level'; id: number } | { kind: 'boss'; id: string } | null = null;
+let bufferedMove: { a: Pos; b: Pos; session: Session } | null = null;
+let lastMenuRestored = -1;
 
 // ------------------------------------------------------------------ screens
 
@@ -233,6 +238,7 @@ function showScreen(name: Screen): void {
     const el = $(`screen-${s}`);
     el.classList.toggle('active', s === name);
   }
+  if (name === 'game') $('resonance-bar').prepend($('spark'));
   if (name === 'map') renderMap();
   if (name === 'menu') renderMenu();
   if (name === 'roadmap') renderRoadmap();
@@ -246,9 +252,13 @@ function applySettings(): void {
   audio.setSound(save.settings.sound);
   audio.setMusic(save.settings.music);
   document.documentElement.dataset.reduceMotion = save.settings.reduceMotion ? '1' : '0';
+  document.documentElement.dataset.fastAnimations = save.settings.fastAnimations ? '1' : '0';
+  document.documentElement.dataset.shake = save.settings.shake ? '1' : '0';
   $<HTMLInputElement>('opt-sound').checked = save.settings.sound;
   $<HTMLInputElement>('opt-music').checked = save.settings.music;
   $<HTMLInputElement>('opt-motion').checked = save.settings.reduceMotion;
+  $<HTMLInputElement>('opt-fast').checked = save.settings.fastAnimations;
+  $<HTMLInputElement>('opt-shake').checked = save.settings.shake;
   $<HTMLInputElement>('opt-colorblind').checked = save.settings.colorblind;
   $<HTMLInputElement>('opt-lives').checked = save.settings.lives;
   $('menu-version').textContent = `v${VERSION}`;
@@ -267,6 +277,108 @@ function applySparkCosmetics(): void {
   const stageSkin = sparkStageForXp(save.spark.xp).skin;
   const skin = isSkinUnlocked(save.spark.skin, stage) ? save.spark.skin : stageSkin;
   document.documentElement.dataset.sparkSkin = skin;
+  renderCompanion(stage, skin);
+}
+
+function renderCompanion(stage: number, skin: string): void {
+  const pet = $('spark');
+  const bar = $('resonance-bar');
+  if (!pet.classList.contains('live-pet')) {
+    bar.prepend(pet);
+    pet.className = 'live-pet';
+    pet.removeAttribute('aria-hidden');
+    pet.setAttribute('role', 'button');
+    pet.tabIndex = 0;
+    const style = document.createElement('style');
+    style.textContent = `
+      .live-pet{width:clamp(42px,13vw,56px);height:44px;flex:none;touch-action:none;cursor:pointer;position:relative}
+      .pet-portrait .live-pet{width:92px;height:92px}
+      .live-pet svg{display:block;width:100%;height:100%;overflow:visible}
+      .live-pet g{transform-box:fill-box;transform-origin:center}
+      .live-pet .body{animation:petBreath 3s ease-in-out infinite;transform-origin:center bottom}
+      .live-pet .wing{animation:petWing 2.4s ease-in-out infinite alternate}
+      .live-pet .eyes{animation:petBlink 4.6s infinite}
+      .live-pet .pupil{transform:translate(var(--px,0px),var(--py,0px));transition:transform .16s}
+      .live-pet :is(.lids,.heart,.brows,.stars){display:none}
+      .live-pet:is(.sleep,.stroke,.react-win,.react-cheer) .eyes{display:none}
+      .live-pet:is(.sleep,.stroke,.react-win,.react-cheer) .lids{display:block}
+      .live-pet.sleep .head{transform:translateY(7px) rotate(9deg)}
+      .live-pet.sleep .wing{animation:none}
+      .live-pet.stroke .heart,.live-pet.last:not(.stroke,.sleep,.react-win) .brows,.live-pet:is(.react-cheer,.react-win) .stars,.ready .live-pet .stars{display:block}
+      .ready .live-pet svg{filter:drop-shadow(0 0 4px #ffda65)}
+      .live-pet.stroke .head{animation:petWing .35s alternate 3}
+      .live-pet.react-cheer .body{animation:petJump .45s}
+      .live-pet.react-win .body{animation:petJump .55s 2}
+      .live-pet.last .head{animation:petWorry 1.4s infinite}
+      .live-pet.react-win .head{animation:none}
+      @keyframes petBreath{50%{transform:scale(1.025,.95)}}
+      @keyframes petBlink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.06)}}
+      @keyframes petWing{to{transform:rotate(12deg)}}
+      @keyframes petJump{45%{transform:translateY(-8px) rotate(-9deg)}}
+      @keyframes petWorry{50%{transform:rotate(-6deg)}}
+      [data-reduce-motion="1"] .live-pet g{animation:none!important;transition:none!important}
+      [data-reduce-motion="1"] .live-pet .pupil{transform:none}
+      @media(prefers-reduced-motion:reduce){.live-pet g{animation:none!important;transition:none!important}.live-pet .pupil{transform:none}}
+      @media(max-width:375px){#resonance-bar{gap:4px;padding-inline:4px}#resonance-icon{display:none}}
+    `;
+    document.head.append(style);
+    let idle = 0, affection = 0;
+    const wake = () => {
+      pet.classList.remove('sleep');
+      clearTimeout(idle);
+      idle = window.setTimeout(() => pet.classList.add('sleep'), 18000);
+    };
+    const stroke = () => {
+      wake();
+      pet.classList.add('stroke');
+      clearTimeout(affection);
+      affection = window.setTimeout(() => pet.classList.remove('stroke'), 1100);
+    };
+    pet.onclick = stroke;
+    pet.onpointermove = e => { if (e.buttons) stroke(); };
+    pet.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); stroke(); } };
+    const look = (e: PointerEvent) => {
+      if (!pet.offsetWidth) return;
+      wake();
+      const rect = $('board').getBoundingClientRect();
+      const axis = (n: number) => `${Math.max(-3, Math.min(3, 7 * (n - .5)))}px`;
+      pet.style.setProperty('--px', axis((e.clientX - rect.left) / rect.width));
+      pet.style.setProperty('--py', axis((e.clientY - rect.top) / rect.height));
+    };
+    document.addEventListener('pointerdown', look, true);
+    document.addEventListener('pointermove', look, true);
+    const moves = document.querySelector('.moves-num');
+    if (moves) new MutationObserver(() => {
+      pet.classList.toggle('last', moves.textContent === '1');
+      wake();
+    }).observe(moves, { childList:true, characterData:true, subtree:true });
+    wake();
+  }
+  pet.setAttribute('aria-label', `Погладить Искру, стадия ${stage}`);
+  if (pet.dataset.look === `${stage}:${skin}`) return;
+  pet.dataset.look = `${stage}:${skin}`;
+  const colors: Record<string,string> = {emerald:'#19c993',azure:'#30aaff',amber:'#ff902c',violet:'#ac72ff',rose:'#ff659e',gold:'#f5c02d'};
+  const tint = colors[skin] ?? '#19c993';
+  const wing = `<g class="wing"><path d="M42 83Q12 85 4 36Q33 40 45 69L36 59Z" fill="url(#petScale)"/><path d="M35 75L12 47L26 74Z" fill="#ffeab2"/></g>`;
+  const eye = `<ellipse rx="11" ry="14" fill="white"/><g class="pupil"><ellipse rx="8" ry="11" fill="#21183c"/><circle cx="-3" cy="-4" r="3" fill="white"/></g>`;
+  pet.innerHTML = `<svg aria-hidden="true" viewBox="0 0 120 110"><defs><radialGradient id="petScale" cx="35%" cy="25%" r="80%"><stop stop-color="#edfff9"/><stop offset=".43" stop-color="${tint}"/><stop offset="1" stop-color="#342568"/></radialGradient></defs>
+    <g class="body" stroke="#21183c" stroke-width="2.5" stroke-linejoin="round">
+    <path d="M64 91Q105 111 109 70Q92 87 69 74Z" fill="${tint}"/>
+    ${stage >= 4 ? wing + `<g transform="translate(120 0) scale(-1 1)">${wing}</g>` : ''}
+    <ellipse cx="60" cy="81" rx="27" ry="23" fill="url(#petScale)"/><ellipse cx="60" cy="88" rx="15" ry="13" fill="#ffedbb"/>
+    <g class="head">
+    <path d="M32 47Q15 47 12 21L42 33M88 47Q105 47 108 21L78 33" fill="${tint}"/>
+    ${stage >= 2 ? '<path d="M35 32L29 8L48 25M85 32L91 8L72 25" fill="#ffdc83"/>' : ''}
+    <rect x="22" y="20" width="76" height="62" rx="30" fill="url(#petScale)"/>
+    ${stage >= 3 ? '<path d="M60 12L68 24L60 34L52 24Z" fill="#fff4ac"/>' : ''}
+    ${stage >= 5 ? '<path d="M41 22L37 6L51 14L60 2L69 14L83 6L79 22Z" fill="#ffd359"/>' : ''}
+    ${stage >= 6 ? '<ellipse cx="60" cy="11" rx="44" ry="8" stroke="#fff6b0" stroke-width="4" fill="none"/>' : ''}
+    <g class="eyes"><g transform="translate(43 50)">${eye}</g><g transform="translate(77 50)">${eye}</g></g>
+    <path class="brows" d="M32 37L49 31M71 31L88 37" stroke-width="5"/>
+    <path class="lids" d="M32 52Q43 63 54 52M66 52Q77 63 88 52" fill="none" stroke-width="5"/>
+    <ellipse cx="60" cy="70" rx="21" ry="11" fill="#fff2ca" stroke="none"/><path d="M51 69Q60 78 69 69" stroke-width="3" fill="none"/></g></g>
+    <path class="stars" fill="#ffec82" d="M12 3L16 13L25 16L16 20L12 30L8 20L0 16L8 13Z M105 59L109 70L120 74L109 78L105 89L101 78L90 74L101 70Z"/>
+    <path class="heart" fill="#ff538c" stroke="white" stroke-width="2" d="M99 12C85 -4 72 15 99 34C126 15 113 -4 99 12"/></svg>`;
 }
 
 /** Выдаёт новые кристаллы и артефакты и возвращает строки для показа игроку. */
@@ -306,14 +418,52 @@ function scheduleSave(): void {
 
 // ------------------------------------------------------------------ menu
 
+function nextUnfinishedLevel() {
+  const visibleMax = Math.min(Math.max(1, save.progress.unlocked), LEVELS.length);
+  return LEVELS.find((level) => level.id <= visibleMax && (save.progress.stars[String(level.id)] ?? 0) === 0) ?? null;
+}
+
 function renderMenu(): void {
   const totalStars = Object.values(save.progress.stars).reduce((a, b) => a + b, 0);
   $('menu-stars').textContent = `★ ${totalStars}`;
+  $('menu-coins').textContent = `Монеты · ${save.wallet.coins}`;
   const today = localDayKey();
   ensureSeason(save, today);
   $('menu-rewards-badge').hidden = claimableCount(save, today) + eventClaimableCount(save, today) === 0;
   $('menu-ach-badge').hidden = claimableAchievements(save) === 0;
+
+  const restored = restoredCount(save, 1);
+  const buildings = buildingsOf(1);
+  const fresh = lastMenuRestored >= 0 && restored > lastMenuRestored ? restored - 1 : -1;
+  paintCape(restored, fresh);
+  lastMenuRestored = restored;
+  const islandArt = document.querySelector<SVGElement>('.menu-art');
+  if (islandArt) {
+    islandArt.classList.remove('restored-glow');
+    if (fresh >= 0) {
+      void islandArt.getBoundingClientRect();
+      islandArt.classList.add('restored-glow');
+    }
+  }
+  const restoreBtn = $<HTMLButtonElement>('btn-menu-restore');
+  const complete = restored >= buildings.length;
+  $('menu-restore-label').textContent = complete ? 'Остров восстановлен' : `Остров · ${restored}/${buildings.length}`;
+  $('menu-restore-stars').textContent = complete ? '✨' : `⭐ ${availableStars(save)}`;
+  restoreBtn.classList.toggle('complete', complete);
+  restoreBtn.setAttribute('aria-label', complete ? 'Изумрудный мыс восстановлен' : `Восстановить Изумрудный мыс: ${restored} из ${buildings.length}`);
+
+  const next = nextUnfinishedLevel();
+  const cta = $('btn-play');
+  const sub = $('menu-next-sub');
+  if (next) {
+    sub.textContent = `Уровень ${next.id} · ${next.name}`;
+    cta.setAttribute('aria-label', `Играть: уровень ${next.id}, ${next.name}`);
+  } else {
+    sub.textContent = 'Уровни пройдены · открыть карту';
+    cta.setAttribute('aria-label', 'Все уровни пройдены: открыть карту');
+  }
 }
+
 
 function openOverlay(id: string): void {
   $(id).classList.add('open');
@@ -470,15 +620,33 @@ function openRestore(islandId: number): void {
   restoreIsland = islandId;
   renderRestoreModal();
   openOverlay('modal-restore');
+  const sheet = $('modal-restore').querySelector<HTMLElement>('.sheet');
+  if (sheet) sheet.scrollTop = 0;
 }
 
-function renderRestoreModal(): void {
+function renderRestoreModal(fresh = -1): void {
   const island = getIsland(restoreIsland);
   const buildings = buildingsOf(restoreIsland);
   const restored = restoredCount(save, restoreIsland);
   const available = availableStars(save);
+  const total = totalStarsEarned(save);
   $('restore-title').textContent = island.name;
-  $('restore-sub').textContent = `Восстановлено ${restored} из ${buildings.length} · свободных звёзд ⭐ ${available} (всего заработано ${totalStarsEarned(save)}, потрачено ${totalStarsEarned(save) - available}).`;
+  $('restore-sub').innerHTML =
+    `<span class="restore-free">Свободных звёзд: <b>⭐ ${available}</b></span>` +
+    `<span class="restore-count">Восстановлено ${restored} из ${buildings.length}</span>` +
+    `<span class="restore-total">Заработано звёзд: ${total} · потрачено: ${total - available}</span>`;
+  const previewWrap = $('restore-preview-wrap');
+  const preview = $<HTMLCanvasElement>('restore-preview');
+  if (restoreIsland === 1) {
+    previewWrap.hidden = false;
+    previewWrap.classList.toggle('fresh', fresh >= 0);
+    previewWrap.querySelector('.restore-before')?.remove();
+    paintIslandPreview(preview, restored, fresh);
+    preview.setAttribute('aria-label', `Изумрудный мыс: восстановлено ${restored} из ${buildings.length}`);
+  } else {
+    previewWrap.hidden = true;
+    previewWrap.querySelector('.restore-before')?.remove();
+  }
   const list = $('restore-list');
   list.innerHTML = '';
   buildings.forEach((building, index) => {
@@ -515,6 +683,9 @@ function renderRestoreModal(): void {
 
 function doRestore(): void {
   audio.unlock();
+  const previewWrap = $('restore-preview-wrap');
+  const preview = $<HTMLCanvasElement>('restore-preview');
+  const oldPreview = restoreIsland === 1 ? preview.toDataURL() : null;
   const result = restoreNextBuilding(save, restoreIsland);
   if (!result) {
     audio.playInvalid();
@@ -532,12 +703,21 @@ function doRestore(): void {
   toast(parts.join(' · '));
   scheduleSave();
   renderMap();
-  renderRestoreModal();
+  renderRestoreModal(result.restored - 1);
+  if (oldPreview && !previewWrap.hidden) {
+    const before = document.createElement('img');
+    before.className = 'restore-before';
+    before.alt = '';
+    before.src = oldPreview;
+    previewWrap.appendChild(before);
+    window.setTimeout(() => before.remove(), 850);
+  }
 }
 
 // ------------------------------------------------------------------ spark screen
 
 function renderSparkScreen(): void {
+  const companion = $('spark');
   const body = $('spark-body');
   body.innerHTML = '';
   const info = sparkStageInfo(save.spark.xp);
@@ -549,11 +729,12 @@ function renderSparkScreen(): void {
   hero.className = 'reward-card spark-hero';
   const xpPct = info.next ? Math.min(100, Math.round(((save.spark.xp - stage.xp) / Math.max(1, info.next.xp - stage.xp)) * 100)) : 100;
   hero.innerHTML =
-    `<div class="spark-preview" data-skin="${skinId}" aria-hidden="true">🐉</div>` +
+    `<div class="pet-portrait" style="flex:none;width:92px"></div>` +
     `<div class="spark-hero-main"><h3>${escapeHtml(stage.name)} <small>стадия ${stage.stage} из ${SPARK_STAGES.length}</small></h3>` +
     `<p class="reward-sub">${escapeHtml(stage.perk)}</p>` +
     `<div class="quest-bar"><i style="width:${xpPct}%"></i></div>` +
     `<p class="reward-sub">${info.next ? `Опыт: ${save.spark.xp} / ${info.next.xp} · до стадии «${escapeHtml(info.next.name)}»` : `Максимальная стадия · опыт ${save.spark.xp}`}</p></div>`;
+  hero.querySelector('.pet-portrait')!.append(companion);
   body.appendChild(hero);
 
   const perks = document.createElement('section');
@@ -666,7 +847,46 @@ function openAbilityPick(target: { kind: 'level'; id: number } | { kind: 'boss';
   openOverlay('modal-ability');
 }
 
+function renderAbilityBrief(): void {
+  const el = $('ability-brief');
+  const target = pendingLevel;
+  if (!target) {
+    el.hidden = true;
+    el.innerHTML = '';
+    return;
+  }
+  if (target.kind === 'level') {
+    const level = getLevel(target.id);
+    if (!level) {
+      el.hidden = true;
+      return;
+    }
+    const goals = level.goals
+      .map(
+        (g) =>
+          `<span class="ability-brief-goal">${goalIcon(g)}<span>${escapeHtml(goalLabel(g))}</span><b>${g.count}</b></span>`,
+      )
+      .join('');
+    el.innerHTML =
+      `<div class="ability-brief-head"><strong>Уровень ${level.id} · ${escapeHtml(level.name)}</strong><span>${level.moves} ходов</span></div>` +
+      `<div class="ability-brief-goals">${goals}</div>`;
+    el.hidden = false;
+    return;
+  }
+  const boss = bossById(target.id);
+  const level = boss ? bossLevel(boss) : null;
+  if (!boss || !level) {
+    el.hidden = true;
+    return;
+  }
+  el.innerHTML =
+    `<div class="ability-brief-head"><strong>${escapeHtml(boss.icon)} ${escapeHtml(boss.name)}</strong><span>${level.moves} ходов</span></div>` +
+    `<div class="ability-brief-goals"><span class="ability-brief-goal"><span>Победить босса · ${boss.hp} прочности</span></span></div>`;
+  el.hidden = false;
+}
+
 function renderAbilityPick(): void {
+  renderAbilityBrief();
   const list = $('ability-list');
   list.innerHTML = '';
   const chosen = currentAbility().id;
@@ -777,6 +997,7 @@ async function useAbility(): Promise<void> {
     s.busy = false;
     updateBoosterBar();
     scheduleHint();
+    flushBufferedMove();
     return;
   }
   if (checkWin()) {
@@ -786,6 +1007,7 @@ async function useAbility(): Promise<void> {
   s.busy = false;
   updateBoosterBar();
   scheduleHint();
+  flushBufferedMove();
 }
 
 // ------------------------------------------------------------------ game
@@ -819,6 +1041,7 @@ function startLevel(levelId: number): void {
   closeOverlay('modal-duel-result');
   closeOverlay('modal-boss-result');
   hammerPick = false;
+  clearBufferedMove();
   lastOutcome = null;
   lastWinNotes = [];
   ensureQuests(save, localDayKey());
@@ -882,6 +1105,7 @@ function startDuel(opponent: DuelistDef): void {
   closeOverlay('modal-duel-result');
   closeOverlay('modal-boss-result');
   hammerPick = false;
+  clearBufferedMove();
   lastOutcome = null;
   lastWinNotes = [];
   ensureQuests(save, localDayKey());
@@ -921,7 +1145,7 @@ function startDuel(opponent: DuelistDef): void {
   applyGameMode();
   updateHud();
   const tip = $('tip');
-  tip.textContent = opponent.intro;
+  tip.textContent = `Бот ${opponent.name}: ${opponent.intro}`;
   tip.classList.add('visible');
   const theme = getIsland(level.island);
   applyIslandTheme(theme);
@@ -941,6 +1165,7 @@ function startBoss(bossId: string): void {
   closeOverlay('modal-duel-result');
   closeOverlay('modal-boss-result');
   hammerPick = false;
+  clearBufferedMove();
   lastOutcome = null;
   lastWinNotes = [];
   ensureQuests(save, localDayKey());
@@ -996,7 +1221,7 @@ function updateDuelBar(): void {
   if (!s || !s.duel) return;
   const d = s.duel;
   $('duel-player-score').textContent = String(s.score);
-  $('duel-opp-name').textContent = d.opponent.name;
+  $('duel-opp-name').textContent = `${d.opponent.name} · бот`;
   $('duel-opp-icon').textContent = d.opponent.icon;
   $('duel-opp-score').textContent = String(d.opponentScore);
   const turn = $('duel-turn');
@@ -1026,9 +1251,12 @@ async function initGameView(): Promise<void> {
   await v.init(host, current.board, {
     reduceMotion: () => save.settings.reduceMotion,
     colorblind: () => save.settings.colorblind,
+    fastAnimations: () => save.settings.fastAnimations,
+    shakeEnabled: () => save.settings.shake,
     onSwapRequest: (a, b) => {
       void handleSwap(a, b);
     },
+    onCollectToken: (color, x, y) => flyTokenToGoal(color, x, y),
   });
   if (current.pendingStarters.length > 0) {
     for (const starter of current.pendingStarters) v.applyCreatedSpecial(starter.pos, starter.special);
@@ -1055,7 +1283,7 @@ function updateHud(): void {
   if (!s) return;
   const level = s.level;
   $('hud-level').textContent = s.duel
-    ? `Дуэль · ${s.duel.opponent.name}`
+    ? `Дуэль с ботом · ${s.duel.opponent.name}`
     : s.boss
       ? `Босс · ${s.boss.def.name}`
       : `Уровень ${level.id} · ${level.name}`;
@@ -1066,10 +1294,12 @@ function updateHud(): void {
 
   const goals = $('hud-goals');
   goals.innerHTML = '';
-  for (const g of level.goals) {
+  for (let gi = 0; gi < level.goals.length; gi++) {
+    const g = level.goals[gi]!;
     const done = Math.min(goalCurrent(g, s.progress), g.count);
     const item = document.createElement('div');
     item.className = `goal${done >= g.count ? ' done' : ''}`;
+    item.dataset.goalIndex = String(gi);
     item.title = goalLabel(g);
     item.setAttribute('aria-label', `${goalLabel(g)}: ${done} из ${g.count}`);
     item.innerHTML = `${goalIcon(g)}<span class="goal-count">${done}/${g.count}</span>`;
@@ -1110,10 +1340,58 @@ const OBSTACLE_ICONS: Record<ObstacleKind, string> = {
   heat: '🔥',
 };
 
+let flownGoalColors = new Set<number>();
+
+/** A collected token arcs from the board to its matching goal counter. */
+function flyTokenToGoal(color: number, x: number, y: number): void {
+  const s = session;
+  if (!s || save.settings.reduceMotion) return;
+  const goalIndex = s.level.goals.findIndex((g) => g.type === 'collect' && g.color === color);
+  if (goalIndex < 0) return;
+  flownGoalColors.add(color);
+  const target = document.querySelector<HTMLElement>(`#hud-goals .goal[data-goal-index="${goalIndex}"]`);
+  if (!target) return;
+  const rect = target.getBoundingClientRect();
+  const tx = rect.left + rect.width / 2;
+  const ty = rect.top + rect.height / 2;
+  const fly = document.createElement('img');
+  fly.className = 'goal-fly';
+  fly.alt = '';
+  fly.src = tokenImage(color, save.settings.colorblind);
+  $('screen-game').appendChild(fly);
+  const duration = save.settings.fastAnimations ? 170 : 280;
+  const started = performance.now();
+  const frame = (now: number): void => {
+    const t = Math.min(1, (now - started) / duration);
+    const k = 1 - Math.pow(1 - t, 3);
+    const px = x + (tx - x) * k;
+    const py = y + (ty - y) * k - Math.sin(t * Math.PI) * 34;
+    const scale = 1 - 0.28 * k;
+    fly.style.transform = `translate3d(${px}px, ${py}px, 0) translate(-50%, -50%) scale(${scale})`;
+    fly.style.opacity = String(1 - 0.2 * k);
+    if (t < 1) requestAnimationFrame(frame);
+    else fly.remove();
+  };
+  requestAnimationFrame(frame);
+}
+
+/** Guarantees a visible flight for every goal colour collected by a move. */
+function ensureGoalFlights(s: Session, result: MoveResult): void {
+  if (save.settings.reduceMotion) return;
+  const host = document.getElementById('board');
+  if (!host) return;
+  const rect = host.getBoundingClientRect();
+  for (const g of s.level.goals) {
+    if (g.type !== 'collect' || flownGoalColors.has(g.color)) continue;
+    if ((result.collected[g.color] ?? 0) <= 0) continue;
+    flyTokenToGoal(g.color, rect.left + rect.width / 2, rect.top + rect.height * 0.45);
+  }
+}
+
 function goalIcon(goal: LevelGoal): string {
   switch (goal.type) {
     case 'collect':
-      return `<span class="goal-dot dot-${goal.color}" aria-hidden="true"></span>`;
+      return `<img class="goal-token" alt="" width="20" height="20" src="${tokenImage(goal.color, save.settings.colorblind)}">`;
     case 'break':
       return `<span class="goal-icon" aria-hidden="true">${OBSTACLE_ICONS[goal.obstacle]}</span>`;
     case 'light':
@@ -1166,10 +1444,27 @@ function cancelHint(): void {
   view?.clearHint();
 }
 
+function clearBufferedMove(): void {
+  bufferedMove = null;
+}
+
+/** Runs the one buffered player move once the current animation has settled. */
+function flushBufferedMove(): void {
+  const s = session;
+  const next = bufferedMove;
+  bufferedMove = null;
+  if (!next || !s || next.session !== s || s.busy || s.paused || s.finished) return;
+  if (s.duel && s.duel.turn !== 'player') return;
+  void handleSwap(next.a, next.b);
+}
+
 async function handleSwap(a: Pos, b: Pos): Promise<void> {
   const s = session;
-  if (!s || s.busy || s.paused || s.finished || !view) return;
-  if (s.duel && s.duel.turn !== 'player') return;
+  if (!s || s.paused || s.finished || !view) return;
+  if (s.busy || (s.duel && s.duel.turn !== 'player')) {
+    if (s.busy && (!s.duel || s.duel.turn === 'player')) bufferedMove = { a, b, session: s };
+    return;
+  }
   const board = s.board;
   const ta = board.get(a.r, a.c);
   const tb = board.get(b.r, b.c);
@@ -1195,6 +1490,7 @@ async function handleSwap(a: Pos, b: Pos): Promise<void> {
     s.busy = false;
     updateBoosterBar();
     scheduleHint();
+    flushBufferedMove();
     return;
   }
 
@@ -1204,14 +1500,17 @@ async function handleSwap(a: Pos, b: Pos): Promise<void> {
     s.busy = false;
     updateBoosterBar();
     scheduleHint();
+    flushBufferedMove();
     return;
   }
 
   // The board already changed; the view plays swap + clear + fall steps.
   await view.animateSwap(a, b, true);
+  flownGoalColors = new Set();
   await view.animateResult(result, (n) => {
     if (n >= 2) toast(`Каскад ×${n}!`);
   });
+  ensureGoalFlights(s, result);
   sparkReact(result.cascades >= 2 ? 'cheer' : 'move');
 
   s.movesLeft = Math.max(0, s.movesLeft - 1);
@@ -1248,6 +1547,7 @@ async function handleSwap(a: Pos, b: Pos): Promise<void> {
     s.busy = false;
     updateBoosterBar();
     scheduleHint();
+    flushBufferedMove();
     return;
   }
 
@@ -1263,6 +1563,7 @@ async function handleSwap(a: Pos, b: Pos): Promise<void> {
   s.busy = false;
   updateBoosterBar();
   scheduleHint();
+  flushBufferedMove();
 }
 
 /** Ход соперника в дуэли: тот же жадный бот, но со своим характером и весами. */
@@ -1275,7 +1576,7 @@ async function botTurn(s: Session): Promise<void> {
   }
   d.turn = 'opponent';
   updateDuelBar();
-  await delay(save.settings.reduceMotion ? 140 : 620);
+  await delay(save.settings.reduceMotion ? 140 : Math.round(620 / (save.settings.fastAnimations ? 1.6 : 1)));
   if (session !== s || s.finished) return;
 
   const move = pickBotMove(s.board, d.botRng, d.opponent.skill, botWeightsFor(d.opponent));
@@ -1302,6 +1603,7 @@ async function botTurn(s: Session): Promise<void> {
   s.busy = false;
   updateBoosterBar();
   scheduleHint();
+  flushBufferedMove();
 }
 
 function applyBossDamage(result: MoveResult): void {
@@ -1327,7 +1629,7 @@ async function bossCounterAttack(s: Session): Promise<void> {
   toast(`${b.def.name} ${attack.text}!`);
   audio.playSpecial('bomb');
   view?.refreshBoard();
-  await delay(save.settings.reduceMotion ? 80 : 460);
+  await delay(save.settings.reduceMotion ? 80 : Math.round(460 / (save.settings.fastAnimations ? 1.6 : 1)));
 }
 
 async function finishDuel(): Promise<void> {
@@ -1335,6 +1637,7 @@ async function finishDuel(): Promise<void> {
   if (!s || !s.duel || s.finished) return;
   s.finished = true;
   s.busy = true;
+  clearBufferedMove();
   cancelHint();
   closeOverlay('modal-pause');
   const d = s.duel;
@@ -1406,6 +1709,7 @@ async function finishBoss(won: boolean): Promise<void> {
   if (!s || !s.boss || s.finished) return;
   s.finished = true;
   s.busy = true;
+  clearBufferedMove();
   cancelHint();
   closeOverlay('modal-pause');
   const b = s.boss;
@@ -1488,6 +1792,7 @@ async function finishLevel(won: boolean): Promise<void> {
   if (!s || s.finished || s.duel || s.boss) return;
   s.finished = true;
   s.busy = true;
+  clearBufferedMove();
   cancelHint();
 
   const level = s.level;
@@ -1500,7 +1805,8 @@ async function finishLevel(won: boolean): Promise<void> {
     updateHud();
     toast(`Оставшиеся ходы: +${bonus} очков!`);
     view?.celebrate();
-    await new Promise((r) => setTimeout(r, save.settings.reduceMotion ? 0 : 420));
+    sparkReact('win');
+    await waitForSalute(1000);
   }
 
   const stars = computeStars(level.id, s.score, won, s.movesLeft);
@@ -1546,6 +1852,31 @@ function computeStars(levelId: number, score: number, won: boolean, movesLeft: n
   return Math.max(1, Math.min(3, stars));
 }
 
+/** Winner's fireworks can be watched or skipped with one tap. */
+async function waitForSalute(ms: number): Promise<void> {
+  const btn = $<HTMLButtonElement>('skip-salute');
+  if (save.settings.reduceMotion || ms <= 0) {
+    btn.hidden = true;
+    return;
+  }
+  btn.hidden = false;
+  const wait = Math.round(ms / (save.settings.fastAnimations ? 1.6 : 1));
+  await new Promise<void>((resolve) => {
+    let done = false;
+    let timer = 0;
+    const finish = (): void => {
+      if (done) return;
+      done = true;
+      window.clearTimeout(timer);
+      btn.removeEventListener('click', finish);
+      btn.hidden = true;
+      resolve();
+    };
+    timer = window.setTimeout(finish, wait);
+    btn.addEventListener('click', finish);
+  });
+}
+
 async function showResult(won: boolean, stars: number): Promise<void> {
   const s = session;
   const level = s?.level;
@@ -1567,10 +1898,11 @@ async function showResult(won: boolean, stars: number): Promise<void> {
     span.textContent = '★';
     span.className = i < stars ? 'on' : 'off';
     if (i < stars && won) {
+      const starDelay = save.settings.reduceMotion ? 0 : Math.round((180 + i * 220) / (save.settings.fastAnimations ? 1.6 : 1));
       window.setTimeout(() => {
         audio.playStar(i);
         span.classList.add('pop');
-      }, 180 + i * 220);
+      }, starDelay);
     }
     starsEl.appendChild(span);
   }
@@ -1643,6 +1975,11 @@ async function showResult(won: boolean, stars: number): Promise<void> {
 
 function pauseGame(): void {
   if (!session || session.finished) {
+    const skip = document.getElementById('skip-salute') as HTMLButtonElement | null;
+    if (session?.finished && skip && !skip.hidden) {
+      skip.click();
+      return;
+    }
     showScreen(session?.duel ? 'duel' : 'map');
     return;
   }
@@ -1721,6 +2058,7 @@ async function useShuffleBooster(): Promise<void> {
   updateHud();
   scheduleSave();
   scheduleHint();
+  flushBufferedMove();
 }
 
 function useHammerBooster(): void {
@@ -1784,6 +2122,7 @@ async function applyHammerAt(pos: Pos): Promise<void> {
   s.busy = false;
   updateBoosterBar();
   scheduleHint();
+  flushBufferedMove();
 }
 
 function useStarterBooster(): void {
@@ -2112,7 +2451,7 @@ function renderDuelScreen(): void {
   rankCard.className = 'reward-card';
   rankCard.innerHTML =
     `<div class="reward-head"><h3>🏅 Рейтинг лиги</h3><span class="streak-line">Место ${board.position} из ${board.entries.length}</span></div>` +
-    `<p class="reward-sub">Соперники лиги обновляются каждую неделю. Побеждай — и поднимешься выше.</p>`;
+    `<p class="reward-sub">Твои соперники в лиге — боты. Таблица обновляется каждую неделю; побеждай — и поднимешься выше.</p>`;
   const list = document.createElement('div');
   list.className = 'leader-list';
   board.entries.forEach((entry, index) => {
@@ -2121,7 +2460,7 @@ function renderDuelScreen(): void {
     row.innerHTML =
       `<span class="leader-pos">${index + 1}</span>` +
       `<span class="leader-icon" aria-hidden="true">${entry.icon}</span>` +
-      `<span class="leader-name">${escapeHtml(entry.name)}</span>` +
+      `<span class="leader-name">${escapeHtml(entry.name)}${entry.isPlayer ? '' : '<span class="bot-tag">бот</span>'}</span>` +
       `<span class="leader-rating">${entry.rating}</span>`;
     list.appendChild(row);
   });
@@ -2131,8 +2470,8 @@ function renderDuelScreen(): void {
   const oppCard = document.createElement('section');
   oppCard.className = 'reward-card';
   oppCard.innerHTML =
-    `<h3>⚔️ Соперники</h3>` +
-    `<p class="reward-sub">Дуэль идёт на общем поле: вы с соперником ходите по очереди, у каждого по ${DUEL_MOVES_PER_SIDE} ходов. У кого больше очков — тот победил. Бустеры и резонанс в дуэли не используются.</p>`;
+    `<h3>🤖 Соперники-боты</h3>` +
+    `<p class="reward-sub">Каждый соперник — офлайн-бот со своим характером и силой. Дуэль идёт на общем поле: вы с ботом ходите по очереди, у каждого по ${DUEL_MOVES_PER_SIDE} ходов. У кого больше очков — тот победил. Бустеры и резонанс в дуэли не используются.</p>`;
   for (const opp of DUELISTS) {
     const unlocked = opponentUnlocked(opp, rating);
     const leagueName = leagueByTier(opp.tier).name;
@@ -2143,14 +2482,14 @@ function renderDuelScreen(): void {
       : `Откроется в лиге «${leagueName}»`;
     row.innerHTML =
       `<div class="duelist-icon" aria-hidden="true">${opp.icon}</div>` +
-      `<div class="duelist-main"><div class="duelist-name">${escapeHtml(opp.name)}<span class="duelist-title">${escapeHtml(opp.title)}</span></div>` +
+      `<div class="duelist-main"><div class="duelist-name">${escapeHtml(opp.name)}<span class="bot-tag">бот</span><span class="duelist-title">${escapeHtml(opp.title)}</span></div>` +
       `<div class="duelist-intro">${escapeHtml(opp.intro)}</div><div class="duelist-meta">${meta}</div></div>`;
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'duelist-btn';
     btn.disabled = !unlocked;
     btn.textContent = unlocked ? 'Вызвать' : '🔒';
-    btn.setAttribute('aria-label', unlocked ? `Вызвать на дуэль: ${opp.name}` : `${opp.name} откроется в лиге ${leagueName}`);
+    btn.setAttribute('aria-label', unlocked ? `Вызвать бота на дуэль: ${opp.name}` : `${opp.name} — бот, откроется в лиге ${leagueName}`);
     btn.addEventListener('click', () => {
       audio.unlock();
       audio.playUi();
@@ -2271,11 +2610,24 @@ function bindButtons(): void {
   $('btn-play').addEventListener('click', () => {
     audio.unlock();
     audio.playUi();
+    const next = nextUnfinishedLevel();
+    if (next) openAbilityPick({ kind: 'level', id: next.id });
+    else showScreen('map');
+  });
+  $('btn-map').addEventListener('click', () => {
+    audio.unlock();
+    audio.playUi();
     showScreen('map');
+  });
+  $('btn-menu-restore').addEventListener('click', () => {
+    audio.unlock();
+    audio.playUi();
+    openRestore(1);
   });
   $('btn-roadmap').addEventListener('click', () => {
     audio.unlock();
     audio.playUi();
+    closeOverlay('modal-settings');
     showScreen('roadmap');
   });
   $('btn-rewards').addEventListener('click', () => {
@@ -2334,6 +2686,8 @@ function bindButtons(): void {
   });
   $('btn-install').addEventListener('click', () => {
     audio.unlock();
+    audio.playUi();
+    closeOverlay('modal-settings');
     openOverlay('modal-install');
   });
   $('install-close').addEventListener('click', () => closeOverlay('modal-install'));
@@ -2367,6 +2721,16 @@ function bindButtons(): void {
   $('opt-colorblind').addEventListener('change', (e) => {
     save.settings.colorblind = (e.target as HTMLInputElement).checked;
     view?.refreshTextures();
+    scheduleSave();
+  });
+  $('opt-fast').addEventListener('change', (e) => {
+    save.settings.fastAnimations = (e.target as HTMLInputElement).checked;
+    document.documentElement.dataset.fastAnimations = save.settings.fastAnimations ? '1' : '0';
+    scheduleSave();
+  });
+  $('opt-shake').addEventListener('change', (e) => {
+    save.settings.shake = (e.target as HTMLInputElement).checked;
+    document.documentElement.dataset.shake = save.settings.shake ? '1' : '0';
     scheduleSave();
   });
   $('opt-lives').addEventListener('change', (e) => {
@@ -2521,6 +2885,7 @@ function bindButtons(): void {
     if (document.hidden) {
       audio.suspend();
       cancelHint();
+      clearBufferedMove();
       if (saveTimer !== null) {
         clearTimeout(saveTimer);
         saveTimer = null;
