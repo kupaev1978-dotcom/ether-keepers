@@ -676,7 +676,7 @@ function renderAbilityPick(): void {
     card.className = `ability-card${def.id === chosen ? ' selected' : ''}`;
     card.setAttribute('aria-label', `${def.name}: ${def.desc}`);
     card.innerHTML =
-      `<span class="ability-icon" aria-hidden="true">${abilityIcon(def.icon, 22)}</span>` +
+      `<span class="ability-icon" aria-hidden="true">${abilityIcon(def.icon, 18)}</span>` +
       `<span class="ability-main"><span class="ability-name">${escapeHtml(def.name)}</span>` +
       `<span class="ability-desc">${escapeHtml(def.desc)}</span></span>`;
     card.addEventListener('click', () => {
