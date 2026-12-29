@@ -2,6 +2,8 @@
 // Каждый слой — отдельная группа; вода, облака, листва и светлячки анимированы
 // средствами CSS, а состояние построек берётся из сохранения.
 
+import { foxCapeMarkup } from './fox';
+
 type Rand = () => number;
 
 let instanceSeq = 0;
@@ -1076,7 +1078,7 @@ function foreground(p: string, rand: Rand): string {
 
 // ------------------------------------------------------------------ scene assembly
 
-function sceneMarkup(p: string, restored: number, fresh: number): string {
+function sceneMarkup(p: string, restored: number, fresh: number, fox = false): string {
   const rand = seeded(48271);
   return `${defs(p)}
     <g class="cape-root">
@@ -1092,6 +1094,7 @@ function sceneMarkup(p: string, restored: number, fresh: number): string {
         ${groundDetails(p, rand)}
         ${waterLayer(p, rand)}
         ${buildingsLayer(p, restored, fresh)}
+        ${fox ? foxCapeMarkup(p) : ''}
       </g>
       ${cloudsFront(p)}
       ${fireflies(p)}
@@ -1099,17 +1102,17 @@ function sceneMarkup(p: string, restored: number, fresh: number): string {
     </g>`;
 }
 
-export function paintCape(restored = 0, fresh = -1): void {
+export function paintCape(restored = 0, fresh = -1, fox = false): void {
   const art = document.querySelector<SVGSVGElement>('.menu-art');
   if (!art) return;
-  const key = `${restored}:${fresh}`;
+  const key = `${restored}:${fresh}:${fox ? 1 : 0}`;
   if (key === menuKey && art.childNodes.length > 0) return;
   menuKey = key;
   const p = `ck${++instanceSeq}`;
-  art.innerHTML = sceneMarkup(p, restored, fresh);
+  art.innerHTML = sceneMarkup(p, restored, fresh, fox);
 }
 
 export function paintIslandPreview(host: HTMLElement, restored: number, fresh = -1): void {
   const p = `cp${++instanceSeq}`;
-  host.innerHTML = `<svg class="cape-preview" viewBox="0 255 402 270" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${sceneMarkup(p, restored, fresh)}</svg>`;
+  host.innerHTML = `<svg class="cape-preview" viewBox="0 255 402 270" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${sceneMarkup(p, restored, fresh, false)}</svg>`;
 }

@@ -1,5 +1,22 @@
 import './style.css';
 import { paintCape, paintIslandPreview } from './render/cape';
+import {
+  FOX_NAME_MAX,
+  MEMORY_FILTERS,
+  MEMORY_FILTER_TITLES,
+  MEMORY_KIND_TITLES,
+  albumMemoryEntries,
+  foxPhotoVariant,
+  foxRescued,
+  recordMemory,
+  sanitizeFoxName,
+  syncAlbum,
+  takeFoxPhoto,
+  type AlbumMemoryEntry,
+  type MemoryFilter,
+  type MemoryKind,
+} from './core/album';
+import { foxHabitatSvg, foxPhotoPlaceholderSvg, foxPhotoSvg } from './render/fox';
 import roadmapData from '../roadmap.json';
 import { achievementList, claimAchievement, claimableAchievements } from './core/achievements';
 import { audio } from './audio/audio';
@@ -159,7 +176,7 @@ import { abilityIcon } from './ui/abilityIcons';
 
 import { TOKEN_PALETTE, tokenImage } from './render/textures';
 
-const VERSION = '0.15.0';
+const VERSION = '0.16.0';
 const $ = <T extends HTMLElement>(id: string): T => {
   const el = document.getElementById(id);
   if (!el) throw new Error(`Элемент #${id} не найден`);
@@ -167,7 +184,7 @@ const $ = <T extends HTMLElement>(id: string): T => {
 };
 const delay = (ms: number): Promise<void> => new Promise((resolve) => window.setTimeout(resolve, ms));
 
-type Screen = 'menu' | 'map' | 'game' | 'roadmap' | 'rewards' | 'spark' | 'duel' | 'achievements';
+type Screen = 'menu' | 'map' | 'game' | 'roadmap' | 'rewards' | 'spark' | 'duel' | 'achievements' | 'album';
 
 interface DuelRuntime {
   opponent: DuelistDef;
@@ -256,10 +273,13 @@ const fusionChips = new Map<FusionId, { chip: HTMLButtonElement; fills: HTMLElem
 let fusionCastBtn: HTMLButtonElement | null = null;
 let storyTimer: number | null = null;
 let storyRun: { scene: StorySceneDef; slide: number; onDone: () => void } | null = null;
+let albumFilter: MemoryFilter = 'all';
+let albumPetIndex = 0;
+let albumPetTimer: number | null = null;
 
 // ------------------------------------------------------------------ screens
 
-const SCREENS: Screen[] = ['menu', 'map', 'game', 'roadmap', 'rewards', 'spark', 'duel', 'achievements'];
+const SCREENS: Screen[] = ['menu', 'map', 'game', 'roadmap', 'rewards', 'spark', 'duel', 'achievements', 'album'];
 
 function showScreen(name: Screen): void {
   hideToast();
@@ -275,6 +295,7 @@ function showScreen(name: Screen): void {
   if (name === 'spark') renderSparkScreen();
   if (name === 'duel') renderDuelScreen();
   if (name === 'achievements') renderAchievements();
+  if (name === 'album') renderAlbum();
 }
 
 function applySettings(): void {
@@ -465,7 +486,7 @@ function renderMenu(): void {
   const restored = restoredCount(save, 1);
   const buildings = buildingsOf(1);
   const fresh = lastMenuRestored >= 0 && restored > lastMenuRestored ? restored - 1 : -1;
-  paintCape(restored, fresh);
+  paintCape(restored, fresh, foxRescued(save));
   lastMenuRestored = restored;
   const islandArt = document.querySelector<SVGElement>('.menu-art');
   if (islandArt) {
@@ -721,6 +742,7 @@ function doRestore(): void {
     audio.playInvalid();
     return;
   }
+  recordMemory(save.album, `restore-${result.building.id}`, localDayKey());
   const sparkResult = addSparkXp(save, RESTORE_SPARK_XP);
   const notes = collectUnlocks();
   applySparkCosmetics();
@@ -1073,6 +1095,7 @@ async function useAbility(): Promise<void> {
     toast('Способности сейчас нечего делать');
     return;
   }
+  if (recordMemory(save.album, `spell-${def.id}`, localDayKey())) scheduleSave();
   s.energy = Math.max(0, s.energy - def.cost);
   s.busy = true;
   cancelHint();
@@ -1333,6 +1356,7 @@ async function castFusion(): Promise<void> {
     audio.playInvalid();
     return;
   }
+  if (recordMemory(save.album, `spell-fusion-${id}`, localDayKey())) scheduleSave();
   s.fusion[id] = [0, 0];
   s.busy = true;
   cancelHint();
@@ -1409,7 +1433,11 @@ function finishStoryScene(): void {
     window.clearTimeout(storyTimer);
     storyTimer = null;
   }
-  if (markSceneSeen(save.story, run.scene.id)) scheduleSave();
+  const firstTime = markSceneSeen(save.story, run.scene.id);
+  let saved = firstTime;
+  if (syncAlbum(save.album, save, localDayKey())) saved = true;
+  if (saved) scheduleSave();
+  if (firstTime && run.scene.id === 'story-fox') toast('Лисёнок поселился на мысе — загляни в альбом обитателей');
   closeOverlay('modal-story');
   const done = run.onDone;
   done();
@@ -3033,6 +3061,196 @@ function renderAchievements(): void {
   body.appendChild(card);
 }
 
+// ------------------------------------------------------------------ inhabitant album
+
+function formatMemoryDay(day: string): string {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) return '';
+  return `${day.slice(8, 10)}.${day.slice(5, 7)}.${day.slice(0, 4)}`;
+}
+
+function memoryIconHtml(info: AlbumMemoryEntry): string {
+  if (info.iconKey) return `<span class="album-memory-icon" aria-hidden="true">${abilityIcon(info.iconKey, 17)}</span>`;
+  return `<span class="album-memory-icon emoji" aria-hidden="true">${escapeHtml(info.emoji ?? '✦')}</span>`;
+}
+
+function renderAlbum(): void {
+  const today = localDayKey();
+  if (syncAlbum(save.album, save, today)) scheduleSave();
+  $('album-pill').textContent = `${foxRescued(save) ? 1 : 0}/1`;
+  const body = $('album-body');
+  body.innerHTML = '';
+  body.appendChild(buildResidentCard());
+  body.appendChild(buildMemoryBookCard());
+}
+
+function buildResidentCard(): HTMLElement {
+  const card = document.createElement('section');
+  card.className = 'reward-card album-card album-resident';
+  if (!foxRescued(save)) {
+    card.innerHTML =
+      `<h3>Обитатели мыса</h3>` +
+      `<div class="album-locked-art" aria-hidden="true">${foxPhotoPlaceholderSvg()}</div>` +
+      `<p class="reward-sub">Пока на мысе живёт только Искра. Спаси облачного лисёнка на десятом уровне — и он останется здесь навсегда.</p>`;
+    return card;
+  }
+  card.innerHTML =
+    `<h3>Обитатели мыса · 1</h3>` +
+    `<p class="reward-sub">Облачный лисёнок остался жить на Изумрудном мысе. Это не обязанность: заглядывай, когда захочешь, — он всегда рад.</p>` +
+    `<div class="album-habitat">` +
+      `<div id="album-fox" class="album-fox" role="button" tabindex="0" aria-label="Погладить ${escapeHtml(save.album.name)}">${foxHabitatSvg()}</div>` +
+      `<div class="album-mood" id="album-mood" aria-live="polite">${escapeHtml(save.album.name)} жмурится на солнце.</div>` +
+    `</div>` +
+    `<label class="album-name-field"><span>Имя лисёнка</span>` +
+      `<input id="album-name" type="text" maxlength="${FOX_NAME_MAX}" value="${escapeHtml(save.album.name)}" autocomplete="off" spellcheck="false" />` +
+    `</label>` +
+    `<div class="album-actions">` +
+      `<button id="album-pet" class="btn btn-ghost" type="button">Погладить</button>` +
+      `<button id="album-photo-btn" class="btn btn-primary" type="button">${save.album.photo > 0 ? 'Сфотографировать ещё' : 'Сфотографировать'}</button>` +
+    `</div>` +
+    `<div class="album-photo-card">` +
+      `<div id="album-photo-frame" class="album-photo-frame${save.album.photo > 0 ? '' : ' empty'}" role="img" aria-label="Фотография облачного лисёнка">` +
+        `${save.album.photo > 0 ? foxPhotoSvg(foxPhotoVariant(save.album)) : foxPhotoPlaceholderSvg()}` +
+      `</div>` +
+      `<div class="album-photo-caption" id="album-photo-caption"></div>` +
+    `</div>`;
+
+  const fox = card.querySelector<HTMLElement>('#album-fox')!;
+  const mood = card.querySelector<HTMLElement>('#album-mood')!;
+  const nameInput = card.querySelector<HTMLInputElement>('#album-name')!;
+  const photoCaption = card.querySelector<HTMLElement>('#album-photo-caption')!;
+  const photoBtn = card.querySelector<HTMLButtonElement>('#album-photo-btn')!;
+  const idleMood = (): string => `${save.album.name} жмурится на солнце.`;
+  const clearPetTimer = (): void => {
+    if (albumPetTimer !== null) {
+      window.clearTimeout(albumPetTimer);
+      albumPetTimer = null;
+    }
+  };
+  const updateCaption = (): void => {
+    photoCaption.textContent =
+      save.album.photo > 0
+        ? `${save.album.name} · снимок №${save.album.photo}`
+        : 'Фотография лисёнка появится здесь';
+    fox.setAttribute('aria-label', `Погладить ${save.album.name}`);
+  };
+  updateCaption();
+
+  const petFox = (): void => {
+    clearPetTimer();
+    fox.classList.remove('fox-happy');
+    void fox.offsetWidth;
+    fox.classList.add('fox-happy');
+    const lines = [
+      `${save.album.name} жмурится от удовольствия.`,
+      `${save.album.name} тихонько мурчит и виляет облачным хвостом.`,
+      `${save.album.name} довольно тявкает — ему приятно.`,
+    ];
+    mood.textContent = lines[albumPetIndex % lines.length]!;
+    albumPetIndex++;
+    albumPetTimer = window.setTimeout(() => {
+      albumPetTimer = null;
+      fox.classList.remove('fox-happy');
+      if (mood.isConnected) mood.textContent = idleMood();
+    }, 1300);
+  };
+  fox.addEventListener('click', petFox);
+  fox.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      petFox();
+    }
+  });
+  card.querySelector<HTMLButtonElement>('#album-pet')!.addEventListener('click', () => {
+    audio.unlock();
+    petFox();
+  });
+
+  nameInput.addEventListener('input', () => {
+    save.album.name = sanitizeFoxName(nameInput.value, save.album.name);
+    updateCaption();
+    scheduleSave();
+  });
+  const commitName = (): void => {
+    save.album.name = sanitizeFoxName(nameInput.value);
+    nameInput.value = save.album.name;
+    updateCaption();
+    scheduleSave();
+  };
+  nameInput.addEventListener('change', commitName);
+  nameInput.addEventListener('blur', commitName);
+
+  photoBtn.addEventListener('click', () => {
+    audio.unlock();
+    const shot = takeFoxPhoto(save.album);
+    scheduleSave();
+    const frame = card.querySelector<HTMLElement>('#album-photo-frame')!;
+    frame.classList.remove('empty');
+    frame.innerHTML = foxPhotoSvg(shot.variant);
+    frame.classList.remove('flash');
+    void frame.offsetWidth;
+    frame.classList.add('flash');
+    photoBtn.textContent = 'Сфотографировать ещё';
+    updateCaption();
+    clearPetTimer();
+    mood.textContent = `${save.album.name} позирует — снимок №${shot.photo} в альбоме!`;
+    audio.playStar(2);
+    albumPetTimer = window.setTimeout(() => {
+      albumPetTimer = null;
+      if (mood.isConnected) mood.textContent = idleMood();
+    }, 1600);
+  });
+
+  return card;
+}
+
+function buildMemoryBookCard(): HTMLElement {
+  const card = document.createElement('section');
+  card.className = 'reward-card album-card album-memories';
+  const allEntries = albumMemoryEntries(save.album, 'all');
+  const counts: Record<MemoryFilter, number> = { all: allEntries.length, meeting: 0, spell: 0, restore: 0 };
+  for (const entry of allEntries) counts[entry.kind]++;
+  const filters = MEMORY_FILTERS.map((filter) => {
+    const active = albumFilter === filter;
+    const title = filter === 'all' ? MEMORY_FILTER_TITLES.all : MEMORY_KIND_TITLES[filter as MemoryKind];
+    return (
+      `<button class="album-filter${active ? ' active' : ''}" type="button" data-filter="${filter}" aria-pressed="${active ? 'true' : 'false'}">` +
+      `${escapeHtml(title)} <b>${counts[filter]}</b></button>`
+    );
+  }).join('');
+  const entries = albumMemoryEntries(save.album, albumFilter);
+  const rows =
+    entries.length > 0
+      ? entries
+          .map((entry) => {
+            const day = formatMemoryDay(entry.day);
+            return (
+              `<div class="album-memory">` +
+              memoryIconHtml(entry) +
+              `<div class="album-memory-main">` +
+              `<div class="album-memory-title">${escapeHtml(entry.title)}</div>` +
+              `<div class="album-memory-text">${escapeHtml(entry.text)}</div>` +
+              (day ? `<div class="album-memory-day">${escapeHtml(day)}</div>` : '') +
+              `</div></div>`
+            );
+          })
+          .join('')
+      : `<p class="album-memory-empty">Пока здесь пусто. Встречи, заклинания и восстановленные постройки появятся в книге сами собой.</p>`;
+  card.innerHTML =
+    `<h3>Книга воспоминаний</h3>` +
+    `<p class="reward-sub">Встречи, заклинания и восстановление записываются сами собой. Никакого обязательного ухода и ежедневных дел: лисёнок и книга всегда ждут тебя такими, какими ты их оставил.</p>` +
+    `<div class="album-filters" role="group" aria-label="Разделы книги воспоминаний">${filters}</div>` +
+    `<div class="album-memory-list">${rows}</div>`;
+  for (const btn of card.querySelectorAll<HTMLButtonElement>('.album-filter')) {
+    btn.addEventListener('click', () => {
+      audio.unlock();
+      audio.playUi();
+      albumFilter = (btn.dataset.filter as MemoryFilter) ?? 'all';
+      renderAlbum();
+    });
+  }
+  return card;
+}
+
 // ------------------------------------------------------------------ roadmap
 
 interface RoadmapStageItem {
@@ -3124,6 +3342,15 @@ function bindButtons(): void {
     audio.unlock();
     audio.playUi();
     showScreen('achievements');
+  });
+  $('btn-album').addEventListener('click', () => {
+    audio.unlock();
+    audio.playUi();
+    showScreen('album');
+  });
+  $('album-back').addEventListener('click', () => {
+    audio.playUi();
+    showScreen('menu');
   });
   $('duel-back').addEventListener('click', () => {
     audio.playUi();
@@ -3406,6 +3633,7 @@ function screenIsGame(): boolean {
 
 async function boot(): Promise<void> {
   save = await loadSave();
+  if (syncAlbum(save.album, save, localDayKey())) scheduleSave();
   ensureQuests(save, localDayKey());
   ensureSeason(save, localDayKey());
   const bootNotes = collectUnlocks();

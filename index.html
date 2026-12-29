@@ -94,6 +94,14 @@
                 </svg>
                 <span>Искра</span>
               </button>
+              <button id="btn-album" class="menu-tab" type="button" aria-label="Альбом обитателей">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M5 5.5C5 4.4 5.9 3.5 7 3.5h10c1.1 0 2 .9 2 2V19c0 1.1-.9 2-2 2H7c-1.1 0-2-.9-2-2V5.5Z" />
+                  <path d="M8 3.5v17M12 8.2c-1.7-.8-2.7-1.8-2.9-3.2 1.4.6 2.4 1.4 2.9 2.4.6-1 1.6-1.8 3-2.4-.2 1.4-1.2 2.4-3 3.2Z" />
+                  <path d="M12 12.2c1.8 0 3.2 1.4 3.2 3.2 0 1.6-1.3 2.6-3.2 3.4-1.9-.8-3.2-1.8-3.2-3.4 0-1.8 1.4-3.2 3.2-3.2Z" />
+                </svg>
+                <span>Альбом</span>
+              </button>
               <button id="btn-duel" class="menu-tab" type="button" aria-label="Дуэли с ботами">
                 <svg viewBox="0 0 24 24" aria-hidden="true">
                   <rect x="5" y="8" width="14" height="11" rx="3.5" />
@@ -111,7 +119,7 @@
             </nav>
             <div class="menu-footer">
               <span id="menu-coins">Монеты · 0</span>
-              <span id="menu-version">v0.15.0</span>
+              <span id="menu-version">v0.16.0</span>
             </div>
           </div>
         </div>
@@ -141,6 +149,19 @@
           <div class="pill" id="ach-pill">0 / 0</div>
         </header>
         <div class="ach-body safe-bottom" id="ach-body"></div>
+      </section>
+
+      <!-- АЛЬБОМ ОБИТАТЕЛЕЙ -->
+      <section id="screen-album" class="screen">
+        <header class="topbar safe-top">
+          <button id="album-back" class="icon-btn" aria-label="Назад">‹</button>
+          <div class="topbar-title">
+            <div class="eyebrow">Обитатели мыса</div>
+            <h2>Альбом обитателей</h2>
+          </div>
+          <div class="pill" id="album-pill">0/1</div>
+        </header>
+        <div class="album-body safe-bottom" id="album-body"></div>
       </section>
 
       <!-- КАРТА ОСТРОВА -->

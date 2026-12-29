@@ -313,4 +313,29 @@ describe('Save schema and migrations', () => {
     expect(importSaveText(exportSaveText(save))).toEqual(save);
     expect(migrateSave(JSON.parse(exportSaveText(save))).story.seen).toEqual(['story-tree']);
   });
+
+  it('migrates v8 saves into v9 with an empty inhabitant album', () => {
+    const migrated = migrateSave({
+      version: 8,
+      progress: { unlocked: 10, stars: { '10': 3 } },
+      story: { seen: ['story-fox'] },
+    });
+    expect(migrated.version).toBe(SCHEMA_VERSION);
+    expect(migrated.progress.stars['10']).toBe(3);
+    expect(migrated.story.seen).toEqual(['story-fox']);
+    expect(migrated.album).toEqual({ name: 'Лисёнок', photo: 0, memories: [] });
+    const junk = migrateSave({
+      version: 9,
+      album: {
+        name: 42,
+        photo: 2.9,
+        memories: [{ id: 'meet-fox', day: '2026-12-29' }, { id: 'meet-fox' }, { id: 'bad' }, 5],
+      },
+    });
+    expect(junk.album).toEqual({ name: 'Лисёнок', photo: 2, memories: [{ id: 'meet-fox', day: '2026-12-29' }] });
+    const save = defaultSave();
+    save.album.name = 'Облачко';
+    save.album.photo = 1;
+    expect(importSaveText(exportSaveText(save))).toEqual(save);
+  });
 });

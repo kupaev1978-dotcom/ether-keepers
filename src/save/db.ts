@@ -1,4 +1,5 @@
 import { ACHIEVEMENT_IDS } from '../core/achievements';
+import { emptyAlbum, normalizeAlbum, type AlbumState } from '../core/album';
 import { BOSS_IDS } from '../core/bosses';
 import { ARTIFACT_IDS, CRYSTAL_IDS } from '../core/collections';
 import { defaultDuelState, type DuelState } from '../core/duel';
@@ -21,7 +22,7 @@ import { STORY_IDS } from '../core/story';
 
 /** IndexedDB persistence with explicit schema versioning and pure migrations. */
 
-export const SCHEMA_VERSION = 8;
+export const SCHEMA_VERSION = 9;
 const DB_NAME = 'ether-keepers';
 const DB_VERSION = 1;
 const STORE = 'kv';
@@ -71,6 +72,8 @@ export interface SaveData {
   resonance: { ability: string };
   /** Просмотренные сюжетные сцены первых десяти уровней. */
   story: { seen: string[] };
+  /** Альбом обитателей: имя, фото и книга воспоминаний. */
+  album: AlbumState;
 }
 
 export function defaultSave(): SaveData {
@@ -101,6 +104,7 @@ export function defaultSave(): SaveData {
     achievements: { claimed: [] },
     resonance: { ability: DEFAULT_ABILITY },
     story: { seen: [] },
+    album: emptyAlbum(),
   };
 }
 
@@ -192,6 +196,7 @@ export function migrateSave(raw: unknown): SaveData {
   // v5 -> v6: the chosen resonance ability is added below.
   // v6 -> v7: animation speed and board shake preferences are added below.
   // v7 -> v8: seen story scenes are added below.
+  // v8 -> v9: the inhabitant album with memories is added below.
 
   const progressSrc = isRecord(data.progress) ? data.progress : {};
   const settingsSrc = isRecord(data.settings) ? data.settings : {};
@@ -310,6 +315,7 @@ export function migrateSave(raw: unknown): SaveData {
     story: {
       seen: collectionIds(storySrc.seen, STORY_IDS),
     },
+    album: normalizeAlbum(data.album),
   };
 }
 
