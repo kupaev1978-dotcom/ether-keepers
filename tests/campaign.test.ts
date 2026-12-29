@@ -197,12 +197,44 @@ describe('Campaign plan', () => {
           expect(g.count, `объекты ${level.id}`).toBeGreaterThan(0);
           expect(g.count, `объекты ${level.id}`).toBeLessThanOrEqual(objects);
           expect(g.count, `объекты ${level.id}`).toBeLessThanOrEqual(Math.max(1, Math.ceil(objects * 0.6)));
+        } else if (g.type === 'rescue') {
+          expect(g.count, `спасение ${level.id}`).toBe(1);
+          expect(level.reflection, `Отражение ${level.id}`).toBeDefined();
         } else if (g.type === 'score' || g.type === 'combo') {
           expect(g.count, `${g.type} ${level.id}`).toBeGreaterThan(0);
         }
       }
       expect(board.grid.length).toBeGreaterThan(0);
     }
+  });
+
+  it('hand-authors reflection levels 11–20 with runes, light path and a rescue goal', () => {
+    for (const plan of CAMPAIGN.filter((p) => p.id >= 11 && p.id <= 20)) {
+      const manual = manualLevelDef(plan);
+      expect(manual, `ручной уровень ${plan.id}`).not.toBeNull();
+      expect(LEVELS.find((l) => l.id === plan.id)).toEqual(manual);
+      const refl = manual!.reflection;
+      expect(refl, `Отражение ${plan.id}`).toBeDefined();
+      expect(refl!.moves).toBeGreaterThanOrEqual(1);
+      expect(refl!.every).toBeGreaterThanOrEqual(1);
+      expect(refl!.runes.length).toBeGreaterThan(0);
+      expect(refl!.path.length).toBeGreaterThan(0);
+      expect(refl!.creatureName.trim().length).toBeGreaterThan(0);
+      expect(refl!.runes.some((p) => p.r === refl!.creature.r && p.c === refl!.creature.c)).toBe(false);
+      expect(manual!.goals.some((g) => g.type === 'rescue' && g.count === 1)).toBe(true);
+      expect(manual!.goals.length).toBeGreaterThanOrEqual(2);
+      const board = Board.fromLevel(manual!);
+      expect(board.findMatches(), `стартовые совпадения ${plan.id}`).toHaveLength(0);
+      expect(board.hasValidMove(), `нет ходов ${plan.id}`).toBe(true);
+    }
+    for (const plan of CAMPAIGN.filter((p) => p.id < 11 || p.id > 20)) {
+      expect(LEVELS.find((l) => l.id === plan.id)!.reflection, `без Отражения ${plan.id}`).toBeUndefined();
+    }
+    // Знакомство с механиками острова сохранено: лёд на 11, ящики на 16.
+    expect((LEVELS.find((l) => l.id === 11)!.layout?.ice ?? []).length).toBeGreaterThan(0);
+    expect(
+      (LEVELS.find((l) => l.id === 16)!.layout?.blockers ?? []).filter((b) => b.kind === 'crate').length,
+    ).toBeGreaterThan(0);
   });
 
   it('introduces the new island mechanics and goals in the late campaign', () => {

@@ -109,6 +109,8 @@ import {
 } from './core/fusion';
 import {
   addResultToProgress,
+  addSummary,
+  emptyObstacleCounts,
   emptyProgress,
   goalCurrent,
   goalNeeds,
@@ -125,6 +127,20 @@ import {
   totalStarsEarned,
 } from './core/islands';
 import { getIsland, getLevel, ISLANDS, LEVELS, LEVELS_PER_ISLAND, levelsOfIsland, validateLevel } from './core/levels';
+import {
+  clearedCellsFromResult,
+  createReflectionState,
+  enterReflection,
+  leaveReflection,
+  lightReflectionRunes,
+  litRuneCount,
+  pathLitCount,
+  reflectionBoardFor,
+  reflectionReady,
+  tickReflectionMove,
+  type ReflectionLayer,
+  type ReflectionState,
+} from './core/reflection';
 import {
   ABILITY_DEFS,
   RESONANCE_MAX,
@@ -176,7 +192,7 @@ import { abilityIcon } from './ui/abilityIcons';
 
 import { TOKEN_PALETTE, tokenImage } from './render/textures';
 
-const VERSION = '0.16.0';
+const VERSION = '0.17.0';
 const $ = <T extends HTMLElement>(id: string): T => {
   const el = document.getElementById(id);
   if (!el) throw new Error(`Элемент #${id} не найден`);
@@ -205,7 +221,12 @@ interface BossRuntime {
 interface Session {
   levelId: number;
   level: LevelDef;
+  /** Активное поле: обычный слой или слой Отражения. */
   board: Board;
+  realBoard: Board;
+  reflectionBoard: Board | null;
+  reflection: ReflectionState | null;
+  layer: ReflectionLayer;
   movesLeft: number;
   movesUsed: number;
   score: number;
@@ -1057,7 +1078,15 @@ function updateResonanceBar(): void {
 }
 
 function snapshotProgress(p: GoalProgress): GoalProgress {
-  return { collected: [...p.collected], breaks: { ...p.breaks }, dropped: p.dropped, cleared: p.cleared, score: p.score, combos: p.combos };
+  return {
+    collected: [...p.collected],
+    breaks: { ...p.breaks },
+    dropped: p.dropped,
+    cleared: p.cleared,
+    score: p.score,
+    combos: p.combos,
+    rescued: p.rescued,
+  };
 }
 
 /** Сколько целей продвинулось за ход — это тоже подпитывает резонанс. */
@@ -1113,11 +1142,12 @@ async function useAbility(): Promise<void> {
 /** Общий финал способности или слияния: цели, очки, босс, победа и каскады. */
 async function finishSparkAction(s: Session, result: MoveResult): Promise<void> {
   addResultToProgress(s.progress, result);
-  s.board.setGoalNeeds(goalNeeds(s.level.goals, s.progress));
+  applyBoardGoalMeta(s);
   s.score += result.points;
   s.lastActionAt = performance.now();
   trackMoveQuests(result);
   addFusionFromResult(s, result);
+  handleReflectionResult(s, result, false);
   if (s.boss) applyBossDamage(result);
   updateHud();
   scheduleSave();
@@ -1331,6 +1361,150 @@ function syncFusionUi(): void {
   }
 }
 
+// ------------------------------------------------------------------ reflection
+
+/** Цели на обоих слоях поля: цвета сбора и нужды одинаковы в обоих мирах. */
+function applyBoardGoalMeta(s: Session): void {
+  const needs = goalNeeds(s.level.goals, s.progress);
+  s.realBoard.setGoalNeeds(needs);
+  s.reflectionBoard?.setGoalNeeds(needs);
+}
+
+function reflectionBarVisible(s: Session | null): boolean {
+  return !!s && !s.duel && !s.boss && !!s.level.reflection && !!s.reflection;
+}
+
+/** Полоса Отражения Эфира: путь света, остаток ходов и кнопка входа/возврата. */
+function syncReflectionUi(): void {
+  const s = session;
+  const v = view;
+  const bar = $('reflection-bar');
+  const def = s?.level.reflection;
+  const state = s?.reflection;
+  if (!s || !def || !state || !reflectionBarVisible(s)) {
+    bar.hidden = true;
+    bar.classList.remove('ready', 'rescued');
+    $('board-wrap').classList.remove('in-reflection');
+    v?.setReflection(null);
+    return;
+  }
+  bar.hidden = false;
+  const inRefl = s.layer === 'reflection';
+  const ready = reflectionReady(state);
+  bar.classList.toggle('ready', ready);
+  bar.classList.toggle('rescued', state.rescued);
+  $('board-wrap').classList.toggle('in-reflection', inRefl);
+  const lit = litRuneCount(state);
+  const total = def.runes.length;
+  const pathLit = pathLitCount(state, def);
+  const pathTotal = def.path.length;
+  $('reflection-name').textContent = `Отражение · ${def.creatureName}`;
+  let status: string;
+  if (state.rescued) status = `Существо спасено · путь ${pathLit}/${pathTotal}`;
+  else if (inRefl) status = `Ходов в Отражении: ${state.movesLeft} · руны ${lit}/${total}`;
+  else if (ready) status = `Можно войти · руны ${lit}/${total}`;
+  else status = `Вход через ${state.cooldown} · руны ${lit}/${total}`;
+  $('reflection-status').textContent = status;
+  $('reflection-fill').style.width = `${Math.round((pathLit / Math.max(1, pathTotal)) * 100)}%`;
+  const btn = $<HTMLButtonElement>('reflection-btn');
+  btn.disabled = s.busy || s.paused || s.finished || state.rescued || (!inRefl && !ready);
+  btn.textContent = state.rescued ? 'Спасено' : inRefl ? 'Вернуться' : ready ? 'Войти' : `Через ${state.cooldown}`;
+  btn.setAttribute(
+    'aria-label',
+    state.rescued
+      ? `${def.creatureName} спасён`
+      : inRefl
+        ? `Вернуться из Отражения, осталось ходов ${state.movesLeft}`
+        : ready
+          ? `Войти в Отражение Эфира`
+          : `Вход в Отражение откроется через ${state.cooldown} ходов`,
+  );
+  v?.setReflection({ def, state, layer: s.layer });
+}
+
+/** Переключает активный слой поля: обычный или Отражения. */
+function switchReflectionLayer(s: Session, next: ReflectionLayer, message?: string): void {
+  const target = next === 'reflection' ? s.reflectionBoard : s.realBoard;
+  if (!target || s.layer === next) return;
+  s.layer = next;
+  s.board = target;
+  hammerPick = false;
+  view?.cancelPick();
+  cancelHint();
+  clearBufferedMove();
+  view?.clearFusionPreview();
+  applyBoardGoalMeta(s);
+  view?.setBoard(target, true);
+  const wrap = $('board-wrap');
+  wrap.classList.remove('swap-flash');
+  void wrap.offsetWidth;
+  wrap.classList.add('swap-flash');
+  window.setTimeout(() => wrap.classList.remove('swap-flash'), 460);
+  audio.playShuffle();
+  if (message) toast(message);
+  updateHud();
+  syncReflectionUi();
+  scheduleHint();
+}
+
+function enterReflectionLayer(): void {
+  const s = session;
+  const v = view;
+  if (!s || !v || s.busy || s.paused || s.finished || s.duel || s.boss) return;
+  const def = s.level.reflection;
+  const state = s.reflection;
+  if (!def || !state || !s.reflectionBoard || !reflectionReady(state)) return;
+  if (!enterReflection(state, def)) return;
+  switchReflectionLayer(s, 'reflection', `Отражение Эфира: ${state.movesLeft} ходов`);
+}
+
+function leaveReflectionLayer(): void {
+  const s = session;
+  const v = view;
+  if (!s || !v || s.busy || s.paused || s.finished) return;
+  const def = s.level.reflection;
+  const state = s.reflection;
+  if (!def || !state || !state.inReflection) return;
+  leaveReflection(state, def);
+  switchReflectionLayer(s, 'real', 'Возврат из Отражения');
+}
+
+/**
+ * Связь слоёв: очищенные клетки зажигают руны через зеркало, все руны
+ * освещают путь света и освобождают существо. Ход в Отражении тратит его
+ * ходы, обычный ход приближает следующий вход.
+ */
+function handleReflectionResult(s: Session, result: MoveResult, countedMove: boolean): void {
+  const def = s.level.reflection;
+  const state = s.reflection;
+  if (!def || !state || s.duel || s.boss) return;
+  const light = lightReflectionRunes(state, def, s.board.width, s.layer, clearedCellsFromResult(result));
+  if (light.litNow.length > 0) {
+    const lit = litRuneCount(state);
+    if (!light.rescuedNow) toast(`Руна в Отражении зажжена: ${lit}/${def.runes.length}`);
+    audio.playStar(1);
+  }
+  if (light.rescuedNow) {
+    addSummary(s.progress, { collected: [], breaks: emptyObstacleCounts(), dropped: 0, rescued: 1 });
+    toast(`Существо спасено! ${def.creatureName} на свободе`);
+    audio.playStar(3);
+    sparkReact('cheer');
+  }
+  if (countedMove) {
+    const tick = tickReflectionMove(state, def, s.layer);
+    if (tick.returned) {
+      if (s.layer === 'reflection') switchReflectionLayer(s, 'real', light.rescuedNow ? undefined : 'Возврат из Отражения');
+    } else if (tick.opened) {
+      toast('Отражение открыто — нажми «Войти»');
+      audio.playStar(2);
+    }
+  } else if (state.rescued && s.layer === 'reflection' && state.inReflection) {
+    leaveReflection(state, def);
+    switchReflectionLayer(s, 'real');
+  }
+  syncReflectionUi();
+}
+
 /** Запуск выбранного слияния через Искру: без траты хода и энергии резонанса. */
 async function castFusion(): Promise<void> {
   const s = session;
@@ -1472,6 +1646,8 @@ function startLevel(levelId: number): void {
   let starterNote = '';
   if (!session || session.levelId !== levelId || session.finished || session.duel || session.boss) {
     const board = Board.fromLevel(level);
+    const reflectionBoard = reflectionBoardFor(level);
+    const reflection = createReflectionState(level.reflection);
     const sparkStage = currentSparkStage();
     // Серия побед и стадия Искры дарят стартовые бонусы: бонусные фишки появляются на поле сразу.
     const streakStarters = startingSpecialsForStreak(save.streak.current);
@@ -1489,6 +1665,10 @@ function startLevel(levelId: number): void {
       levelId,
       level,
       board,
+      realBoard: board,
+      reflectionBoard,
+      reflection,
+      layer: 'real',
       movesLeft: level.moves + sparkMoveBonus(sparkStage),
       movesUsed: 0,
       score: 0,
@@ -1504,7 +1684,7 @@ function startLevel(levelId: number): void {
       fusionOn: fusionUnlockedAt(level.id),
       fusion: emptyFusionCharges(),
     };
-    board.setGoalNeeds(goalNeeds(level.goals, session.progress));
+    applyBoardGoalMeta(session);
   }
   applyGameMode();
   const tip = $('tip');
@@ -1550,6 +1730,10 @@ function startDuel(opponent: DuelistDef): void {
     levelId: 0,
     level,
     board,
+    realBoard: board,
+    reflectionBoard: null,
+    reflection: null,
+    layer: 'real',
     movesLeft: DUEL_MOVES_PER_SIDE,
     movesUsed: 0,
     score: 0,
@@ -1611,6 +1795,10 @@ function startBoss(bossId: string): void {
     levelId: 0,
     level,
     board,
+    realBoard: board,
+    reflectionBoard: null,
+    reflection: null,
+    layer: 'real',
     movesLeft: level.moves + sparkMoveBonus(currentSparkStage()),
     movesUsed: 0,
     score: 0,
@@ -1652,6 +1840,8 @@ function applyGameMode(): void {
   $('fusion-bar').hidden = duel || !s || !s.fusionOn;
   $('booster-bar').hidden = duel;
   $('game-sub').hidden = duel;
+  $('reflection-bar').hidden = !reflectionBarVisible(s);
+  if (!reflectionBarVisible(s)) $('board-wrap').classList.remove('in-reflection');
   $('screen-game').classList.toggle('mode-duel', duel);
   $('screen-game').classList.toggle('mode-boss', boss);
 }
@@ -1714,6 +1904,7 @@ async function initGameView(): Promise<void> {
   if (session === current) {
     scheduleHint();
     syncFusionUi();
+    syncReflectionUi();
   }
 }
 
@@ -1779,6 +1970,7 @@ function updateBoosterBar(): void {
   $<HTMLButtonElement>('booster-starter').disabled =
     !active || w.starter <= 0 || !s || s.starterUsed || s.movesUsed > 0;
   syncFusionUi();
+  syncReflectionUi();
 }
 
 const OBSTACLE_ICONS: Record<ObstacleKind, string> = {
@@ -1857,6 +2049,8 @@ function goalIcon(goal: LevelGoal): string {
       return '<span class="goal-icon goal-icon-score" aria-hidden="true">★</span>';
     case 'combo':
       return '<span class="goal-icon goal-icon-combo" aria-hidden="true">⚡</span>';
+    case 'rescue':
+      return '<span class="goal-icon goal-icon-rescue" aria-hidden="true">🪞</span>';
   }
 }
 
@@ -1876,6 +2070,8 @@ function goalLabel(goal: LevelGoal): string {
       return 'Набрать очки';
     case 'combo':
       return 'Сделать комбо';
+    case 'rescue':
+      return 'Спасти существо';
   }
 }
 
@@ -2009,11 +2205,12 @@ async function resolvePlayerAction(s: Session, result: MoveResult): Promise<void
   s.movesUsed++;
   const progressBefore = snapshotProgress(s.progress);
   addResultToProgress(s.progress, result);
-  s.board.setGoalNeeds(goalNeeds(s.level.goals, s.progress));
+  applyBoardGoalMeta(s);
   s.score += result.points;
   s.lastActionAt = performance.now();
   addEnergy(s, result, goalStepsFor(s, progressBefore));
   addFusionFromResult(s, result);
+  handleReflectionResult(s, result, true);
   trackMoveQuests(result);
 
   if (s.duel) {
@@ -2606,11 +2803,12 @@ async function applyHammerAt(pos: Pos): Promise<void> {
   sparkReact('move');
   const progressBefore = snapshotProgress(s.progress);
   addResultToProgress(s.progress, result);
-  s.board.setGoalNeeds(goalNeeds(s.level.goals, s.progress));
+  applyBoardGoalMeta(s);
   s.score += result.points;
   s.lastActionAt = performance.now();
   addEnergy(s, result, goalStepsFor(s, progressBefore));
   addFusionFromResult(s, result);
+  handleReflectionResult(s, result, false);
   addQuestProgress(save, 'boosters', 1);
   trackMoveQuests(result);
   if (s.boss) applyBossDamage(result);
@@ -3300,6 +3498,14 @@ function escapeHtml(s: string): string {
 
 function bindButtons(): void {
   initFusionBar();
+  $('reflection-btn').addEventListener('click', () => {
+    audio.unlock();
+    audio.playUi();
+    const s = session;
+    if (!s || !s.reflection) return;
+    if (s.layer === 'reflection') leaveReflectionLayer();
+    else enterReflectionLayer();
+  });
   $('btn-play').addEventListener('click', () => {
     audio.unlock();
     audio.playUi();

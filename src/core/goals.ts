@@ -17,6 +17,8 @@ export interface GoalProgress {
   score: number;
   /** Комбо за уровень: связки бонусов и каскады от двух (цель «комбо»). */
   combos: number;
+  /** Спасённые существа из Отражения Эфира (цель «спасти существо»). */
+  rescued: number;
 }
 
 export interface GoalSummary {
@@ -25,6 +27,7 @@ export interface GoalSummary {
   dropped: number;
   points?: number;
   combos?: number;
+  rescued?: number;
 }
 
 export function emptyProgress(colors: number): GoalProgress {
@@ -35,6 +38,7 @@ export function emptyProgress(colors: number): GoalProgress {
     cleared: 0,
     score: 0,
     combos: 0,
+    rescued: 0,
   };
 }
 
@@ -50,6 +54,7 @@ export function addSummary(progress: GoalProgress, summary: GoalSummary): void {
   progress.dropped += summary.dropped;
   progress.score += summary.points ?? 0;
   progress.combos += summary.combos ?? 0;
+  progress.rescued += summary.rescued ?? 0;
 }
 
 export function addResultToProgress(progress: GoalProgress, result: MoveResult): void {
@@ -84,6 +89,8 @@ export function goalCurrent(goal: LevelGoal, progress: GoalProgress): number {
       return progress.score;
     case 'combo':
       return progress.combos;
+    case 'rescue':
+      return progress.rescued;
   }
 }
 

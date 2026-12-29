@@ -56,6 +56,26 @@ export interface Pos {
   c: number;
 }
 
+/**
+ * Отражение Эфира: второй слой поля. Игрок переходит туда на несколько
+ * ходов, зажигает руны, освещает путь света и освобождает существо.
+ */
+export interface ReflectionDef {
+  /** Сколько ходов длится один переход в Отражение. */
+  moves: number;
+  /** Сколько обычных ходов нужно пройти до нового открытия Отражения. */
+  every: number;
+  /** Руны в слое Отражения (по порядку пути света). */
+  runes: Pos[];
+  /** Клетки пути света от первой руны к существу. */
+  path: Pos[];
+  /** Клетка существа в слое Отражения. */
+  creature: Pos;
+  creatureName: string;
+  /** Необязательный seed слоя Отражения. */
+  seed?: number;
+}
+
 export type Cell = Tile | null;
 
 export type LevelGoal =
@@ -65,7 +85,8 @@ export type LevelGoal =
   | { type: 'light'; count: number }
   | { type: 'clear'; count: number }
   | { type: 'score'; count: number }
-  | { type: 'combo'; count: number };
+  | { type: 'combo'; count: number }
+  | { type: 'rescue'; count: number };
 
 export interface LayoutBlocker {
   r: number;
@@ -121,6 +142,8 @@ export interface LevelDef {
   goals: LevelGoal[];
   tip?: string;
   layout?: LevelLayout;
+  /** Слой Отражения Эфира (уровни 11–20). */
+  reflection?: ReflectionDef;
 }
 
 export interface CreatedSpecial {

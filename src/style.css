@@ -1213,6 +1213,97 @@ html[data-reduce-motion='1'] *::after {
   border-color: rgba(255, 255, 255, 0.14);
 }
 .tip.preview { border-radius: 14px; font-size: 11px; padding: 6px 10px; }
+
+/* ---------------- REFLECTION ---------------- */
+
+.reflection-bar {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 3px max(8px, var(--safe-left)) 0 max(8px, var(--safe-right));
+  padding: 3px 5px 3px 6px;
+  border-radius: 15px;
+  background: rgba(10, 6, 35, 0.55);
+  border: 1px solid rgba(167, 139, 250, 0.34);
+}
+.reflection-bar[hidden] { display: none; }
+.reflection-bar.ready {
+  border-color: rgba(125, 211, 252, 0.8);
+  box-shadow: 0 0 0 1px rgba(125, 211, 252, 0.25), 0 0 14px rgba(125, 211, 252, 0.3);
+}
+.reflection-bar.rescued { border-color: rgba(255, 224, 130, 0.75); }
+.reflection-glyph {
+  flex: 0 0 24px;
+  width: 24px;
+  height: 24px;
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+  color: #bfe4ff;
+  background: rgba(91, 75, 181, 0.4);
+  border: 1px solid rgba(180, 160, 255, 0.45);
+}
+.reflection-glyph svg { width: 18px; height: 18px; display: block; }
+.reflection-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.reflection-name { font-size: 10.5px; font-weight: 800; color: #f1eaff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.reflection-status { font-size: 9.5px; font-weight: 700; color: rgba(255, 255, 255, 0.72); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.reflection-charge { height: 5px; border-radius: 99px; background: rgba(255, 255, 255, 0.12); overflow: hidden; }
+.reflection-charge i { display: block; height: 100%; width: 0; border-radius: 99px; background: linear-gradient(90deg, #7c3aed, #67e8f9); transition: width 0.25s ease; }
+.reflection-bar.rescued .reflection-charge i { background: linear-gradient(90deg, #f59e0b, #ffe08a); box-shadow: 0 0 10px rgba(255, 210, 90, 0.7); }
+.reflection-btn {
+  flex: 0 0 auto;
+  min-width: 66px;
+  min-height: 30px;
+  padding: 4px 8px;
+  border-radius: 11px;
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 0.2px;
+  color: #0b1030;
+  background: linear-gradient(180deg, #a5f3fc, #60a5fa);
+  border: 1px solid #dbeafe;
+  box-shadow: 0 2px 0 #1e40af;
+  white-space: nowrap;
+}
+.reflection-bar.rescued .reflection-btn {
+  color: #2c1400;
+  background: linear-gradient(180deg, #ffe08a, #f0a52b);
+  border-color: #fff3c9;
+  box-shadow: 0 2px 0 #a85f0a;
+}
+.reflection-btn:disabled {
+  opacity: 0.6;
+  box-shadow: none;
+  background: rgba(255, 255, 255, 0.1);
+  color: rgba(255, 255, 255, 0.72);
+  border-color: rgba(255, 255, 255, 0.14);
+}
+.board-wrap.in-reflection::after {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  border-radius: 18px;
+  pointer-events: none;
+  box-shadow: inset 0 0 26px rgba(139, 92, 246, 0.55), inset 0 0 0 2px rgba(125, 211, 252, 0.5);
+  z-index: 3;
+}
+.board-wrap.swap-flash::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 16px;
+  pointer-events: none;
+  background: radial-gradient(circle at 50% 50%, rgba(125, 211, 252, 0.5), rgba(139, 92, 246, 0.1) 60%, transparent 75%);
+  opacity: 0;
+  animation: reflectionSwap 0.45s ease-out;
+  z-index: 4;
+}
+@keyframes reflectionSwap {
+  0% { opacity: 0.9; transform: scale(0.96); }
+  100% { opacity: 0; transform: scale(1.02); }
+}
+.goal-icon-rescue { font-size: 15px; }
 .fusion-brief {
   display: flex;
   flex-direction: column;

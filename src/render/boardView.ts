@@ -1,7 +1,14 @@
 import { Application, Container, Graphics, Sprite, Text } from 'pixi.js';
 import { audio } from '../audio/audio';
 import type { Board } from '../core/board';
-import type { BlockerKind, MoveResult, ObstacleHit, Pos, Special, Step } from '../core/types';
+import {
+  litRuneCount,
+  mirrorCell,
+  pathLitCount,
+  type ReflectionLayer,
+  type ReflectionState,
+} from '../core/reflection';
+import type { BlockerKind, MoveResult, ObstacleHit, Pos, ReflectionDef, Special, Step } from '../core/types';
 import { getTokenTextures, TOKEN_PALETTE, type TokenTextures } from './textures';
 
 interface TileView {
@@ -100,6 +107,7 @@ export class BoardView {
   private boardLayer = new Container();
   private tilesLayer = new Container();
   private cellFxLayer = new Container();
+  private reflectionLayer = new Container();
   private fxLayer = new Container();
 
   private views = new Map<number, TileView>();
@@ -122,6 +130,10 @@ export class BoardView {
   private fusionG: Graphics | null = null;
   private fusionCells: Pos[] = [];
   private fusionColor = 0xffe082;
+
+  private reflectionG: Graphics | null = null;
+  private reflectionInfo: { def: ReflectionDef; state: ReflectionState; layer: ReflectionLayer } | null = null;
+  private reflectionSig = '';
 
   private shaking = false;
   private shakeUntil = 0;
@@ -150,7 +162,7 @@ export class BoardView {
 
     this.textures = getTokenTextures(callbacks.colorblind());
     this.boardLayer.addChild(this.tilesLayer, this.cellFxLayer);
-    this.app.stage.addChild(this.bgLayer, this.maskG, this.boardLayer, this.fxLayer);
+    this.app.stage.addChild(this.bgLayer, this.maskG, this.boardLayer, this.reflectionLayer, this.fxLayer);
     this.boardLayer.mask = this.maskG;
 
     this.bindInput();
@@ -338,6 +350,7 @@ export class BoardView {
     }
     this.positionOverlays();
     this.drawFusionPreview();
+    this.syncReflectionDrawing();
   }
 
   /** Portals and conveyors live under the tiles and never move. */
@@ -764,6 +777,160 @@ export class BoardView {
       this.hintG.destroy();
       this.hintG = null;
     }
+  }
+
+  // ---------------------------------------------------------------- reflection
+
+  /** Показывает руны, путь света и существо поверх активного слоя поля. */
+  setReflection(info: { def: ReflectionDef; state: ReflectionState; layer: ReflectionLayer } | null): void {
+    this.reflectionInfo = info;
+    if (!this.app) return;
+    this.syncReflectionDrawing();
+  }
+
+  private reflectionSignature(info: { def: ReflectionDef; state: ReflectionState; layer: ReflectionLayer }): string {
+    return [
+      info.layer,
+      info.state.rescued ? 1 : 0,
+      info.state.lit.map((v) => (v ? '1' : '0')).join(''),
+      this.board?.width ?? 0,
+      this.board?.height ?? 0,
+      Math.round(this.originX),
+      Math.round(this.originY),
+      Math.round(this.cell),
+    ].join('|');
+  }
+
+  private syncReflectionDrawing(): void {
+    const info = this.reflectionInfo;
+    if (!info || !this.board || !this.app) {
+      this.clearReflection();
+      return;
+    }
+    const sig = this.reflectionSignature(info);
+    if (sig === this.reflectionSig && this.reflectionG) return;
+    this.drawReflection();
+  }
+
+  private clearReflection(): void {
+    this.reflectionSig = '';
+    if (this.reflectionG) {
+      this.reflectionG.destroy();
+      this.reflectionG = null;
+    }
+  }
+
+  private drawReflection(): void {
+    if (this.reflectionG) {
+      this.reflectionG.destroy();
+      this.reflectionG = null;
+    }
+    const info = this.reflectionInfo;
+    const board = this.board;
+    if (!this.app || !info || !board) return;
+    const { def, state, layer } = info;
+    const W = board.width;
+    const cell = this.cell;
+    const g = new Graphics();
+    const center = (p: Pos): { x: number; y: number } => ({
+      x: this.originX + this.cx(p.c),
+      y: this.originY + this.cy(p.r),
+    });
+    const toLayer = (p: Pos): Pos => (layer === 'reflection' ? p : mirrorCell(p, W));
+    const pathLit = pathLitCount(state, def);
+    const rescued = state.rescued;
+
+    if (layer === 'real') {
+      // Обратный слой: только отголоски связи — зеркальные метки пути и рун.
+      for (let i = 0; i < def.path.length; i++) {
+        const p = toLayer(def.path[i]!);
+        const { x, y } = center(p);
+        const on = i < pathLit;
+        g.circle(x, y, cell * 0.07).fill({ color: on ? 0x7dd3fc : 0xb9a6ff, alpha: on ? 0.35 : 0.18 });
+      }
+      for (let i = 0; i < def.runes.length; i++) {
+        const p = toLayer(def.runes[i]!);
+        const { x, y } = center(p);
+        const lit = state.lit[i] ?? false;
+        g.circle(x, y, cell * 0.22).stroke({
+          width: lit ? Math.max(2.5, cell * 0.075) : Math.max(1.5, cell * 0.04),
+          color: lit ? 0xffe08a : 0xb9a6ff,
+          alpha: lit ? 0.9 : 0.4,
+        });
+        if (lit) g.circle(x, y, cell * 0.09).fill({ color: 0xfff3b0, alpha: 0.9 });
+      }
+    } else {
+      // Слой Отражения: клетки пути света и горящая линия через зажжённые клетки.
+      for (let i = 0; i < def.path.length; i++) {
+        const { x, y } = center(def.path[i]!);
+        const on = i < pathLit;
+        const half = cell * 0.38;
+        g.roundRect(x - half, y - half, half * 2, half * 2, cell * 0.24)
+          .fill({ color: on ? 0x7dd3fc : 0x5b4bb5, alpha: on ? 0.3 : 0.2 })
+          .stroke({ width: on ? 2.5 : 1.5, color: on ? 0xbfe4ff : 0xb9a6ff, alpha: on ? 0.9 : 0.45 });
+      }
+      const lineColor = rescued ? 0xffe08a : 0x7dd3fc;
+      for (let i = 1; i < pathLit; i++) {
+        const a = center(def.path[i - 1]!);
+        const b = center(def.path[i]!);
+        g.moveTo(a.x, a.y)
+          .lineTo(b.x, b.y)
+          .stroke({ width: Math.max(2.5, cell * 0.1), color: lineColor, alpha: 0.8 });
+      }
+      // Руны.
+      for (let i = 0; i < def.runes.length; i++) {
+        const { x, y } = center(def.runes[i]!);
+        const lit = state.lit[i] ?? false;
+        if (lit) g.circle(x, y, cell * 0.36).fill({ color: 0xffe08a, alpha: 0.28 });
+        else g.circle(x, y, cell * 0.33).fill({ color: 0x1b1040, alpha: 0.5 });
+        const d = cell * 0.2;
+        g.moveTo(x, y - d)
+          .lineTo(x + d, y)
+          .lineTo(x, y + d)
+          .lineTo(x - d, y)
+          .fill({ color: lit ? 0xfff3b0 : 0xc4b5fd, alpha: lit ? 0.95 : 0.75 })
+          .stroke({ width: lit ? 2.5 : 2, color: lit ? 0xffe08a : 0xe9d5ff, alpha: 0.95 });
+        if (lit) g.circle(x, y, cell * 0.42).stroke({ width: 2, color: 0xffe08a, alpha: 0.85 });
+      }
+      // Существо в конце пути света.
+      const c = center(def.creature);
+      const bodyColor = rescued ? 0xffd66b : 0xb9a6ff;
+      const glowColor = rescued ? 0xffe08a : 0x7dd3fc;
+      g.circle(c.x, c.y, cell * 0.46).fill({ color: glowColor, alpha: rescued ? 0.3 : 0.18 });
+      g.circle(c.x, c.y, cell * 0.42).stroke({ width: 2, color: glowColor, alpha: rescued ? 0.85 : 0.45 });
+      g.moveTo(c.x - cell * 0.2, c.y - cell * 0.12)
+        .lineTo(c.x - cell * 0.12, c.y - cell * 0.36)
+        .lineTo(c.x - cell * 0.02, c.y - cell * 0.2)
+        .fill({ color: bodyColor, alpha: 0.95 });
+      g.moveTo(c.x + cell * 0.2, c.y - cell * 0.12)
+        .lineTo(c.x + cell * 0.12, c.y - cell * 0.36)
+        .lineTo(c.x + cell * 0.02, c.y - cell * 0.2)
+        .fill({ color: bodyColor, alpha: 0.95 });
+      g.circle(c.x, c.y + cell * 0.02, cell * 0.24)
+        .fill({ color: bodyColor, alpha: 0.95 })
+        .stroke({ width: 2, color: rescued ? 0xfff3b0 : 0xe9d5ff, alpha: 0.9 });
+      g.circle(c.x - cell * 0.09, c.y, cell * 0.035).fill({ color: 0x2a1d5c, alpha: 0.95 });
+      g.circle(c.x + cell * 0.09, c.y, cell * 0.035).fill({ color: 0x2a1d5c, alpha: 0.95 });
+      if (rescued) {
+        const r = cell * 0.1;
+        for (const [dx, dy] of [
+          [-0.34, -0.3],
+          [0.36, -0.24],
+          [0.3, 0.34],
+        ] as [number, number][]) {
+          const sx = c.x + cell * dx;
+          const sy = c.y + cell * dy;
+          g.moveTo(sx, sy - r)
+            .lineTo(sx + r * 0.6, sy)
+            .lineTo(sx, sy + r)
+            .lineTo(sx - r * 0.6, sy)
+            .fill({ color: 0xfff3b0, alpha: 0.9 });
+        }
+      }
+    }
+    this.reflectionLayer.addChild(g);
+    this.reflectionG = g;
+    this.reflectionSig = this.reflectionSignature(info);
   }
 
   // ---------------------------------------------------------------- fusion preview
@@ -1440,6 +1607,10 @@ export class BoardView {
     this.fusionG?.destroy();
     this.fusionG = null;
     this.fusionCells = [];
+    this.reflectionG?.destroy();
+    this.reflectionG = null;
+    this.reflectionInfo = null;
+    this.reflectionSig = '';
     if (this.app) {
       const app = this.app;
       this.app = null;

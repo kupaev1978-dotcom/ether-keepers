@@ -51,20 +51,29 @@ export function validateLevel(level: LevelDef): string[] {
   if (level.moves < 8) errors.push('moves');
   if (level.colors < 3 || level.colors > 6) errors.push('colors');
   if (!level.goals || level.goals.length === 0) errors.push('goals');
+  const inside = (p: Pos | undefined): boolean =>
+    !!p && Number.isInteger(p.r) && Number.isInteger(p.c) && p.r >= 0 && p.r < level.height && p.c >= 0 && p.c < level.width;
   for (const g of level.goals ?? []) {
     if (!Number.isInteger(g.count) || g.count < 1) errors.push('goal.count');
     if (g.type === 'collect') {
       if (!Number.isInteger(g.color) || g.color < 0 || g.color >= level.colors) errors.push('goal.color');
     } else if (g.type === 'break') {
       if (!OBSTACLE_KINDS.includes(g.obstacle)) errors.push('goal.obstacle');
-    } else if (g.type !== 'drop' && g.type !== 'light' && g.type !== 'clear' && g.type !== 'score' && g.type !== 'combo') {
+    } else if (
+      g.type !== 'drop' &&
+      g.type !== 'light' &&
+      g.type !== 'clear' &&
+      g.type !== 'score' &&
+      g.type !== 'combo' &&
+      g.type !== 'rescue'
+    ) {
       errors.push('goal.type');
+    } else if (g.type === 'rescue' && !level.reflection) {
+      errors.push('goal.rescue');
     }
   }
   const layout = level.layout;
   if (layout) {
-    const inside = (p: Pos | undefined): boolean =>
-      !!p && Number.isInteger(p.r) && Number.isInteger(p.c) && p.r >= 0 && p.r < level.height && p.c >= 0 && p.c < level.width;
     const holeKeys = new Set<number>();
     for (const p of layout.holes ?? []) {
       if (!inside(p)) {
@@ -90,6 +99,34 @@ export function validateLevel(level: LevelDef): string[] {
       if (!Array.isArray(b.cells) || b.cells.length < 3 || b.cells.some((c) => !inside(c)) || (b.dir !== 1 && b.dir !== -1)) {
         errors.push('layout.belt');
       }
+    }
+  }
+  const reflection = level.reflection;
+  if (reflection) {
+    if (!Number.isInteger(reflection.moves) || reflection.moves < 1 || reflection.moves > 12) errors.push('reflection.moves');
+    if (!Number.isInteger(reflection.every) || reflection.every < 1 || reflection.every > 12) errors.push('reflection.every');
+    if (!Array.isArray(reflection.runes) || reflection.runes.length < 1 || reflection.runes.length > 6) {
+      errors.push('reflection.runes');
+    } else {
+      const seen = new Set<number>();
+      for (const p of reflection.runes) {
+        if (!inside(p)) errors.push('reflection.rune');
+        else {
+          const key = p.r * level.width + p.c;
+          if (seen.has(key)) errors.push('reflection.rune');
+          seen.add(key);
+        }
+      }
+    }
+    if (!inside(reflection.creature)) errors.push('reflection.creature');
+    else if (reflection.runes?.some((p) => p.r === reflection.creature.r && p.c === reflection.creature.c)) {
+      errors.push('reflection.creature');
+    }
+    if (!Array.isArray(reflection.path) || reflection.path.length === 0 || reflection.path.some((p) => !inside(p))) {
+      errors.push('reflection.path');
+    }
+    if (typeof reflection.creatureName !== 'string' || reflection.creatureName.trim().length === 0) {
+      errors.push('reflection.name');
     }
   }
   return errors;

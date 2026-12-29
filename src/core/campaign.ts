@@ -1,5 +1,5 @@
 import { createRng, hashSeed, type Rng } from './rng';
-import type { LevelDef, LevelGoal, LevelLayout, ObstacleKind } from './types';
+import type { LevelDef, LevelGoal, LevelLayout, ObstacleKind, Pos, ReflectionDef } from './types';
 
 export type Tier = 'intro' | 'growth' | 'peak' | 'rest';
 
@@ -15,6 +15,7 @@ export interface ManualLevel {
   moves: number;
   goals: LevelGoal[];
   layout?: LevelLayout;
+  reflection?: ReflectionDef;
 }
 
 /** План уровня для генератора: механики, цели и стартовые числа до калибровки. */
@@ -170,7 +171,52 @@ export function manualLevelDef(plan: LevelPlan): LevelDef | null {
   };
   if (plan.tip) level.tip = plan.tip;
   if (m.layout) level.layout = m.layout;
+  if (m.reflection) level.reflection = m.reflection;
   return level;
+}
+
+/** Путь света: клетки по прямой от первой руны через все руны к существу. */
+function lightPath(runes: Pos[], creature: Pos): Pos[] {
+  const out: Pos[] = [];
+  const seen = new Set<string>();
+  const add = (p: Pos): void => {
+    const k = `${p.r},${p.c}`;
+    if (seen.has(k)) return;
+    seen.add(k);
+    out.push(p);
+  };
+  if (runes.length === 0) {
+    add(creature);
+    return out;
+  }
+  add(runes[0]!);
+  let cur = runes[0]!;
+  for (const target of [...runes.slice(1), creature]) {
+    let r = cur.r;
+    let c = cur.c;
+    while (c !== target.c) {
+      c += Math.sign(target.c - c);
+      add({ r, c });
+    }
+    while (r !== target.r) {
+      r += Math.sign(target.r - r);
+      add({ r, c });
+    }
+    cur = target;
+  }
+  return out;
+}
+
+function reflectionDef(
+  moves: number,
+  every: number,
+  runes: [number, number][],
+  creature: [number, number],
+  name: string,
+): ReflectionDef {
+  const runePos = runes.map(([r, c]) => ({ r, c }));
+  const target = { r: creature[0], c: creature[1] };
+  return { moves, every, runes: runePos, path: lightPath(runePos, target), creature: target, creatureName: name };
 }
 
 const CORE_CAMPAIGN: LevelPlan[] = [
@@ -335,38 +381,237 @@ const CORE_CAMPAIGN: LevelPlan[] = [
     },
     tip: 'Освободи облачного лисёнка!',
   }),
-  plan(11, 'Ледяной ручей', { ice: 5, breaks: ['ice'], tip: 'Лёд держит фишку: собери с ней ряд, чтобы разбить лёд' }),
-  plan(12, 'Студёные ступени', { ice: 6, iceHp2: 1, breaks: ['ice'], collect: [{ color: 0, count: 12 }] }),
+  plan(11, 'Ледяной ручей', {
+    ice: 5,
+    breaks: ['ice'],
+    manual: {
+      moves: 40,
+      goals: [
+        { type: 'break', obstacle: 'ice', count: 5 },
+        { type: 'rescue', count: 1 },
+      ],
+      layout: {
+        ice: [
+          { r: 5, c: 2, hp: 1 },
+          { r: 0, c: 3, hp: 1 },
+          { r: 6, c: 5, hp: 1 },
+          { r: 0, c: 0, hp: 1 },
+          { r: 6, c: 3, hp: 1 },
+        ],
+      },
+      reflection: reflectionDef(3, 2, [[6, 3], [5, 3]], [4, 4], 'Лунный дух'),
+    },
+    tip: 'Лёд держит фишку: собери с ней ряд, чтобы разбить лёд',
+  }),
+  plan(12, 'Студёные ступени', {
+    ice: 6,
+    iceHp2: 1,
+    breaks: ['ice'],
+    collect: [{ color: 0, count: 12 }],
+    manual: {
+      moves: 50,
+      goals: [
+        { type: 'collect', color: 0, count: 12 },
+        { type: 'break', obstacle: 'ice', count: 7 },
+        { type: 'rescue', count: 1 },
+      ],
+      layout: {
+        ice: [
+          { r: 2, c: 1, hp: 2 },
+          { r: 7, c: 1, hp: 1 },
+          { r: 7, c: 4, hp: 1 },
+          { r: 0, c: 0, hp: 1 },
+          { r: 4, c: 6, hp: 1 },
+          { r: 3, c: 0, hp: 1 },
+        ],
+      },
+      reflection: reflectionDef(3, 2, [[6, 2], [5, 3]], [4, 4], 'Зеркальный оленёнок'),
+    },
+  }),
   plan(13, 'Морозная роса', {
     ice: 5,
     collect: [
       { color: 1, count: 12 },
       { color: 2, count: 10 },
     ],
+    manual: {
+      moves: 40,
+      goals: [
+        { type: 'collect', color: 1, count: 12 },
+        { type: 'collect', color: 2, count: 10 },
+        { type: 'rescue', count: 1 },
+      ],
+      layout: {
+        ice: [
+          { r: 5, c: 4, hp: 1 },
+          { r: 4, c: 2, hp: 1 },
+          { r: 1, c: 7, hp: 1 },
+          { r: 1, c: 5, hp: 1 },
+          { r: 0, c: 4, hp: 1 },
+        ],
+      },
+      reflection: reflectionDef(3, 3, [[5, 1], [5, 2], [4, 3]], [3, 4], 'Туманный мотылёк'),
+    },
   }),
-  plan(14, 'Хрустальный мост', { ice: 8, iceHp2: 2, breaks: ['ice'], collect: [{ color: 5, count: 10 }] }),
+  plan(14, 'Хрустальный мост', {
+    ice: 8,
+    iceHp2: 2,
+    breaks: ['ice'],
+    collect: [{ color: 5, count: 10 }],
+    manual: {
+      moves: 50,
+      goals: [
+        { type: 'collect', color: 5, count: 10 },
+        { type: 'break', obstacle: 'ice', count: 10 },
+        { type: 'rescue', count: 1 },
+      ],
+      layout: {
+        ice: [
+          { r: 6, c: 2, hp: 2 },
+          { r: 0, c: 0, hp: 2 },
+          { r: 7, c: 5, hp: 1 },
+          { r: 5, c: 4, hp: 1 },
+          { r: 6, c: 1, hp: 1 },
+          { r: 3, c: 7, hp: 1 },
+          { r: 1, c: 3, hp: 1 },
+          { r: 1, c: 0, hp: 1 },
+        ],
+      },
+      reflection: reflectionDef(3, 3, [[5, 1], [5, 2], [4, 3]], [3, 4], 'Серебряный зверёк'),
+    },
+  }),
   plan(15, 'Тихий омут', {
     collect: [
       { color: 2, count: 14 },
       { color: 1, count: 12 },
     ],
+    manual: {
+      moves: 26,
+      goals: [
+        { type: 'collect', color: 2, count: 14 },
+        { type: 'collect', color: 1, count: 12 },
+        { type: 'rescue', count: 1 },
+      ],
+      reflection: reflectionDef(3, 2, [[6, 2], [5, 3], [4, 3]], [3, 4], 'Светящийся зайчонок'),
+    },
   }),
-  plan(16, 'Ящики на тропе', { crate: 4, breaks: ['crate'], tip: 'Ящик разбивается от совпадения в соседней клетке' }),
-  plan(17, 'Склад хранителей', { crate: 5, crateHp2: 1, breaks: ['crate'], collect: [{ color: 3, count: 12 }] }),
+  plan(16, 'Ящики на тропе', {
+    crate: 4,
+    breaks: ['crate'],
+    manual: {
+      moves: 36,
+      goals: [
+        { type: 'break', obstacle: 'crate', count: 4 },
+        { type: 'rescue', count: 1 },
+      ],
+      layout: {
+        blockers: [
+          { r: 5, c: 1, kind: 'crate', hp: 1 },
+          { r: 1, c: 5, kind: 'crate', hp: 1 },
+          { r: 7, c: 3, kind: 'crate', hp: 1 },
+          { r: 4, c: 6, kind: 'crate', hp: 1 },
+        ],
+      },
+      reflection: reflectionDef(3, 2, [[6, 2], [5, 3]], [4, 4], 'Облачный котёнок'),
+    },
+    tip: 'Ящик разбивается от совпадения в соседней клетке',
+  }),
+  plan(17, 'Склад хранителей', {
+    crate: 5,
+    crateHp2: 1,
+    breaks: ['crate'],
+    collect: [{ color: 3, count: 12 }],
+    manual: {
+      moves: 36,
+      goals: [
+        { type: 'collect', color: 3, count: 12 },
+        { type: 'break', obstacle: 'crate', count: 5 },
+        { type: 'rescue', count: 1 },
+      ],
+      layout: {
+        blockers: [
+          { r: 5, c: 0, kind: 'crate', hp: 2 },
+          { r: 7, c: 5, kind: 'crate', hp: 1 },
+          { r: 2, c: 2, kind: 'crate', hp: 1 },
+          { r: 1, c: 7, kind: 'crate', hp: 1 },
+          { r: 2, c: 3, kind: 'crate', hp: 1 },
+        ],
+      },
+      reflection: reflectionDef(3, 3, [[6, 2], [5, 3], [4, 3]], [3, 4], 'Хрустальный совёнок'),
+    },
+  }),
   plan(18, 'Разбитый причал', {
     crate: 4,
     collect: [
       { color: 0, count: 10 },
       { color: 2, count: 10 },
     ],
+    manual: {
+      moves: 32,
+      goals: [
+        { type: 'collect', color: 0, count: 10 },
+        { type: 'collect', color: 2, count: 10 },
+        { type: 'rescue', count: 1 },
+      ],
+      layout: {
+        blockers: [
+          { r: 2, c: 7, kind: 'crate', hp: 1 },
+          { r: 1, c: 2, kind: 'crate', hp: 1 },
+          { r: 3, c: 7, kind: 'crate', hp: 1 },
+          { r: 4, c: 2, kind: 'crate', hp: 1 },
+        ],
+      },
+      reflection: reflectionDef(3, 3, [[6, 2], [5, 3]], [4, 4], 'Лунный лисёнок'),
+    },
   }),
-  plan(19, 'Тропа громов', { crate: 3, ice: 4, breaks: ['crate'], collect: [{ color: 3, count: 12 }, { color: 4, count: 10 }] }),
+  plan(19, 'Тропа громов', {
+    crate: 3,
+    ice: 4,
+    breaks: ['crate'],
+    collect: [
+      { color: 3, count: 12 },
+      { color: 4, count: 10 },
+    ],
+    manual: {
+      moves: 40,
+      goals: [
+        { type: 'collect', color: 3, count: 12 },
+        { type: 'collect', color: 4, count: 10 },
+        { type: 'break', obstacle: 'crate', count: 3 },
+        { type: 'rescue', count: 1 },
+      ],
+      layout: {
+        blockers: [
+          { r: 1, c: 6, kind: 'crate', hp: 1 },
+          { r: 7, c: 0, kind: 'crate', hp: 1 },
+          { r: 7, c: 4, kind: 'crate', hp: 1 },
+        ],
+        ice: [
+          { r: 7, c: 6, hp: 1 },
+          { r: 1, c: 1, hp: 1 },
+          { r: 1, c: 0, hp: 1 },
+          { r: 4, c: 5, hp: 1 },
+        ],
+      },
+      reflection: reflectionDef(3, 3, [[5, 1], [5, 2], [4, 3]], [3, 4], 'Зеркальный дух'),
+    },
+  }),
   plan(20, 'Передышка у костра', {
     collect: [
       { color: 0, count: 14 },
       { color: 3, count: 12 },
       { color: 5, count: 10 },
     ],
+    manual: {
+      moves: 20,
+      goals: [
+        { type: 'collect', color: 0, count: 14 },
+        { type: 'collect', color: 3, count: 12 },
+        { type: 'collect', color: 5, count: 10 },
+        { type: 'rescue', count: 1 },
+      ],
+      reflection: reflectionDef(4, 3, [[6, 2], [5, 3], [4, 3]], [3, 4], 'Хранитель Отражения'),
+    },
   }),
   plan(21, 'Молочный туман', { fog: 6, breaks: ['fog'], tip: 'Туман скрывает фишку — совпадение в клетке рассеет его' }),
   plan(22, 'Туманный лабиринт', { fog: 10, ice: 4, breaks: ['fog'], collect: [{ color: 1, count: 12 }] }),

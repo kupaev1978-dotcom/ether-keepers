@@ -1,5 +1,16 @@
 import { Board } from './board';
 import { addResultToProgress, emptyProgress, goalNeeds, goalsComplete } from './goals';
+import {
+  clearedCellsFromResult,
+  createReflectionState,
+  enterReflection,
+  leaveReflection,
+  lightReflectionRunes,
+  reflectionBoardFor,
+  reflectionReady,
+  tickReflectionMove,
+  type ReflectionLayer,
+} from './reflection';
 import { createRng, type Rng } from './rng';
 import type { LevelDef, MatchGroup, Pos, Special } from './types';
 
@@ -197,21 +208,53 @@ export function simulateLevel(level: LevelDef, runs = 200, skill = 0.85): SimRes
   for (let run = 0; run < runs; run++) {
     // Each run uses the level's own board seed but a different bot random stream,
     // so the board is exactly the one the player sees.
-    const board = Board.fromLevel(level);
+    const realBoard = Board.fromLevel(level);
+    const reflDef = level.reflection;
+    const reflBoard = reflectionBoardFor(level);
+    const reflState = createReflectionState(reflDef);
     const rng = createRng(level.seed * 7919 + run * 104729 + 17);
-    const progress = emptyProgress(board.colors);
-    board.setGoalNeeds(goalNeeds(level.goals, progress));
+    const progress = emptyProgress(realBoard.colors);
+    const syncGoals = (): void => {
+      const needs = goalNeeds(level.goals, progress);
+      realBoard.setGoalNeeds(needs);
+      reflBoard?.setGoalNeeds(needs);
+    };
+    syncGoals();
+    let board = realBoard;
+    let layer: ReflectionLayer = 'real';
     let movesLeft = level.moves;
     let score = 0;
     while (movesLeft > 0) {
+      if (reflDef && reflState && reflBoard && reflectionReady(reflState)) {
+        enterReflection(reflState, reflDef);
+        layer = 'reflection';
+        board = reflBoard;
+      }
       const move = pickBotMove(board, rng, skill);
-      if (!move) break;
+      if (!move) {
+        if (layer === 'reflection' && reflDef && reflState) {
+          leaveReflection(reflState, reflDef);
+          layer = 'real';
+          board = realBoard;
+          continue;
+        }
+        break;
+      }
       const res = board.applySwap(move.a, move.b);
       if (!res) break;
       movesLeft--;
       score += res.points;
       addResultToProgress(progress, res);
-      board.setGoalNeeds(goalNeeds(level.goals, progress));
+      if (reflDef && reflState && reflBoard) {
+        const light = lightReflectionRunes(reflState, reflDef, board.width, layer, clearedCellsFromResult(res));
+        if (light.rescuedNow) progress.rescued += 1;
+        const tick = tickReflectionMove(reflState, reflDef, layer);
+        if (tick.returned) {
+          layer = 'real';
+          board = realBoard;
+        }
+      }
+      syncGoals();
       if (goalsComplete(level.goals, progress)) {
         wins++;
         totalLeft += movesLeft;

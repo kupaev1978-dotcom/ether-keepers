@@ -86,82 +86,82 @@
     {
       "id": 11,
       "runs": 200,
-      "winRate": 0.98,
-      "avgMovesLeft": 18.66,
-      "avgScore": 6223,
-      "moves": 34
+      "winRate": 0.965,
+      "avgMovesLeft": 19.08,
+      "avgScore": 11660,
+      "moves": 40
     },
     {
       "id": 12,
       "runs": 200,
-      "winRate": 0.935,
-      "avgMovesLeft": 22.02,
-      "avgScore": 12476,
-      "moves": 42
+      "winRate": 0.875,
+      "avgMovesLeft": 22.95,
+      "avgScore": 16378,
+      "moves": 50
     },
     {
       "id": 13,
       "runs": 200,
-      "winRate": 1,
-      "avgMovesLeft": 13.98,
-      "avgScore": 4098,
-      "moves": 24
+      "winRate": 0.975,
+      "avgMovesLeft": 21.53,
+      "avgScore": 9115,
+      "moves": 40
     },
     {
       "id": 14,
       "runs": 200,
-      "winRate": 0.81,
-      "avgMovesLeft": 15.92,
-      "avgScore": 10498,
-      "moves": 37
+      "winRate": 0.885,
+      "avgMovesLeft": 20.41,
+      "avgScore": 16373,
+      "moves": 50
     },
     {
       "id": 15,
       "runs": 200,
-      "winRate": 0.95,
-      "avgMovesLeft": 2.57,
-      "avgScore": 3391,
-      "moves": 12
+      "winRate": 0.9,
+      "avgMovesLeft": 12.64,
+      "avgScore": 6819,
+      "moves": 26
     },
     {
       "id": 16,
       "runs": 200,
-      "winRate": 1,
-      "avgMovesLeft": 20.98,
-      "avgScore": 4025,
-      "moves": 24
+      "winRate": 0.945,
+      "avgMovesLeft": 18.37,
+      "avgScore": 9058,
+      "moves": 36
     },
     {
       "id": 17,
       "runs": 200,
-      "winRate": 1,
-      "avgMovesLeft": 18.73,
-      "avgScore": 5650,
-      "moves": 25
+      "winRate": 0.95,
+      "avgMovesLeft": 20.94,
+      "avgScore": 10185,
+      "moves": 36
     },
     {
       "id": 18,
       "runs": 200,
-      "winRate": 0.955,
-      "avgMovesLeft": 3.32,
-      "avgScore": 3377,
-      "moves": 12
+      "winRate": 0.875,
+      "avgMovesLeft": 16.62,
+      "avgScore": 7245,
+      "moves": 32
     },
     {
       "id": 19,
       "runs": 200,
-      "winRate": 0.89,
-      "avgMovesLeft": 20.06,
-      "avgScore": 9499,
-      "moves": 36
+      "winRate": 0.87,
+      "avgMovesLeft": 20.03,
+      "avgScore": 10687,
+      "moves": 40
     },
     {
       "id": 20,
       "runs": 200,
-      "winRate": 0.91,
-      "avgMovesLeft": 4.36,
-      "avgScore": 4279,
-      "moves": 12
+      "winRate": 0.84,
+      "avgMovesLeft": 7.46,
+      "avgScore": 6549,
+      "moves": 20
     },
     {
       "id": 21,
