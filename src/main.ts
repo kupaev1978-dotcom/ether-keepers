@@ -4443,9 +4443,24 @@ async function boot(): Promise<void> {
 
   // Prevent iOS rubber-band scrolling and pinch zoom outside scrollable areas.
   document.addEventListener('gesturestart', (e) => e.preventDefault());
+  const scrollableInDirection = (el: Element): boolean => {
+    const style = getComputedStyle(el);
+    const scrollY =
+      (style.overflowY === 'auto' || style.overflowY === 'scroll') && el.scrollHeight > el.clientHeight + 1;
+    const scrollX =
+      (style.overflowX === 'auto' || style.overflowX === 'scroll') && el.scrollWidth > el.clientWidth + 1;
+    return scrollY || scrollX;
+  };
+  const touchInsideScrollable = (target: EventTarget | null): boolean => {
+    let el: Element | null = target instanceof Element ? target : null;
+    while (el && el !== document.body && el !== document.documentElement) {
+      if (scrollableInDirection(el)) return true;
+      el = el.parentElement;
+    }
+    return false;
+  };
   document.addEventListener('touchmove', (e) => {
-    const target = e.target as HTMLElement | null;
-    if (target && target.closest('.map-body, .roadmap-body, .rewards-body, .spark-body, .duel-body, .ach-body, .sheet, .level-grid')) return;
+    if (touchInsideScrollable(e.target)) return;
     e.preventDefault();
   }, { passive: false });
 }
