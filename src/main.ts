@@ -307,6 +307,7 @@ let albumFilter: MemoryFilter = 'all';
 let albumPetIndex = 0;
 let albumPetTimer: number | null = null;
 let pendingImport: SaveData | null = null;
+let saveRetryResolve: (() => void) | null = null;
 
 // ------------------------------------------------------------------ screens
 
@@ -490,8 +491,14 @@ function sparkReact(kind: 'move' | 'cheer' | 'win'): void {
 }
 
 let saveTimer: number | null = null;
+function clearScheduledSave(): void {
+  if (saveTimer !== null) {
+    clearTimeout(saveTimer);
+    saveTimer = null;
+  }
+}
 function scheduleSave(): void {
-  if (saveTimer !== null) clearTimeout(saveTimer);
+  clearScheduledSave();
   saveTimer = window.setTimeout(() => {
     saveTimer = null;
     void persistSave(save);
@@ -2553,21 +2560,18 @@ async function finishLevel(won: boolean): Promise<void> {
 
   const level = s.level;
 
-  // Remaining moves turn into a fireworks of points (and extra stars).
+  // Remaining moves turn into bonus points before stars are computed.
+  let bonus = 0;
   if (won && s.movesLeft > 0) {
-    const bonusMoves = s.movesLeft;
-    const bonus = bonusMoves * 120;
+    bonus = s.movesLeft * 120;
     s.score += bonus;
     updateHud();
-    toast(`Оставшиеся ходы: +${bonus} очков!`);
-    view?.celebrate();
-    sparkReact('win');
-    await waitForSalute(1000);
   }
 
   const stars = computeStars(level.id, s.score, won, s.movesLeft);
   lastOutcome = applyLevelOutcome(save, won, stars, sparkCoinBonusPct(currentSparkStage()));
   lastWinNotes = [];
+  let completed: QuestItemState[] = [];
   if (won) {
     save.stats.wins++;
     save.stats.totalScore += s.score;
@@ -2577,13 +2581,27 @@ async function finishLevel(won: boolean): Promise<void> {
     if (level.id >= save.progress.unlocked) {
       save.progress.unlocked = Math.min(LEVELS.length + 1, level.id + 1);
     }
-    const completed = addQuestProgress(save, 'win', 1);
+    completed = addQuestProgress(save, 'win', 1);
     const sparkResult = addSparkXp(save, sparkXpForWin(stars));
     if (sparkResult.stageUp) lastWinNotes.push(`🐉 Искра выросла: ${sparkResult.stageUp.name}!`);
     lastWinNotes.push(...collectUnlocks());
     const eventDay = localDayKey();
     const eventPts = addEventPoints(save, eventDay, eventPointsForLevel(stars));
     if (eventPts > 0) lastWinNotes.push(`🎉 Событие «${activeSeason(eventDay).name}»: +${eventPts} очков`);
+  } else {
+    save.stats.losses++;
+  }
+
+  // All rewards, stars, unlocks and stats are saved before any celebration.
+  await commitOutcomeSave();
+
+  if (won) {
+    if (bonus > 0) {
+      toast(`Оставшиеся ходы: +${bonus} очков!`);
+      view?.celebrate();
+      sparkReact('win');
+      await waitForSalute(1000);
+    }
     applySparkCosmetics();
     audio.playWin();
     if (completed.length > 0) {
@@ -2591,10 +2609,9 @@ async function finishLevel(won: boolean): Promise<void> {
       window.setTimeout(() => toast(`Задание выполнено: ${questTitle(q.kind, q.target)}`), 700);
     }
   } else {
-    save.stats.losses++;
     audio.playLose();
   }
-  scheduleSave();
+
   const afterScene = won ? firstUnseenScene(save.story.seen, level.id, 'after') : null;
   if (afterScene) {
     await new Promise<void>((resolve) => {
@@ -2602,6 +2619,18 @@ async function finishLevel(won: boolean): Promise<void> {
     });
   }
   await showResult(won, stars);
+}
+
+/** Saves the finished level result in one go; offers a retry if storage fails. */
+async function commitOutcomeSave(): Promise<void> {
+  clearScheduledSave();
+  const saved = await persistSave(save);
+  if (saved) return;
+  $('save-retry-text').textContent = 'Не удалось записать результат. Проверь свободное место и попробуй ещё раз.';
+  openOverlay('modal-save-retry');
+  await new Promise<void>((resolve) => {
+    saveRetryResolve = resolve;
+  });
 }
 
 function computeStars(levelId: number, score: number, won: boolean, movesLeft: number): number {
@@ -3762,6 +3791,30 @@ function bindButtons(): void {
     applySettings();
     renderMenu();
     toast('Сохранение загружено');
+  });
+
+  $('save-retry-btn').addEventListener('click', () => {
+    void (async () => {
+      const btn = $<HTMLButtonElement>('save-retry-btn');
+      btn.disabled = true;
+      const ok = await persistSave(save);
+      btn.disabled = false;
+      if (ok) {
+        closeOverlay('modal-save-retry');
+        const resolve = saveRetryResolve;
+        saveRetryResolve = null;
+        resolve?.();
+      } else {
+        $('save-retry-text').textContent = 'Снова не удалось записать результат. Попробуй ещё раз.';
+      }
+    })();
+  });
+  $('save-retry-later').addEventListener('click', () => {
+    closeOverlay('modal-save-retry');
+    const resolve = saveRetryResolve;
+    saveRetryResolve = null;
+    resolve?.();
+    scheduleSave();
   });
 
   $('map-back').addEventListener('click', () => {

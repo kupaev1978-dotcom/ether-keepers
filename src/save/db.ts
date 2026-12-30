@@ -360,17 +360,31 @@ export async function loadSave(): Promise<SaveData> {
   return defaultSave();
 }
 
-export async function persistSave(data: SaveData): Promise<void> {
+export async function persistSave(data: SaveData): Promise<boolean> {
   try {
     const db = await openDb();
-    await reqToPromise(db.transaction(STORE, 'readwrite').objectStore(STORE).put(data, SAVE_KEY));
-    db.close();
+    try {
+      await new Promise<void>((resolve, reject) => {
+        const tx = db.transaction(STORE, 'readwrite');
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error ?? new Error('IndexedDB transaction failed'));
+        tx.onabort = () => reject(tx.error ?? new Error('IndexedDB transaction aborted'));
+        tx.objectStore(STORE).put(data, SAVE_KEY);
+      });
+      return true;
+    } finally {
+      db.close();
+    }
   } catch {
     try {
-      if (typeof localStorage !== 'undefined') localStorage.setItem(LS_KEY, JSON.stringify(data));
+      if (typeof localStorage !== 'undefined') {
+        localStorage.setItem(LS_KEY, JSON.stringify(data));
+        return true;
+      }
     } catch {
       // storage unavailable (private mode); the session still works in memory
     }
+    return false;
   }
 }
 

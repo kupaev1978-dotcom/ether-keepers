@@ -1,9 +1,10 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import {
   defaultSave,
   exportSaveText,
   importSaveText,
   migrateSave,
+  persistSave,
   SCHEMA_VERSION,
   validateSaveFile,
 } from '../src/save/db';
@@ -126,6 +127,31 @@ describe('Save schema and migrations', () => {
         }),
       ),
     ).toThrow(/story/);
+  });
+
+  it('reports whether persistence succeeded so a failed save can be retried', async () => {
+    vi.stubGlobal('indexedDB', undefined);
+    try {
+      const save = defaultSave();
+      let written = 0;
+      vi.stubGlobal('localStorage', {
+        setItem: () => {
+          written++;
+        },
+        getItem: () => null,
+      });
+      expect(await persistSave(save)).toBe(true);
+      expect(written).toBe(1);
+      vi.stubGlobal('localStorage', {
+        setItem: () => {
+          throw new Error('quota');
+        },
+        getItem: () => null,
+      });
+      expect(await persistSave(save)).toBe(false);
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 
   it('importSaveText accepts an exported save and old v0 files', () => {
