@@ -7,6 +7,7 @@ import {
   sparkCoinBonusPct,
   sparkFreeStarter,
   sparkHintDelay,
+  movesWithSparkBonus,
   sparkMoveBonus,
   sparkSkinsUnlocked,
   sparkStageForXp,
@@ -64,6 +65,9 @@ describe('Spark growth stages', () => {
     expect(sparkMoveBonus(3)).toBe(1);
     expect(sparkMoveBonus(4)).toBe(2);
     expect(sparkMoveBonus(6)).toBe(2);
+    expect(movesWithSparkBonus(20, 1)).toBe(20);
+    expect(movesWithSparkBonus(20, 2)).toBe(21);
+    expect(movesWithSparkBonus(20, 4)).toBe(22);
     expect(sparkCoinBonusPct(2)).toBe(0);
     expect(sparkCoinBonusPct(3)).toBe(10);
     expect(sparkCoinBonusPct(5)).toBe(10);

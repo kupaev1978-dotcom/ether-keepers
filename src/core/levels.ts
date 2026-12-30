@@ -26,6 +26,23 @@ export function getIsland(id: number): IslandDef {
   return ISLANDS.find((i) => i.id === id) ?? (ISLANDS[0] as IslandDef);
 }
 
+/** Подпись острова для интерфейса: «Остров 2 · Лазурные пороги». */
+export function islandLabel(islandId: number): string {
+  const island = getIsland(islandId);
+  return `Остров ${island.id} · ${island.name}`;
+}
+
+/** Подпись острова, к которому относится уровень. */
+export function levelIslandLabel(levelId: number): string {
+  return islandLabel(islandOfLevel(levelId).id);
+}
+
+/** Остров текущего открытого уровня — его показывает карта при входе. */
+export function progressIslandId(unlockedLevel: number): number {
+  const levelId = Math.min(Math.max(1, Math.floor(unlockedLevel)), LEVELS.length);
+  return getLevel(levelId)?.island ?? 1;
+}
+
 export function islandOfLevel(levelId: number): IslandDef {
   const level = getLevel(levelId);
   return getIsland(level?.island ?? 1);

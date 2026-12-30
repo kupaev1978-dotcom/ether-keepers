@@ -71,6 +71,11 @@ export function sparkMoveBonus(stage: number): number {
   return bonus;
 }
 
+/** Итоговое число ходов на старте уровня или боя с учётом бонуса стадии Искры. */
+export function movesWithSparkBonus(baseMoves: number, stage: number): number {
+  return Math.max(0, Math.floor(baseMoves)) + sparkMoveBonus(stage);
+}
+
 /** Процент бонусных монет за уровень. */
 export function sparkCoinBonusPct(stage: number): number {
   let pct = 0;

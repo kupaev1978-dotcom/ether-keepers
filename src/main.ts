@@ -135,7 +135,19 @@ import {
   restoreNextBuilding,
   totalStarsEarned,
 } from './core/islands';
-import { getIsland, getLevel, ISLANDS, LEVELS, LEVELS_PER_ISLAND, levelsOfIsland, validateLevel } from './core/levels';
+import {
+  getIsland,
+  getLevel,
+  ISLANDS,
+  islandLabel,
+  islandOfLevel,
+  LEVELS,
+  LEVELS_PER_ISLAND,
+  levelIslandLabel,
+  levelsOfIsland,
+  progressIslandId,
+  validateLevel,
+} from './core/levels';
 import {
   clearedCellsFromResult,
   createReflectionState,
@@ -161,17 +173,17 @@ import {
   type AbilityId,
 } from './core/resonance';
 import { createRng, createRngFromState, hashSeed, type Rng } from './core/rng';
-import { normalizeResume, resumeSummaryLabel, type ResumeSnapshot } from './core/resume';
+import { movesWord, normalizeResume, resumeSummaryLabel, type ResumeSnapshot } from './core/resume';
 import { buildRulePages, type RulePage } from './core/rulesBook';
 import {
   SPARK_SKINS,
   SPARK_STAGES,
   addSparkXp,
   isSkinUnlocked,
+  movesWithSparkBonus,
   sparkCoinBonusPct,
   sparkFreeStarter,
   sparkHintDelay,
-  sparkMoveBonus,
   sparkStageForXp,
   sparkStageInfo,
   sparkXpForWin,
@@ -342,7 +354,10 @@ function showScreen(name: Screen): void {
     el.classList.toggle('active', s === name);
   }
   if (name === 'game') $('resonance-bar').prepend($('spark'));
-  if (name === 'map') renderMap();
+  if (name === 'map') {
+    mapIsland = null;
+    renderMap();
+  }
   if (name === 'menu') renderMenu();
   if (name === 'roadmap') renderRoadmap();
   if (name === 'rewards') renderRewards();
@@ -364,7 +379,6 @@ function applySettings(): void {
   $<HTMLInputElement>('opt-fast').checked = save.settings.fastAnimations;
   $<HTMLInputElement>('opt-shake').checked = save.settings.shake;
   $<HTMLInputElement>('opt-colorblind').checked = save.settings.colorblind;
-  $<HTMLInputElement>('opt-lives').checked = save.settings.lives;
   const versionEl = document.getElementById('settings-version');
   if (versionEl) versionEl.textContent = `v${VERSION}`;
   applySparkCosmetics();
@@ -541,14 +555,29 @@ function renderMenu(): void {
       window.setTimeout(() => islandArt.classList.remove('heroes-celebrate'), 2400);
     }
   }
+  const resume = save.resume;
+  const next = nextUnfinishedLevel();
+  const focusLevelId =
+    resume && resume.mode === 'level' && resume.levelId > 0
+      ? resume.levelId
+      : next
+        ? next.id
+        : Math.min(save.progress.unlocked, LEVELS.length);
+  const focusIsland = islandOfLevel(focusLevelId);
+  // Сцена меню — домашний Изумрудный мыс; подпись показывает остров текущей партии.
+  const atHomeCape = focusIsland.id === 1;
+  $('menu-island-num').textContent = islandLabel(focusIsland.id);
   const restoreBtn = $<HTMLButtonElement>('btn-menu-restore');
   const complete = restored >= buildings.length;
-  $('menu-restore-label').textContent = complete ? 'Остров восстановлен' : `Остров · ${restored}/${buildings.length}`;
+  $('menu-restore-label').textContent = complete
+    ? atHomeCape
+      ? 'Остров восстановлен'
+      : 'Домашний мыс восстановлен'
+    : `${atHomeCape ? 'Остров' : 'Домашний мыс'} · ${restored}/${buildings.length}`;
   $('menu-restore-stars').textContent = complete ? '✨' : `⭐ ${availableStars(save)}`;
   restoreBtn.classList.toggle('complete', complete);
   restoreBtn.setAttribute('aria-label', complete ? 'Изумрудный мыс восстановлен' : `Восстановить Изумрудный мыс: ${restored} из ${buildings.length}`);
 
-  const resume = save.resume;
   const continueBtn = $<HTMLButtonElement>('btn-continue');
   const continueSub = $('menu-continue-sub');
   continueBtn.hidden = !resume;
@@ -559,7 +588,6 @@ function renderMenu(): void {
   }
   const playBtn = $<HTMLButtonElement>('btn-play');
   playBtn.classList.toggle('quick', !!resume);
-  const next = nextUnfinishedLevel();
   const sub = $('menu-next-sub');
   if (next) {
     sub.textContent = resume ? `Быстрый старт · Уровень ${next.id} · ${next.name}` : `Уровень ${next.id} · ${next.name}`;
@@ -623,8 +651,7 @@ function renderMap(): void {
   $('map-stars').textContent = `★ ${availableStars(save)}`;
   const mapBody = document.querySelector<HTMLElement>('.map-body');
   if (mapBody) mapBody.scrollTop = 0;
-  const unlockedMax = Math.min(save.progress.unlocked, LEVELS.length);
-  const progressIsland = getLevel(unlockedMax)?.island ?? 1;
+  const progressIsland = progressIslandId(save.progress.unlocked);
   let islandId = mapIsland ?? progressIsland;
   if (!ISLANDS.some((i) => i.id === islandId && islandHasLevels(i.id)) || !islandUnlocked(islandId)) islandId = progressIsland;
   mapIsland = islandId;
@@ -1018,8 +1045,9 @@ function renderAbilityBrief(): void {
           `<span class="ability-brief-goal">${goalIcon(g)}<span>${escapeHtml(goalLabel(g))}</span><b>${g.count}</b></span>`,
       )
       .join('');
+    const moves = movesWithSparkBonus(level.moves, currentSparkStage());
     el.innerHTML =
-      `<div class="ability-brief-head"><strong>Уровень ${level.id} · ${escapeHtml(level.name)}</strong><span>${level.moves} ходов</span></div>` +
+      `<div class="ability-brief-head"><div class="ability-brief-title"><span class="ability-brief-island">${escapeHtml(levelIslandLabel(level.id))}</span><strong>Уровень ${level.id} · ${escapeHtml(level.name)}</strong></div><span>${moves} ${movesWord(moves)}</span></div>` +
       `<div class="ability-brief-goals">${goals}</div>`;
     el.hidden = false;
     return;
@@ -1030,8 +1058,9 @@ function renderAbilityBrief(): void {
     el.hidden = true;
     return;
   }
+  const moves = movesWithSparkBonus(level.moves, currentSparkStage());
   el.innerHTML =
-    `<div class="ability-brief-head"><strong>${escapeHtml(boss.icon)} ${escapeHtml(boss.name)}</strong><span>${level.moves} ходов</span></div>` +
+    `<div class="ability-brief-head"><div class="ability-brief-title"><span class="ability-brief-island">${escapeHtml(islandLabel(level.island))}</span><strong>${escapeHtml(boss.icon)} ${escapeHtml(boss.name)}</strong></div><span>${moves} ${movesWord(moves)}</span></div>` +
     `<div class="ability-brief-goals"><span class="ability-brief-goal"><span>Победить босса · ${boss.hp} прочности</span></span>` +
     (boss.phases && boss.phases.length > 1
       ? `<span class="ability-brief-goal"><span>Фазы: ${boss.phases.map((p) => escapeHtml(p.title)).join(' → ')}</span></span>`
@@ -1452,7 +1481,7 @@ function syncReflectionUi(): void {
   $('reflection-name').textContent = `Отражение · ${def.creatureName}`;
   let status: string;
   if (state.rescued) status = `Существо спасено · путь ${pathLit}/${pathTotal}`;
-  else if (inRefl) status = `Ходов в Отражении: ${state.movesLeft} · руны ${lit}/${total}`;
+  else if (inRefl) status = `В Отражении: ${state.movesLeft} ${movesWord(state.movesLeft)} · руны ${lit}/${total}`;
   else if (ready) status = `Можно войти · руны ${lit}/${total}`;
   else status = `Вход через ${state.cooldown} · руны ${lit}/${total}`;
   $('reflection-status').textContent = status;
@@ -1465,10 +1494,10 @@ function syncReflectionUi(): void {
     state.rescued
       ? `${def.creatureName} спасён`
       : inRefl
-        ? `Вернуться из Отражения, осталось ходов ${state.movesLeft}`
+        ? `Вернуться из Отражения, осталось ${state.movesLeft} ${movesWord(state.movesLeft)}`
         : ready
           ? `Войти в Отражение Эфира`
-          : `Вход в Отражение откроется через ${state.cooldown} ходов`,
+          : `Вход в Отражение откроется через ${state.cooldown} ${movesWord(state.cooldown)}`,
   );
   v?.setReflection({ def, state, layer: s.layer });
 }
@@ -1507,7 +1536,7 @@ function enterReflectionLayer(): void {
   const state = s.reflection;
   if (!def || !state || !s.reflectionBoard || !reflectionReady(state)) return;
   if (!enterReflection(state, def)) return;
-  switchReflectionLayer(s, 'reflection', `Отражение Эфира: ${state.movesLeft} ходов`);
+  switchReflectionLayer(s, 'reflection', `Отражение Эфира: ${state.movesLeft} ${movesWord(state.movesLeft)}`);
 }
 
 function leaveReflectionLayer(): void {
@@ -1925,7 +1954,7 @@ function startLevel(levelId: number): void {
       reflectionBoard,
       reflection,
       layer: 'real',
-      movesLeft: level.moves + sparkMoveBonus(sparkStage),
+      movesLeft: movesWithSparkBonus(level.moves, sparkStage),
       movesUsed: 0,
       score: 0,
       progress: emptyProgress(board.colors),
@@ -2053,7 +2082,7 @@ function startBoss(bossId: string): void {
     reflectionBoard: null,
     reflection: null,
     layer: 'real',
-    movesLeft: level.moves + sparkMoveBonus(currentSparkStage()),
+    movesLeft: movesWithSparkBonus(level.moves, currentSparkStage()),
     movesUsed: 0,
     score: 0,
     progress: emptyProgress(board.colors),
@@ -2200,8 +2229,10 @@ function updateHud(): void {
       ? `Босс · ${s.boss.def.name}`
       : `Уровень ${level.id} · ${level.name}`;
   $('hud-score').textContent = String(s.score);
+  const movesLeft = Math.max(0, s.movesLeft);
   const movesEl = $('hud-moves');
-  movesEl.querySelector('.moves-num')!.textContent = String(Math.max(0, s.movesLeft));
+  movesEl.querySelector('.moves-num')!.textContent = String(movesLeft);
+  movesEl.querySelector('.moves-label')!.textContent = movesWord(movesLeft);
   movesEl.classList.toggle('low', s.movesLeft <= 3);
 
   const goals = $('hud-goals');
@@ -3564,7 +3595,7 @@ function renderDuelScreen(): void {
   oppCard.className = 'reward-card';
   oppCard.innerHTML =
     `<h3>🤖 Соперники-боты</h3>` +
-    `<p class="reward-sub">Каждый соперник — офлайн-бот со своим характером и силой. Дуэль идёт на общем поле: вы с ботом ходите по очереди, у каждого по ${DUEL_MOVES_PER_SIDE} ходов. У кого больше очков — тот победил. Бустеры и резонанс в дуэли не используются.</p>`;
+    `<p class="reward-sub">Каждый соперник — офлайн-бот со своим характером и силой. Дуэль идёт на общем поле: вы с ботом ходите по очереди, у каждого по ${DUEL_MOVES_PER_SIDE} ${movesWord(DUEL_MOVES_PER_SIDE)}. У кого больше очков — тот победил. Бустеры и резонанс в дуэли не используются.</p>`;
   for (const opp of DUELISTS) {
     const unlocked = opponentUnlocked(opp, rating);
     const leagueName = leagueByTier(opp.tier).name;
@@ -4128,10 +4159,6 @@ function bindButtons(): void {
   $('opt-shake').addEventListener('change', (e) => {
     save.settings.shake = (e.target as HTMLInputElement).checked;
     document.documentElement.dataset.shake = save.settings.shake ? '1' : '0';
-    scheduleSave();
-  });
-  $('opt-lives').addEventListener('change', (e) => {
-    save.settings.lives = (e.target as HTMLInputElement).checked;
     scheduleSave();
   });
 
