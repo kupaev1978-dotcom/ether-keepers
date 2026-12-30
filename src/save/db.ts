@@ -19,10 +19,11 @@ import { ISLAND_IDS } from '../core/islands';
 import { DEFAULT_ABILITY, isAbilityId } from '../core/resonance';
 import { SPARK_SKINS, type SparkState } from '../core/spark';
 import { STORY_IDS } from '../core/story';
+import { normalizeResume, type ResumeSnapshot } from '../core/resume';
 
 /** IndexedDB persistence with explicit schema versioning and pure migrations. */
 
-export const SCHEMA_VERSION = 10;
+export const SCHEMA_VERSION = 11;
 const DB_NAME = 'ether-keepers';
 const DB_VERSION = 1;
 const STORE = 'kv';
@@ -74,6 +75,8 @@ export interface SaveData {
   story: { seen: string[] };
   /** Альбом обитателей: имя, фото и книга воспоминаний. */
   album: AlbumState;
+  /** Незавершённая партия для продолжения после сворачивания. */
+  resume: ResumeSnapshot | null;
 }
 
 export function defaultSave(): SaveData {
@@ -105,6 +108,7 @@ export function defaultSave(): SaveData {
     resonance: { ability: DEFAULT_ABILITY },
     story: { seen: [] },
     album: emptyAlbum(),
+    resume: null,
   };
 }
 
@@ -198,6 +202,7 @@ export function migrateSave(raw: unknown): SaveData {
   // v7 -> v8: seen story scenes are added below.
   // v8 -> v9: the inhabitant album with memories is added below.
   // v9 -> v10: record which restored buildings retain their old star prices.
+  // v10 -> v11: the unfinished session snapshot for resuming after backgrounding.
   const sourceVersion = version;
 
   const progressSrc = isRecord(data.progress) ? data.progress : {};
@@ -326,6 +331,7 @@ export function migrateSave(raw: unknown): SaveData {
       seen: collectionIds(storySrc.seen, STORY_IDS),
     },
     album: normalizeAlbum(data.album),
+    resume: sourceVersion >= 11 ? normalizeResume(data.resume) : null,
   };
 }
 
@@ -371,6 +377,8 @@ export async function loadSave(): Promise<SaveData> {
 }
 
 export async function persistSave(data: SaveData): Promise<boolean> {
+  const payload =
+    typeof structuredClone === 'function' ? structuredClone(data) : (JSON.parse(JSON.stringify(data)) as SaveData);
   try {
     const db = await openDb();
     try {
@@ -379,7 +387,7 @@ export async function persistSave(data: SaveData): Promise<boolean> {
         tx.oncomplete = () => resolve();
         tx.onerror = () => reject(tx.error ?? new Error('IndexedDB transaction failed'));
         tx.onabort = () => reject(tx.error ?? new Error('IndexedDB transaction aborted'));
-        tx.objectStore(STORE).put(data, SAVE_KEY);
+        tx.objectStore(STORE).put(payload, SAVE_KEY);
       });
       return true;
     } finally {
@@ -388,7 +396,7 @@ export async function persistSave(data: SaveData): Promise<boolean> {
   } catch {
     try {
       if (typeof localStorage !== 'undefined') {
-        localStorage.setItem(LS_KEY, JSON.stringify(data));
+        localStorage.setItem(LS_KEY, JSON.stringify(payload));
         return true;
       }
     } catch {

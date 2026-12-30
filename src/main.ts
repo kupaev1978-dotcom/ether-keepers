@@ -160,7 +160,9 @@ import {
   type AbilityDef,
   type AbilityId,
 } from './core/resonance';
-import { createRng, hashSeed, type Rng } from './core/rng';
+import { createRng, createRngFromState, hashSeed, type Rng } from './core/rng';
+import { normalizeResume, resumeSummaryLabel, type ResumeSnapshot } from './core/resume';
+import { buildRulePages, type RulePage } from './core/rulesBook';
 import {
   SPARK_SKINS,
   SPARK_STAGES,
@@ -218,7 +220,7 @@ import { isOfflineReady, registerOfflineWorker } from './pwa/offline';
 
 import { TOKEN_PALETTE, tokenImage } from './render/textures';
 
-const VERSION = '0.18.1';
+const VERSION = '0.19.0';
 const $ = <T extends HTMLElement>(id: string): T => {
   const el = document.getElementById(id);
   if (!el) throw new Error(`Элемент #${id} не найден`);
@@ -230,6 +232,7 @@ type Screen = 'menu' | 'map' | 'game' | 'roadmap' | 'rewards' | 'spark' | 'duel'
 
 interface DuelRuntime {
   opponent: DuelistDef;
+  matchIndex: number;
   opponentScore: number;
   opponentMovesLeft: number;
   turn: 'player' | 'opponent' | 'over';
@@ -325,6 +328,8 @@ let albumPetIndex = 0;
 let albumPetTimer: number | null = null;
 let pendingImport: SaveData | null = null;
 let saveRetryResolve: (() => void) | null = null;
+let rulesPages: RulePage[] = [];
+let rulesIndex = 0;
 
 // ------------------------------------------------------------------ screens
 
@@ -360,7 +365,8 @@ function applySettings(): void {
   $<HTMLInputElement>('opt-shake').checked = save.settings.shake;
   $<HTMLInputElement>('opt-colorblind').checked = save.settings.colorblind;
   $<HTMLInputElement>('opt-lives').checked = save.settings.lives;
-  $('menu-version').textContent = `v${VERSION}`;
+  const versionEl = document.getElementById('settings-version');
+  if (versionEl) versionEl.textContent = `v${VERSION}`;
   applySparkCosmetics();
   updateFusionGems();
 }
@@ -392,7 +398,7 @@ function renderCompanion(stage: number, skin: string): void {
     const style = document.createElement('style');
     style.textContent = `
       .live-pet{width:clamp(42px,13vw,56px);height:44px;flex:none;touch-action:none;cursor:pointer;position:relative}
-      .pet-portrait .live-pet{width:92px;height:92px}
+      .pet-portrait .live-pet{width:128px;height:128px}
       .live-pet svg{display:block;width:100%;height:100%;overflow:visible}
       .live-pet g{transform-box:fill-box;transform-origin:center}
       .live-pet .body{animation:petBreath 3s ease-in-out infinite;transform-origin:center bottom}
@@ -514,7 +520,7 @@ function nextUnfinishedLevel() {
 function renderMenu(): void {
   const totalStars = Object.values(save.progress.stars).reduce((a, b) => a + b, 0);
   $('menu-stars').textContent = `★ ${totalStars}`;
-  $('menu-coins').textContent = `Монеты · ${save.wallet.coins}`;
+  $('menu-coins').textContent = `🪙 ${save.wallet.coins}`;
   const today = localDayKey();
   ensureSeason(save, today);
   $('menu-rewards-badge').hidden = claimableCount(save, today) + eventClaimableCount(save, today) === 0;
@@ -531,6 +537,8 @@ function renderMenu(): void {
     if (fresh >= 0) {
       void islandArt.getBoundingClientRect();
       islandArt.classList.add('restored-glow');
+      islandArt.classList.add('heroes-celebrate');
+      window.setTimeout(() => islandArt.classList.remove('heroes-celebrate'), 2400);
     }
   }
   const restoreBtn = $<HTMLButtonElement>('btn-menu-restore');
@@ -540,16 +548,37 @@ function renderMenu(): void {
   restoreBtn.classList.toggle('complete', complete);
   restoreBtn.setAttribute('aria-label', complete ? 'Изумрудный мыс восстановлен' : `Восстановить Изумрудный мыс: ${restored} из ${buildings.length}`);
 
+  const resume = save.resume;
+  const continueBtn = $<HTMLButtonElement>('btn-continue');
+  const continueSub = $('menu-continue-sub');
+  continueBtn.hidden = !resume;
+  if (resume) {
+    const label = resumeSummaryLabel(resume);
+    continueSub.textContent = label;
+    continueBtn.setAttribute('aria-label', `Продолжить игру: ${label}`);
+  }
+  const playBtn = $<HTMLButtonElement>('btn-play');
+  playBtn.classList.toggle('quick', !!resume);
   const next = nextUnfinishedLevel();
-  const cta = $('btn-play');
   const sub = $('menu-next-sub');
   if (next) {
-    sub.textContent = `Уровень ${next.id} · ${next.name}`;
-    cta.setAttribute('aria-label', `Играть: уровень ${next.id}, ${next.name}`);
+    sub.textContent = resume ? `Быстрый старт · Уровень ${next.id} · ${next.name}` : `Уровень ${next.id} · ${next.name}`;
+    playBtn.setAttribute('aria-label', `Играть: уровень ${next.id}, ${next.name}`);
   } else {
     sub.textContent = 'Уровни пройдены · открыть карту';
-    cta.setAttribute('aria-label', 'Все уровни пройдены: открыть карту');
+    playBtn.setAttribute('aria-label', 'Все уровни пройдены: открыть карту');
   }
+  const menuScreen = $('screen-menu');
+  const firstRun = save.stats.wins === 0 && save.stats.losses === 0 && totalStars === 0 && restored === 0 && !resume;
+  menuScreen.classList.toggle('first-run', firstRun);
+}
+
+/** Коротко подсвечивает героя острова при нажатии. */
+function pulseHero(el: Element, cls: string, ms: number): void {
+  el.classList.remove(cls);
+  void el.getBoundingClientRect();
+  el.classList.add(cls);
+  window.setTimeout(() => el.classList.remove(cls), ms);
 }
 
 
@@ -819,7 +848,7 @@ function renderSparkScreen(): void {
   hero.className = 'reward-card spark-hero';
   const xpPct = info.next ? Math.min(100, Math.round(((save.spark.xp - stage.xp) / Math.max(1, info.next.xp - stage.xp)) * 100)) : 100;
   hero.innerHTML =
-    `<div class="pet-portrait" style="flex:none;width:92px"></div>` +
+    `<div class="pet-portrait" style="flex:none;width:128px"></div>` +
     `<div class="spark-hero-main"><h3>${escapeHtml(stage.name)} <small>стадия ${stage.stage} из ${SPARK_STAGES.length}</small></h3>` +
     `<p class="reward-sub">${escapeHtml(stage.perk)}</p>` +
     `<div class="quest-bar"><i style="width:${xpPct}%"></i></div>` +
@@ -1146,7 +1175,6 @@ async function useAbility(): Promise<void> {
     toast('Способности сейчас нечего делать');
     return;
   }
-  if (recordMemory(save.album, `spell-${def.id}`, localDayKey())) scheduleSave();
   s.energy = Math.max(0, s.energy - def.cost);
   cancelAim(s);
   s.state = enterCascade(s.state);
@@ -1159,6 +1187,7 @@ async function useAbility(): Promise<void> {
     if (n >= 2) toast(`Каскад ×${n}!`);
   });
   if (session !== s) return;
+  recordMemory(save.album, `spell-${def.id}`, localDayKey());
   await finishSparkAction(s, result);
 }
 
@@ -1173,7 +1202,6 @@ async function finishSparkAction(s: Session, result: MoveResult): Promise<void> 
   handleReflectionResult(s, result, false);
   if (s.boss) applyBossDamage(result);
   updateHud();
-  scheduleSave();
   if (s.boss) {
     if (s.boss.hp <= 0) {
       await finishBoss(true);
@@ -1183,6 +1211,7 @@ async function finishSparkAction(s: Session, result: MoveResult): Promise<void> 
     syncActionControls();
     scheduleHint();
     flushBufferedMove();
+    void commitResumeSnapshot(s);
     return;
   }
   if (checkWin()) {
@@ -1193,6 +1222,7 @@ async function finishSparkAction(s: Session, result: MoveResult): Promise<void> 
   syncActionControls();
   scheduleHint();
   flushBufferedMove();
+  void commitResumeSnapshot(s);
 }
 
 // ------------------------------------------------------------------ fusions
@@ -1466,6 +1496,7 @@ function switchReflectionLayer(s: Session, next: ReflectionLayer, message?: stri
   updateHud();
   syncReflectionUi();
   scheduleHint();
+  if (canAct(s.state)) void commitResumeSnapshot(s);
 }
 
 function enterReflectionLayer(): void {
@@ -1551,7 +1582,7 @@ async function castFusion(): Promise<void> {
     audio.playInvalid();
     return;
   }
-  if (recordMemory(save.album, `spell-fusion-${id}`, localDayKey())) scheduleSave();
+  recordMemory(save.album, `spell-fusion-${id}`, localDayKey());
   s.fusion[id] = [0, 0];
   cancelAim(s);
   s.state = enterCascade(s.state);
@@ -1641,6 +1672,209 @@ function finishStoryScene(): void {
 
 // ------------------------------------------------------------------ game
 
+function captureResume(s: Session): ResumeSnapshot {
+  const fusion = {} as FusionCharges;
+  for (const def of FUSION_DEFS) {
+    const pair = s.fusion[def.id] ?? [0, 0];
+    fusion[def.id] = [pair[0], pair[1]];
+  }
+  return {
+    v: 1,
+    mode: s.duel ? 'duel' : s.boss ? 'boss' : 'level',
+    levelId: s.duel || s.boss ? 0 : s.levelId,
+    movesLeft: s.movesLeft,
+    movesUsed: s.movesUsed,
+    score: s.score,
+    progress: {
+      collected: [...s.progress.collected],
+      breaks: { ...s.progress.breaks },
+      dropped: s.progress.dropped,
+      cleared: s.progress.cleared,
+      score: s.progress.score,
+      combos: s.progress.combos,
+      rescued: s.progress.rescued,
+    },
+    starterUsed: s.starterUsed,
+    energy: s.energy,
+    ability: s.ability,
+    fusionOn: s.fusionOn,
+    fusion,
+    layer: s.layer,
+    reflection: s.reflection
+      ? {
+          inReflection: s.reflection.inReflection,
+          cooldown: s.reflection.cooldown,
+          movesLeft: s.reflection.movesLeft,
+          lit: [...s.reflection.lit],
+          rescued: s.reflection.rescued,
+          visits: s.reflection.visits,
+        }
+      : null,
+    realBoard: s.realBoard.snapshot(),
+    reflectionBoard: s.reflectionBoard ? s.reflectionBoard.snapshot() : null,
+    duel: s.duel
+      ? {
+          opponentId: s.duel.opponent.id,
+          matchIndex: s.duel.matchIndex,
+          opponentScore: s.duel.opponentScore,
+          opponentMovesLeft: s.duel.opponentMovesLeft,
+          turn: s.duel.turn,
+          botRngState: s.duel.botRng.getState(),
+        }
+      : null,
+    boss: s.boss
+      ? {
+          bossId: s.boss.def.id,
+          hp: s.boss.hp,
+          maxHp: s.boss.maxHp,
+          damage: s.boss.damage,
+          attacks: s.boss.attacks,
+          phase: s.boss.phase,
+        }
+      : null,
+    savedAt: Date.now(),
+  };
+}
+
+/** Атомарно сохраняет профиль и снимок незавершённой партии одной транзакцией. */
+async function commitResumeSnapshot(s: Session): Promise<void> {
+  if (session !== s || isFinished(s.state)) return;
+  save.resume = captureResume(s);
+  clearScheduledSave();
+  const ok = await persistSave(save);
+  if (!ok) scheduleSave();
+}
+
+function restoreSessionFromResume(snapshot: ResumeSnapshot): { session: Session; tip: string } | null {
+  const realBoard = Board.fromSnapshot(snapshot.realBoard);
+  if (!realBoard) return null;
+  const reflectionBoard = snapshot.reflectionBoard ? Board.fromSnapshot(snapshot.reflectionBoard) : null;
+  if (snapshot.reflectionBoard && !reflectionBoard) return null;
+  let level: LevelDef | undefined;
+  let duel: DuelRuntime | undefined;
+  let boss: BossRuntime | undefined;
+  let tip = '';
+  if (snapshot.mode === 'level') {
+    level = getLevel(snapshot.levelId);
+    if (!level || realBoard.width !== level.width || realBoard.height !== level.height || realBoard.colors !== level.colors) return null;
+    tip = level.tip ?? '';
+    if (level.reflection) {
+      if (!snapshot.reflection || !reflectionBoard) return null;
+      if (snapshot.reflection.lit.length !== level.reflection.runes.length) return null;
+      if (reflectionBoard.width !== level.width || reflectionBoard.height !== level.height) return null;
+    }
+  } else if (snapshot.mode === 'duel') {
+    const saved = snapshot.duel;
+    const opponent = saved ? DUELISTS.find((d) => d.id === saved.opponentId) : undefined;
+    if (!saved || !opponent || snapshot.boss) return null;
+    level = duelLevel(opponent, saved.matchIndex);
+    if (realBoard.width !== level.width || realBoard.height !== level.height) return null;
+    duel = {
+      opponent,
+      matchIndex: saved.matchIndex,
+      opponentScore: saved.opponentScore,
+      opponentMovesLeft: saved.opponentMovesLeft,
+      turn: saved.turn,
+      botRng: createRngFromState(saved.botRngState),
+    };
+    tip = `Бот ${opponent.name}: ${opponent.intro}`;
+  } else {
+    const saved = snapshot.boss;
+    const def = saved ? bossById(saved.bossId) : undefined;
+    if (!saved || !def || snapshot.duel) return null;
+    level = bossLevel(def);
+    if (realBoard.width !== level.width || realBoard.height !== level.height) return null;
+    boss = {
+      def,
+      hp: Math.min(saved.maxHp, Math.max(0, saved.hp)),
+      maxHp: Math.max(1, saved.maxHp),
+      damage: saved.damage,
+      attacks: saved.attacks,
+      phase: Math.min(bossPhases(def).length - 1, Math.max(0, saved.phase)),
+    };
+    tip = def.intro;
+  }
+  if (!level) return null;
+  const reflection = level.reflection && snapshot.reflection ? snapshot.reflection : null;
+  const layer: ReflectionLayer = snapshot.layer === 'reflection' && reflectionBoard && reflection ? 'reflection' : 'real';
+  const fusion = {} as FusionCharges;
+  for (const def of FUSION_DEFS) {
+    const pair = snapshot.fusion[def.id] ?? [0, 0];
+    fusion[def.id] = [pair[0], pair[1]];
+  }
+  const s: Session = {
+    levelId: snapshot.mode === 'level' ? snapshot.levelId : 0,
+    level,
+    board: layer === 'reflection' && reflectionBoard ? reflectionBoard : realBoard,
+    realBoard,
+    reflectionBoard: level.reflection ? reflectionBoard : null,
+    reflection,
+    layer,
+    movesLeft: snapshot.movesLeft,
+    movesUsed: snapshot.movesUsed,
+    score: snapshot.score,
+    progress: {
+      collected: [...snapshot.progress.collected],
+      breaks: { ...snapshot.progress.breaks },
+      dropped: snapshot.progress.dropped,
+      cleared: snapshot.progress.cleared,
+      score: snapshot.progress.score,
+      combos: snapshot.progress.combos,
+      rescued: snapshot.progress.rescued,
+    },
+    state: createSessionState(),
+    starterUsed: snapshot.starterUsed,
+    pendingStarters: [],
+    lastActionAt: performance.now(),
+    energy: snapshot.energy,
+    ability: snapshot.ability && abilityById(snapshot.ability) ? (snapshot.ability as AbilityId) : null,
+    fusionOn: snapshot.fusionOn,
+    fusion,
+    duel,
+    boss,
+  };
+  applyBoardGoalMeta(s);
+  return { session: s, tip };
+}
+
+async function resumeSavedSession(): Promise<void> {
+  const snapshot = save.resume;
+  if (!snapshot) return;
+  const normalized = normalizeResume(snapshot);
+  const restored = normalized ? restoreSessionFromResume(normalized) : null;
+  if (!restored) {
+    save.resume = null;
+    scheduleSave();
+    renderMenu();
+    toast('Не удалось восстановить партию — начни уровень заново');
+    return;
+  }
+  closeOverlay('modal-result');
+  closeOverlay('modal-pause');
+  closeOverlay('modal-duel-result');
+  closeOverlay('modal-boss-result');
+  hammerPick = false;
+  clearBufferedMove();
+  bonusHintShown = false;
+  fusionSelected = null;
+  lastOutcome = null;
+  lastWinNotes = [];
+  session = restored.session;
+  const s = session;
+  showScreen('game');
+  applyGameMode();
+  sessionTipText = restored.tip;
+  updateHud();
+  const tip = $('tip');
+  tip.classList.remove('preview');
+  tip.textContent = sessionTipText;
+  tip.classList.toggle('visible', !!sessionTipText);
+  const theme = getIsland(s.level.island);
+  applyIslandTheme(theme);
+  audio.startMusic({ root: theme.root, tempo: theme.tempo, accent: theme.accent });
+  launchGameView();
+}
+
 function startLevel(levelId: number): void {
   const level = getLevel(levelId);
   if (!level) {
@@ -1720,6 +1954,7 @@ function startLevel(levelId: number): void {
   applyIslandTheme(theme);
   audio.startMusic({ root: theme.root, tempo: theme.tempo, accent: theme.accent });
   launchGameView();
+  if (session) void commitResumeSnapshot(session);
 }
 
 function startDuel(opponent: DuelistDef): void {
@@ -1742,7 +1977,6 @@ function startDuel(opponent: DuelistDef): void {
   // Новая встреча — новый детерминированный seed; номер встречи хранится в сохранении.
   const matchIndex = save.duel.matches;
   save.duel.matches = matchIndex + 1;
-  scheduleSave();
 
   const level = duelLevel(opponent, matchIndex);
   const board = Board.fromLevel(level);
@@ -1768,6 +2002,7 @@ function startDuel(opponent: DuelistDef): void {
     fusion: emptyFusionCharges(),
     duel: {
       opponent,
+      matchIndex,
       opponentScore: 0,
       opponentMovesLeft: DUEL_MOVES_PER_SIDE,
       turn: 'player',
@@ -1786,6 +2021,7 @@ function startDuel(opponent: DuelistDef): void {
   applyIslandTheme(theme);
   audio.startMusic({ root: theme.root, tempo: theme.tempo, accent: theme.accent });
   launchGameView();
+  if (session) void commitResumeSnapshot(session);
 }
 
 function startBoss(bossId: string): void {
@@ -1843,6 +2079,7 @@ function startBoss(bossId: string): void {
   applyIslandTheme(theme);
   audio.startMusic({ root: theme.root, tempo: theme.tempo, accent: theme.accent });
   launchGameView();
+  if (session) void commitResumeSnapshot(session);
 }
 
 /** Показывает нужные панели игрового экрана под текущий режим. */
@@ -1930,6 +2167,10 @@ async function initGameView(): Promise<void> {
     scheduleHint();
     syncFusionUi();
     syncReflectionUi();
+    if (current.duel?.turn === 'opponent' && current.state.phase === 'ready') {
+      current.state = enterMove(current.state);
+      void botTurn(current);
+    }
   }
 }
 
@@ -2284,6 +2525,7 @@ async function resolvePlayerAction(s: Session, result: MoveResult): Promise<void
     syncActionControls();
     scheduleHint();
     flushBufferedMove();
+    void commitResumeSnapshot(s);
     return;
   }
 
@@ -2300,6 +2542,7 @@ async function resolvePlayerAction(s: Session, result: MoveResult): Promise<void
   syncActionControls();
   scheduleHint();
   flushBufferedMove();
+  void commitResumeSnapshot(s);
 }
 
 /** Ход соперника в дуэли: тот же жадный бот, но со своим характером и весами. */
@@ -2309,6 +2552,7 @@ async function botTurn(s: Session): Promise<void> {
   if (!d || !v) {
     s.state = settleAction(s.state);
     syncActionControls();
+    void commitResumeSnapshot(s);
     return;
   }
   d.turn = 'opponent';
@@ -2343,6 +2587,7 @@ async function botTurn(s: Session): Promise<void> {
   syncActionControls();
   scheduleHint();
   flushBufferedMove();
+  void commitResumeSnapshot(s);
 }
 
 function applyBossDamage(result: MoveResult): void {
@@ -2395,6 +2640,7 @@ function markSessionResult(s: Session): void {
     view?.cancelPick();
   }
   s.state = finishSession(s.state);
+  save.resume = null;
   closeOverlay('modal-pause');
   clearBufferedMove();
   cancelHint();
@@ -2430,7 +2676,6 @@ async function finishDuel(): Promise<void> {
   } else {
     audio.playUi();
   }
-  scheduleSave();
   lastDuelInfo = {
     opponent: d.opponent,
     playerScore: s.score,
@@ -2438,6 +2683,7 @@ async function finishDuel(): Promise<void> {
     result,
     notes,
   };
+  await commitOutcomeSave();
   showDuelResult();
 }
 
@@ -2513,8 +2759,8 @@ async function finishBoss(won: boolean): Promise<void> {
     notes.push('Нанеси ещё урона — попробуй снова!');
     audio.playLose();
   }
-  scheduleSave();
   lastBossInfo = { boss: def, won, first, damage: b.damage, rewardLine, notes };
+  await commitOutcomeSave();
   showBossResult();
 }
 
@@ -2770,6 +3016,54 @@ async function showResult(won: boolean, stars: number): Promise<void> {
   openOverlay('modal-result');
 }
 
+function openRulesBook(): void {
+  rulesPages = buildRulePages(
+    Math.min(LEVELS.length, save.progress.unlocked),
+    LEVELS,
+    save.progress.unlocked > LEVELS_PER_ISLAND || save.bosses.defeated.length > 0,
+  );
+  if (rulesPages.length === 0) return;
+  rulesIndex = 0;
+  closeOverlay('modal-pause');
+  renderRulesPage();
+  openOverlay('modal-rules');
+}
+
+function renderRulesPage(): void {
+  const page = rulesPages[rulesIndex];
+  if (!page) return;
+  $('rules-count').textContent = `Страница ${rulesIndex + 1} из ${rulesPages.length}`;
+  $('rules-page-title').textContent = page.title;
+  $('rules-text').textContent = page.text;
+  $('rules-art').innerHTML = page.art;
+  const prev = $<HTMLButtonElement>('rules-prev');
+  const next = $<HTMLButtonElement>('rules-next');
+  prev.disabled = rulesIndex <= 0;
+  next.textContent = rulesIndex >= rulesPages.length - 1 ? 'К паузе' : 'Дальше';
+  next.setAttribute('aria-label', rulesIndex >= rulesPages.length - 1 ? 'Закрыть книгу и вернуться к паузе' : 'Следующая страница');
+  const dots = $('rules-dots');
+  dots.innerHTML = '';
+  for (let i = 0; i < rulesPages.length; i++) {
+    const dot = document.createElement('button');
+    dot.type = 'button';
+    dot.className = `rules-dot${i === rulesIndex ? ' active' : ''}`;
+    dot.setAttribute('aria-label', `Страница ${i + 1}: ${rulesPages[i]!.title}`);
+    dot.setAttribute('aria-current', i === rulesIndex ? 'true' : 'false');
+    dot.addEventListener('click', () => {
+      audio.unlock();
+      audio.playUi();
+      rulesIndex = i;
+      renderRulesPage();
+    });
+    dots.appendChild(dot);
+  }
+}
+
+function closeRulesBook(): void {
+  closeOverlay('modal-rules');
+  if (session && !isFinished(session.state)) openOverlay('modal-pause');
+}
+
 function pauseGame(): void {
   if (!session || isFinished(session.state)) {
     const skip = document.getElementById('skip-salute') as HTMLButtonElement | null;
@@ -2818,7 +3112,6 @@ function trackMoveQuests(result: MoveResult): void {
     const q = completed[0]!;
     toast(`Задание выполнено: ${questTitle(q.kind, q.target)}`);
   }
-  if (tokens + result.points > 0) scheduleSave();
 }
 
 function useMovesBooster(): void {
@@ -2831,7 +3124,7 @@ function useMovesBooster(): void {
   toast('+5 ходов!');
   addQuestProgress(save, 'boosters', 1);
   updateHud();
-  scheduleSave();
+  void commitResumeSnapshot(s);
 }
 
 async function useShuffleBooster(): Promise<void> {
@@ -2839,7 +3132,6 @@ async function useShuffleBooster(): Promise<void> {
   const v = view;
   if (!s || !v || !canAct(s.state) || save.wallet.shuffle <= 0) return;
   cancelAim(s);
-  save.wallet.shuffle--;
   s.state = enterCascade(s.state);
   cancelHint();
   audio.playShuffle();
@@ -2847,10 +3139,11 @@ async function useShuffleBooster(): Promise<void> {
   const result = s.board.reshuffleResult();
   await v.animateResult(result, () => {});
   if (session !== s) return;
+  save.wallet.shuffle--;
   addQuestProgress(save, 'boosters', 1);
   s.state = settleAction(s.state);
   updateHud();
-  scheduleSave();
+  void commitResumeSnapshot(s);
   scheduleHint();
   flushBufferedMove();
 }
@@ -2893,13 +3186,13 @@ async function applyHammerAt(pos: Pos): Promise<void> {
   }
   s.state = enterCascade(s.state);
   cancelHint();
-  save.wallet.hammer--;
   syncActionControls();
   audio.playSpecial('bomb');
   await v.animateResult(result, (n) => {
     if (n >= 2) toast(`Каскад ×${n}!`);
   });
   if (session !== s) return;
+  save.wallet.hammer--;
   sparkReact('move');
   const progressBefore = snapshotProgress(s.progress);
   addResultToProgress(s.progress, result);
@@ -2913,7 +3206,6 @@ async function applyHammerAt(pos: Pos): Promise<void> {
   trackMoveQuests(result);
   if (s.boss) applyBossDamage(result);
   updateHud();
-  scheduleSave();
   if (checkWin()) {
     if (s.boss) await finishBoss(true);
     else await finishLevel(true);
@@ -2923,6 +3215,7 @@ async function applyHammerAt(pos: Pos): Promise<void> {
   syncActionControls();
   scheduleHint();
   flushBufferedMove();
+  void commitResumeSnapshot(s);
 }
 
 function useStarterBooster(): void {
@@ -2944,7 +3237,7 @@ function useStarterBooster(): void {
   toast(`Стартовый бонус: ${SPECIAL_LABELS[created.special] || 'бонус'}`);
   addQuestProgress(save, 'boosters', 1);
   updateHud();
-  scheduleSave();
+  void commitResumeSnapshot(s);
 }
 
 // ------------------------------------------------------------------ rewards
@@ -3405,17 +3698,17 @@ function buildResidentCard(): HTMLElement {
       `<button id="album-pet" class="btn btn-ghost" type="button">Погладить</button>` +
       `<button id="album-photo-btn" class="btn btn-primary" type="button">${save.album.photo > 0 ? 'Сфотографировать ещё' : 'Сфотографировать'}</button>` +
     `</div>` +
-    `<div class="album-photo-card">` +
-      `<div id="album-photo-frame" class="album-photo-frame${save.album.photo > 0 ? '' : ' empty'}" role="img" aria-label="Фотография облачного лисёнка">` +
-        `${save.album.photo > 0 ? foxPhotoSvg(foxPhotoVariant(save.album)) : foxPhotoPlaceholderSvg()}` +
-      `</div>` +
-      `<div class="album-photo-caption" id="album-photo-caption"></div>` +
-    `</div>`;
+    (save.album.photo > 0
+      ? `<div class="album-photo-card">` +
+        `<div id="album-photo-frame" class="album-photo-frame" role="img" aria-label="Фотография облачного лисёнка">${foxPhotoSvg(foxPhotoVariant(save.album))}</div>` +
+        `<div class="album-photo-caption" id="album-photo-caption"></div>` +
+        `</div>`
+      : `<p class="album-photo-empty">Фотография появится здесь после первого снимка.</p>`);
 
   const fox = card.querySelector<HTMLElement>('#album-fox')!;
   const mood = card.querySelector<HTMLElement>('#album-mood')!;
   const nameInput = card.querySelector<HTMLInputElement>('#album-name')!;
-  const photoCaption = card.querySelector<HTMLElement>('#album-photo-caption')!;
+  const photoCaption = card.querySelector<HTMLElement>('#album-photo-caption');
   const photoBtn = card.querySelector<HTMLButtonElement>('#album-photo-btn')!;
   const idleMood = (): string => `${save.album.name} жмурится на солнце.`;
   const clearPetTimer = (): void => {
@@ -3425,10 +3718,9 @@ function buildResidentCard(): HTMLElement {
     }
   };
   const updateCaption = (): void => {
-    photoCaption.textContent =
-      save.album.photo > 0
-        ? `${save.album.name} · снимок №${save.album.photo}`
-        : 'Фотография лисёнка появится здесь';
+    if (photoCaption) {
+      photoCaption.textContent = `${save.album.name} · снимок №${save.album.photo}`;
+    }
     fox.setAttribute('aria-label', `Погладить ${save.album.name}`);
   };
   updateCaption();
@@ -3481,21 +3773,10 @@ function buildResidentCard(): HTMLElement {
     audio.unlock();
     const shot = takeFoxPhoto(save.album);
     scheduleSave();
-    const frame = card.querySelector<HTMLElement>('#album-photo-frame')!;
-    frame.classList.remove('empty');
-    frame.innerHTML = foxPhotoSvg(shot.variant);
-    frame.classList.remove('flash');
-    void frame.offsetWidth;
-    frame.classList.add('flash');
-    photoBtn.textContent = 'Сфотографировать ещё';
-    updateCaption();
-    clearPetTimer();
-    mood.textContent = `${save.album.name} позирует — снимок №${shot.photo} в альбоме!`;
     audio.playStar(2);
-    albumPetTimer = window.setTimeout(() => {
-      albumPetTimer = null;
-      if (mood.isConnected) mood.textContent = idleMood();
-    }, 1600);
+    clearPetTimer();
+    toast(`${save.album.name} позирует — снимок №${shot.photo} в альбоме!`);
+    renderAlbum();
   });
 
   return card;
@@ -3661,6 +3942,57 @@ function bindButtons(): void {
     if (s.layer === 'reflection') leaveReflectionLayer();
     else enterReflectionLayer();
   });
+  $('btn-continue').addEventListener('click', () => {
+    audio.unlock();
+    audio.playUi();
+    void resumeSavedSession();
+  });
+  const menuArt = document.querySelector<SVGElement>('.menu-art');
+  if (menuArt) {
+    const handleMenuHero = (heroEl: Element): void => {
+      const hero = (heroEl as SVGElement).dataset.hero;
+      if (!hero) return;
+      audio.unlock();
+      audio.playUi();
+      if (hero === 'fox') {
+        pulseHero(heroEl, 'is-petted', 1150);
+        window.setTimeout(
+          () => {
+            if (!$('screen-menu').classList.contains('active')) return;
+            if (document.querySelector('.overlay.open')) return;
+            showScreen('album');
+          },
+          save.settings.reduceMotion ? 0 : 360,
+        );
+      } else if (hero === 'guardian') {
+        pulseHero(heroEl, 'is-greeted', 900);
+        window.setTimeout(
+          () => {
+            if (!$('screen-menu').classList.contains('active')) return;
+            if (document.querySelector('.overlay.open')) return;
+            openAbilityPick({ kind: 'boss', id: ROOT_GUARDIAN_BOSS_ID });
+          },
+          save.settings.reduceMotion ? 0 : 420,
+        );
+      } else if (hero === 'spark') {
+        pulseHero(heroEl, 'is-greeted', 520);
+        showScreen('spark');
+      }
+    };
+    menuArt.addEventListener('click', (e) => {
+      const target = e.target as Element | null;
+      const heroEl = target?.closest('.cape-hero');
+      if (heroEl) handleMenuHero(heroEl);
+    });
+    menuArt.addEventListener('keydown', (e) => {
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      const target = e.target as Element | null;
+      const heroEl = target?.closest('.cape-hero');
+      if (!heroEl) return;
+      e.preventDefault();
+      handleMenuHero(heroEl);
+    });
+  }
   $('btn-play').addEventListener('click', () => {
     audio.unlock();
     audio.playUi();
@@ -3894,6 +4226,31 @@ function bindButtons(): void {
     audio.playUi();
     resumeGame();
   });
+  $('pause-rules').addEventListener('click', () => {
+    audio.unlock();
+    audio.playUi();
+    openRulesBook();
+  });
+  $('rules-prev').addEventListener('click', () => {
+    if (rulesIndex <= 0) return;
+    audio.playUi();
+    rulesIndex--;
+    renderRulesPage();
+  });
+  $('rules-next').addEventListener('click', () => {
+    if (rulesIndex >= rulesPages.length - 1) {
+      audio.playUi();
+      closeRulesBook();
+      return;
+    }
+    audio.playUi();
+    rulesIndex++;
+    renderRulesPage();
+  });
+  $('rules-close').addEventListener('click', () => {
+    audio.playUi();
+    closeRulesBook();
+  });
   $('pause-restart').addEventListener('click', () => {
     if (session && isBusy(session.state)) {
       toast('Дождись окончания хода');
@@ -4015,22 +4372,36 @@ function bindButtons(): void {
     }
   });
 
+  const onHide = (): void => {
+    cancelHint();
+    clearBufferedMove();
+    if (session && isBusy(session.state)) {
+      // Действие ещё проигрывается: оставляем последнее атомарное сохранение.
+      return;
+    }
+    if (saveTimer !== null) {
+      clearTimeout(saveTimer);
+      saveTimer = null;
+    }
+    if (session && !isFinished(session.state) && canAct(session.state)) {
+      save.resume = captureResume(session);
+    }
+    void persistSave(save);
+  };
+
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) {
       audio.suspend();
-      cancelHint();
-      clearBufferedMove();
-      if (saveTimer !== null) {
-        clearTimeout(saveTimer);
-        saveTimer = null;
-      }
-      void persistSave(save);
+      onHide();
     } else {
       audio.resume();
       // День мог смениться, пока игра была свёрнута: обновляем задания и награды.
       ensureQuests(save, localDayKey());
       ensureSeason(save, localDayKey());
-      if (screenIsGame()) scheduleHint();
+      if (screenIsGame()) {
+        syncActionControls();
+        scheduleHint();
+      }
       if ($('screen-rewards').classList.contains('active')) renderRewards();
       if ($('screen-duel').classList.contains('active')) renderDuelScreen();
       if ($('screen-achievements').classList.contains('active')) renderAchievements();
@@ -4039,7 +4410,8 @@ function bindButtons(): void {
   });
 
   window.addEventListener('pagehide', () => {
-    void persistSave(save);
+    if (document.hidden) return;
+    onHide();
   });
 }
 

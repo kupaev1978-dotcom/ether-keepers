@@ -1,0 +1,181 @@
+import { FUSION_DEFS, FUSION_UNLOCK_LEVEL } from './fusion';
+import { abilitiesUnlockedAt, ABILITY_DEFS } from './resonance';
+import type { LevelDef } from './types';
+import { abilityIcon } from '../ui/abilityIcons';
+
+/** Страница «Книги хранителя»: правило с локальной иллюстрацией. */
+export interface RulePage {
+  id: string;
+  title: string;
+  text: string;
+  art: string;
+}
+
+const STONE = '#9aa59c';
+const STONE_DARK = '#4f5f63';
+const GOLD = '#ffd36e';
+const TEAL = '#66d9d0';
+
+function frame(inner: string): string {
+  return (
+    `<svg class="rule-art-svg" viewBox="0 0 120 92" aria-hidden="true">` +
+    `<defs><linearGradient id="rbBg" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#221a4d"/><stop offset="1" stop-color="#100c30"/></linearGradient></defs>` +
+    `<rect x="2" y="2" width="116" height="88" rx="16" fill="url(#rbBg)" stroke="rgba(255,220,140,.35)"/>` +
+    inner +
+    `</svg>`
+  );
+}
+
+function boardArt(): string {
+  return frame(
+    `<g>` +
+      `<rect x="18" y="20" width="24" height="24" rx="6" fill="#ff5d73"/><rect x="48" y="20" width="24" height="24" rx="6" fill="#4cc9f0"/>` +
+      `<rect x="78" y="20" width="24" height="24" rx="6" fill="#52d987"/>` +
+      `<path d="M30 44Q60 62 90 44" fill="none" stroke="${GOLD}" stroke-width="3" stroke-linecap="round"/>` +
+      `<path d="M84 36l8 8l-8 8" fill="none" stroke="${GOLD}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>` +
+      `<text x="60" y="78" text-anchor="middle" fill="#ffe7a7" font-size="11" font-family="sans-serif">три в ряд</text>` +
+    `</g>`,
+  );
+}
+
+function bonusArt(kind: 'rocket' | 'bomb' | 'dragon' | 'sphere'): string {
+  if (kind === 'rocket') {
+    return frame(
+      `<path d="M18 46H98" stroke="${GOLD}" stroke-width="5" stroke-linecap="round"/>` +
+        `<path d="M88 30L106 46L88 62Z" fill="#ff7a7a"/><path d="M22 38L14 46L22 54" fill="none" stroke="#ffd36e" stroke-width="4" stroke-linecap="round"/>` +
+        `<circle cx="46" cy="46" r="9" fill="#ff5d73"/><circle cx="68" cy="46" r="9" fill="#4cc9f0"/>`,
+    );
+  }
+  if (kind === 'bomb') {
+    return frame(
+      `<rect x="24" y="24" width="26" height="26" rx="6" fill="${STONE}"/><rect x="52" y="24" width="26" height="26" rx="6" fill="#70808a"/>` +
+        `<rect x="24" y="52" width="26" height="26" rx="6" fill="#70808a"/><circle cx="66" cy="66" r="10" fill="#ffd36e"/>` +
+        `<path d="M64 56q8-8 2-14" fill="none" stroke="#ffb347" stroke-width="3" stroke-linecap="round"/>`,
+    );
+  }
+  if (kind === 'dragon') {
+    return frame(
+      `<rect x="28" y="24" width="28" height="28" rx="6" fill="#52d987"/><rect x="58" y="24" width="28" height="28" rx="6" fill="#4cc9f0"/>` +
+        `<rect x="28" y="54" width="28" height="28" rx="6" fill="#a78bfa"/><rect x="58" y="54" width="28" height="28" rx="6" fill="#ffd36e"/>` +
+        `<path d="M40 38q10-8 16 0q6-8 16 0" fill="none" stroke="#fff2bd" stroke-width="3" stroke-linecap="round"/>`,
+    );
+  }
+  return frame(
+    `<circle cx="60" cy="46" r="30" fill="none" stroke="#c4b5fd" stroke-width="6"/>` +
+      `<path d="M60 16a30 30 0 0 1 0 60" fill="none" stroke="${GOLD}" stroke-width="5"/>` +
+      `<circle cx="60" cy="46" r="12" fill="#a78bfa"/><circle cx="55" cy="40" r="4" fill="#fff"/>`,
+  );
+}
+
+function obstacleArt(kind: string): string {
+  switch (kind) {
+    case 'ice':
+      return frame(`<path d="M22 30l18-14l16 10l20-14l22 16l-8 34l-26 14l-22-12l-24 4Z" fill="rgba(147,220,255,.62)" stroke="#d9f6ff" stroke-width="2"/><path d="M40 34l20 14l18-20M60 48l8 22" fill="none" stroke="#fff" stroke-width="2" opacity=".7"/>`);
+    case 'fog':
+      return frame(`<g fill="rgba(205,225,235,.68)"><ellipse cx="42" cy="38" rx="24" ry="12"/><ellipse cx="78" cy="50" rx="26" ry="13"/><ellipse cx="50" cy="64" rx="26" ry="11"/></g><path d="M30 50q10-5 20 0M64 38q10-5 20 0" fill="none" stroke="#fff" stroke-width="2" opacity=".6"/>`);
+    case 'dark':
+      return frame(`<circle cx="60" cy="46" r="27" fill="#18142e" stroke="#6e62a8" stroke-width="2"/><path d="M48 32q12 8 0 18M72 44q-10 10 0 18" fill="none" stroke="#8f84c8" stroke-width="2" opacity=".65"/>`);
+    case 'chain':
+      return frame(`<g fill="none" stroke="#c5ccd4" stroke-width="6"><ellipse cx="34" cy="46" rx="13" ry="8"/><ellipse cx="54" cy="46" rx="13" ry="8"/><ellipse cx="74" cy="46" rx="13" ry="8"/><ellipse cx="92" cy="46" rx="10" ry="7"/></g><path d="M24 64h72" stroke="#535b69" stroke-width="3" stroke-linecap="round"/>`);
+    case 'crate':
+      return frame(`<rect x="28" y="18" width="64" height="56" rx="5" fill="#b07f4f" stroke="#4f3527" stroke-width="4"/><path d="M32 22L88 70M88 22L32 70" stroke="#7a5333" stroke-width="4"/><path d="M28 38h64M28 54h64" stroke="#d6a66d" stroke-width="2" opacity=".55"/>`);
+    case 'stone':
+      return frame(`<path d="M28 66L22 40L42 22L78 20L98 40L92 68L60 76Z" fill="${STONE}" stroke="#39434b" stroke-width="4"/><path d="M42 22L50 44L28 66M78 20L74 44L92 68" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="2"/>`);
+    case 'vine':
+      return frame(`<path d="M26 72Q34 44 54 34Q76 22 94 50M40 76Q52 52 74 58Q88 62 96 38" fill="none" stroke="#4d8a52" stroke-width="6" stroke-linecap="round"/><g fill="#8ecb7b"><ellipse cx="48" cy="38" rx="8" ry="4" transform="rotate(-35 48 38)"/><ellipse cx="80" cy="46" rx="8" ry="4" transform="rotate(30 80 46)"/><ellipse cx="66" cy="62" rx="7" ry="4" transform="rotate(-20 66 62)"/></g>`);
+    case 'lock':
+      return frame(`<rect x="30" y="38" width="60" height="40" rx="8" fill="#c9a14e" stroke="#62451f" stroke-width="4"/><path d="M42 40V30a18 18 0 0 1 36 0v10" fill="none" stroke="#d9dde3" stroke-width="6"/><circle cx="60" cy="56" r="6" fill="#4f3527"/><path d="M60 60v9" stroke="#4f3527" stroke-width="4" stroke-linecap="round"/>`);
+    case 'heat':
+      return frame(`<path d="M60 74C32 74 24 54 32 36C38 48 46 48 44 22C60 34 66 48 70 56C76 46 82 40 84 28C98 48 94 74 60 74Z" fill="#ff8a3d" stroke="#a23b1e" stroke-width="3"/><path d="M60 66C47 66 44 56 48 48C52 54 58 50 60 42C66 52 76 54 70 64C68 66 64 66 60 66Z" fill="#ffe37a"/>`);
+    case 'root':
+      return frame(`<path d="M18 48Q40 32 60 46Q80 60 102 42M24 64Q44 48 60 62Q80 76 98 58M38 28Q58 46 82 26" fill="none" stroke="#7a5539" stroke-width="6" stroke-linecap="round"/><path d="M40 54q6 8 2 16M76 60q-4 8 0 14" fill="none" stroke="#9d7650" stroke-width="3" stroke-linecap="round"/>`);
+    default:
+      return frame(`<circle cx="60" cy="46" r="24" fill="${STONE}" stroke="${STONE_DARK}" stroke-width="4"/>`);
+  }
+}
+
+function magicArt(icon: string): string {
+  return frame(`<circle cx="60" cy="46" r="30" fill="#2b2463" stroke="${GOLD}" stroke-width="2"/><g transform="translate(36 22)" color="#fff2bd">${abilityIcon(icon, 48)}</g>`);
+}
+
+function reflectionArt(): string {
+  return frame(
+    `<rect x="40" y="16" width="40" height="58" rx="18" fill="rgba(102,217,208,.22)" stroke="${TEAL}" stroke-width="4"/>` +
+      `<path d="M60 64v10M46 78h28" stroke="${TEAL}" stroke-width="4" stroke-linecap="round"/>` +
+      `<g fill="${GOLD}"><circle cx="26" cy="28" r="4"/><circle cx="94" cy="30" r="4"/><circle cx="90" cy="66" r="4"/></g>`,
+  );
+}
+
+function bossArt(): string {
+  return frame(
+    `<path d="M26 70Q32 44 60 46Q88 44 94 70Z" fill="#6b4a36" stroke="#33252a" stroke-width="3"/>` +
+      `<ellipse cx="60" cy="36" rx="34" ry="20" fill="#5d8a50" stroke="#2f4d36" stroke-width="3"/>` +
+      `<path d="M60 50C48 42 44 30 52 24C56 21 60 25 60 29C60 25 64 21 68 24C76 30 72 42 60 50Z" fill="#7cf0bd" stroke="#2f6b54" stroke-width="2"/>`,
+  );
+}
+
+export function buildRulePages(unlockedLevel: number, levels: readonly LevelDef[], bossAvailable: boolean): RulePage[] {
+  const pages: RulePage[] = [];
+  const add = (id: string, title: string, text: string, art: string): void => {
+    pages.push({ id, title, text, art });
+  };
+  add('basics', 'Как играть', 'Меняй местами две соседние фишки свайпом или двумя касаниями. Три одинаковые фишки в ряд исчезают и приносят очки. Цели уровня показаны сверху, а ходы — справа. Оставшиеся ходы превращаются в бонусные очки.', boardArt());
+  add('rocket', 'Ракета', 'Собери четыре фишки в линию — на их месте появится ракета. Она очищает выбранный ряд или столбец. Свайп с любой соседней фишкой запускает ракету.', bonusArt('rocket'));
+  add('bomb', 'Бомба', 'Сложи фишки уголком или буквой Т — получится бомба. Взрыв задевает клетки вокруг и разбивает препятствия.', bonusArt('bomb'));
+  add('dragon', 'Эфирный помощник', 'Квадрат 2×2 из одинаковых фишек создаёт эфирного помощника. Он бьёт по выбранным целям и помогает расчистить поле.', bonusArt('dragon'));
+  add('sphere', 'Сфера', 'Пять фишек в ряд дают сферу. Она убирает все фишки выбранного цвета с поля. Сфера + сфера очищает всё поле.', bonusArt('sphere'));
+
+  const seen = new Set<string>();
+  const unlockedLevels = levels.filter((level) => level.id <= unlockedLevel);
+  for (const level of unlockedLevels) {
+    const layout = level.layout;
+    if (!layout) continue;
+    for (const b of layout.blockers ?? []) seen.add(b.kind);
+    if (layout.ice?.length) seen.add('ice');
+    if (layout.fog?.length) seen.add('fog');
+    if (layout.dark?.length) seen.add('dark');
+    if (layout.chains?.length) seen.add('chain');
+    if (layout.heat?.length) seen.add('heat');
+    for (const g of level.goals) if (g.type === 'break') seen.add(g.obstacle);
+  }
+  const obstaclePages: [string, string, string][] = [
+    ['ice', 'Лёд', 'Лёд держит фишку на месте. Совпадение с ней снимает один слой льда.'],
+    ['fog', 'Туман', 'Туман скрывает фишку. Совпадение в клетке или взрыв рассеивает его.'],
+    ['dark', 'Тьма', 'Тёмные клетки нужно осветить: фишка, исчезнувшая в клетке, разгоняет тьму.'],
+    ['chain', 'Цепи', 'Цепи сковывают фишку. Совпадение рядом или взрыв рвёт цепи, а фишка остаётся.'],
+    ['crate', 'Ящик', 'Ящик занимает клетку и разбивается совпадением рядом или взрывом.'],
+    ['stone', 'Камень', 'Камень бьётся только взрывом: ракетой, бомбой, помощником, сферой или способностью.'],
+    ['vine', 'Лианы', 'Лианы снимаются только совпадением рядом — взрыв их не берёт.'],
+    ['lock', 'Замок', 'Собери фишку с ключом, чтобы снять слой замка. После этого появится новый ключ.'],
+    ['heat', 'Перегрев', 'Перегретая фишка не двигается. Снять перегрев можно только взрывом в клетке.'],
+    ['root', 'Корни', 'Корни не боятся взрыва: рубите их совпадением рядом, молотом или прямым ударом способности.'],
+  ];
+  for (const [kind, title, text] of obstaclePages) {
+    if (seen.has(kind)) add(`obstacle-${kind}`, title, text, obstacleArt(kind));
+  }
+  if (unlockedLevels.some((level) => level.reflection)) {
+    add('reflection', 'Отражение Эфира', 'После нескольких ходов открывается вход в Отражение — второй слой поля. Зажигай руны совпадениями на них или на зеркальных клетках, освещай путь света и спасай существо. Ходы Отражения видны на панели.', reflectionArt());
+  }
+  const abilityLevel = unlockedLevels.reduce((max, level) => Math.max(max, level.id), 1);
+  const unlockedAbilities = unlockedLevels.length > 0 ? abilitiesUnlockedAt(abilityLevel) : [];
+  if (unlockedLevel >= 3 && unlockedAbilities.length > 0) {
+    add('resonance', 'Резонанс Эфира', 'Шкала энергии заполняется за фишки, препятствия, бонусы, каскады, комбо и продвижение целей. Когда шкала полна, нажми кнопку Искры: способность бесплатна и не тратит ход. Перед уровнем выбирается одна способность.', magicArt(ABILITY_DEFS[0]?.icon ?? 'star'));
+    for (const def of unlockedAbilities) {
+      add(`ability-${def.id}`, def.name, def.desc, magicArt(def.icon));
+    }
+  }
+  if (unlockedLevel >= FUSION_UNLOCK_LEVEL && unlockedLevels.length > 0) {
+    for (const def of FUSION_DEFS) {
+      add(
+        `fusion-${def.id}`,
+        def.name,
+        `${def.desc} Заряды копятся из собранных фишек двух стихий. Нажми на значок, чтобы увидеть клетки, и запусти кнопкой Искры.`,
+        magicArt(def.icon),
+      );
+    }
+  }
+  if (bossAvailable) {
+    add('boss', 'Страж острова', 'После победы на финальном уровне острова открывается бой со стражем. У него полоса здоровья и контратаки каждые несколько ходов. Урон наносят убранные фишки и попадания по препятствиям. Корнестраж проходит три фазы: лианы, корни и сердце.', bossArt());
+  }
+  return pages;
+}

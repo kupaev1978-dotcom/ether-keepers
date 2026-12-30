@@ -4,10 +4,12 @@ export interface Rng {
   int(max: number): number;
   pick<T>(items: readonly T[]): T;
   shuffle<T>(items: T[]): T[];
+  /** Текущее состояние для снимка партии. */
+  getState(): number;
 }
 
-export function createRng(seed: number): Rng {
-  let state = seed >>> 0;
+function makeRng(initial: number): Rng {
+  let state = initial >>> 0;
   const next = (): number => {
     state = (state + 0x6d2b79f5) >>> 0;
     let t = state;
@@ -28,7 +30,16 @@ export function createRng(seed: number): Rng {
       }
       return items;
     },
+    getState: () => state,
   };
+}
+
+export function createRng(seed: number): Rng {
+  return makeRng(seed);
+}
+
+export function createRngFromState(state: number): Rng {
+  return makeRng(state);
 }
 
 /** Mixes several values into a 32-bit seed (FNV-1a style). */

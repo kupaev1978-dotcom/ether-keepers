@@ -41,11 +41,11 @@ describe('Island restoration for stars', () => {
     expect(first!.restored).toBe(1);
     expect(first!.islandComplete).toBe(false);
     expect(restoredCount(save, 1)).toBe(1);
-    expect(availableStars(save)).toBe(0);
-    expect(spentStars(save)).toBe(3);
+    expect(availableStars(save)).toBe(1);
+    expect(spentStars(save)).toBe(2);
     expect(save.wallet.coins).toBe(40);
-    // New prices start at 3 stars; the next building costs 5.
-    expect(nextBuilding(save, 1)?.cost).toBe(5);
+    // New prices start at 2 stars; the next building costs 3.
+    expect(nextBuilding(save, 1)?.cost).toBe(3);
     expect(restoreNextBuilding(save, 1)).toBeNull();
   });
 
@@ -65,8 +65,8 @@ describe('Island restoration for stars', () => {
     expect(islandFullyRestored(save, 1)).toBe(true);
     expect(totalRestored(save)).toBe(6);
     expect(restoreNextBuilding(save, 1)).toBeNull();
-    expect(spentStars(save)).toBe(42);
-    expect(availableStars(save)).toBe(3);
+    expect(spentStars(save)).toBe(28);
+    expect(availableStars(save)).toBe(17);
     // Rewards went to the wallet: coins from the coin buildings and boosters.
     expect(save.wallet.coins).toBe(40 + 60 + 150);
     expect(save.wallet.hammer).toBe(1);
@@ -90,6 +90,18 @@ describe('Island restoration for stars', () => {
     save.progress.stars['4'] = 8;
     expect(restoreNextBuilding(save, 1)?.building.name).toBe('Хижина хранителя');
     expect(restoredCount(save, 1)).toBe(4);
+    expect(spentStars(save)).toBe(2 + 3 + 4 + 5);
+    expect(availableStars(save)).toBe(3);
+  });
+
+  it('keeps star price growth moderate across islands', () => {
+    const base = buildingsOf(1).map((b) => b.cost);
+    expect(base).toEqual([2, 3, 4, 5, 6, 8]);
+    expect(buildingsOf(2).map((b) => b.cost)).toEqual(base);
+    expect(buildingsOf(3).map((b) => b.cost)).toEqual(base);
+    expect(buildingsOf(4).map((b) => b.cost)).toEqual(base.map((cost) => cost + 1));
+    expect(buildingsOf(10).map((b) => b.cost)).toEqual(base.map((cost) => cost + 3));
+    expect(buildingsOf(10).reduce((sum, b) => sum + b.cost, 0)).toBe(46);
   });
 
   it('islands restore independently and corrupted counts are clamped', () => {

@@ -21,7 +21,7 @@ export interface RestoreHost {
 export const RESTORE_SPARK_XP = 12;
 
 export const LEGACY_BUILDING_COSTS = [2, 3, 4, 5, 6, 7];
-const BUILDING_COSTS = [3, 5, 6, 8, 9, 11];
+const BUILDING_COSTS = [2, 3, 4, 5, 6, 8];
 
 const BUILDING_REWARDS: Reward[] = [
   { coins: 40 },
@@ -124,7 +124,7 @@ export const ISLAND_BUILDINGS: Record<number, BuildingDef[]> = Object.fromEntrie
         id: `island${island}-building${i + 1}`,
         name: place.name,
         icon: place.icon,
-        cost: (BUILDING_COSTS[i] ?? 11) + Math.floor((island - 1) / 2),
+        cost: (BUILDING_COSTS[i] ?? 8) + Math.floor((island - 1) / 3),
         reward: BUILDING_REWARDS[i] ?? { coins: 40 },
       })),
     ];

@@ -22,11 +22,11 @@
     <div id="app">
       <!-- ГЛАВНОЕ МЕНЮ: ЖИВОЙ ИЗУМРУДНЫЙ МЫС -->
       <section id="screen-menu" class="screen menu-island">
-        <div class="menu-scene" aria-hidden="true">
-          <div class="menu-sun"></div>
-          <svg class="menu-art" viewBox="0 0 402 874" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>
-          <div class="menu-light warm"></div>
-          <div class="menu-light cool"></div>
+        <div class="menu-scene">
+          <div class="menu-sun" aria-hidden="true"></div>
+          <svg class="menu-art" viewBox="0 0 402 874" preserveAspectRatio="xMidYMid slice" role="group" aria-label="Изумрудный мыс: постройки и обитатели"></svg>
+          <div class="menu-light warm" aria-hidden="true"></div>
+          <div class="menu-light cool" aria-hidden="true"></div>
         </div>
 
         <div class="menu-inner safe">
@@ -44,7 +44,10 @@
               </div>
             </div>
             <div class="menu-wallet">
-              <span class="menu-stars-pill" id="menu-stars">★ 0</span>
+              <div class="menu-resources" aria-label="Ресурсы">
+                <span class="menu-stars-pill" id="menu-stars">★ 0</span>
+                <span class="menu-coins-pill" id="menu-coins">🪙 0</span>
+              </div>
               <button id="btn-settings" class="menu-gear" type="button" aria-label="Настройки">
                 <svg viewBox="0 0 24 24" aria-hidden="true">
                   <path d="M12 8.2a3.8 3.8 0 1 0 0 7.6 3.8 3.8 0 0 0 0-7.6Z" />
@@ -74,6 +77,10 @@
           <div class="menu-scene-gap" aria-hidden="true"></div>
 
           <div class="menu-dock">
+            <button id="btn-continue" class="menu-cta menu-continue" type="button" hidden>
+              <span class="cta-title">Продолжить игру</span>
+              <span class="cta-sub" id="menu-continue-sub"></span>
+            </button>
             <button id="btn-play" class="menu-cta" type="button">
               <span class="cta-title">Играть</span>
               <span class="cta-sub" id="menu-next-sub">Уровень 1 · Яйцо на мысе</span>
@@ -117,10 +124,6 @@
                 <span>Достижения</span><i id="menu-ach-badge" class="badge-dot" hidden></i>
               </button>
             </nav>
-            <div class="menu-footer">
-              <span id="menu-coins">Монеты · 0</span>
-              <span id="menu-version">v0.18.1</span>
-            </div>
           </div>
         </div>
       </section>
@@ -340,6 +343,7 @@
             <button id="btn-roadmap" class="btn btn-ghost" type="button">Дорожная карта</button>
             <button id="btn-install" class="btn btn-ghost" type="button">Как установить</button>
           </div>
+          <p class="settings-version" id="settings-version">v0.19.0</p>
           <button id="settings-close" class="btn btn-primary">Готово</button>
         </div>
       </div>
@@ -476,8 +480,28 @@
         <div class="sheet">
           <h2>Пауза</h2>
           <button id="pause-resume" class="btn btn-primary">Продолжить</button>
+          <button id="pause-rules" class="btn btn-ghost" type="button">Книга хранителя</button>
           <button id="pause-restart" class="btn btn-ghost">Начать заново</button>
           <button id="pause-map" class="btn btn-link">Выйти к карте</button>
+        </div>
+      </div>
+
+      <!-- КНИГА ХРАНИТЕЛЯ: ПРАВИЛА ИЗ ПАУЗЫ -->
+      <div id="modal-rules" class="overlay" role="dialog" aria-modal="true" aria-labelledby="rules-title">
+        <div class="sheet rules-sheet">
+          <div class="rules-head">
+            <span class="rules-count" id="rules-count"></span>
+            <h2 id="rules-title">Книга хранителя</h2>
+          </div>
+          <div class="rules-art" id="rules-art" aria-hidden="true"></div>
+          <h3 class="rules-page-title" id="rules-page-title"></h3>
+          <p class="rules-text" id="rules-text"></p>
+          <div class="rules-nav">
+            <button id="rules-prev" class="btn btn-ghost" type="button">Назад</button>
+            <div class="rules-dots" id="rules-dots"></div>
+            <button id="rules-next" class="btn btn-primary" type="button">Дальше</button>
+          </div>
+          <button id="rules-close" class="btn btn-link" type="button">К паузе</button>
         </div>
       </div>
 

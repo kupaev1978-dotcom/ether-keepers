@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { Board } from '../src/core/board';
-import { createRng, hashSeed } from '../src/core/rng';
+import { createRng, createRngFromState, hashSeed } from '../src/core/rng';
 import { LEVELS, validateLevel } from '../src/core/levels';
 import { NO_COLOR, type Pos, type Special, type Step } from '../src/core/types';
 
@@ -40,6 +40,16 @@ describe('RNG', () => {
     expect(a).toEqual(b);
     expect(a.slice().sort((x, y) => x - y)).toEqual([1, 2, 3, 4, 5, 6, 7, 8]);
   });
+
+  it('continues the same sequence from a saved state', () => {
+    const rng = createRng(12345);
+    rng.next();
+    rng.next();
+    const state = rng.getState();
+    const expected = [rng.next(), rng.int(1000), rng.next()];
+    const copy = createRngFromState(state);
+    expect([copy.next(), copy.int(1000), copy.next()]).toEqual(expected);
+  });
 });
 
 describe('Board generation', () => {
@@ -72,6 +82,18 @@ describe('Board generation', () => {
     ]);
     const ids = b.grid.map((c) => c!.id);
     expect(new Set(ids).size).toBe(ids.length);
+  });
+
+  it('restores a board snapshot exactly, including rng and goal metadata', () => {
+    const level = LEVELS[5]!;
+    const board = Board.fromLevel(level);
+    const snapshot = board.snapshot();
+    const restored = Board.fromSnapshot(snapshot);
+    expect(restored).not.toBeNull();
+    expect(restored!.snapshot()).toEqual(snapshot);
+    expect(restored!.rng.next()).toBe(board.rng.next());
+    expect(Board.fromSnapshot({ ...snapshot, width: 0 })).toBeNull();
+    expect(Board.fromSnapshot(null)).toBeNull();
   });
 });
 

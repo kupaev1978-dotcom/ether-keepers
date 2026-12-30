@@ -70,7 +70,7 @@ describe('Save schema and migrations', () => {
     expect(() => importSaveText('{"version":9}')).toThrow(/сохранени/);
     expect(() => importSaveText('{"version":0}')).toThrow(/сохранени/);
     expect(() => importSaveText('{"version":1,"name":"чужой файл"}')).toThrow(/сохранени/);
-    expect(() => importSaveText('{"version":11,"progress":{"unlocked":1,"stars":{},"best":{}}}')).toThrow(/более новой/);
+    expect(() => importSaveText('{"version":12,"progress":{"unlocked":1,"stars":{},"best":{}}}')).toThrow(/более новой/);
     expect(() => importSaveText(JSON.stringify({ version: 9, progress: { unlocked: 1, stars: {}, best: {} } }))).toThrow(
       /сохранени/,
     );
@@ -134,14 +134,20 @@ describe('Save schema and migrations', () => {
     try {
       const save = defaultSave();
       let written = 0;
+      let stored = '';
       vi.stubGlobal('localStorage', {
-        setItem: () => {
+        setItem: (_key: string, value: string) => {
           written++;
+          stored = value;
         },
         getItem: () => null,
       });
-      expect(await persistSave(save)).toBe(true);
+      const pending = persistSave(save);
+      save.progress.unlocked = 42;
+      expect(await pending).toBe(true);
       expect(written).toBe(1);
+      // The save is cloned before the first await, so later edits never leak into a write.
+      expect((JSON.parse(stored) as { progress: { unlocked: number } }).progress.unlocked).toBe(1);
       vi.stubGlobal('localStorage', {
         setItem: () => {
           throw new Error('quota');

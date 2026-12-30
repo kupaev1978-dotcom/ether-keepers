@@ -78,18 +78,18 @@ describe('Offline readiness', () => {
   });
 
   it('requires an active service worker before reporting readiness', async () => {
-    stubPage({ active: false, caches: { 'ether-keepers-v0.18.1': REQUIRED_URLS } });
+    stubPage({ active: false, caches: { 'ether-keepers-v0.19.0': REQUIRED_URLS } });
     expect(await isOfflineReady()).toBe(false);
-    stubPage({ state: 'installing', caches: { 'ether-keepers-v0.18.1': REQUIRED_URLS } });
+    stubPage({ state: 'installing', caches: { 'ether-keepers-v0.19.0': REQUIRED_URLS } });
     expect(await isOfflineReady()).toBe(false);
   });
 
   it('checks every shell file in a game cache, not just a cache name', async () => {
-    stubPage({ active: true, caches: { 'ether-keepers-v0.18.1': REQUIRED_URLS.slice(0, -1) } });
+    stubPage({ active: true, caches: { 'ether-keepers-v0.19.0': REQUIRED_URLS.slice(0, -1) } });
     expect(await isOfflineReady()).toBe(false);
     stubPage({ active: true, caches: { 'neighbour-cache': REQUIRED_URLS } });
     expect(await isOfflineReady()).toBe(false);
-    stubPage({ active: true, caches: { 'ether-keepers-v0.18.1': REQUIRED_URLS } });
+    stubPage({ active: true, caches: { 'ether-keepers-v0.19.0': REQUIRED_URLS } });
     expect(await isOfflineReady()).toBe(true);
   });
 });

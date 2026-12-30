@@ -226,8 +226,17 @@ export function foxPhotoPlaceholderSvg(): string {
   );
 }
 
-/** Лисёнок на траве Изумрудного мыса в главном меню (крупный, читаемый на телефоне). */
-export function foxCapeMarkup(prefix: string, x = 78, y = 596, scale = 1.18): string {
+/** Лисёнок на траве Изумрудного мыса: гуляет, отзывается на поглаживание и открывает альбом. */
+export function foxCapeMarkup(prefix: string, x = 96, y = 540, scale = 1.12): string {
   void prefix;
-  return `<g class="cape-fox cape-place" transform="translate(${x} ${y}) scale(${scale})"><ellipse class="cape-sprite-shadow" cx="0" cy="1" rx="36" ry="5"/><image class="cape-character-image" href="${foxSpriteUrl}" x="-40" y="-88" width="80" height="88" preserveAspectRatio="xMidYMax meet"/></g>`;
+  return (
+    `<g class="cape-fox cape-hero cape-place" data-hero="fox" role="button" tabindex="0" aria-label="Погладить лисёнка и открыть альбом" transform="translate(${x} ${y}) scale(${scale})">` +
+    `<rect class="cape-hit" x="-34" y="-86" width="68" height="92" fill="transparent" pointer-events="all"/>` +
+    `<ellipse class="cape-sprite-shadow" cx="0" cy="1" rx="36" ry="5"/>` +
+    `<g class="cape-fox-walk"><g class="cape-fox-frame">` +
+    `<image class="cape-character-image" href="${foxSpriteUrl}" x="-40" y="-88" width="80" height="88" preserveAspectRatio="xMidYMax meet"/>` +
+    `</g>` +
+    `<g class="cape-fox-hearts"><path d="M24 -66C14 -80 0 -66 24 -50C48 -66 34 -80 24 -66Z" fill="#ff8ab0" stroke="#fff" stroke-width="1.4"/><path d="M-24 -70C-30 -80 -40 -70 -24 -58C-8 -70 -18 -80 -24 -70Z" fill="#ff6b9d" stroke="#fff" stroke-width="1.2"/></g>` +
+    `</g></g>`
+  );
 }

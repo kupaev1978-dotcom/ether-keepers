@@ -1,7 +1,7 @@
 import { emptyObstacleCounts } from './goals';
 import { fusionById, type FusionId } from './fusion';
 import { abilityById, type AbilityId } from './resonance';
-import { createRng, type Rng } from './rng';
+import { createRng, createRngFromState, type Rng } from './rng';
 import { NO_COLOR } from './types';
 import type {
   Artifact,
@@ -88,11 +88,38 @@ const sameColor = (a: Cell, b: Cell): boolean => {
  *  - дырка (hole): маска поля, клетки нет — сквозь неё ничего не падает;
  *  - артефакт (artifact): падает вниз и собирается на нижнем ряду.
  */
+/** Полный снимок поля для атомарного сохранения партии. */
+export interface BoardSnapshot {
+  width: number;
+  height: number;
+  colors: number;
+  rngState: number;
+  grid: Cell[];
+  blockers: (Blocker | null)[];
+  artifacts: (Artifact | null)[];
+  ice: number[];
+  fog: number[];
+  dark: number[];
+  portal: number[];
+  heat: number[];
+  hole: boolean[];
+  shiftCell: boolean[];
+  belts: BeltRing[];
+  goalColors: number[];
+  goalNeeds: [number, number][];
+  nextId: number;
+  nextArtifactId: number;
+  nextPortalId: number;
+}
+
+const SPECIALS: Special[] = ['none', 'rocketH', 'rocketV', 'dragon', 'bomb', 'sphere'];
+const BLOCKER_KINDS: Blocker['kind'][] = ['crate', 'stone', 'vine', 'lock', 'root'];
+
 export class Board {
   readonly width: number;
   readonly height: number;
   readonly colors: number;
-  readonly rng: Rng;
+  rng: Rng;
   readonly goalColors = new Set<number>();
   /** Сколько ещё нужно собрать по целям каждого цвета (для выбора цвета сферы). */
   private goalNeeds = new Map<number, number>();
@@ -160,6 +187,105 @@ export class Board {
         board.grid[r * width + c] = { id: board.nextId++, color: rows[r]![c] ?? 0, special: 'none' };
       }
     }
+    return board;
+  }
+
+  snapshot(): BoardSnapshot {
+    return {
+      width: this.width,
+      height: this.height,
+      colors: this.colors,
+      rngState: this.rng.getState(),
+      grid: this.grid.map((tile) => (tile ? { ...tile } : null)),
+      blockers: this.blockers.map((blocker) => (blocker ? { ...blocker } : null)),
+      artifacts: this.artifacts.map((artifact) => (artifact ? { ...artifact } : null)),
+      ice: [...this.ice],
+      fog: [...this.fog],
+      dark: [...this.dark],
+      portal: [...this.portal],
+      heat: [...this.heat],
+      hole: [...this.hole],
+      shiftCell: [...this.shiftCell],
+      belts: this.belts.map((belt) => ({ cells: belt.cells.map((cell) => ({ ...cell })), dir: belt.dir })),
+      goalColors: [...this.goalColors],
+      goalNeeds: [...this.goalNeeds.entries()],
+      nextId: this.nextId,
+      nextArtifactId: this.nextArtifactId,
+      nextPortalId: this.nextPortalId,
+    };
+  }
+
+  /** Восстанавливает поле из снимка; повреждённый снимок даёт null. */
+  static fromSnapshot(raw: BoardSnapshot | null | undefined): Board | null {
+    if (!raw || typeof raw !== 'object') return null;
+    const { width, height, colors } = raw;
+    if (!Number.isInteger(width) || !Number.isInteger(height) || width < 3 || height < 3 || width > 12 || height > 12) return null;
+    if (!Number.isInteger(colors) || colors < 3 || colors > 6) return null;
+    if (typeof raw.rngState !== 'number' || !Number.isFinite(raw.rngState)) return null;
+    const n = width * height;
+    const isNumArray = (arr: unknown): arr is number[] => Array.isArray(arr) && arr.length === n && arr.every((v) => typeof v === 'number' && Number.isFinite(v));
+    const isBoolArray = (arr: unknown): arr is boolean[] => Array.isArray(arr) && arr.length === n && arr.every((v) => typeof v === 'boolean');
+    if (!Array.isArray(raw.grid) || raw.grid.length !== n) return null;
+    if (!Array.isArray(raw.blockers) || raw.blockers.length !== n) return null;
+    if (!Array.isArray(raw.artifacts) || raw.artifacts.length !== n) return null;
+    if (!isNumArray(raw.ice) || !isNumArray(raw.fog) || !isNumArray(raw.dark) || !isNumArray(raw.portal) || !isNumArray(raw.heat)) return null;
+    if (!isBoolArray(raw.hole) || !isBoolArray(raw.shiftCell)) return null;
+    const grid: Cell[] = [];
+    for (const tile of raw.grid) {
+      if (tile === null) {
+        grid.push(null);
+        continue;
+      }
+      if (typeof tile !== 'object' || !Number.isFinite(tile.id) || !Number.isFinite(tile.color) || !SPECIALS.includes(tile.special)) return null;
+      const copy: NonNullable<Cell> = { id: Math.floor(tile.id), color: Math.floor(tile.color), special: tile.special };
+      if (tile.chain !== undefined) copy.chain = Math.max(0, Math.floor(tile.chain));
+      if (tile.key) copy.key = true;
+      grid.push(copy);
+    }
+    const blockers: (Blocker | null)[] = [];
+    for (const blocker of raw.blockers) {
+      if (blocker === null) blockers.push(null);
+      else if (typeof blocker === 'object' && BLOCKER_KINDS.includes(blocker.kind) && Number.isFinite(blocker.hp)) blockers.push({ kind: blocker.kind, hp: Math.max(1, Math.floor(blocker.hp)) });
+      else return null;
+    }
+    const artifacts: (Artifact | null)[] = [];
+    for (const artifact of raw.artifacts) {
+      if (artifact === null) artifacts.push(null);
+      else if (typeof artifact === 'object' && Number.isFinite(artifact.id)) artifacts.push({ id: Math.floor(artifact.id) });
+      else return null;
+    }
+    const belts: BeltRing[] = [];
+    if (!Array.isArray(raw.belts)) return null;
+    for (const belt of raw.belts) {
+      if (!belt || !Array.isArray(belt.cells) || (belt.dir !== 1 && belt.dir !== -1)) return null;
+      const cells: Pos[] = [];
+      for (const cell of belt.cells) {
+        if (!cell || !Number.isInteger(cell.r) || !Number.isInteger(cell.c) || cell.r < 0 || cell.r >= height || cell.c < 0 || cell.c >= width) return null;
+        cells.push({ r: cell.r, c: cell.c });
+      }
+      belts.push({ cells, dir: belt.dir });
+    }
+    if (!Array.isArray(raw.goalColors) || !raw.goalColors.every((v) => Number.isFinite(v))) return null;
+    if (!Array.isArray(raw.goalNeeds) || !raw.goalNeeds.every((entry) => Array.isArray(entry) && entry.length === 2 && Number.isFinite(entry[0]) && Number.isFinite(entry[1]))) return null;
+    if (![raw.nextId, raw.nextArtifactId, raw.nextPortalId].every((v) => typeof v === 'number' && Number.isFinite(v) && v >= 0)) return null;
+    const board = new Board(width, height, colors, 0);
+    board.rng = createRngFromState(Math.floor(raw.rngState) >>> 0);
+    board.grid = grid;
+    board.blockers = blockers;
+    board.artifacts = artifacts;
+    board.ice = [...raw.ice];
+    board.fog = [...raw.fog];
+    board.dark = [...raw.dark];
+    board.portal = [...raw.portal].map((v) => Math.max(0, Math.floor(v)));
+    board.heat = [...raw.heat];
+    board.hole = [...raw.hole];
+    board.shiftCell = [...raw.shiftCell];
+    board.belts = belts;
+    board.setGoalColors(raw.goalColors.map((v) => Math.floor(v)));
+    board.setGoalNeeds(new Map(raw.goalNeeds.map(([c, need]) => [Math.floor(c), Math.max(0, Math.floor(need))] as [number, number])));
+    board.nextId = Math.floor(raw.nextId);
+    board.nextArtifactId = Math.floor(raw.nextArtifactId);
+    board.nextPortalId = Math.floor(raw.nextPortalId);
     return board;
   }
 

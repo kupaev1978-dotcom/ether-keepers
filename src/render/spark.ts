@@ -82,9 +82,16 @@ export function sparkSvg(stage: number, tint: string): string {
   </svg>`;
 }
 
-/** Объёмный спрайт Искры в сцене острова; рост стадии слегка меняет масштаб. */
-export function sparkCapeMarkup(stage = 1, x = 248, y = 587): string {
+/** Объёмный спрайт Искры в сцене острова: рост стадии слегка меняет масштаб, нажатие открывает развитие. */
+export function sparkCapeMarkup(stage = 1, x = 210, y = 498): string {
   const growthStage = Math.max(1, Math.min(6, Math.floor(stage)));
   const scale = 1 + (growthStage - 1) * 0.035;
-  return `<g class="cape-spark cape-place" data-stage="${growthStage}" transform="translate(${x} ${y}) scale(${scale.toFixed(3)})"><ellipse class="cape-sprite-shadow" cx="0" cy="1" rx="24" ry="3.5"/><g class="cape-spark-hover"><image class="cape-character-image" href="${sparkSpriteUrl}" x="-41" y="-73" width="82" height="73" preserveAspectRatio="xMidYMax meet"/></g></g>`;
+  return (
+    `<g class="cape-spark cape-hero cape-place" data-hero="spark" role="button" tabindex="0" aria-label="Искра: открыть развитие" data-stage="${growthStage}" transform="translate(${x} ${y}) scale(${scale.toFixed(3)})">` +
+    `<rect class="cape-hit" x="-32" y="-64" width="64" height="68" fill="transparent" pointer-events="all"/>` +
+    `<ellipse class="cape-sprite-shadow" cx="0" cy="1" rx="24" ry="3.5"/>` +
+    `<g class="cape-spark-hover"><g class="cape-spark-frame">` +
+    `<image class="cape-character-image" href="${sparkSpriteUrl}" x="-41" y="-73" width="82" height="73" preserveAspectRatio="xMidYMax meet"/>` +
+    `</g></g></g>`
+  );
 }
