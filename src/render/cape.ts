@@ -5,6 +5,9 @@
 import { foxCapeMarkup } from './fox';
 import { guardianCapeMarkup } from './guardian';
 import { sparkCapeMarkup } from './spark';
+import islandBackgroundUrl from '../assets/island-v3/island-background.webp?url';
+import bridgeSpriteUrl from '../assets/island-v3/bridge.webp?url';
+import lighthouseSpriteUrl from '../assets/island-v3/lighthouse.webp?url';
 
 type Rand = () => number;
 
@@ -13,12 +16,12 @@ let menuKey = '';
 
 /** Опорные точки для свечения восстановленной постройки на новом острове. */
 const ANCHORS: [number, number][] = [
-  [344, 552],
-  [244, 500],
-  [350, 420],
-  [164, 426],
-  [247, 438],
-  [268, 574],
+  [244, 540],
+  [326, 555],
+  [68, 502],
+  [318, 520],
+  [155, 544],
+  [108, 454],
 ];
 
 function seeded(seed: number): Rand {
@@ -737,45 +740,19 @@ interface BuildingArt {
   restored: string;
 }
 
-function bridgeArt(p: string): BuildingArt {
-  const x0 = 27;
-  const y0 = 421;
-  const x1 = 75;
-  const y1 = 409;
-  const arch = `M${x0} ${y0} Q${(x0 + x1) / 2} ${Math.min(y0, y1) - 17} ${x1} ${y1}`;
-  const archRail = `M${x0} ${y0 - 10} Q${(x0 + x1) / 2} ${Math.min(y0, y1) - 27} ${x1} ${y1 - 10}`;
-  let planks = '';
-  for (let i = 0; i <= 9; i++) {
-    const t = i / 9;
-    const mx = (1 - t) * x0 + t * x1;
-    const my = (1 - t) * (1 - t) * y0 + 2 * (1 - t) * t * (Math.min(y0, y1) - 17) + t * t * y1;
-    planks += `<path d="M${num(mx - 1)} ${num(my - 4)}l2 8" fill="none" stroke="#4a362c" stroke-width="1.2" stroke-linecap="round" opacity="0.65"/>`;
-  }
+function bridgeArt(_p: string): BuildingArt {
+  const x = 51;
+  const y = 418;
+  const w = 108;
+  const h = 72;
+  const sprite = `<image href="${bridgeSpriteUrl}" x="${x - w / 2}" y="${y - h}" width="${w}" height="${h}" preserveAspectRatio="xMidYMid meet"/>`;
   return {
     ruined: `<g>
-      <path d="M${x0 + 3} ${y0 + 2}l7 -2l2 11l-8 2Z" fill="#5a4b4d"/>
-      <path d="M${x1 - 9} ${y1}l8 -2l1 10l-8 1Z" fill="#5a4b4d"/>
-      <path d="M${x0 + 8} ${y0 + 3}q14 18 22 9q7 -7 12 6" fill="none" stroke="#7c6144" stroke-width="1.8" stroke-linecap="round" opacity="0.9"/>
-      <path d="M${x0 + 12} ${y0 + 12}l14 5l6 -8" fill="none" stroke="#8f6945" stroke-width="3.4" stroke-linecap="round" opacity="0.85"/>
-      <ellipse cx="42" cy="432" rx="9" ry="2.6" fill="#6a7380" opacity="0.6"/>
-      <ellipse cx="60" cy="430" rx="5" ry="1.8" fill="#6a7380" opacity="0.55"/>
+      <image href="${bridgeSpriteUrl}" x="${x - w / 2}" y="${y - h}" width="${w}" height="${h}" preserveAspectRatio="xMidYMid meet" style="filter:saturate(.42) brightness(.72)"/>
+      <path d="M42 381l5 5l-4 5M52 394l-3 5l4 4M61 386l-3 4" fill="none" stroke="#302c32" stroke-width="1.7" stroke-linecap="round"/>
+      <path d="M4 393l9 -5M95 383l8 5" fill="none" stroke="#563f35" stroke-width="2.2" stroke-linecap="round"/>
     </g>`,
-    restored: `<g>
-      <ellipse cx="51" cy="424" rx="32" ry="4" fill="rgba(6,34,36,0.34)"/>
-      <path d="${arch}" fill="none" stroke="#382a32" stroke-width="9" stroke-linecap="round" opacity="0.96"/>
-      <path d="${arch}" fill="none" stroke="url(#${p}-wood)" stroke-width="6" stroke-linecap="round"/>
-      ${planks}
-      <path d="${archRail}" fill="none" stroke="#bf9b62" stroke-width="2" stroke-linecap="round" opacity="0.94"/>
-      <g stroke="#49343a" stroke-width="2.2" stroke-linecap="round">
-        <path d="M${x0} ${y0 - 10}v11"/>
-        <path d="M${x0 + 15} ${y0 - 22}v11"/>
-        <path d="M${x0 + 33} ${y0 - 26}v11"/>
-        <path d="M${x1} ${y1 - 10}v11"/>
-      </g>
-      <path d="M${x0 + 30} ${y0 - 24}h6v9h-6Z" fill="#d6b05e"/>
-      <path d="M${x0 + 31} ${y0 - 22}h4v7h-4Z" fill="#ffe5a0"/>
-      <circle cx="${x0 + 33}" cy="${y0 - 18}" r="15" fill="url(#${p}-warmGlow)" class="cape-lantern"/>
-    </g>`,
+    restored: `<g>${sprite}</g>`,
   };
 }
 
@@ -811,47 +788,20 @@ function pierArt(p: string): BuildingArt {
   };
 }
 
-function lighthouseArt(p: string): BuildingArt {
+function lighthouseArt(_p: string): BuildingArt {
   const bx = 339;
   const by = 386;
+  const width = 82;
+  const height = 103;
+  const imageX = bx - width / 2;
+  const imageY = by - height;
   return {
     ruined: `<g>
-      <path d="M${bx - 15} ${by}l4 -35l8 -5l7 5l5 35l-9 -2l-2 5l-8 -5l-5 3Z" fill="url(#${p}-stoneDark)"/>
-      <path d="M${bx - 4} ${by - 31}l5 14l-2 10M${bx + 4} ${by - 26}l-3 13" fill="none" stroke="#1b2238" stroke-width="1.4" stroke-linecap="round" opacity="0.65"/>
-      <path d="M${bx + 2} ${by - 42}l6 -2l3 9l-8 2Z" fill="#4c566b"/>
-      <ellipse cx="${bx + 12}" cy="${by + 2}" rx="8" ry="3" fill="#6f6d78" opacity="0.7" transform="rotate(15 ${bx + 12} ${by + 2})"/>
-      <ellipse cx="${bx - 12}" cy="${by + 2}" rx="6" ry="2.5" fill="#575d70" opacity="0.7" transform="rotate(-15 ${bx - 12} ${by + 2})"/>
-      <path d="M${bx - 9} ${by - 30}q4 2 8 -1" fill="none" stroke="#5c8f66" stroke-width="2.4" stroke-linecap="round" opacity="0.7"/>
+      <image href="${lighthouseSpriteUrl}" x="${imageX}" y="${imageY}" width="${width}" height="${height}" preserveAspectRatio="xMidYMax meet" style="filter:saturate(.38) brightness(.68)"/>
+      <path d="M${bx - 9} ${by - 63}l5 7l-4 8l5 7M${bx + 5} ${by - 40}l-4 5l3 6M${bx - 13} ${by - 13}l7 4" fill="none" stroke="#282b35" stroke-width="1.8" stroke-linecap="round"/>
+      <path d="M${bx - 5} ${by - 83}h10v9h-10Z" fill="#242a32" opacity=".84"/>
     </g>`,
-    restored: `<g>
-      <ellipse cx="${bx}" cy="${by + 2}" rx="20" ry="5" fill="rgba(8,40,44,0.4)"/>
-      <path d="M${bx - 15} ${by}L${bx - 10} ${by - 55}L${bx + 10} ${by - 55}L${bx + 15} ${by}Z" fill="url(#${p}-tower)"/>
-      <path d="M${bx - 14} ${by - 20}h29l1 9h-31Z" fill="#b24f4c" opacity="0.88"/>
-      <path d="M${bx - 12} ${by - 43}h24l2 8h-28Z" fill="#2f8c8b" opacity="0.88"/>
-      <g fill="none" stroke="rgba(120,92,72,0.4)" stroke-width="0.9">
-        <path d="M${bx - 12.6} ${by - 34}h25.2M${bx - 13.2} ${by - 28}h26.4M${bx - 14} ${by - 10}h28M${bx - 14.5} ${by - 4}h29"/>
-      </g>
-      <path d="M${bx - 4} ${by - 1}v-13q4 -4 8 0v13Z" fill="#5c4037"/>
-      <path d="M${bx - 1} ${by - 13}q1 -1 2 0v12h-2Z" fill="#f7d17a"/>
-      <path d="M${bx - 3} ${by - 34}h6v8h-6Z" fill="#ffe6a0"/>
-      <path d="M${bx} ${by - 34}v8" fill="none" stroke="#8f764e" stroke-width="0.8"/>
-      <path d="M${bx - 12} ${by - 60}l8 -2l1 5l-8 2Z" fill="#345f67"/>
-      <path d="M${bx + 4} ${by - 62}l8 2l-1 5l-8 -2Z" fill="#345f67"/>
-      <path d="M${bx - 10} ${by - 74}h20v14h-20Z" fill="#ffe6a0"/>
-      <path d="M${bx - 4} ${by - 74}v14M${bx + 4} ${by - 74}v14M${bx - 10} ${by - 67}h20" fill="none" stroke="#7b613b" stroke-width="1.1"/>
-      <path d="M${bx - 12} ${by - 74}Q${bx} ${by - 96} ${bx + 12} ${by - 74}Z" fill="#1f5b6a"/>
-      <path d="M${bx - 12} ${by - 74}Q${bx} ${by - 96} ${bx + 12} ${by - 74}" fill="none" stroke="#63b5b2" stroke-width="1.3" opacity="0.85"/>
-      <path d="M${bx} ${by - 91}v-6" fill="none" stroke="#714b3c" stroke-width="1.6" stroke-linecap="round"/>
-      <circle cx="${bx}" cy="${by - 98}" r="2.4" fill="#ffd56e"/>
-      <g class="cape-beam-wrap">
-        <path class="cape-beam-l" d="M${bx - 10} ${by - 70}L${bx - 128} ${by - 110}L${bx - 120} ${by - 86}L${bx - 10} ${by - 64}Z" fill="url(#${p}-beam)"/>
-        <path class="cape-beam-r" d="M${bx + 10} ${by - 70}L${bx + 112} ${by - 106}L${bx + 106} ${by - 84}L${bx + 10} ${by - 64}Z" fill="url(#${p}-beam)" opacity="0.45"/>
-      </g>
-      <circle cx="${bx}" cy="${by - 67}" r="34" fill="url(#${p}-warmGlow)" class="cape-lantern"/>
-      <g fill="none" stroke="#365d62" stroke-width="1" stroke-linecap="round">
-        <path d="M${bx - 11} ${by - 59}v5M${bx - 5.5} ${by - 59}v5M${bx} ${by - 59}v5M${bx + 5.5} ${by - 59}v5M${bx + 11} ${by - 59}v5"/>
-      </g>
-    </g>`,
+    restored: `<g><image href="${lighthouseSpriteUrl}" x="${imageX}" y="${imageY}" width="${width}" height="${height}" preserveAspectRatio="xMidYMax meet"/></g>`,
   };
 }
 
@@ -984,8 +934,8 @@ function heartArt(p: string): BuildingArt {
         <path d="M${cx + 12} ${by - 5}Q${cx + 21} ${by - 24} ${cx + 13} ${by - 37}"/>
       </g>
       ${leaves}
-      <circle cx="${cx}" cy="${by - 25}" r="42" fill="url(#${p}-heartGlow)" class="cape-heart-glow"/>
-      <g transform="translate(${cx} ${by - 25})">
+      <circle cx="${cx}" cy="${by - 21}" r="34" fill="url(#${p}-heartGlow)" class="cape-heart-glow"/>
+      <g transform="translate(${cx} ${by - 21}) scale(0.86)">
         <g class="cape-heart-rays">${rays}</g>
         <path d="M0 14C-16 4 -21 -8 -13 -17C-7 -23 0 -19 0 -13C0 -19 7 -23 13 -17C21 -8 16 4 0 14Z" fill="url(#${p}-heart)" class="cape-heart-core"/>
         <path d="M0 -13C-7 -19 -13 -17 -13 -8C-7 -10 -3 -9 0 -5Z" fill="rgba(255,255,255,0.55)"/>
@@ -1002,12 +952,12 @@ const BUILDINGS: ((p: string) => BuildingArt)[] = [bridgeArt, pierArt, lighthous
 
 /** Куда и насколько крупно ставится каждая постройка на новом острове. */
 const BUILDING_PLACES: [number, number, number, number, number][] = [
-  [344, 552, 1.7, 51, 418],
-  [244, 500, 1.65, 225, 431],
-  [350, 420, 1.45, 339, 386],
-  [164, 426, 1.55, 151, 391],
-  [247, 438, 2.15, 221, 391],
-  [268, 574, 1.6, 279, 383],
+  [244, 540, 1.02, 51, 418],
+  [326, 555, 1.5, 225, 431],
+  [68, 502, 0.86, 339, 386],
+  [318, 520, 1.2, 151, 391],
+  [155, 544, 1.45, 221, 391],
+  [108, 454, 1.05, 279, 383],
 ];
 
 function buildingsLayer(p: string, restored: number, fresh: number): string {
@@ -1131,23 +1081,13 @@ function sceneMarkup(p: string, restored: number, fresh: number, fox = false, gu
   const rand = seeded(48271);
   return `${defs(p)}
     <g class="cape-root">
-      ${sky(p, rand)}
-      ${cloudsBack(p)}
-      ${farLayer(p)}
-      ${satellite(p)}
+      <image class="cape-diorama-background" href="${islandBackgroundUrl}" x="0" y="0" width="402" height="874" preserveAspectRatio="xMidYMid slice" pointer-events="none"/>
       <g class="cape-layer cape-isle">
-        ${cliffLayer(p, rand)}
-        ${turfLayer(p, rand)}
-        ${pinesAndBushes(p, rand)}
-        ${treeLayer(p, rand)}
-        ${groundDetails(p, rand)}
-        ${waterLayer(p, rand)}
         ${buildingsLayer(p, restored, fresh)}
         ${sparkStage > 0 ? sparkCapeMarkup(sparkStage) : ''}
         ${guardian ? guardianCapeMarkup(p) : ''}
         ${fox ? foxCapeMarkup(p) : ''}
       </g>
-      ${cloudsFront(p)}
       ${fireflies(p)}
       ${foreground(p, rand)}
     </g>`;
