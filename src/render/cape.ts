@@ -1005,6 +1005,22 @@ function siteBlend(p: string, index: number): string {
   }
 }
 
+const SITE_MOSS_RUNS: [number, number, number, number, number, number][][] = [
+  [[4, 418, 8, 410, 14, 412], [98, 418, 94, 410, 88, 412]],
+  [[198, 434, 202, 426, 207, 427], [239, 434, 235, 426, 230, 428]],
+  [[303, 386, 308, 377, 318, 380], [375, 386, 370, 377, 360, 380]],
+  [[122, 391, 126, 384, 133, 386], [180, 391, 176, 384, 169, 386]],
+  [[198, 396, 203, 388, 210, 390], [244, 396, 239, 388, 232, 390]],
+  [[263, 385, 268, 377, 274, 380], [295, 385, 291, 377, 284, 380]],
+];
+
+function mossGrowth(p: string, index: number): string {
+  const runs = SITE_MOSS_RUNS[index]!;
+  return `<g class="cape-moss-growth">${runs.map(([sx, sy, cx, cy, ex, ey], i) => `
+    <path class="cape-moss-vine" d="M${sx} ${sy}Q${cx} ${cy} ${ex} ${ey}" fill="none" stroke="url(#${p}-moss)" stroke-width="2.4" stroke-linecap="round" style="animation-delay:${num(i * 0.13)}s"/>
+    <path class="cape-moss-leaf" d="M${ex} ${ey}q-3 -5 -7 -4q1 4 7 5ZM${ex} ${ey}q3 -5 7 -3q-1 5 -7 5Z" fill="url(#${p}-moss)" style="animation-delay:${num(0.3 + i * 0.13)}s"/>`).join('')}</g>`;
+}
+
 function buildingsLayer(p: string, restored: number, fresh: number): string {
   let html = '';
   BUILDINGS.forEach((_, i) => {
@@ -1033,19 +1049,31 @@ function buildingsLayer(p: string, restored: number, fresh: number): string {
     const [tx, ty, sc, ax, ay] = BUILDING_PLACES[i]!;
     const transform = `translate(${tx} ${ty}) scale(${sc}) translate(${-ax} ${-ay})`;
     const built = i < restored;
-    html += `<g class="cape-site-blend" transform="${transform}" pointer-events="none" opacity="${built ? 0.92 : 0.52}">${siteBlend(p, i)}</g>`;
+    const isFresh = built && i === fresh;
+    html += `<g class="cape-site-blend" transform="${transform}" pointer-events="none" opacity="${built ? 0.92 : 0.52}">${siteBlend(p, i)}${isFresh ? mossGrowth(p, i) : ''}</g>`;
   });
   if (fresh >= 0 && fresh < ANCHORS.length) {
     const [ax, ay] = ANCHORS[fresh]!;
     let sparks = '';
+    let rays = '';
     for (let i = 0; i < 14; i++) {
       const a = (i / 14) * Math.PI * 2 + 0.2;
       const r = 20 + (i % 4) * 9;
       sparks += spark(p, ax + Math.cos(a) * r, ay + Math.sin(a) * r * 0.72, 1.2 + (i % 3) * 0.6, i % 2 ? '#fff5b5' : '#e1fff1', 'cape-burst-spark');
     }
+    for (let i = 0; i < 12; i++) {
+      const a = (i / 12) * Math.PI * 2;
+      const r0 = 10 + (i % 3) * 2;
+      const r1 = 31 + (i % 3) * 4;
+      rays += `<path class="cape-burst-ray" d="M${num(Math.cos(a) * r0)} ${num(Math.sin(a) * r0)}L${num(Math.cos(a) * r1)} ${num(Math.sin(a) * r1)}" stroke="${i % 2 ? '#fff2ad' : '#c6fff0'}" stroke-width="${i % 3 ? 1.4 : 2}" stroke-linecap="round"/>`;
+    }
     html += `<g class="cape-fresh-burst">
-      <circle cx="${ax}" cy="${ay}" r="46" fill="url(#${p}-freshGlow)"/>
+      <circle cx="${ax}" cy="${ay}" r="52" fill="url(#${p}-freshGlow)" class="cape-fresh-glow"/>
+      <g class="cape-burst-rays" transform="translate(${ax} ${ay})">${rays}</g>
+      <circle cx="${ax}" cy="${ay}" r="13" fill="url(#${p}-freshGlow)" class="cape-flash-core"/>
+      <circle cx="${ax}" cy="${ay}" r="4.5" fill="#fffef0" class="cape-flash-center"/>
       <circle cx="${ax}" cy="${ay}" r="26" fill="none" stroke="rgba(255,240,170,0.8)" stroke-width="2.5" class="cape-burst-ring"/>
+      <circle cx="${ax}" cy="${ay}" r="17" fill="none" stroke="rgba(219,255,239,0.88)" stroke-width="1.5" class="cape-burst-ring cape-burst-ring-secondary"/>
       ${sparks}
     </g>`;
   }

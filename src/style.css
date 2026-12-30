@@ -865,10 +865,18 @@ html[data-reduce-motion='1'] *::after {
   .menu-art .cape-beam-l, .menu-art .cape-beam-r, .menu-art .cape-smoke,
   .menu-art .cape-bowl-glow, .menu-art .cape-heart-glow, .menu-art .cape-heart-core,
   .menu-art .cape-heart-rays, .menu-art .cape-fresh-burst, .menu-art .cape-burst-ring,
-  .menu-art .cape-burst-spark, .menu-art .cape-building .b-ruined, .menu-art .cape-building .b-restored { animation: none !important; }
+  .menu-art .cape-burst-rays, .menu-art .cape-fresh-glow, .menu-art .cape-flash-core,
+  .menu-art .cape-flash-center, .menu-art .cape-burst-spark, .menu-art .cape-moss-vine,
+  .menu-art .cape-moss-leaf, .restore-preview .cape-burst-rays, .restore-preview .cape-fresh-glow,
+  .restore-preview .cape-flash-core, .restore-preview .cape-flash-center, .restore-preview .cape-burst-ring,
+  .restore-preview .cape-burst-spark, .restore-preview .cape-moss-vine, .restore-preview .cape-moss-leaf,
+  .menu-art .cape-building .b-ruined, .menu-art .cape-building .b-restored,
+  .restore-preview .cape-building .b-ruined, .restore-preview .cape-building .b-restored { animation: none !important; }
   .cape-building.is-fresh .b-ruined { display: none; }
   .cape-building.is-fresh .b-restored { opacity: 1; }
-  .menu-art .cape-fresh-burst { display: none; }
+  .menu-art .cape-fresh-burst, .restore-preview .cape-fresh-burst,
+  .menu-art .cape-moss-growth, .restore-preview .cape-moss-growth { display: none; }
+  .restore-preview-wrap.fresh::after { animation: none !important; opacity: 0; box-shadow: none; }
 }
 
 @media (max-height: 640px) {
@@ -2036,12 +2044,24 @@ html[data-shake='0'] .boss-bar.hit { animation: none; }
   60% { opacity: 1; }
   100% { opacity: 1; transform: scale(1) translateY(0); }
 }
-.cape-fresh-burst { animation: capeBurstFade 1.4s ease forwards; }
-.cape-burst-ring { animation: capeRing 1.1s ease-out forwards; transform-box: fill-box; transform-origin: center; }
+.cape-fresh-burst { animation: capeBurstFade 1.65s ease-out forwards; pointer-events: none; }
+.cape-fresh-glow { opacity: 0; transform-box: fill-box; transform-origin: center; animation: capeFlashHalo 1.5s ease-out forwards; }
+.cape-burst-rays { opacity: 0; transform-box: fill-box; transform-origin: center; animation: capeRayBloom 0.95s cubic-bezier(0.16, 0.7, 0.24, 1) forwards; }
+.cape-flash-core, .cape-flash-center { opacity: 0; transform-box: fill-box; transform-origin: center; animation: capeFlashCore 0.56s ease-out forwards; }
+.cape-flash-center { animation-delay: 0.04s; }
+.cape-burst-ring { animation: capeRing 1.2s ease-out forwards; transform-box: fill-box; transform-origin: center; }
+.cape-burst-ring-secondary { animation-duration: 1.35s; animation-delay: 0.12s; }
 .cape-burst-spark { animation: capeSparkPop 1.2s ease-out forwards; }
+.cape-moss-vine { stroke-dasharray: 24; stroke-dashoffset: 24; animation: capeMossCreep 0.74s cubic-bezier(0.16, 0.7, 0.24, 1) both; }
+.cape-moss-leaf { opacity: 0; transform-box: fill-box; transform-origin: center; animation: capeMossLeaf 0.48s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
 @keyframes capeBurstFade { 0% { opacity: 1; } 70% { opacity: 0.8; } 100% { opacity: 0; } }
-@keyframes capeRing { from { transform: scale(0.2); opacity: 0.9; } to { transform: scale(1.6); opacity: 0; } }
+@keyframes capeFlashHalo { 0% { opacity: 0; transform: scale(0.22); } 16% { opacity: 1; transform: scale(0.8); } 55% { opacity: 0.58; } 100% { opacity: 0; transform: scale(1.65); } }
+@keyframes capeRayBloom { 0% { opacity: 0; transform: scale(0.18); } 18% { opacity: 0.95; } 100% { opacity: 0; transform: scale(1.32); } }
+@keyframes capeFlashCore { 0% { opacity: 0; transform: scale(0.1); } 14% { opacity: 1; transform: scale(1); } 38% { opacity: 0.78; transform: scale(1.22); } 100% { opacity: 0; transform: scale(2.25); } }
+@keyframes capeRing { from { transform: scale(0.2); opacity: 0.95; } to { transform: scale(1.7); opacity: 0; } }
 @keyframes capeSparkPop { 0% { opacity: 0; } 30% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes capeMossCreep { to { stroke-dashoffset: 0; } }
+@keyframes capeMossLeaf { 0% { opacity: 0; transform: scale(0.12); } 72% { opacity: 1; transform: scale(1.12); } 100% { opacity: 1; transform: scale(1); } }
 
 .cape-preview, .restore-preview svg, .restore-before svg { display: block; width: 100%; height: 100%; }
 @keyframes islandBloom {

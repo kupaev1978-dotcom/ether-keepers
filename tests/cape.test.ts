@@ -43,6 +43,9 @@ describe('Emerald Cape SVG scene', () => {
     expect(menuMarkup).toContain('<g class="b-ruined">');
     expect(menuMarkup).toContain('<g class="b-restored">');
     expect(menuMarkup).toContain('class="cape-fresh-burst"');
+    expect(menuMarkup.match(/class="cape-moss-growth"/g)).toHaveLength(1);
+    expect(menuMarkup).toContain('class="cape-burst-rays"');
+    expect(menuMarkup).toContain('class="cape-flash-core"');
   });
 
   it('uses isolated prefixed IDs when the menu and restoration preview coexist', () => {
