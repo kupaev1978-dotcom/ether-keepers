@@ -17,10 +17,10 @@ let menuKey = '';
 /** Опорные точки для свечения восстановленной постройки на новом острове. */
 const ANCHORS: [number, number][] = [
   [244, 540],
-  [326, 555],
+  [350, 555],
   [68, 502],
   [318, 520],
-  [155, 544],
+  [346, 455],
   [108, 454],
 ];
 
@@ -256,6 +256,11 @@ function defs(p: string): string {
       <stop offset="0" stop-color="#79c98c" stop-opacity="0.9"/>
       <stop offset="1" stop-color="#226b5d" stop-opacity="0.75"/>
     </linearGradient>
+    <radialGradient id="${p}-contactShadow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#102722" stop-opacity="0.52"/>
+      <stop offset="0.65" stop-color="#102722" stop-opacity="0.22"/>
+      <stop offset="1" stop-color="#102722" stop-opacity="0"/>
+    </radialGradient>
 
     <clipPath id="${p}-cliffClip"><path d="M28 462 C32 508 44 550 66 584 C94 622 138 646 200 656 C260 654 312 630 342 592 C366 560 380 510 382 458 Z"/></clipPath>
     <clipPath id="${p}-turfClip"><path d="M18 452 C26 416 52 392 88 380 C120 356 158 344 196 354 C230 342 268 340 302 356 C336 362 368 384 386 418 C396 442 393 474 380 506 C365 542 336 568 300 584 C264 600 222 606 180 604 C138 602 98 590 66 570 C38 550 22 520 18 486 C16 470 16 460 18 452 Z"/></clipPath>
@@ -953,15 +958,64 @@ const BUILDINGS: ((p: string) => BuildingArt)[] = [bridgeArt, pierArt, lighthous
 /** Куда и насколько крупно ставится каждая постройка на новом острове. */
 const BUILDING_PLACES: [number, number, number, number, number][] = [
   [244, 540, 1.02, 51, 418],
-  [326, 555, 1.5, 225, 431],
+  [350, 555, 1.8, 225, 431],
   [68, 502, 0.86, 339, 386],
   [318, 520, 1.2, 151, 391],
-  [155, 544, 1.45, 221, 391],
+  [346, 455, 1.6, 221, 391],
   [108, 454, 1.05, 279, 383],
 ];
 
+const SITE_FOUNDATIONS: [number, number, number, number][] = [
+  [51, 420, 56, 9],
+  [218, 436, 25, 7],
+  [339, 388, 40, 7],
+  [151, 394, 32, 6],
+  [221, 396, 24, 5],
+  [279, 385, 19, 5],
+];
+
+function siteBlend(p: string, index: number): string {
+  switch (index) {
+    case 0:
+      return `<path d="M-6 417l5 -4l8 1l3 4l-12 2Z M96 418l5 -4l8 1l3 4l-11 2Z" fill="#8c9279" opacity="0.58"/>
+        ${tuft(p, 5, 418, 0.82, '#8ba96a', -12)}${tuft(p, 99, 418, 0.78, '#547c50', 10)}`;
+    case 1:
+      return `<path d="M193 434q7 -5 13 -2M232 434q7 -4 13 -1" fill="none" stroke="#668552" stroke-width="2.2" stroke-linecap="round" opacity="0.74"/>
+        <ellipse cx="238" cy="440" rx="5" ry="1.5" fill="none" stroke="rgba(220,250,239,0.55)" stroke-width="0.9"/>
+        ${tuft(p, 197, 434, 0.78, '#668b55', -8)}${tuft(p, 240, 433, 0.68, '#4c7651', 14)}`;
+    case 2:
+      return `${tuft(p, 301, 386, 0.9, '#6f945a', -12)}${tuft(p, 377, 386, 0.78, '#487653', 14)}
+        <path d="M302 389q8 -4 14 -1M369 389q7 -4 12 -1" fill="none" stroke="#82965b" stroke-width="1.8" stroke-linecap="round" opacity="0.64"/>`;
+    case 3:
+      return `<path d="M141 395l5 -2l5 2l-2 2h-7ZM151 399l4 -2l5 2l-2 2h-6ZM162 396l4 -2l5 2l-2 2h-6Z" fill="#b2a47e" opacity="0.68"/>
+        ${tuft(p, 121, 391, 0.78, '#718f55', -14)}${tuft(p, 181, 391, 0.72, '#4e7850', 10)}`;
+    case 4:
+      return `${tuft(p, 198, 396, 0.78, '#668b55', -10)}${tuft(p, 243, 396, 0.72, '#4c7850', 12)}
+        <path d="M199 398q8 -4 14 -1M236 399q7 -4 13 -1" fill="none" stroke="#7a9d61" stroke-width="1.8" stroke-linecap="round" opacity="0.62"/>`;
+    case 5:
+      return `<g fill="none" stroke-linecap="round">
+          <path d="M262 383q6 1 9 5q4 2 8 1" stroke="#443b32" stroke-width="2.5" opacity="0.82"/>
+          <path d="M262 382q6 1 9 5q4 2 8 1" stroke="#81935c" stroke-width="1" opacity="0.78"/>
+          <path d="M296 384q-5 1-8 5q-4 2-8 1" stroke="#443b32" stroke-width="2.3" opacity="0.78"/>
+          <path d="M296 383q-5 1-8 5q-4 2-8 1" stroke="#81935c" stroke-width="0.9" opacity="0.72"/>
+        </g>
+        ${tuft(p, 264, 386, 0.72, '#668b55', -14)}${tuft(p, 294, 386, 0.72, '#557f52', 12)}`;
+    default:
+      return '';
+  }
+}
+
 function buildingsLayer(p: string, restored: number, fresh: number): string {
   let html = '';
+  BUILDINGS.forEach((_, i) => {
+    const [tx, ty, sc, ax, ay] = BUILDING_PLACES[i]!;
+    const transform = `translate(${tx} ${ty}) scale(${sc}) translate(${-ax} ${-ay})`;
+    const [cx, cy, rx, ry] = SITE_FOUNDATIONS[i]!;
+    const built = i < restored;
+    html += `<g class="cape-site-shadow" transform="${transform}" pointer-events="none" opacity="${built ? 0.78 : 0.5}">
+      <ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="url(#${p}-contactShadow)"/>
+    </g>`;
+  });
   BUILDINGS.forEach((make, i) => {
     const art = make(p);
     const built = i < restored;
@@ -974,6 +1028,12 @@ function buildingsLayer(p: string, restored: number, fresh: number): string {
         <g class="b-restored">${art.restored}</g>
       </g>
     </g>`;
+  });
+  BUILDINGS.forEach((_, i) => {
+    const [tx, ty, sc, ax, ay] = BUILDING_PLACES[i]!;
+    const transform = `translate(${tx} ${ty}) scale(${sc}) translate(${-ax} ${-ay})`;
+    const built = i < restored;
+    html += `<g class="cape-site-blend" transform="${transform}" pointer-events="none" opacity="${built ? 0.92 : 0.52}">${siteBlend(p, i)}</g>`;
   });
   if (fresh >= 0 && fresh < ANCHORS.length) {
     const [ax, ay] = ANCHORS[fresh]!;

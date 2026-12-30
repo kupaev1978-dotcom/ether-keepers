@@ -31,6 +31,8 @@ describe('Emerald Cape SVG scene', () => {
     paintCape(6, -1, false, false, 0);
     expect(menuMarkup.match(/class="cape-building is-built"/g)).toHaveLength(6);
     expect(menuMarkup).toContain('data-building="5"');
+    expect(menuMarkup.match(/class="cape-site-shadow"/g)).toHaveLength(6);
+    expect(menuMarkup.match(/class="cape-site-blend"/g)).toHaveLength(6);
   });
 
   it('marks exactly the newly restored building for the transition animation', () => {
