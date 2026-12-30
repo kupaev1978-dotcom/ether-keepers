@@ -219,7 +219,7 @@ export function foxPhotoPlaceholderSvg(): string {
   );
 }
 
-/** Маленький лисёнок на траве Изумрудного мыса в главном меню. */
-export function foxCapeMarkup(prefix: string): string {
-  return `<g class="cape-fox" transform="translate(132 398) scale(0.42)">${foxCubMarkup(prefix, 0)}</g>`;
+/** Лисёнок на траве Изумрудного мыса в главном меню (крупный, читаемый на телефоне). */
+export function foxCapeMarkup(prefix: string, x = 78, y = 596, scale = 1.18): string {
+  return `<g class="cape-fox cape-place" transform="translate(${x} ${y}) scale(${scale})">${foxCubMarkup(prefix, 0)}</g>`;
 }

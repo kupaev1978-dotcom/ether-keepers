@@ -10,14 +10,14 @@ type Rand = () => number;
 let instanceSeq = 0;
 let menuKey = '';
 
-/** Опорные точки для свечения восстановленной постройки. */
+/** Опорные точки для свечения восстановленной постройки на новом острове. */
 const ANCHORS: [number, number][] = [
-  [54, 392],
-  [218, 414],
-  [339, 326],
-  [151, 360],
-  [221, 372],
-  [279, 348],
+  [344, 552],
+  [244, 500],
+  [350, 420],
+  [164, 426],
+  [247, 438],
+  [268, 574],
 ];
 
 function seeded(seed: number): Rand {
@@ -42,10 +42,7 @@ function tuft(p: string, x: number, y: number, s: number, color: string, rot = 0
 }
 
 function insideLake(x: number, y: number): boolean {
-  const main = ((x - 170) / 76) ** 2 + ((y - 420) / 22) ** 2 < 0.86;
-  const bay = ((x - 192) / 26) ** 2 + ((y - 400) / 8.5) ** 2 < 0.85;
-  const right = ((x - 222) / 21) ** 2 + ((y - 414) / 12) ** 2 < 0.82;
-  return main || bay || right;
+  return ((x - 284) / 66) ** 2 + ((y - 503) / 20) ** 2 < 0.84;
 }
 
 // ------------------------------------------------------------------ defs
@@ -93,19 +90,19 @@ function defs(p: string): string {
       <stop offset="0.5" stop-color="#d9f8f1" stop-opacity="0.5"/>
       <stop offset="1" stop-color="#cdeff2" stop-opacity="0"/>
     </linearGradient>
-    <linearGradient id="${p}-cliff" x1="34" y1="372" x2="322" y2="652" gradientUnits="userSpaceOnUse">
+    <linearGradient id="${p}-cliff" x1="34" y1="455" x2="340" y2="655" gradientUnits="userSpaceOnUse">
       <stop offset="0" stop-color="#8d99ae"/>
       <stop offset="0.2" stop-color="#687894"/>
       <stop offset="0.46" stop-color="#46526f"/>
       <stop offset="0.76" stop-color="#2a3152"/>
       <stop offset="1" stop-color="#12172f"/>
     </linearGradient>
-    <linearGradient id="${p}-cliffShade" x1="0" y1="410" x2="0" y2="656" gradientUnits="userSpaceOnUse">
+    <linearGradient id="${p}-cliffShade" x1="0" y1="510" x2="0" y2="660" gradientUnits="userSpaceOnUse">
       <stop offset="0" stop-color="#07142c" stop-opacity="0.05"/>
       <stop offset="0.55" stop-color="#07122b" stop-opacity="0.3"/>
       <stop offset="1" stop-color="#060b1d" stop-opacity="0.72"/>
     </linearGradient>
-    <linearGradient id="${p}-cliffRim" x1="40" y1="410" x2="380" y2="560" gradientUnits="userSpaceOnUse">
+    <linearGradient id="${p}-cliffRim" x1="30" y1="520" x2="380" y2="600" gradientUnits="userSpaceOnUse">
       <stop offset="0" stop-color="#d8eaec" stop-opacity="0.4"/>
       <stop offset="0.5" stop-color="#9fd4dd" stop-opacity="0.12"/>
       <stop offset="1" stop-color="#7ac9c9" stop-opacity="0"/>
@@ -116,14 +113,14 @@ function defs(p: string): string {
       <path d="M-8 26l14-5l4 11l-12 6Z" fill="#04091b" fill-opacity="0.06"/>
       <path d="M8 24l11 4l-8 9" fill="none" stroke="#e2f4f4" stroke-opacity="0.08" stroke-width="1"/>
     </pattern>
-    <linearGradient id="${p}-turf" x1="58" y1="342" x2="336" y2="458" gradientUnits="userSpaceOnUse">
+    <linearGradient id="${p}-turf" x1="50" y1="354" x2="350" y2="600" gradientUnits="userSpaceOnUse">
       <stop offset="0" stop-color="#ddf58c"/>
       <stop offset="0.2" stop-color="#aee478"/>
       <stop offset="0.43" stop-color="#72cd6c"/>
       <stop offset="0.7" stop-color="#3ca35f"/>
       <stop offset="1" stop-color="#1a745b"/>
     </linearGradient>
-    <linearGradient id="${p}-turfShade" x1="0" y1="384" x2="0" y2="458" gradientUnits="userSpaceOnUse">
+    <linearGradient id="${p}-turfShade" x1="0" y1="486" x2="0" y2="606" gradientUnits="userSpaceOnUse">
       <stop offset="0" stop-color="#0c4c4c" stop-opacity="0"/>
       <stop offset="0.72" stop-color="#0b4b50" stop-opacity="0.16"/>
       <stop offset="1" stop-color="#083b49" stop-opacity="0.44"/>
@@ -133,7 +130,7 @@ function defs(p: string): string {
       <path d="M20 15q-1-4-3-6M25 20q1-6 2-9M16 21q2-4 3-8" fill="none" stroke="#0d5949" stroke-opacity="0.28" stroke-width="1.1" stroke-linecap="round"/>
       <path d="M1 7q2-3 4-4M22 5q2-3 4-4" fill="none" stroke="#f2ffc4" stroke-opacity="0.22" stroke-width="1" stroke-linecap="round"/>
     </pattern>
-    <linearGradient id="${p}-trail" x1="30" y1="420" x2="300" y2="380" gradientUnits="userSpaceOnUse">
+    <linearGradient id="${p}-trail" x1="120" y1="586" x2="350" y2="552" gradientUnits="userSpaceOnUse">
       <stop offset="0" stop-color="#8a7458"/>
       <stop offset="0.5" stop-color="#c2a678"/>
       <stop offset="1" stop-color="#9b8058"/>
@@ -164,7 +161,7 @@ function defs(p: string): string {
       <stop offset="0" stop-color="#3fa381"/>
       <stop offset="1" stop-color="#0c4f53"/>
     </linearGradient>
-    <linearGradient id="${p}-lake" x1="94" y1="391" x2="250" y2="449" gradientUnits="userSpaceOnUse">
+    <linearGradient id="${p}-lake" x1="214" y1="480" x2="350" y2="525" gradientUnits="userSpaceOnUse">
       <stop offset="0" stop-color="#0b637e"/>
       <stop offset="0.24" stop-color="#12859c"/>
       <stop offset="0.48" stop-color="#22a9b7"/>
@@ -172,18 +169,18 @@ function defs(p: string): string {
       <stop offset="0.88" stop-color="#7ee4da"/>
       <stop offset="1" stop-color="#a6f1e6"/>
     </linearGradient>
-    <linearGradient id="${p}-stream" x1="210" y1="408" x2="296" y2="450" gradientUnits="userSpaceOnUse">
+    <linearGradient id="${p}-stream" x1="332" y1="520" x2="370" y2="546" gradientUnits="userSpaceOnUse">
       <stop offset="0" stop-color="#46c8ce"/>
       <stop offset="0.55" stop-color="#61d8d9"/>
       <stop offset="1" stop-color="#94ede1"/>
     </linearGradient>
-    <linearGradient id="${p}-fall" x1="232" y1="440" x2="256" y2="632" gradientUnits="userSpaceOnUse">
+    <linearGradient id="${p}-fall" x1="342" y1="535" x2="360" y2="640" gradientUnits="userSpaceOnUse">
       <stop offset="0" stop-color="#f2ffff" stop-opacity="0.96"/>
       <stop offset="0.22" stop-color="#a8ecf9" stop-opacity="0.88"/>
       <stop offset="0.6" stop-color="#4bb4d8" stop-opacity="0.72"/>
       <stop offset="1" stop-color="#b9ecff" stop-opacity="0.1"/>
     </linearGradient>
-    <linearGradient id="${p}-pool" x1="236" y1="436" x2="290" y2="458" gradientUnits="userSpaceOnUse">
+    <linearGradient id="${p}-pool" x1="314" y1="530" x2="360" y2="548" gradientUnits="userSpaceOnUse">
       <stop offset="0" stop-color="#d6fafa"/>
       <stop offset="0.5" stop-color="#69d9eb"/>
       <stop offset="1" stop-color="#2a8fb8"/>
@@ -256,12 +253,12 @@ function defs(p: string): string {
       <stop offset="1" stop-color="#226b5d" stop-opacity="0.75"/>
     </linearGradient>
 
-    <clipPath id="${p}-cliffClip"><path d="M29 405 C22 421 25 443 37 462 C48 481 66 499 84 519 C101 537 120 548 138 568 C153 584 164 607 178 625 C190 641 202 649 211 634 C222 613 231 592 247 575 C263 558 282 543 297 522 C315 500 337 482 355 456 C371 433 383 412 373 396 C347 376 299 370 230 371 C157 370 83 378 29 405 Z"/></clipPath>
-    <clipPath id="${p}-turfClip"><path d="M29 405 C43 388 64 380 88 376 C108 367 133 362 156 356 C181 348 206 344 233 347 C258 346 285 351 310 360 C336 365 359 375 373 392 C382 402 379 415 365 423 C343 435 313 438 287 441 C253 451 218 455 184 448 C152 455 112 452 83 442 C59 436 38 425 29 405 Z"/></clipPath>
-    <clipPath id="${p}-lakeClip"><path d="M94 419 C94 411 105 405 118 403 C132 401 148 402 160 401 C171 400 180 391 192 391 C203 391 210 397 221 400 C232 402 243 403 248 410 C251 415 247 421 238 426 C230 432 218 439 203 443 C185 448 162 449 144 445 C125 441 108 435 100 428 C96 425 94 423 94 419 Z"/></clipPath>
-    <clipPath id="${p}-streamClip"><path d="M222 408 C236 410 249 416 261 422 C271 427 282 431 292 436 L282 451 C268 445 254 440 241 436 C230 433 218 430 208 426 Z"/></clipPath>
-    <clipPath id="${p}-fallClip"><path d="M238 444 C250 438 270 438 282 446 C282 482 276 522 266 560 C259 588 248 612 236 630 C227 614 221 590 219 564 C218 520 224 478 238 444 Z"/></clipPath>
-    <clipPath id="${p}-poolClip"><path d="M236 440 C244 436 262 435 274 438 C282 440 288 443 290 447 C288 452 280 455 268 456 C254 457 242 453 236 448 C233 445 233 442 236 440 Z"/></clipPath>
+    <clipPath id="${p}-cliffClip"><path d="M28 462 C32 508 44 550 66 584 C94 622 138 646 200 656 C260 654 312 630 342 592 C366 560 380 510 382 458 Z"/></clipPath>
+    <clipPath id="${p}-turfClip"><path d="M18 452 C26 416 52 392 88 380 C120 356 158 344 196 354 C230 342 268 340 302 356 C336 362 368 384 386 418 C396 442 393 474 380 506 C365 542 336 568 300 584 C264 600 222 606 180 604 C138 602 98 590 66 570 C38 550 22 520 18 486 C16 470 16 460 18 452 Z"/></clipPath>
+    <clipPath id="${p}-lakeClip"><path d="M214 500 C216 488 232 480 254 478 C272 476 288 482 304 480 C326 478 348 486 354 498 C359 510 346 521 326 526 C300 532 268 531 242 527 C224 524 212 514 214 500 Z"/></clipPath>
+    <clipPath id="${p}-streamClip"><path d="M340 516 C350 518 360 524 370 532 L362 548 C352 540 342 534 332 530 Z"/></clipPath>
+    <clipPath id="${p}-fallClip"><path d="M342 536 C350 530 368 530 376 538 C376 566 370 596 360 620 C352 636 342 646 332 652 C324 642 318 624 316 600 C315 568 324 546 342 536 Z"/></clipPath>
+    <clipPath id="${p}-poolClip"><path d="M314 538 C322 530 348 528 362 534 C370 540 364 548 350 550 C334 552 316 548 312 544 C310 540 311 538 314 538 Z"/></clipPath>
 
     <g id="${p}-spark"><path d="M0-1C.12-.2.2-.12 1 0 .2.12.12.2 0 1-.12.2-.2.12-1 0-.2-.12-.12-.2 0-1Z" fill="currentColor"/></g>
     <g id="${p}-tuft"><path d="M0 0q-1-3.2-2.4-5.8M0 0q.2-4-.3-6.6M0 0q1.6-3 2.9-4.9" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"/></g>
@@ -352,96 +349,98 @@ function cloudsFront(p: string): string {
 
 function satellite(p: string): string {
   return `<g class="cape-layer cape-satellite">
-    <g class="cape-float cape-float-slow" style="animation-delay:-2.2s">
-      <path d="M-12 426 C-6 417 9 414 25 418 C36 421 43 428 41 437 C38 451 33 462 25 472 C18 482 10 481 3 471 C-3 460 -8 446 -12 426 Z" fill="url(#${p}-cliff)"/>
-      <path d="M-10 428 C8 432 24 430 42 428 C40 436 25 434 12 431 C3 430 -5 433 -10 437 Z" fill="#7fc86e" opacity="0.9"/>
-      <path d="M-9 426 C0 417 26 414 43 428 C34 424 10 422 -4 431 Z" fill="#d6ef8c"/>
-      <path d="M8 440l7-3l5 6l-7 9l-6-5Z" fill="#ffffff" opacity="0.1"/>
-      <path d="M26 452l6-4l5 5l-5 8l-7-3Z" fill="#04091b" opacity="0.24"/>
-      ${tuft(p, 4, 427, 0.8, '#e0f59c', -8)}
-      ${tuft(p, 24, 426, 0.7, '#2c7a5d', 10)}
-      ${spark(p, 31, 414, 1.4, '#fff5c0', 'cape-twinkle')}
+    <g class="cape-place" transform="translate(14 -112) scale(1.15)">
+      <g class="cape-float cape-float-slow" style="animation-delay:-2.2s">
+        <path d="M-12 426 C-6 417 9 414 25 418 C36 421 43 428 41 437 C38 451 33 462 25 472 C18 482 10 481 3 471 C-3 460 -8 446 -12 426 Z" fill="url(#${p}-cliff)"/>
+        <path d="M-10 428 C8 432 24 430 42 428 C40 436 25 434 12 431 C3 430 -5 433 -10 437 Z" fill="#7fc86e" opacity="0.9"/>
+        <path d="M-9 426 C0 417 26 414 43 428 C34 424 10 422 -4 431 Z" fill="#d6ef8c"/>
+        <path d="M8 440l7-3l5 6l-7 9l-6-5Z" fill="#ffffff" opacity="0.1"/>
+        <path d="M26 452l6-4l5 5l-5 8l-7-3Z" fill="#04091b" opacity="0.24"/>
+        ${tuft(p, 4, 427, 0.8, '#e0f59c', -8)}
+        ${tuft(p, 24, 426, 0.7, '#2c7a5d', 10)}
+        ${spark(p, 31, 414, 1.4, '#fff5c0', 'cape-twinkle')}
+      </g>
     </g>
   </g>`;
 }
 
 function cliffLayer(p: string, rand: Rand): string {
   let facets = '';
-  for (let i = 0; i < 34; i++) {
-    const x = 10 + rand() * 385;
-    const y = 400 + rand() * 245;
-    const w = 12 + rand() * 30;
-    const h = 8 + rand() * 22;
+  for (let i = 0; i < 32; i++) {
+    const x = 14 + rand() * 372;
+    const y = 472 + rand() * 174;
+    const w = 14 + rand() * 30;
+    const h = 8 + rand() * 20;
     const lit = rand() > 0.45;
     const d = `M${num(x)} ${num(y)}l${num(w)} ${num(-3 - rand() * 4)}l${num(2 - w * 0.1)} ${num(h)}l${num(-w * 0.72)} ${num(h * 0.34)}l${num(-w * 0.34)} ${num(-h * 0.16)}Z`;
     const fill = lit ? `rgba(190,212,214,${num(0.08 + rand() * 0.1)})` : `rgba(5,10,28,${num(0.12 + rand() * 0.14)})`;
     facets += `<path d="${d}" fill="${fill}"/>`;
   }
   let cracks = '';
-  for (let i = 0; i < 26; i++) {
-    const x = 32 + rand() * 345;
-    const y = 404 + rand() * 210;
-    const d = `M${num(x)} ${num(y)}l${num(rand() * 6 - 3)} ${num(9 + rand() * 18)}l${num(rand() * 5 - 2)} ${num(8 + rand() * 16)}`;
-    cracks += `<path d="${d}" fill="none" stroke="${rand() > 0.5 ? '#07112a' : '#c3e2e7'}" stroke-opacity="${num(0.16 + rand() * 0.24)}" stroke-width="${num(0.7 + rand() * 1.1)}" stroke-linecap="round"/>`;
+  for (let i = 0; i < 22; i++) {
+    const x = 30 + rand() * 346;
+    const y = 474 + rand() * 152;
+    const d = `M${num(x)} ${num(y)}l${num(rand() * 6 - 3)} ${num(9 + rand() * 16)}l${num(rand() * 5 - 2)} ${num(8 + rand() * 14)}`;
+    cracks += `<path d="${d}" fill="none" stroke="${rand() > 0.5 ? '#07112a' : '#c3e2e7'}" stroke-opacity="${num(0.16 + rand() * 0.24)}" stroke-width="${num(0.8 + rand() * 1.2)}" stroke-linecap="round"/>`;
   }
   let vines = '';
-  for (let i = 0; i < 46; i++) {
+  for (let i = 0; i < 34; i++) {
     const t = rand();
-    const x = 38 + t * 330;
-    const y = 425 + Math.abs(t - 0.5) * 30 - rand() * 9;
-    const len = 10 + rand() * 46;
-    const bend = rand() * 16 - 8;
+    const x = 44 + t * 316;
+    const y = 548 + Math.abs(t - 0.5) * 44 - rand() * 10;
+    const len = 16 + rand() * 58;
+    const bend = rand() * 18 - 9;
     const col = rand() > 0.5 ? `hsl(${num(118 + rand() * 26)} 46% ${num(24 + rand() * 15)}%)` : '#1b4d40';
-    vines += `<path d="M${num(x)} ${num(y)}q${num(bend * 0.4)} ${num(len * 0.48)} ${num(bend)} ${num(len)}" fill="none" stroke="${col}" stroke-width="${num(1 + rand() * 2)}" stroke-linecap="round" opacity="0.86"/>`;
-    if (rand() > 0.58) {
-      vines += `<ellipse cx="${num(x + bend)}" cy="${num(y + len)}" rx="${num(2 + rand() * 2)}" ry="${num(1.1 + rand() * 1.2)}" fill="#75b760" opacity="0.86" transform="rotate(${num(rand() * 60 - 30)} ${num(x + bend)} ${num(y + len)})"/>`;
+    vines += `<path d="M${num(x)} ${num(y)}q${num(bend * 0.4)} ${num(len * 0.48)} ${num(bend)} ${num(len)}" fill="none" stroke="${col}" stroke-width="${num(1.6 + rand() * 2.2)}" stroke-linecap="round" opacity="0.86"/>`;
+    if (rand() > 0.5) {
+      vines += `<ellipse cx="${num(x + bend)}" cy="${num(y + len)}" rx="${num(3 + rand() * 2.6)}" ry="${num(1.5 + rand() * 1.4)}" fill="#75b760" opacity="0.86" transform="rotate(${num(rand() * 60 - 30)} ${num(x + bend)} ${num(y + len)})"/>`;
     }
   }
   return `<g class="cape-cliff">
-    <path d="M29 405 C22 421 25 443 37 462 C48 481 66 499 84 519 C101 537 120 548 138 568 C153 584 164 607 178 625 C190 641 202 649 211 634 C222 613 231 592 247 575 C263 558 282 543 297 522 C315 500 337 482 355 456 C371 433 383 412 373 396 C347 376 299 370 230 371 C157 370 83 378 29 405 Z" fill="url(#${p}-cliff)"/>
+    <path d="M20 456 C18 456 18 470 22 486 C34 532 58 574 94 602 C134 632 174 648 210 656 C252 654 298 634 330 604 C360 572 380 522 384 472 C386 462 382 454 372 450 C300 436 220 432 140 438 C92 442 48 448 20 456 Z" fill="url(#${p}-cliff)"/>
     <g clip-path="url(#${p}-cliffClip)">
-      <rect x="0" y="370" width="402" height="290" fill="url(#${p}-rockPat)"/>
+      <rect x="0" y="430" width="402" height="240" fill="url(#${p}-rockPat)"/>
       ${facets}
       ${cracks}
-      <path d="M29 405 C90 436 196 462 373 396 L379 415 C300 470 150 500 28 442 Z" fill="rgba(9,19,41,0.32)"/>
-      <path d="M128 462 C160 500 176 552 192 612" fill="none" stroke="rgba(207,231,230,0.16)" stroke-width="16" stroke-linecap="round"/>
-      <path d="M276 452 C255 500 236 548 214 606" fill="none" stroke="rgba(206,232,232,0.12)" stroke-width="12" stroke-linecap="round"/>
-      <rect x="0" y="410" width="402" height="250" fill="url(#${p}-cliffShade)"/>
-      <rect x="0" y="370" width="402" height="290" fill="url(#${p}-cliffRim)"/>
+      <path d="M20 462 C110 512 250 528 384 470 L386 502 C250 556 110 540 22 492 Z" fill="rgba(9,19,41,0.3)"/>
+      <path d="M150 542 C174 570 190 604 204 644" fill="none" stroke="rgba(207,231,230,0.17)" stroke-width="18" stroke-linecap="round"/>
+      <path d="M292 542 C268 572 248 606 228 642" fill="none" stroke="rgba(206,232,232,0.12)" stroke-width="14" stroke-linecap="round"/>
+      <rect x="0" y="430" width="402" height="240" fill="url(#${p}-cliffShade)"/>
+      <rect x="0" y="430" width="402" height="240" fill="url(#${p}-cliffRim)"/>
       <g class="cape-sway cape-sway-b">${vines}</g>
     </g>
-    <path d="M29 405 C22 421 25 443 37 462 C48 481 66 499 84 519" fill="none" stroke="rgba(197,224,228,0.28)" stroke-width="2.4" stroke-linecap="round"/>
+    <path d="M24 486 C42 538 74 580 118 612" fill="none" stroke="rgba(197,224,228,0.3)" stroke-width="2.8" stroke-linecap="round"/>
   </g>`;
 }
 
 function turfLayer(p: string, rand: Rand): string {
   let patches = '';
-  for (let i = 0; i < 26; i++) {
+  for (let i = 0; i < 34; i++) {
     const x = 42 + rand() * 322;
-    const y = 358 + rand() * 86;
-    const rx = 8 + rand() * 22;
-    const ry = 2.5 + rand() * 6;
+    const y = 372 + rand() * 198;
+    const rx = 12 + rand() * 28;
+    const ry = 3.5 + rand() * 8;
     const light = rand() > 0.5;
     patches += `<ellipse cx="${num(x)}" cy="${num(y)}" rx="${num(rx)}" ry="${num(ry)}" fill="${light ? '#e5ffa0' : '#0b5a4a'}" opacity="${num(light ? 0.12 + rand() * 0.1 : 0.1 + rand() * 0.1)}" transform="rotate(${num(rand() * 14 - 7)} ${num(x)} ${num(y)})"/>`;
   }
   let pebbles = '';
   for (let i = 0; i < 26; i++) {
-    const x = 38 + rand() * 258;
-    const y = 392 + rand() * 20;
-    pebbles += `<ellipse cx="${num(x)}" cy="${num(y)}" rx="${num(1.1 + rand() * 2.3)}" ry="${num(0.6 + rand() * 1.1)}" fill="#e0c997" opacity="0.34"/>`;
+    const x = 118 + rand() * 224;
+    const y = 522 + rand() * 50;
+    pebbles += `<ellipse cx="${num(x)}" cy="${num(y)}" rx="${num(1.8 + rand() * 3)}" ry="${num(1 + rand() * 1.7)}" fill="#e0c997" opacity="0.4"/>`;
   }
   return `<g class="cape-turf">
-    <path d="M29 405 C43 388 64 380 88 376 C108 367 133 362 156 356 C181 348 206 344 233 347 C258 346 285 351 310 360 C336 365 359 375 373 392 C382 402 379 415 365 423 C343 435 313 438 287 441 C253 451 218 455 184 448 C152 455 112 452 83 442 C59 436 38 425 29 405 Z" fill="url(#${p}-turf)"/>
+    <path d="M18 452 C26 416 52 392 88 380 C120 356 158 344 196 354 C230 342 268 340 302 356 C336 362 368 384 386 418 C396 442 393 474 380 506 C365 542 336 568 300 584 C264 600 222 606 180 604 C138 602 98 590 66 570 C38 550 22 520 18 486 C16 470 16 460 18 452 Z" fill="url(#${p}-turf)"/>
     <g clip-path="url(#${p}-turfClip)">
-      <rect x="20" y="340" width="370" height="120" fill="url(#${p}-grassPat)" opacity="0.72"/>
+      <rect x="8" y="330" width="390" height="282" fill="url(#${p}-grassPat)" opacity="0.68"/>
       ${patches}
-      <path d="M29 405 C43 388 64 380 88 376 C108 367 133 362 156 356 C181 348 206 344 233 347 C258 346 285 351 310 360 C336 365 359 375 373 392 L372 400 C354 381 330 371 309 367 C283 357 258 353 233 353 C206 350 183 354 158 362 C135 366 110 371 91 382 C68 387 47 395 34 410 Z" fill="#e9ffb0" opacity="0.34"/>
-      <path d="M31 416 C62 408 96 402 127 393 C160 386 200 384 232 388 C254 387 274 385 296 383" fill="none" stroke="url(#${p}-trail)" stroke-width="10" stroke-linecap="round" opacity="0.92"/>
-      <path d="M31 416 C62 408 96 402 127 393 C160 386 200 384 232 388 C254 387 274 385 296 383" fill="none" stroke="#e3cf9e" stroke-width="6.4" stroke-linecap="round" opacity="0.66"/>
+      <path d="M185 356 C245 344 312 366 365 404 C332 372 262 350 185 356 Z" fill="#efffc2" opacity="0.36"/>
+      <path d="M124 550 C168 530 216 524 268 530 C306 534 334 540 356 548" fill="none" stroke="url(#${p}-trail)" stroke-width="22" stroke-linecap="round" opacity="0.92"/>
+      <path d="M124 550 C168 530 216 524 268 530 C306 534 334 540 356 548" fill="none" stroke="#f0d8a6" stroke-width="13" stroke-linecap="round" opacity="0.52"/>
       ${pebbles}
-      <rect x="20" y="384" width="370" height="80" fill="url(#${p}-turfShade)"/>
+      <rect x="8" y="468" width="390" height="138" fill="url(#${p}-turfShade)"/>
     </g>
-    <path d="M30 406 C44 389 65 381 89 377 C109 368 134 363 157 357 C182 349 207 345 234 348 C259 347 286 352 311 361 C337 366 359 376 373 393" fill="none" stroke="rgba(236,255,180,0.72)" stroke-width="2.4" stroke-linecap="round"/>
+    <path d="M19 450 C27 415 53 391 89 379 C121 355 159 343 197 353 C231 341 269 339 303 355 C337 361 369 383 387 417" fill="none" stroke="rgba(236,255,180,0.62)" stroke-width="3.2" stroke-linecap="round"/>
   </g>`;
 }
 
@@ -478,7 +477,7 @@ function foliageCluster(p: string, cx: number, cy: number, rx: number, ry: numbe
 }
 
 function treeLayer(p: string, rand: Rand): string {
-  return `<g class="cape-tree">
+  return `<g class="cape-tree cape-place" transform="translate(88 430) scale(1.32) translate(-72 -392)">
     <ellipse cx="72" cy="390" rx="35" ry="8" fill="rgba(7,38,40,0.42)"/>
     <path d="M54 390 Q62 379 65 360 Q67 387 58 396 Z" fill="#3f2d39"/>
     <path d="M80 390 Q78 378 76 361 Q88 379 87 393 Z" fill="#3f2d39"/>
@@ -526,23 +525,21 @@ function pine(p: string, x: number, y: number, h: number, variant: number): stri
 function pinesAndBushes(p: string, rand: Rand): string {
   let pines = '';
   const pinesDef: [number, number, number, number][] = [
-    [368, 397, 49, 1],
-    [301, 390, 55, 0],
-    [44, 390, 36, 1],
+    [370, 420, 68, 1],
+    [336, 404, 84, 0],
+    [304, 392, 70, 1],
+    [376, 452, 54, 0],
   ];
-  for (let i = 0; i < 8; i++) pinesDef.push([306 + i * 8.6 + rand() * 4, 384 + rand() * 8, 34 + rand() * 32, i % 2]);
   for (const [x, y, h, v] of pinesDef) pines += pine(p, x, y, h, v);
 
   let bushes = '';
   const bushDef: [number, number, number][] = [
-    [108, 396, 10],
-    [236, 402, 8],
-    [308, 398, 10],
-    [87, 425, 9],
-    [328, 414, 12],
-    [203, 386, 7],
-    [58, 407, 8],
-    [279, 398, 7],
+    [106, 430, 16],
+    [210, 584, 20],
+    [300, 580, 18],
+    [76, 558, 17],
+    [284, 452, 16],
+    [362, 574, 16],
   ];
   for (const [bx, by, br] of bushDef) {
     let blobs = '';
@@ -552,11 +549,11 @@ function pinesAndBushes(p: string, rand: Rand): string {
       const ex = bx + Math.cos(a) * d;
       const ey = by + Math.sin(a) * d * 0.58;
       const col = `hsl(${num(128 + rand() * 24)} 46% ${num(22 + rand() * 19)}%)`;
-      blobs += `<ellipse cx="${num(ex)}" cy="${num(ey)}" rx="${num(2 + rand() * 2.6)}" ry="${num(1.3 + rand() * 1.8)}" fill="${col}" opacity="0.92"/>`;
+      blobs += `<ellipse cx="${num(ex)}" cy="${num(ey)}" rx="${num(3.6 + rand() * 4)}" ry="${num(2.2 + rand() * 2.8)}" fill="${col}" opacity="0.92"/>`;
     }
     let dots = '';
     for (let i = 0; i < 4; i++) {
-      dots += `<circle cx="${num(bx + (rand() * 2 - 1) * br * 0.65)}" cy="${num(by - rand() * br * 0.4)}" r="1.2" fill="${i % 2 ? '#ffd1df' : '#fff2a4'}" opacity="0.9"/>`;
+      dots += `<circle cx="${num(bx + (rand() * 2 - 1) * br * 0.65)}" cy="${num(by - rand() * br * 0.4)}" r="2.4" fill="${i % 2 ? '#ffd1df' : '#fff2a4'}" opacity="0.9"/>`;
     }
     bushes += `<g class="cape-foliage cape-foliage-small" style="animation-delay:${num(-rand() * 4)}s">${blobs}${dots}</g>`;
   }
@@ -567,112 +564,111 @@ function pinesAndBushes(p: string, rand: Rand): string {
 
 function waterLayer(p: string, rand: Rand): string {
   const lake =
-    'M94 419 C94 411 105 405 118 403 C132 401 148 402 160 401 C171 400 180 391 192 391 C203 391 210 397 221 400 C232 402 243 403 248 410 C251 415 247 421 238 426 C230 432 218 439 203 443 C185 448 162 449 144 445 C125 441 108 435 100 428 C96 425 94 423 94 419 Z';
+    'M214 500 C216 488 232 480 254 478 C272 476 288 482 304 480 C326 478 348 486 354 498 C359 510 346 521 326 526 C300 532 268 531 242 527 C224 524 212 514 214 500 Z';
   const stream =
-    'M222 408 C236 410 249 416 261 422 C271 427 282 431 292 436 L282 451 C268 445 254 440 241 436 C230 433 218 430 208 426 Z';
+    'M340 516 C350 518 360 524 370 532 L362 548 C352 540 342 534 332 530 Z';
   const fall =
-    'M238 444 C250 438 270 438 282 446 C282 482 276 522 266 560 C259 588 248 612 236 630 C227 614 221 590 219 564 C218 520 224 478 238 444 Z';
+    'M342 536 C350 530 368 530 376 538 C376 566 370 596 360 620 C352 636 342 646 332 652 C324 642 318 624 316 600 C315 568 324 546 342 536 Z';
   const pool =
-    'M236 440 C244 436 262 435 274 438 C282 440 288 443 290 447 C288 452 280 455 268 456 C254 457 242 453 236 448 C233 445 233 442 236 440 Z';
+    'M314 538 C322 530 348 528 362 534 C370 540 364 548 350 550 C334 552 316 548 312 544 C310 540 311 538 314 538 Z';
 
   let wavesA = '';
   let wavesB = '';
   let glints = '';
-  for (let i = 0; i < 30; i++) {
-    const x = 102 + rand() * 140;
-    const y = 397 + rand() * 48;
+  for (let i = 0; i < 26; i++) {
+    const x = 222 + rand() * 124;
+    const y = 484 + rand() * 40;
     if (!insideLake(x, y)) continue;
-    const w = 5 + rand() * 7;
-    const amp = 1.4 + rand() * 1.2;
+    const w = 6 + rand() * 8;
+    const amp = 1.6 + rand() * 1.6;
     const light = rand() > 0.35;
     const d = `M${num(x)} ${num(y)}q${num(w * 0.5)} ${num(-amp)} ${num(w)} 0q${num(w * 0.5)} ${num(amp)} ${num(w)} 0`;
-    const col = light ? 'rgba(244,255,255,0.66)' : 'rgba(10,72,90,0.46)';
-    const op = num(light ? 0.5 + rand() * 0.3 : 0.36 + rand() * 0.22);
-    const sw = num(1 + rand() * 0.8);
+    const col = light ? 'rgba(244,255,255,0.7)' : 'rgba(10,72,90,0.46)';
+    const op = num(light ? 0.52 + rand() * 0.3 : 0.36 + rand() * 0.22);
+    const sw = num(1.5 + rand() * 0.9);
     const el = `<path d="${d}" fill="none" stroke="${col}" stroke-width="${sw}" stroke-linecap="round" opacity="${op}"/>`;
     if (i % 2 === 0) wavesA += el;
     else wavesB += el;
   }
-  for (let i = 0; i < 22; i++) {
-    const x = 106 + rand() * 126;
-    const y = 399 + rand() * 40;
+  for (let i = 0; i < 18; i++) {
+    const x = 230 + rand() * 104;
+    const y = 486 + rand() * 34;
     if (!insideLake(x, y)) continue;
-    const len = 4 + rand() * 9;
-    glints += `<path d="M${num(x)} ${num(y)}h${num(len)}" stroke="#ffffff" stroke-width="${num(1 + rand() * 0.7)}" stroke-linecap="round" opacity="${num(0.45 + rand() * 0.4)}"/>`;
+    const len = 5 + rand() * 10;
+    glints += `<path d="M${num(x)} ${num(y)}h${num(len)}" stroke="#ffffff" stroke-width="${num(1.4 + rand() * 0.8)}" stroke-linecap="round" opacity="${num(0.45 + rand() * 0.4)}"/>`;
   }
 
   const pads: [number, number, number][] = [
-    [128, 420, 7],
-    [152, 409, 5.5],
-    [195, 404, 5],
-    [205, 433, 6.5],
-    [170, 438, 5.5],
+    [244, 512, 9],
+    [272, 497, 7],
+    [314, 494, 6],
+    [334, 517, 8],
   ];
   let lilies = '';
   for (const [lx, ly, lr] of pads) {
-    lilies += `<ellipse cx="${num(lx + 1)}" cy="${num(ly + 1.6)}" rx="${num(lr * 1.15)}" ry="${num(lr * 0.6)}" fill="rgba(8,66,74,0.3)"/>`;
+    lilies += `<ellipse cx="${num(lx + 1.5)}" cy="${num(ly + 2.2)}" rx="${num(lr * 1.15)}" ry="${num(lr * 0.6)}" fill="rgba(8,66,74,0.3)"/>`;
     lilies += `<ellipse cx="${num(lx)}" cy="${num(ly)}" rx="${num(lr)}" ry="${num(lr * 0.52)}" fill="#3d8a4f" transform="rotate(-7 ${num(lx)} ${num(ly)})"/>`;
     lilies += `<path d="M${num(lx)} ${num(ly)}l${num(lr * 0.9)} ${num(-lr * 0.22)}l${num(-lr * 0.34)} ${num(lr * 0.26)}Z" fill="#a6e37e" opacity="0.72"/>`;
   }
   for (const [lx, ly] of [
-    [152, 408],
-    [205, 432],
+    [272, 496],
+    [334, 516],
   ]) {
     for (let i = 0; i < 6; i++) {
       const a = (i * Math.PI) / 3 + 0.3;
-      lilies += `<ellipse cx="${num(lx + Math.cos(a) * 2.4)}" cy="${num(ly - 1 + Math.sin(a) * 1.5)}" rx="2" ry="1.2" fill="${i % 2 ? '#ffe4f0' : '#fff7fc'}" opacity="0.95" transform="rotate(${num(a * 57.3)} ${num(lx + Math.cos(a) * 2.4)} ${num(ly - 1 + Math.sin(a) * 1.5)})"/>`;
+      lilies += `<ellipse cx="${num(lx + Math.cos(a) * 3.4)}" cy="${num(ly - 1 + Math.sin(a) * 2.2)}" rx="2.8" ry="1.7" fill="${i % 2 ? '#ffe4f0' : '#fff7fc'}" opacity="0.95" transform="rotate(${num(a * 57.3)} ${num(lx + Math.cos(a) * 3.4)} ${num(ly - 1 + Math.sin(a) * 2.2)})"/>`;
     }
-    lilies += `<ellipse cx="${lx}" cy="${ly - 1}" rx="1.5" ry="1.2" fill="#ffd15c"/>`;
+    lilies += `<ellipse cx="${lx}" cy="${ly - 1}" rx="2" ry="1.6" fill="#ffd15c"/>`;
   }
 
   let reeds = '';
-  for (let i = 0; i < 12; i++) {
-    const x = 96 + rand() * 12;
-    const y = 423 + rand() * 10;
-    const h = 9 + rand() * 10;
-    reeds += `<path d="M${num(x)} ${num(y)}q${num(rand() * 5 - 2.5)} ${num(-h * 0.5)} ${num(rand() * 4 - 2)} ${num(-h)}" fill="none" stroke="#2c7660" stroke-width="1.15" stroke-linecap="round" opacity="0.86"/>`;
-    if (rand() > 0.55) reeds += `<ellipse cx="${num(x)}" cy="${num(y - h)}" rx="1.6" ry="3.5" fill="#6b4b3a" opacity="0.92"/>`;
-  }
   for (let i = 0; i < 10; i++) {
-    const x = 150 + rand() * 36;
-    const y = 447 + rand() * 4;
-    const h = 8 + rand() * 9;
-    reeds += `<path d="M${num(x)} ${num(y)}q${num(rand() * 4 - 2)} ${num(-h * 0.5)} ${num(rand() * 3 - 1.5)} ${num(-h)}" fill="none" stroke="#2c7660" stroke-width="1.05" stroke-linecap="round" opacity="0.84"/>`;
+    const x = 216 + rand() * 12;
+    const y = 510 + rand() * 12;
+    const h = 13 + rand() * 15;
+    reeds += `<path d="M${num(x)} ${num(y)}q${num(rand() * 6 - 3)} ${num(-h * 0.5)} ${num(rand() * 5 - 2.5)} ${num(-h)}" fill="none" stroke="#2c7660" stroke-width="1.8" stroke-linecap="round" opacity="0.86"/>`;
+    if (rand() > 0.5) reeds += `<ellipse cx="${num(x)}" cy="${num(y - h)}" rx="2.3" ry="5" fill="#6b4b3a" opacity="0.92"/>`;
+  }
+  for (let i = 0; i < 8; i++) {
+    const x = 260 + rand() * 42;
+    const y = 528 + rand() * 3;
+    const h = 10 + rand() * 12;
+    reeds += `<path d="M${num(x)} ${num(y)}q${num(rand() * 5 - 2.5)} ${num(-h * 0.5)} ${num(rand() * 4 - 2)} ${num(-h)}" fill="none" stroke="#2c7660" stroke-width="1.6" stroke-linecap="round" opacity="0.84"/>`;
   }
 
   let streamLines = '';
-  for (let i = 0; i < 5; i++) {
-    const off = i * 4.4;
-    const d = `M${num(218 + off * 0.5)} ${num(411 + off * 0.9)}C${num(240 + off * 0.4)} ${num(416 + off * 0.8)} ${num(262 + off * 0.25)} ${num(423 + off * 0.6)} ${num(288 - off * 0.3)} ${num(438 + off * 0.5)}`;
-    streamLines += `<path class="cape-flow" d="${d}" fill="none" stroke="${i % 2 ? 'rgba(244,255,255,0.8)' : 'rgba(15,84,100,0.42)'}" stroke-width="${num(1.2 + (i % 2 ? 0.6 : 0.2))}" stroke-linecap="round" stroke-dasharray="${i % 2 ? '8 12' : '5 15'}" opacity="${i % 2 ? 0.8 : 0.55}" style="animation-duration:${num(1.6 + i * 0.28)}s;animation-delay:${num(-i * 0.4)}s"/>`;
+  for (let i = 0; i < 4; i++) {
+    const off = i * 5.5;
+    const d = `M${num(338 + off * 0.3)} ${num(520 + off * 0.8)}C${num(348 + off * 0.25)} ${num(522 + off * 0.7)} ${num(358 + off * 0.15)} ${num(527 + off * 0.5)} ${num(366 - off * 0.2)} ${num(532 + off * 0.5)}`;
+    streamLines += `<path class="cape-flow" d="${d}" fill="none" stroke="${i % 2 ? 'rgba(244,255,255,0.8)' : 'rgba(15,84,100,0.42)'}" stroke-width="${num(1.5 + (i % 2 ? 0.7 : 0.3))}" stroke-linecap="round" stroke-dasharray="${i % 2 ? '9 14' : '6 16'}" opacity="${i % 2 ? 0.8 : 0.55}" style="animation-duration:${num(1.6 + i * 0.28)}s;animation-delay:${num(-i * 0.4)}s"/>`;
   }
 
   let fallA = '';
   let fallB = '';
-  for (let i = 0; i < 26; i++) {
-    const x = 224 + rand() * 54;
-    const y0 = 446 + rand() * 22;
-    const y1 = 540 + rand() * 88;
-    const bend = rand() * 10 - 5;
-    const d = `M${num(x)} ${num(y0)}C${num(x + bend * 0.5)} ${num(y0 + 44)} ${num(x + bend)} ${num(y1 - 44)} ${num(x + bend * 0.4)} ${num(y1)}`;
-    const el = `<path d="${d}" fill="none" stroke="rgba(247,255,255,0.62)" stroke-width="${num(0.8 + rand() * 1.6)}" stroke-linecap="round" stroke-dasharray="8 16" opacity="${num(0.3 + rand() * 0.45)}"/>`;
+  for (let i = 0; i < 22; i++) {
+    const x = 322 + rand() * 50;
+    const y0 = 540 + rand() * 18;
+    const y1 = 586 + rand() * 58;
+    const bend = rand() * 12 - 6;
+    const d = `M${num(x)} ${num(y0)}C${num(x + bend * 0.5)} ${num(y0 + 28)} ${num(x + bend)} ${num(y1 - 28)} ${num(x + bend * 0.4)} ${num(y1)}`;
+    const el = `<path d="${d}" fill="none" stroke="rgba(247,255,255,0.62)" stroke-width="${num(1.1 + rand() * 1.8)}" stroke-linecap="round" stroke-dasharray="9 18" opacity="${num(0.3 + rand() * 0.45)}"/>`;
     if (i % 2 === 0) fallA += el;
     else fallB += el;
   }
 
   return `<g class="cape-water">
     <g class="cape-lake">
-      <path d="${lake}" fill="none" stroke="#214f45" stroke-width="8" stroke-linejoin="round" opacity="0.9"/>
-      <path d="${stream}" fill="none" stroke="#214f45" stroke-width="7.5" stroke-linejoin="round" opacity="0.9"/>
+      <path d="${lake}" fill="none" stroke="#214f45" stroke-width="10" stroke-linejoin="round" opacity="0.9"/>
+      <path d="${stream}" fill="none" stroke="#214f45" stroke-width="9" stroke-linejoin="round" opacity="0.9"/>
       <path d="${stream}" fill="url(#${p}-stream)"/>
       <path d="${lake}" fill="url(#${p}-lake)"/>
       <g clip-path="url(#${p}-lakeClip)">
-        <ellipse cx="148" cy="402" rx="40" ry="9" fill="rgba(7,58,76,0.32)"/>
-        <ellipse cx="202" cy="404" rx="34" ry="8" fill="rgba(8,66,80,0.24)"/>
-        <ellipse cx="158" cy="432" rx="50" ry="10" fill="rgba(196,250,240,0.2)"/>
-        <path d="M118 414 Q146 396 186 395 Q162 404 142 419 Q126 426 118 414 Z" fill="rgba(12,70,84,0.24)"/>
-        <path d="M176 428 Q200 420 236 424 Q216 435 190 439 Q172 437 176 428 Z" fill="rgba(224,255,250,0.2)"/>
-        <path d="${lake}" fill="none" stroke="rgba(234,255,255,0.42)" stroke-width="3"/>
+        <ellipse cx="252" cy="486" rx="46" ry="10" fill="rgba(7,58,76,0.32)"/>
+        <ellipse cx="306" cy="487" rx="38" ry="8" fill="rgba(8,66,80,0.24)"/>
+        <ellipse cx="286" cy="514" rx="56" ry="11" fill="rgba(196,250,240,0.2)"/>
+        <path d="M232 502 Q262 484 304 484 Q280 494 256 506 Q238 513 232 502 Z" fill="rgba(12,70,84,0.24)"/>
+        <path d="M292 508 Q318 500 350 506 Q330 516 302 520 Q286 518 292 508 Z" fill="rgba(224,255,250,0.2)"/>
+        <path d="${lake}" fill="none" stroke="rgba(234,255,255,0.42)" stroke-width="3.4"/>
         <g class="cape-waves cape-waves-a">${wavesA}</g>
         <g class="cape-waves cape-waves-b">${wavesB}</g>
         <g class="cape-glints">${glints}</g>
@@ -682,27 +678,27 @@ function waterLayer(p: string, rand: Rand): string {
     </g>
     <g class="cape-stream">
       <g clip-path="url(#${p}-streamClip)">${streamLines}</g>
-      <path d="M225 411 Q238 414 250 421" fill="none" stroke="rgba(244,255,255,0.72)" stroke-width="1.8" stroke-linecap="round" opacity="0.7"/>
+      <path d="M342 520 Q352 523 362 529" fill="none" stroke="rgba(244,255,255,0.72)" stroke-width="2.4" stroke-linecap="round" opacity="0.7"/>
     </g>
     <g class="cape-waterfall">
-      <path d="M236 448 C242 453 254 456 268 456 C280 456 290 452 292 447" fill="none" stroke="#214f45" stroke-width="6" stroke-linecap="round" opacity="0.8"/>
+      <path d="M314 540 C328 548 350 552 364 540" fill="none" stroke="#214f45" stroke-width="7" stroke-linecap="round" opacity="0.8"/>
       <path d="${pool}" fill="url(#${p}-pool)"/>
       <g clip-path="url(#${p}-poolClip)">
-        <path d="M239 443 q14 7 32 4 q10 -2 15 -6" fill="none" stroke="#f2ffff" stroke-width="2.4" stroke-linecap="round" opacity="0.85"/>
-        <ellipse cx="264" cy="444" rx="18" ry="4" fill="rgba(246,255,255,0.4)"/>
+        <path d="M318 536 q18 9 42 4 q10 -2 14 -6" fill="none" stroke="#f2ffff" stroke-width="3" stroke-linecap="round" opacity="0.85"/>
+        <ellipse cx="342" cy="538" rx="22" ry="5" fill="rgba(246,255,255,0.4)"/>
       </g>
       <path d="${fall}" fill="url(#${p}-fall)"/>
       <g clip-path="url(#${p}-fallClip)">
-        <path d="M238 444 C246 440 252 440 254 441 C248 500 240 566 230 610 L219 564 C218 520 224 478 238 444 Z" fill="rgba(32,120,160,0.28)"/>
-        <path d="M258 442 C266 440 274 442 280 447 C278 490 272 528 263 562 C256 590 246 612 236 628 C239 584 243 520 250 470 Z" fill="rgba(12,84,124,0.24)"/>
+        <path d="M342 536 C349 532 356 532 358 533 C350 574 340 618 328 650 L316 602 C318 570 324 550 342 536 Z" fill="rgba(32,120,160,0.28)"/>
+        <path d="M358 534 C364 532 370 534 374 538 C372 570 366 598 358 622 C350 642 342 652 332 659 C336 626 344 582 350 552 Z" fill="rgba(12,84,124,0.24)"/>
         <g class="cape-fall-a">${fallA}</g>
         <g class="cape-fall-b">${fallB}</g>
       </g>
-      <path d="M238 445 C250 439 270 439 281 446" fill="none" stroke="#f4ffff" stroke-width="2.6" stroke-linecap="round" opacity="0.86"/>
+      <path d="M342 537 C350 531 368 531 375 538" fill="none" stroke="#f4ffff" stroke-width="3" stroke-linecap="round" opacity="0.86"/>
       <g class="cape-mist">
-        <ellipse cx="244" cy="634" rx="58" ry="18" fill="url(#${p}-mist)"/>
-        <ellipse cx="222" cy="640" rx="34" ry="11" fill="url(#${p}-mist)" opacity="0.8"/>
-        <ellipse cx="266" cy="646" rx="38" ry="12" fill="url(#${p}-mist)" opacity="0.7"/>
+        <ellipse cx="346" cy="634" rx="54" ry="12" fill="url(#${p}-mist)"/>
+        <ellipse cx="324" cy="638" rx="32" ry="8" fill="url(#${p}-mist)" opacity="0.8"/>
+        <ellipse cx="366" cy="642" rx="34" ry="8" fill="url(#${p}-mist)" opacity="0.66"/>
       </g>
     </g>
   </g>`;
@@ -978,6 +974,16 @@ function heartArt(p: string): BuildingArt {
 
 const BUILDINGS: ((p: string) => BuildingArt)[] = [bridgeArt, pierArt, lighthouseArt, hutArt, gardenArt, heartArt];
 
+/** Куда и насколько крупно ставится каждая постройка на новом острове. */
+const BUILDING_PLACES: [number, number, number, number, number][] = [
+  [344, 552, 1.7, 51, 418],
+  [244, 500, 1.65, 225, 431],
+  [350, 420, 1.45, 339, 386],
+  [164, 426, 1.55, 151, 391],
+  [247, 438, 2.15, 221, 391],
+  [268, 574, 1.6, 279, 383],
+];
+
 function buildingsLayer(p: string, restored: number, fresh: number): string {
   let html = '';
   BUILDINGS.forEach((make, i) => {
@@ -985,9 +991,12 @@ function buildingsLayer(p: string, restored: number, fresh: number): string {
     const built = i < restored;
     const isFresh = built && i === fresh;
     const cls = isFresh ? 'cape-building is-built is-fresh' : built ? 'cape-building is-built' : 'cape-building is-locked';
+    const [tx, ty, sc, ax, ay] = BUILDING_PLACES[i]!;
     html += `<g class="${cls}" data-building="${i}">
-      <g class="b-ruined">${art.ruined}</g>
-      <g class="b-restored">${art.restored}</g>
+      <g class="cape-place" transform="translate(${tx} ${ty}) scale(${sc}) translate(${-ax} ${-ay})">
+        <g class="b-ruined">${art.ruined}</g>
+        <g class="b-restored">${art.restored}</g>
+      </g>
     </g>`;
   });
   if (fresh >= 0 && fresh < ANCHORS.length) {
@@ -1011,33 +1020,30 @@ function buildingsLayer(p: string, restored: number, fresh: number): string {
 
 function groundDetails(p: string, rand: Rand): string {
   let grass = '';
-  for (let i = 0; i < 78; i++) {
-    const x = 34 + rand() * 332;
-    const y = 360 + rand() * 86;
-    if (x > 96 && x < 296 && y > 390) continue;
-    if (x > 40 && x < 130 && y < 356) continue;
-    const s = 0.7 + rand() * 0.7;
+  for (let i = 0; i < 52; i++) {
+    const x = 28 + rand() * 346;
+    const y = 376 + rand() * 212;
+    if (((x - 284) / 74) ** 2 + ((y - 503) / 28) ** 2 < 1) continue;
+    const s = 1.15 + rand() * 0.95;
     const col = rand() > 0.5 ? '#d8f78b' : '#1c6d51';
     grass += tuft(p, x, y, s, col, rand() * 16 - 8);
   }
   let flowers = '';
   const flowerDefs = ['flA', 'flB', 'flC'];
-  for (let i = 0; i < 54; i++) {
-    const x = 44 + rand() * 310;
-    const y = 368 + rand() * 66;
-    if (x > 94 && x < 298 && y > 388) continue;
-    if (x > 38 && x < 126 && y < 352) continue;
-    if (x > 300 && y > 386) continue;
+  for (let i = 0; i < 34; i++) {
+    const x = 34 + rand() * 334;
+    const y = 388 + rand() * 194;
+    if (((x - 284) / 74) ** 2 + ((y - 503) / 28) ** 2 < 1) continue;
     const id = flowerDefs[i % 3]!;
-    const s = 0.85 + rand() * 0.45;
+    const s = 1.8 + rand() * 0.8;
     flowers += `<use href="#${p}-${id}" transform="translate(${num(x)} ${num(y)}) scale(${num(s)})"/>`;
   }
   const rocks: [number, number, number, number][] = [
-    [49, 423, 7, 5],
-    [96, 441, 8, 5],
-    [316, 438, 8, 5],
-    [344, 414, 10, 6],
-    [76, 434, 6, 4],
+    [44, 566, 11, 8],
+    [94, 582, 12, 8],
+    [308, 590, 12, 8],
+    [364, 548, 13, 9],
+    [74, 524, 9, 6],
   ];
   let rockHtml = '';
   for (const [rx, ry, rw, rh] of rocks) {
@@ -1049,21 +1055,21 @@ function groundDetails(p: string, rand: Rand): string {
 
 function fireflies(p: string): string {
   const pts: [number, number, number, number, number][] = [
-    [74, 452, -13, -18, 5.2],
-    [142, 385, 16, -9, 6.1],
-    [278, 439, -10, -24, 4.6],
-    [335, 404, 12, -15, 5.8],
-    [181, 473, -15, -13, 6.5],
-    [302, 351, 9, -21, 5.1],
-    [112, 444, 14, -16, 5.6],
-    [247, 466, -12, -20, 4.9],
+    [48, 520, -13, -18, 5.2],
+    [124, 486, 16, -9, 6.1],
+    [236, 452, -10, -24, 4.6],
+    [344, 474, 12, -15, 5.8],
+    [190, 584, -15, -13, 6.5],
+    [310, 392, 9, -21, 5.1],
+    [92, 564, 14, -16, 5.6],
+    [286, 562, -12, -20, 4.9],
   ];
   let html = '';
   for (let i = 0; i < pts.length; i++) {
     const [x, y, fx, fy, ft] = pts[i]!;
     html += `<g class="cape-firefly" style="--fx:${fx}px;--fy:${fy}px;animation-duration:${ft}s;animation-delay:${num(-i * 0.9)}s">
-      <circle cx="${x}" cy="${y}" r="6.5" fill="#fff6a4" opacity="0.16"/>
-      <circle cx="${x}" cy="${y}" r="2" fill="#fffbe0"/>
+      <circle cx="${x}" cy="${y}" r="8" fill="#fff6a4" opacity="0.16"/>
+      <circle cx="${x}" cy="${y}" r="2.6" fill="#fffbe0"/>
     </g>`;
   }
   return `<g class="cape-layer cape-fireflies">${html}</g>`;
@@ -1071,8 +1077,8 @@ function fireflies(p: string): string {
 
 function foreground(p: string, rand: Rand): string {
   let motes = '';
-  for (let i = 0; i < 10; i++) {
-    motes += spark(p, 30 + rand() * 342, 560 + rand() * 190, 0.8 + rand() * 1.2, i % 2 ? '#fff6c8' : '#d9fff0', i % 3 === 0 ? 'cape-twinkle cape-twinkle-late' : 'cape-twinkle');
+  for (let i = 0; i < 8; i++) {
+    motes += spark(p, 26 + rand() * 350, 560 + rand() * 190, 1 + rand() * 1.6, i % 2 ? '#fff6c8' : '#d9fff0', i % 3 === 0 ? 'cape-twinkle cape-twinkle-late' : 'cape-twinkle');
   }
   return `<g class="cape-layer cape-foreground">${motes}</g>`;
 }
@@ -1116,5 +1122,5 @@ export function paintCape(restored = 0, fresh = -1, fox = false, guardian = fals
 
 export function paintIslandPreview(host: HTMLElement, restored: number, fresh = -1): void {
   const p = `cp${++instanceSeq}`;
-  host.innerHTML = `<svg class="cape-preview" viewBox="0 255 402 270" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${sceneMarkup(p, restored, fresh, false, false)}</svg>`;
+  host.innerHTML = `<svg class="cape-preview" viewBox="0 210 402 450" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${sceneMarkup(p, restored, fresh, false, false)}</svg>`;
 }

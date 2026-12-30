@@ -200,7 +200,7 @@ import { abilityIcon } from './ui/abilityIcons';
 
 import { TOKEN_PALETTE, tokenImage } from './render/textures';
 
-const VERSION = '0.18.0';
+const VERSION = '0.18.1';
 const $ = <T extends HTMLElement>(id: string): T => {
   const el = document.getElementById(id);
   if (!el) throw new Error(`Элемент #${id} не найден`);
@@ -3511,7 +3511,7 @@ interface RoadmapStageItem {
 }
 
 interface RoadmapStage {
-  id: number;
+  id: number | string;
   title: string;
   status: string;
   summary: string;

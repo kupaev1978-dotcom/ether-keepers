@@ -3,11 +3,11 @@
  * стража для сцены Изумрудного мыса. Без внешних ассетов.
  */
 
-/** Маленький защитник на траве Изумрудного мыса после победы над ним. */
-export function guardianCapeMarkup(prefix: string): string {
+/** Освобождённый Корнестраж на траве Изумрудного мыса после победы над ним. */
+export function guardianCapeMarkup(prefix: string, x = 158, y = 600, scale = 1.32): string {
   const p = prefix;
   return (
-    `<g class="cape-guardian" transform="translate(106 414) scale(0.66)">` +
+    `<g class="cape-guardian cape-place" transform="translate(${x} ${y}) scale(${scale})">` +
     `<defs>` +
     `<linearGradient id="${p}-gtrunk" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#e8bd87"/><stop offset=".55" stop-color="#ab7850"/><stop offset="1" stop-color="#654430"/></linearGradient>` +
     `<radialGradient id="${p}-gcanopy" cx=".42" cy=".28" r=".82"><stop stop-color="#f2ffd0"/><stop offset=".42" stop-color="#9be487"/><stop offset="1" stop-color="#2c9a6d"/></radialGradient>` +
