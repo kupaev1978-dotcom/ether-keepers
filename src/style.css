@@ -613,6 +613,7 @@ button:active { transform: scale(0.97); }
 .steps b { color: var(--gold); }
 .share-glyph { display: inline-block; padding: 0 6px; border-radius: 6px; background: rgba(255, 255, 255, 0.14); }
 .muted { color: var(--muted); font-size: 13.5px; margin: 0; text-align: center; }
+.offline-status[data-state="ready"] { color: #86f0c3; }
 
 .result-sheet { text-align: center; gap: 10px; }
 .result-spark { font-size: 64px; line-height: 1; filter: drop-shadow(0 0 22px rgba(255, 210, 90, 0.7)); animation: bob 2.6s ease-in-out infinite; }

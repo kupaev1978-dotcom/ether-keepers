@@ -1,3 +1,5 @@
+import { GAME_CACHE_PREFIX } from './offline';
+
 /**
  * Builds the service worker source. It is emitted into dist/sw.js by the Vite
  * plugin together with the hashed asset list, so the whole app shell is
@@ -8,7 +10,8 @@ export function buildServiceWorker(version: string, precache: readonly string[])
     '/* Хранители Эфира — service worker. Сгенерирован при сборке. */',
     '/* Cache-first для оболочки и ассетов, network-first для навигаций. */',
     `const VERSION = ${JSON.stringify(version)};`,
-    "const CACHE = 'ether-keepers-' + VERSION;",
+    `const CACHE_PREFIX = ${JSON.stringify(GAME_CACHE_PREFIX)};`,
+    'const CACHE = CACHE_PREFIX + VERSION;',
     `const PRECACHE = ${JSON.stringify(precache)};`,
     '',
     "self.addEventListener('install', (event) => {",
@@ -24,7 +27,7 @@ export function buildServiceWorker(version: string, precache: readonly string[])
     '  event.waitUntil(',
     '    caches',
     '      .keys()',
-    "      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))",
+    "      .then((keys) => Promise.all(keys.filter((k) => k.startsWith(CACHE_PREFIX) && k !== CACHE).map((k) => caches.delete(k))))",
     '      .then(() => self.clients.claim()),',
     '  );',
     '});',

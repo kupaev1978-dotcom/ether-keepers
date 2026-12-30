@@ -197,6 +197,7 @@ import {
   type SaveData,
 } from './save/db';
 import { abilityIcon } from './ui/abilityIcons';
+import { isOfflineReady, registerOfflineWorker } from './pwa/offline';
 
 import { TOKEN_PALETTE, tokenImage } from './render/textures';
 
@@ -3591,6 +3592,61 @@ function escapeHtml(s: string): string {
 
 // ------------------------------------------------------------------ boot
 
+type OfflineState = 'checking' | 'ready' | 'not-ready' | 'unavailable';
+let offlineState: OfflineState = 'checking';
+let offlineCheckSeq = 0;
+
+function paintOfflineStatus(): void {
+  const el = document.getElementById('install-offline');
+  if (!el) return;
+  el.dataset.state = offlineState;
+  if (offlineState === 'ready') el.textContent = 'Офлайн-режим готов: игра откроется без интернета.';
+  else if (offlineState === 'checking') el.textContent = 'Проверяем кеш для офлайн-игры…';
+  else if (offlineState === 'unavailable') el.textContent = 'Офлайн-режим доступен в собранной версии игры.';
+  else el.textContent = 'Офлайн-режим ещё не готов. Открой игру с интернетом и подожди несколько секунд.';
+}
+
+async function refreshOfflineStatus(): Promise<void> {
+  const seq = ++offlineCheckSeq;
+  offlineState = 'checking';
+  paintOfflineStatus();
+  const ready = await isOfflineReady();
+  if (seq !== offlineCheckSeq) return;
+  offlineState = ready ? 'ready' : 'not-ready';
+  paintOfflineStatus();
+}
+
+/** Runs on its own at startup, independent of profile loading and the load event. */
+async function startOfflineSupport(): Promise<void> {
+  paintOfflineStatus();
+  if (!import.meta.env.PROD) {
+    offlineState = 'unavailable';
+    paintOfflineStatus();
+    return;
+  }
+  const registration = await registerOfflineWorker(true);
+  if (!registration) {
+    offlineState = 'not-ready';
+    paintOfflineStatus();
+    return;
+  }
+  const check = (): void => {
+    void refreshOfflineStatus();
+  };
+  navigator.serviceWorker.addEventListener('controllerchange', check);
+  const watch = (worker: ServiceWorker | null): void => {
+    if (!worker) return;
+    if (worker.state === 'activated') check();
+    worker.addEventListener('statechange', () => {
+      if (worker.state === 'activated') check();
+    });
+  };
+  watch(registration.installing);
+  watch(registration.waiting);
+  registration.addEventListener('updatefound', () => watch(registration.installing));
+  check();
+}
+
 function bindButtons(): void {
   initFusionBar();
   $('reflection-btn').addEventListener('click', () => {
@@ -3692,6 +3748,7 @@ function bindButtons(): void {
     audio.playUi();
     closeOverlay('modal-settings');
     openOverlay('modal-install');
+    void refreshOfflineStatus();
   });
   $('install-close').addEventListener('click', () => closeOverlay('modal-install'));
   $('settings-close').addEventListener('click', () => {
@@ -4011,19 +4068,9 @@ async function boot(): Promise<void> {
     if (target && target.closest('.map-body, .roadmap-body, .rewards-body, .spark-body, .duel-body, .ach-body, .sheet, .level-grid')) return;
     e.preventDefault();
   }, { passive: false });
-
-  if ('serviceWorker' in navigator && import.meta.env.PROD) {
-    window.addEventListener('load', () => {
-      const base = new URL('./', window.location.href);
-      navigator.serviceWorker
-        .register(new URL('sw.js', base), { scope: base.pathname })
-        .catch(() => {
-          // PWA still works online if registration fails
-        });
-    });
-  }
 }
 
+void startOfflineSupport();
 void boot().catch((err) => {
   console.error(err);
   const el = document.getElementById('toast');
