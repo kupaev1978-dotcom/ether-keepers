@@ -616,8 +616,8 @@ button:active { transform: scale(0.97); }
 .offline-status[data-state="ready"] { color: #86f0c3; }
 
 .result-sheet { text-align: center; gap: 10px; }
-.result-spark { font-size: 64px; line-height: 1; filter: drop-shadow(0 0 22px rgba(255, 210, 90, 0.7)); animation: bob 2.6s ease-in-out infinite; }
-.result-spark::before { content: '🐉'; }
+.result-spark { width: 76px; height: 76px; margin-inline: auto; display: grid; place-items: center; filter: drop-shadow(0 0 22px rgba(255, 210, 90, 0.7)); animation: bob 2.6s ease-in-out infinite; }
+.result-spark .spark-character { display: block; width: 100%; height: 100%; overflow: visible; }
 #result-title.lose { color: #ffb3c2; }
 .result-stars { display: flex; justify-content: center; gap: 10px; font-size: 46px; line-height: 1; }
 .result-stars span { color: rgba(255, 255, 255, 0.16); transition: color 0.2s ease, transform 0.2s ease; }
@@ -781,10 +781,17 @@ button:active { transform: scale(0.97); }
 }
 .album-fox.fox-happy .fox-cub .fox-body { animation: foxHop 0.42s ease; transform-box: fill-box; transform-origin: center bottom; }
 .album-fox.fox-happy .fox-cub .fox-tail { animation: foxWag 0.28s ease-in-out alternate 4; }
-.cape-fox .fox-tail { transform-box: fill-box; transform-origin: right center; animation: capeFoxTail 4.4s ease-in-out infinite alternate; }
-.cape-guardian .guardian-heart { transform-box: fill-box; transform-origin: center; animation: guardianGlow 2.8s ease-in-out infinite alternate; }
+.cape-character-image { display: block; pointer-events: none; }
+.cape-sprite-shadow { fill: rgba(5, 18, 30, 0.36); }
+.cape-fox .cape-character-image { transform-box: fill-box; transform-origin: center bottom; animation: capeFoxSpriteIdle 4.4s ease-in-out infinite alternate; }
+.cape-guardian .cape-character-image { transform-box: fill-box; transform-origin: center bottom; animation: capeGuardianSpriteSway 5.2s ease-in-out infinite alternate; }
+.cape-spark .cape-character-image { filter: var(--spark-filter, none); }
+.cape-spark-hover { transform-box: fill-box; transform-origin: center; animation: capeSparkHover 2.6s ease-in-out infinite alternate; }
 @keyframes guardianGlow { from { opacity: 0.72; } to { opacity: 1; } }
 @keyframes capeFoxTail { from { transform: rotate(-4deg); } to { transform: rotate(6deg); } }
+@keyframes capeFoxSpriteIdle { from { transform: translateY(0); } to { transform: translateY(-1.4px) rotate(0.45deg); } }
+@keyframes capeGuardianSpriteSway { from { transform: rotate(-0.5deg); } to { transform: rotate(0.5deg); } }
+@keyframes capeSparkHover { from { transform: translateY(1px); } to { transform: translateY(-3px); } }
 @keyframes foxHop { 45% { transform: translateY(-6px) scale(1.04); } }
 @keyframes foxWag { from { transform: rotate(-6deg); } to { transform: rotate(10deg); } }
 @keyframes foxHeart {
@@ -847,7 +854,8 @@ html[data-reduce-motion='1'] *::after {
 @media (prefers-reduced-motion: reduce) {
   .stars-bg, .logo-crystal, .menu-spark, .spark, .result-spark, .moves.low, .fusion-chip.ready,
   .story-art .story-float, .story-art .story-glow, .story-art .story-rays,
-  .fox-cub .fox-tail, .album-fox.fox-happy .fox-cub .fox-body, .album-fox.fox-happy .fox-cub .fox-heart, .cape-guardian .guardian-heart { animation: none; }
+  .fox-cub .fox-tail, .album-fox.fox-happy .fox-cub .fox-body, .album-fox.fox-happy .fox-cub .fox-heart,
+  .cape-character-image, .cape-spark-hover { animation: none; }
   .menu-sun, .menu-light,
   .menu-art .cape-cloud, .menu-art .cape-float, .menu-art .cape-birds,
   .menu-art .cape-foliage, .menu-art .cape-sway, .menu-art .cape-pine,
@@ -1579,7 +1587,8 @@ html[data-shake='0'] .boss-bar.hit { animation: none; }
 }
 .skin-card.selected { border-color: #ffe082; background: rgba(255, 212, 101, 0.14); box-shadow: 0 0 0 2px rgba(255, 212, 101, 0.25); }
 .skin-card.locked { opacity: 0.55; }
-.skin-preview { font-size: 30px; line-height: 1.1; display: inline-block; }
+.skin-preview { width: 54px; height: 42px; line-height: 1; display: inline-flex; align-items: center; justify-content: center; }
+.skin-preview .spark-character { display: block; width: 100%; height: 100%; overflow: visible; }
 .skin-name { font-size: 11px; font-weight: 800; }
 .skin-hint { font-size: 9.5px; color: var(--muted); font-weight: 700; }
 .skin-card.selected .skin-hint { color: var(--gold); }
@@ -1605,8 +1614,9 @@ html[data-shake='0'] .boss-bar.hit { animation: none; }
 [data-spark-skin='violet'], [data-skin='violet'] { --spark-filter: hue-rotate(235deg) saturate(1.35) brightness(1.1); }
 [data-spark-skin='rose'], [data-skin='rose'] { --spark-filter: hue-rotate(285deg) saturate(1.5) brightness(1.15); }
 [data-spark-skin='gold'], [data-skin='gold'] { --spark-filter: hue-rotate(330deg) saturate(1.65) brightness(1.3) contrast(1.05); }
-.spark::before, .menu-spark::before, .result-spark::before { display: inline-block; filter: var(--spark-filter, none); }
-.spark-preview, .skin-preview { filter: var(--spark-filter, none) drop-shadow(0 0 10px rgba(255, 210, 90, 0.3)); }
+.spark::before, .menu-spark::before { display: inline-block; filter: var(--spark-filter, none); }
+.spark-preview { filter: drop-shadow(0 0 10px rgba(255, 210, 90, 0.3)); }
+.skin-preview { filter: drop-shadow(0 0 8px rgba(255, 210, 90, 0.28)); }
 
 .spark.react-move::before { animation: sparkHop 0.5s ease; }
 .spark.react-cheer::before { animation: sparkHop 0.5s ease 2; }

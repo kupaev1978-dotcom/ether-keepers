@@ -3,6 +3,8 @@
  * фотографий и маленькой фигурки на Изумрудном мысе. Без внешних ассетов.
  */
 
+import foxSpriteUrl from '../assets/characters/fox.webp';
+
 let seq = 0;
 
 function nextPrefix(base: string): string {
@@ -26,19 +28,19 @@ function foxDefs(p: string): string {
 function foxTailPath(variant: number): { tail: string; tip: string } {
   if (variant === 1) {
     return {
-      tail: 'M-16 -14 C-46 -8 -48 -32 -28 -38 C-16 -42 -6 -33 -10 -22 C-18 -25 -26 -20 -22 -14 C-18 -8 -10 -8 -4 -12 Z',
-      tip: 'M-34 -34 C-28 -42 -18 -41 -14 -35 C-20 -33 -28 -31 -34 -34 Z',
+      tail: 'M-20 -18 C-38 -21 -59 -10 -66 -28 C-73 -46 -58 -66 -40 -63 C-25 -61 -18 -49 -24 -39 C-30 -29 -43 -32 -46 -41 C-51 -29 -40 -21 -25 -26 L-13 -25 Z',
+      tip: 'M-64 -36 C-66 -51 -54 -64 -42 -63 C-48 -54 -51 -44 -49 -34 C-54 -31 -60 -32 -64 -36 Z',
     };
   }
   if (variant === 2) {
     return {
-      tail: 'M-12 -18 C-40 -24 -48 -54 -26 -68 C-15 -75 -5 -65 -10 -53 C-18 -59 -28 -52 -24 -38 C-21 -28 -16 -22 -10 -20 Z',
-      tip: 'M-32 -64 C-24 -72 -13 -69 -11 -61 C-18 -61 -26 -60 -32 -64 Z',
+      tail: 'M-20 -18 C-39 -25 -55 -45 -45 -62 C-34 -80 -10 -74 -8 -56 C-7 -43 -20 -36 -31 -43 C-40 -49 -35 -61 -27 -64 C-41 -65 -46 -50 -38 -37 C-32 -27 -23 -24 -14 -25 Z',
+      tip: 'M-42 -61 C-34 -75 -19 -75 -12 -65 C-22 -62 -30 -57 -35 -48 C-41 -50 -44 -55 -42 -61 Z',
     };
   }
   return {
-    tail: 'M-12 -16 C-44 -18 -54 -44 -34 -57 C-23 -64 -11 -56 -14 -44 C-22 -49 -32 -42 -28 -30 C-25 -22 -18 -16 -10 -16 Z',
-    tip: 'M-40 -52 C-34 -62 -22 -63 -16 -55 C-24 -54 -33 -51 -40 -52 Z',
+    tail: 'M-20 -18 C-41 -23 -60 -15 -66 -33 C-72 -51 -58 -68 -40 -64 C-25 -61 -18 -48 -25 -38 C-32 -28 -45 -31 -47 -41 C-53 -28 -39 -20 -24 -26 L-13 -25 Z',
+    tip: 'M-64 -40 C-66 -54 -55 -66 -42 -64 C-49 -54 -51 -44 -48 -34 C-54 -31 -60 -34 -64 -40 Z',
   };
 }
 
@@ -46,36 +48,37 @@ function foxEyesMarkup(variant: number): string {
   if (variant === 2) {
     return (
       `<g class="fox-eyes">` +
-      `<path d="M-12 -49 q4 4 8 0" fill="none" stroke="#241830" stroke-width="2.6" stroke-linecap="round"/>` +
-      `<circle cx="8" cy="-49" r="3.2" fill="#241830"/><circle cx="9" cy="-50" r="1.1" fill="#fff"/>` +
+      `<path d="M-11 -55q3 3 6 0" fill="none" stroke="#38251c" stroke-width="2.2" stroke-linecap="round"/>` +
+      `<ellipse cx="8" cy="-55" rx="2.5" ry="3.1" fill="#38251c"/><circle cx="9" cy="-56" r=".9" fill="#fff"/>` +
       `</g>`
     );
   }
   return (
     `<g class="fox-eyes">` +
-    `<circle cx="-8" cy="-49" r="3.2" fill="#241830"/><circle cx="8" cy="-49" r="3.2" fill="#241830"/>` +
-    `<circle cx="-7" cy="-50" r="1.1" fill="#fff"/><circle cx="9" cy="-50" r="1.1" fill="#fff"/>` +
+    `<ellipse cx="-8" cy="-55" rx="2.5" ry="3.1" fill="#38251c"/><ellipse cx="8" cy="-55" rx="2.5" ry="3.1" fill="#38251c"/>` +
+    `<circle cx="-7" cy="-56" r=".9" fill="#fff"/><circle cx="9" cy="-56" r=".9" fill="#fff"/>` +
     `</g>`
   );
 }
 
 function foxHeadMarkup(variant: number): string {
   const tilt = variant === 1 ? ' transform="rotate(-9 0 -38)"' : variant === 2 ? ' transform="rotate(5 0 -38)"' : '';
-  const earL = variant === 2 ? 'M-19 -52 L-28 -74 L-4 -62 Z' : 'M-19 -52 L-24 -76 L-4 -62 Z';
-  const earR = variant === 2 ? 'M19 -52 L28 -76 L4 -62 Z' : 'M19 -52 L24 -76 L4 -62 Z';
+  const earL = variant === 2 ? 'M-14 -61 Q-23 -73 -21 -88 Q-9 -78 -4 -63Z' : 'M-14 -61 Q-21 -76 -18 -88 Q-7 -78 -4 -63Z';
+  const earR = variant === 2 ? 'M14 -61 Q23 -73 21 -88 Q9 -78 4 -63Z' : 'M14 -61 Q21 -76 18 -88 Q7 -78 4 -63Z';
   return (
     `<g class="fox-head"${tilt}>` +
-    `<path d="${earL}" fill="url(#FOX_FUR)" stroke="#5a2a14" stroke-width="2.5" stroke-linejoin="round"/>` +
-    `<path d="${earR}" fill="url(#FOX_FUR)" stroke="#5a2a14" stroke-width="2.5" stroke-linejoin="round"/>` +
-    `<path d="M-17 -56 L-20 -69 L-9 -62 Z" fill="#ffd9b0"/>` +
-    `<path d="M17 -56 L20 -69 L9 -62 Z" fill="#ffd9b0"/>` +
-    `<circle cx="0" cy="-46" r="19" fill="url(#FOX_FUR)" stroke="#5a2a14" stroke-width="2.5"/>` +
-    `<ellipse cx="-8" cy="-39" rx="9" ry="7" fill="#fff1d0"/>` +
-    `<ellipse cx="8" cy="-39" rx="9" ry="7" fill="#fff1d0"/>` +
-    `<path d="M0 -45 l-2.6 -2.2 h5.2 Z" fill="#5a2a14"/>` +
-    `<path class="fox-mouth" d="M-4 -41 q4 4 8 0" fill="none" stroke="#5a2a14" stroke-width="2.1" stroke-linecap="round"/>` +
+    `<path d="${earL}" fill="url(#FOX_FUR)" stroke="#603a28" stroke-width="2.2" stroke-linejoin="round"/>` +
+    `<path d="${earR}" fill="url(#FOX_FUR)" stroke="#603a28" stroke-width="2.2" stroke-linejoin="round"/>` +
+    `<path d="M-16 -65Q-15 -77 -11 -79L-8 -63Z" fill="#e99578" opacity=".86"/>` +
+    `<path d="M16 -65Q15 -77 11 -79L8 -63Z" fill="#e99578" opacity=".86"/>` +
+    `<path d="M0 -75Q-17 -75 -22 -60Q-25 -49 -19 -41Q-13 -33 0 -34Q13 -33 19 -41Q25 -49 22 -60Q17 -75 0 -75Z" fill="url(#FOX_FUR)" stroke="#603a28" stroke-width="2.2" stroke-linejoin="round"/>` +
+    `<path d="M-18 -61Q-12 -57 -8 -51Q-5 -45 0 -43Q5 -45 8 -51Q12 -57 18 -61L15 -45Q8 -38 0 -39Q-8 -38 -15 -45Z" fill="#fff0d8"/>` +
+    `<ellipse cx="-8" cy="-54" rx="3.7" ry="5.1" fill="#fff4df"/>` +
+    `<ellipse cx="8" cy="-54" rx="3.7" ry="5.1" fill="#fff4df"/>` +
+    `<path d="M-4 -43Q0 -46 4 -43L1 -40Q0 -39 -1 -40Z" fill="#57362a"/>` +
+    `<path class="fox-mouth" d="M0 -40Q-1 -36 -5 -36M0 -40Q1 -36 5 -36" fill="none" stroke="#603a28" stroke-width="1.5" stroke-linecap="round"/>` +
     foxEyesMarkup(variant) +
-    `<g class="fox-lids"><path d="M-12 -49 q4 4 8 0M4 -49 q4 4 8 0" fill="none" stroke="#241830" stroke-width="2.4" stroke-linecap="round"/></g>` +
+    `<g class="fox-lids"><path d="M-12 -54Q-8 -50 -4 -54M4 -54Q8 -50 12 -54" fill="none" stroke="#38251c" stroke-width="2.2" stroke-linecap="round"/></g>` +
     `</g>`
   );
 }
@@ -94,13 +97,17 @@ function foxCubMarkup(p: string, variant = 0, includeDefs = true): string {
   return (
     (includeDefs ? foxDefs(p) : '') +
     `<g class="${cls}">` +
-    `<ellipse cx="0" cy="2" rx="27" ry="6" fill="rgba(8,18,30,0.34)"/>` +
-    `<path class="fox-tail" d="${tail.tail}" fill="url(#${p}-fur)" stroke="#5a2a14" stroke-width="2.5" stroke-linejoin="round"/>` +
-    `<path d="${tail.tip}" fill="#fff1d0"/>` +
-    `<ellipse class="fox-body" cx="0" cy="-22" rx="22" ry="21" fill="url(#${p}-fur)" stroke="#5a2a14" stroke-width="2.5"/>` +
-    `<ellipse cx="0" cy="-16" rx="12" ry="14" fill="#fff1d0"/>` +
-    `<ellipse cx="-10" cy="-4" rx="7" ry="5" fill="#fff1d0" stroke="#5a2a14" stroke-width="2"/>` +
-    `<ellipse cx="10" cy="-4" rx="7" ry="5" fill="#fff1d0" stroke="#5a2a14" stroke-width="2"/>` +
+    `<ellipse cx="-2" cy="2" rx="39" ry="6.5" fill="rgba(8,18,30,0.34)"/>` +
+    `<path class="fox-tail" d="${tail.tail}" fill="url(#${p}-fur)" stroke="#603a28" stroke-width="2.2" stroke-linejoin="round"/>` +
+    `<path d="${tail.tip}" fill="#fff0d8" stroke="#e7c9a4" stroke-width=".8" stroke-linejoin="round"/>` +
+    `<g class="fox-body" stroke="#603a28" stroke-width="2" stroke-linejoin="round">` +
+    `<path d="M-24 -23Q-23 -36 -9 -40Q8 -43 23 -33Q31 -27 28 -17L20 -12Q7 -8 -10 -11Q-24 -13 -27 -19Z" fill="url(#${p}-fur)"/>` +
+    `<path d="M2 -37Q15 -39 24 -31Q30 -26 27 -19L20 -13Q14 -14 9 -19Q9 -29 2 -37Z" fill="#ffc17d" opacity=".75" stroke="none"/>` +
+    `<path d="M-2 -34Q-8 -26 -5 -14Q1 -9 11 -12Q14 -21 7 -33Z" fill="#fff0d8" stroke="none"/>` +
+    `<path d="M-19 -19Q-20 -9 -17 -2Q-15 1 -11 0Q-8 -2 -10 -7L-9 -18M7 -17Q8 -8 10 -2Q12 2 16 0Q19 -2 16 -8L16 -18" fill="url(#${p}-fur)"/>` +
+    `<path d="M-18 -4Q-14 -2 -10 -4M10 -4Q14 -2 18 -4" fill="none" stroke="#fff0d8" stroke-width="1.6" stroke-linecap="round"/>` +
+    `<path d="M-18 -29Q-10 -36 -2 -35M4 -36Q14 -36 21 -29" fill="none" stroke="#ffe0ad" stroke-width="1.1" stroke-linecap="round" opacity=".72"/>` +
+    `</g>` +
     head +
     hearts +
     `</g>`
@@ -221,5 +228,6 @@ export function foxPhotoPlaceholderSvg(): string {
 
 /** Лисёнок на траве Изумрудного мыса в главном меню (крупный, читаемый на телефоне). */
 export function foxCapeMarkup(prefix: string, x = 78, y = 596, scale = 1.18): string {
-  return `<g class="cape-fox cape-place" transform="translate(${x} ${y}) scale(${scale})">${foxCubMarkup(prefix, 0)}</g>`;
+  void prefix;
+  return `<g class="cape-fox cape-place" transform="translate(${x} ${y}) scale(${scale})"><ellipse class="cape-sprite-shadow" cx="0" cy="1" rx="36" ry="5"/><image class="cape-character-image" href="${foxSpriteUrl}" x="-40" y="-88" width="80" height="88" preserveAspectRatio="xMidYMax meet"/></g>`;
 }

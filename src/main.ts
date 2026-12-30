@@ -18,6 +18,7 @@ import {
   type MemoryKind,
 } from './core/album';
 import { foxHabitatSvg, foxPhotoPlaceholderSvg, foxPhotoSvg } from './render/fox';
+import { sparkSvg, sparkTintForSkin } from './render/spark';
 import roadmapData from '../roadmap.json';
 import { achievementList, claimAchievement, claimableAchievements } from './core/achievements';
 import { audio } from './audio/audio';
@@ -456,28 +457,10 @@ function renderCompanion(stage: number, skin: string): void {
   pet.setAttribute('aria-label', `Погладить Искру, стадия ${stage}`);
   if (pet.dataset.look === `${stage}:${skin}`) return;
   pet.dataset.look = `${stage}:${skin}`;
-  const colors: Record<string,string> = {emerald:'#19c993',azure:'#30aaff',amber:'#ff902c',violet:'#ac72ff',rose:'#ff659e',gold:'#f5c02d'};
-  const tint = colors[skin] ?? '#19c993';
-  const wing = `<g class="wing"><path d="M42 83Q12 85 4 36Q33 40 45 69L36 59Z" fill="url(#petScale)"/><path d="M35 75L12 47L26 74Z" fill="#ffeab2"/></g>`;
-  const eye = `<ellipse rx="11" ry="14" fill="white"/><g class="pupil"><ellipse rx="8" ry="11" fill="#21183c"/><circle cx="-3" cy="-4" r="3" fill="white"/></g>`;
-  pet.innerHTML = `<svg aria-hidden="true" viewBox="0 0 120 110"><defs><radialGradient id="petScale" cx="35%" cy="25%" r="80%"><stop stop-color="#edfff9"/><stop offset=".43" stop-color="${tint}"/><stop offset="1" stop-color="#342568"/></radialGradient></defs>
-    <g class="body" stroke="#21183c" stroke-width="2.5" stroke-linejoin="round">
-    <path d="M64 91Q105 111 109 70Q92 87 69 74Z" fill="${tint}"/>
-    ${stage >= 4 ? wing + `<g transform="translate(120 0) scale(-1 1)">${wing}</g>` : ''}
-    <ellipse cx="60" cy="81" rx="27" ry="23" fill="url(#petScale)"/><ellipse cx="60" cy="88" rx="15" ry="13" fill="#ffedbb"/>
-    <g class="head">
-    <path d="M32 47Q15 47 12 21L42 33M88 47Q105 47 108 21L78 33" fill="${tint}"/>
-    ${stage >= 2 ? '<path d="M35 32L29 8L48 25M85 32L91 8L72 25" fill="#ffdc83"/>' : ''}
-    <rect x="22" y="20" width="76" height="62" rx="30" fill="url(#petScale)"/>
-    ${stage >= 3 ? '<path d="M60 12L68 24L60 34L52 24Z" fill="#fff4ac"/>' : ''}
-    ${stage >= 5 ? '<path d="M41 22L37 6L51 14L60 2L69 14L83 6L79 22Z" fill="#ffd359"/>' : ''}
-    ${stage >= 6 ? '<ellipse cx="60" cy="11" rx="44" ry="8" stroke="#fff6b0" stroke-width="4" fill="none"/>' : ''}
-    <g class="eyes"><g transform="translate(43 50)">${eye}</g><g transform="translate(77 50)">${eye}</g></g>
-    <path class="brows" d="M32 37L49 31M71 31L88 37" stroke-width="5"/>
-    <path class="lids" d="M32 52Q43 63 54 52M66 52Q77 63 88 52" fill="none" stroke-width="5"/>
-    <ellipse cx="60" cy="70" rx="21" ry="11" fill="#fff2ca" stroke="none"/><path d="M51 69Q60 78 69 69" stroke-width="3" fill="none"/></g></g>
-    <path class="stars" fill="#ffec82" d="M12 3L16 13L25 16L16 20L12 30L8 20L0 16L8 13Z M105 59L109 70L120 74L109 78L105 89L101 78L90 74L101 70Z"/>
-    <path class="heart" fill="#ff538c" stroke="white" stroke-width="2" d="M99 12C85 -4 72 15 99 34C126 15 113 -4 99 12"/></svg>`;
+  const tint = sparkTintForSkin(skin);
+  pet.innerHTML = sparkSvg(stage, tint);
+  const resultSpark = document.getElementById('result-spark');
+  if (resultSpark) resultSpark.innerHTML = sparkSvg(stage, tint);
 }
 
 /** Выдаёт новые кристаллы и артефакты и возвращает строки для показа игроку. */
@@ -540,7 +523,7 @@ function renderMenu(): void {
   const restored = restoredCount(save, 1);
   const buildings = buildingsOf(1);
   const fresh = lastMenuRestored >= 0 && restored > lastMenuRestored ? restored - 1 : -1;
-  paintCape(restored, fresh, foxRescued(save), guardianFreed(save));
+  paintCape(restored, fresh, foxRescued(save), guardianFreed(save), currentSparkStage());
   lastMenuRestored = restored;
   const islandArt = document.querySelector<SVGElement>('.menu-art');
   if (islandArt) {
@@ -886,7 +869,7 @@ function renderSparkScreen(): void {
     card.className = `skin-card${selected ? ' selected' : ''}${unlocked ? '' : ' locked'}`;
     card.disabled = !unlocked;
     card.innerHTML =
-      `<span class="skin-preview" data-skin="${skin.id}" aria-hidden="true">🐉</span>` +
+      `<span class="skin-preview" aria-hidden="true">${sparkSvg(stage.stage, sparkTintForSkin(skin.id))}</span>` +
       `<span class="skin-name">${escapeHtml(skin.name)}</span>` +
       `<span class="skin-hint">${unlocked ? (selected ? 'Выбран' : 'Выбрать') : `Стадия ${skin.stage}`}</span>`;
     card.addEventListener('click', () => {

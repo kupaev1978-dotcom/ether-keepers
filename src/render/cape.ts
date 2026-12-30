@@ -4,6 +4,7 @@
 
 import { foxCapeMarkup } from './fox';
 import { guardianCapeMarkup } from './guardian';
+import { sparkCapeMarkup } from './spark';
 
 type Rand = () => number;
 
@@ -91,11 +92,11 @@ function defs(p: string): string {
       <stop offset="1" stop-color="#cdeff2" stop-opacity="0"/>
     </linearGradient>
     <linearGradient id="${p}-cliff" x1="34" y1="455" x2="340" y2="655" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#8d99ae"/>
-      <stop offset="0.2" stop-color="#687894"/>
-      <stop offset="0.46" stop-color="#46526f"/>
-      <stop offset="0.76" stop-color="#2a3152"/>
-      <stop offset="1" stop-color="#12172f"/>
+      <stop offset="0" stop-color="#9b9d8f"/>
+      <stop offset="0.2" stop-color="#73786f"/>
+      <stop offset="0.46" stop-color="#555b54"/>
+      <stop offset="0.76" stop-color="#363f3d"/>
+      <stop offset="1" stop-color="#1b292c"/>
     </linearGradient>
     <linearGradient id="${p}-cliffShade" x1="0" y1="510" x2="0" y2="660" gradientUnits="userSpaceOnUse">
       <stop offset="0" stop-color="#07142c" stop-opacity="0.05"/>
@@ -114,11 +115,11 @@ function defs(p: string): string {
       <path d="M8 24l11 4l-8 9" fill="none" stroke="#e2f4f4" stroke-opacity="0.08" stroke-width="1"/>
     </pattern>
     <linearGradient id="${p}-turf" x1="50" y1="354" x2="350" y2="600" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#ddf58c"/>
-      <stop offset="0.2" stop-color="#aee478"/>
-      <stop offset="0.43" stop-color="#72cd6c"/>
-      <stop offset="0.7" stop-color="#3ca35f"/>
-      <stop offset="1" stop-color="#1a745b"/>
+      <stop offset="0" stop-color="#d8dfa4"/>
+      <stop offset="0.2" stop-color="#b1cb8b"/>
+      <stop offset="0.43" stop-color="#83ad72"/>
+      <stop offset="0.7" stop-color="#54885e"/>
+      <stop offset="1" stop-color="#315e4e"/>
     </linearGradient>
     <linearGradient id="${p}-turfShade" x1="0" y1="486" x2="0" y2="606" gradientUnits="userSpaceOnUse">
       <stop offset="0" stop-color="#0c4c4c" stop-opacity="0"/>
@@ -141,16 +142,16 @@ function defs(p: string): string {
       <stop offset="1" stop-color="#382a36"/>
     </linearGradient>
     <radialGradient id="${p}-treeA" cx="0.38" cy="0.28" r="0.78">
-      <stop offset="0" stop-color="#e8ffb8"/>
-      <stop offset="0.34" stop-color="#9be487"/>
-      <stop offset="0.68" stop-color="#45aa67"/>
-      <stop offset="1" stop-color="#0f5f4d"/>
+      <stop offset="0" stop-color="#d7e4ad"/>
+      <stop offset="0.34" stop-color="#a1be82"/>
+      <stop offset="0.68" stop-color="#5b895f"/>
+      <stop offset="1" stop-color="#294f43"/>
     </radialGradient>
     <radialGradient id="${p}-treeB" cx="0.42" cy="0.3" r="0.76">
-      <stop offset="0" stop-color="#d9ffa5"/>
-      <stop offset="0.38" stop-color="#7bd67d"/>
-      <stop offset="0.72" stop-color="#2e9760"/>
-      <stop offset="1" stop-color="#0b5347"/>
+      <stop offset="0" stop-color="#cbdc9a"/>
+      <stop offset="0.38" stop-color="#88aa73"/>
+      <stop offset="0.72" stop-color="#4b7958"/>
+      <stop offset="1" stop-color="#244b40"/>
     </radialGradient>
     <linearGradient id="${p}-pineA" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#5fd08d"/>
@@ -407,6 +408,16 @@ function cliffLayer(p: string, rand: Rand): string {
       <path d="M292 542 C268 572 248 606 228 642" fill="none" stroke="rgba(206,232,232,0.12)" stroke-width="14" stroke-linecap="round"/>
       <rect x="0" y="430" width="402" height="240" fill="url(#${p}-cliffShade)"/>
       <rect x="0" y="430" width="402" height="240" fill="url(#${p}-cliffRim)"/>
+      <path d="M31 510 C91 531 143 535 194 530 C256 524 322 511 378 487 L375 500 C318 526 253 544 194 546 C127 548 72 536 37 522 Z" fill="rgba(8,18,38,0.3)"/>
+      <path d="M44 524 C98 546 145 551 194 548 C257 544 316 526 367 505" fill="none" stroke="rgba(184,210,212,0.22)" stroke-width="2.2" stroke-linecap="round"/>
+      <path d="M77 573 Q102 560 132 573 Q151 582 170 573 Q190 564 211 578 Q235 591 255 579 Q282 563 309 574 L298 590 Q272 582 252 597 Q226 610 203 596 Q184 584 164 598 Q137 612 111 595 Q92 584 80 590 Z" fill="rgba(18,65,54,0.72)"/>
+      <path d="M86 576 Q104 567 121 579 M169 580 Q185 571 199 582 M255 584 Q275 572 293 581" fill="none" stroke="rgba(159,211,119,0.68)" stroke-width="3.2" stroke-linecap="round"/>
+      <g fill="none" stroke-linecap="round" opacity="0.7">
+        <path d="M111 594 C108 612 99 622 96 643" stroke="#372b35" stroke-width="4.2"/><path d="M111 594 C108 612 99 622 96 643" stroke="#9c7052" stroke-width="1.2"/>
+        <path d="M153 599 C151 613 159 627 156 645" stroke="#302832" stroke-width="3.6"/><path d="M153 599 C151 613 159 627 156 645" stroke="#a67b58" stroke-width="1"/>
+        <path d="M246 597 C253 613 246 628 251 648" stroke="#302832" stroke-width="4.6"/><path d="M246 597 C253 613 246 628 251 648" stroke="#94704f" stroke-width="1.2"/>
+        <path d="M294 585 C302 602 296 617 305 634" stroke="#302832" stroke-width="3.8"/><path d="M294 585 C302 602 296 617 305 634" stroke="#94704f" stroke-width="1"/>
+      </g>
       <g class="cape-sway cape-sway-b">${vines}</g>
     </g>
     <path d="M24 486 C42 538 74 580 118 612" fill="none" stroke="rgba(197,224,228,0.3)" stroke-width="2.8" stroke-linecap="round"/>
@@ -429,6 +440,15 @@ function turfLayer(p: string, rand: Rand): string {
     const y = 522 + rand() * 50;
     pebbles += `<ellipse cx="${num(x)}" cy="${num(y)}" rx="${num(1.8 + rand() * 3)}" ry="${num(1 + rand() * 1.7)}" fill="#e0c997" opacity="0.4"/>`;
   }
+  const paverPoints: [number, number, number][] = [
+    [132, 550, -12], [151, 544, -10], [172, 539, -7], [194, 535, -3], [216, 533, 2],
+    [239, 533, 6], [262, 535, 8], [285, 538, 11], [307, 542, 13], [329, 546, 16],
+  ];
+  const pavers = paverPoints.map(([x, y, angle], i) => `<g transform="rotate(${angle} ${x} ${y})">
+    <path d="M${x - 5} ${y - 2}l3 -3l7 1l2 4l-4 3l-7 -1Z" fill="rgba(31,50,43,0.3)" transform="translate(1 2)"/>
+    <path d="M${x - 5} ${y - 2}l3 -3l7 1l2 4l-4 3l-7 -1Z" fill="${i % 3 === 0 ? '#b9b29b' : '#d2c6a8'}"/>
+    <path d="M${x - 2} ${y - 4}l7 1" fill="none" stroke="rgba(255,246,217,0.66)" stroke-width="1" stroke-linecap="round"/>
+  </g>`).join('');
   return `<g class="cape-turf">
     <path d="M18 452 C26 416 52 392 88 380 C120 356 158 344 196 354 C230 342 268 340 302 356 C336 362 368 384 386 418 C396 442 393 474 380 506 C365 542 336 568 300 584 C264 600 222 606 180 604 C138 602 98 590 66 570 C38 550 22 520 18 486 C16 470 16 460 18 452 Z" fill="url(#${p}-turf)"/>
     <g clip-path="url(#${p}-turfClip)">
@@ -437,6 +457,7 @@ function turfLayer(p: string, rand: Rand): string {
       <path d="M185 356 C245 344 312 366 365 404 C332 372 262 350 185 356 Z" fill="#efffc2" opacity="0.36"/>
       <path d="M124 550 C168 530 216 524 268 530 C306 534 334 540 356 548" fill="none" stroke="url(#${p}-trail)" stroke-width="22" stroke-linecap="round" opacity="0.92"/>
       <path d="M124 550 C168 530 216 524 268 530 C306 534 334 540 356 548" fill="none" stroke="#f0d8a6" stroke-width="13" stroke-linecap="round" opacity="0.52"/>
+      ${pavers}
       ${pebbles}
       <rect x="8" y="468" width="390" height="138" fill="url(#${p}-turfShade)"/>
     </g>
@@ -454,7 +475,8 @@ function foliageCluster(p: string, cx: number, cy: number, rx: number, ry: numbe
     const bx = cx + Math.cos(a) * rx * d;
     const by = cy + Math.sin(a) * ry * d;
     const br = Math.min(rx, ry) * (0.34 + rand() * 0.24);
-    blobs += `<ellipse cx="${num(bx)}" cy="${num(by)}" rx="${num(br * 1.25)}" ry="${num(br)}" fill="url(#${p}-${grad})"/>`;
+    const bw = br * 1.25;
+    blobs += `<path d="M${num(bx - bw * 0.94)} ${num(by)} Q${num(bx - bw * 0.9)} ${num(by - br * 0.78)} ${num(bx - bw * 0.38)} ${num(by - br * 0.92)} Q${num(bx + bw * 0.12)} ${num(by - br * 1.1)} ${num(bx + bw * 0.32)} ${num(by - br * 0.76)} Q${num(bx + bw * 1.02)} ${num(by - br * 0.62)} ${num(bx + bw * 0.94)} ${num(by - br * 0.08)} Q${num(bx + bw * 1.08)} ${num(by + br * 0.54)} ${num(bx + bw * 0.42)} ${num(by + br * 0.77)} Q${num(bx - bw * 0.12)} ${num(by + br * 1.08)} ${num(bx - bw * 0.5)} ${num(by + br * 0.68)} Q${num(bx - bw * 1.02)} ${num(by + br * 0.56)} ${num(bx - bw * 0.94)} ${num(by)} Z" fill="url(#${p}-${grad})"/>`;
   }
   let lights = '';
   for (let i = 0; i < 18; i++) {
@@ -462,15 +484,17 @@ function foliageCluster(p: string, cx: number, cy: number, rx: number, ry: numbe
     const d = Math.sqrt(rand()) * 0.72;
     const bx = cx + Math.cos(a) * rx * d - rx * 0.1;
     const by = cy + Math.sin(a) * ry * d - ry * 0.12;
-    lights += `<ellipse cx="${num(bx)}" cy="${num(by)}" rx="${num(1.6 + rand() * 2.6)}" ry="${num(0.9 + rand() * 1.4)}" fill="${rand() > 0.5 ? '#d8ffa0' : '#f5ffd0'}" opacity="${num(0.24 + rand() * 0.3)}"/>`;
+    lights += `<ellipse cx="${num(bx)}" cy="${num(by)}" rx="${num(1.6 + rand() * 2.6)}" ry="${num(0.9 + rand() * 1.4)}" fill="${rand() > 0.5 ? '#d8e8ae' : '#f3f0d0'}" opacity="${num(0.14 + rand() * 0.22)}"/>`;
   }
   for (let i = 0; i < 4; i++) {
     const bx = cx + (rand() * 2 - 1) * rx * 0.6;
     const by = cy + (rand() * 2 - 1) * ry * 0.5;
-    lights += `<circle cx="${num(bx)}" cy="${num(by)}" r="${num(1.4 + rand())}" fill="${i % 2 ? '#fff3b5' : '#ffe4f0'}" opacity="0.85"/>`;
+    lights += `<circle cx="${num(bx)}" cy="${num(by)}" r="${num(1.4 + rand())}" fill="${i % 2 ? '#f3edbd' : '#edcfda'}" opacity="0.68"/>`;
   }
+  const crown = `M${num(cx - rx * 0.78)} ${num(cy + ry * 0.12)} Q${num(cx - rx * 1.02)} ${num(cy - ry * 0.34)} ${num(cx - rx * 0.48)} ${num(cy - ry * 0.54)} Q${num(cx - rx * 0.32)} ${num(cy - ry * 1.03)} ${num(cx + rx * 0.05)} ${num(cy - ry * 0.8)} Q${num(cx + rx * 0.62)} ${num(cy - ry * 1.03)} ${num(cx + rx * 0.67)} ${num(cy - ry * 0.49)} Q${num(cx + rx * 1.08)} ${num(cy - ry * 0.29)} ${num(cx + rx * 0.78)} ${num(cy + ry * 0.1)} Q${num(cx + rx * 0.72)} ${num(cy + ry * 0.65)} ${num(cx + rx * 0.25)} ${num(cy + ry * 0.67)} Q${num(cx - rx * 0.12)} ${num(cy + ry * 0.98)} ${num(cx - rx * 0.44)} ${num(cy + ry * 0.61)} Q${num(cx - rx * 0.95)} ${num(cy + ry * 0.68)} ${num(cx - rx * 0.78)} ${num(cy + ry * 0.12)} Z`;
   return `<g class="cape-foliage" style="animation-delay:${num(delay)}s">
-    <ellipse cx="${num(cx)}" cy="${num(cy)}" rx="${num(rx)}" ry="${num(ry)}" fill="url(#${p}-${grad})" opacity="0.9"/>
+    <ellipse cx="${num(cx + 2)}" cy="${num(cy + ry * 0.58)}" rx="${num(rx * 0.76)}" ry="${num(ry * 0.28)}" fill="rgba(8,57,48,0.28)"/>
+    <path d="${crown}" fill="url(#${p}-${grad})" opacity="0.94"/>
     ${blobs}
     ${lights}
   </g>`;
@@ -483,6 +507,8 @@ function treeLayer(p: string, rand: Rand): string {
     <path d="M80 390 Q78 378 76 361 Q88 379 87 393 Z" fill="#3f2d39"/>
     <path d="M62 390 C64 370 64 349 69 330 C72 318 68 307 60 296 C68 300 75 306 78 315 C77 337 78 360 81 387 Z" fill="url(#${p}-trunk)"/>
     <path d="M68 385 C69 359 70 340 73 321" fill="none" stroke="rgba(242,196,128,0.55)" stroke-width="1.6" stroke-linecap="round"/>
+    <path d="M68 383 Q58 390 52 394 M77 385 Q87 391 94 393 M70 382 Q67 389 65 395" fill="none" stroke="#49343a" stroke-width="4" stroke-linecap="round"/>
+    <path d="M68 383 Q58 390 52 394 M77 385 Q87 391 94 393" fill="none" stroke="rgba(194,145,95,0.55)" stroke-width="1.1" stroke-linecap="round"/>
     <g fill="none" stroke="#4a3238" stroke-linecap="round">
       <path d="M72 334 Q55 316 39 309" stroke-width="5.5"/>
       <path d="M73 327 Q83 304 101 292" stroke-width="5"/>
@@ -1044,11 +1070,27 @@ function groundDetails(p: string, rand: Rand): string {
     [308, 590, 12, 8],
     [364, 548, 13, 9],
     [74, 524, 9, 6],
+    [48, 492, 10, 7],
+    [47, 486, 12, 9],
+    [108, 483, 11, 8],
+    [188, 476, 12, 8],
+    [202, 496, 11, 8],
+    [323, 471, 10, 7],
+    [376, 474, 11, 8],
+    [126, 582, 10, 7],
+    [194, 593, 13, 8],
+    [281, 581, 10, 7],
+    [379, 490, 10, 7],
   ];
   let rockHtml = '';
   for (const [rx, ry, rw, rh] of rocks) {
-    rockHtml += `<path d="M${rx - rw} ${ry}l${num(rw * 0.4)} ${-rh}l${rw} ${num(-rh * 0.25)}l${num(rw * 0.7)} ${num(rh * 0.8)}l${num(-rw * 0.55)} ${num(rh * 0.6)}Z" fill="#7f888d"/>
-      <path d="M${rx - rw} ${ry}l${num(rw * 0.4)} ${-rh}l${num(rw * 0.2)} ${num(rh * 0.7)}Z" fill="rgba(239,255,227,0.52)"/>`;
+    rockHtml += `<g class="cape-stone">
+      <ellipse cx="${rx + 1}" cy="${ry + 1.5}" rx="${num(rw * 1.08)}" ry="${num(rh * 0.45)}" fill="rgba(14,40,43,0.3)"/>
+      <path d="M${rx - rw} ${ry}l${num(rw * 0.4)} ${-rh}l${rw} ${num(-rh * 0.25)}l${num(rw * 0.7)} ${num(rh * 0.8)}l${num(-rw * 0.55)} ${num(rh * 0.6)}Z" fill="url(#${p}-stoneDark)"/>
+      <path d="M${rx - rw} ${ry}l${num(rw * 0.4)} ${-rh}l${num(rw)} ${num(-rh * 0.25)}l${num(-rw * 0.1)} ${num(rh * 0.62)}l${num(-rw * 0.68)} ${num(rh * 0.22)}Z" fill="url(#${p}-stone)"/>
+      <path d="M${rx - rw} ${ry}l${num(rw * 0.4)} ${-rh}l${num(rw * 0.25)} ${num(rh * 0.56)}l${num(-rw * 0.55)} ${num(rh * 0.42)}Z" fill="rgba(245,255,229,0.34)"/>
+      <path d="M${rx - rw * 0.55} ${ry - rh * 0.56}q${num(rw * 0.36)} ${-rh * 0.55} ${num(rw * 0.96)} ${-rh * 0.08}" fill="none" stroke="rgba(116,160,91,0.78)" stroke-width="${num(Math.max(1.5, rh * 0.24))}" stroke-linecap="round"/>
+    </g>`;
   }
   return `<g class="cape-ground">${grass}${flowers}${rockHtml}</g>`;
 }
@@ -1085,7 +1127,7 @@ function foreground(p: string, rand: Rand): string {
 
 // ------------------------------------------------------------------ scene assembly
 
-function sceneMarkup(p: string, restored: number, fresh: number, fox = false, guardian = false): string {
+function sceneMarkup(p: string, restored: number, fresh: number, fox = false, guardian = false, sparkStage = 0): string {
   const rand = seeded(48271);
   return `${defs(p)}
     <g class="cape-root">
@@ -1101,6 +1143,7 @@ function sceneMarkup(p: string, restored: number, fresh: number, fox = false, gu
         ${groundDetails(p, rand)}
         ${waterLayer(p, rand)}
         ${buildingsLayer(p, restored, fresh)}
+        ${sparkStage > 0 ? sparkCapeMarkup(sparkStage) : ''}
         ${guardian ? guardianCapeMarkup(p) : ''}
         ${fox ? foxCapeMarkup(p) : ''}
       </g>
@@ -1110,17 +1153,17 @@ function sceneMarkup(p: string, restored: number, fresh: number, fox = false, gu
     </g>`;
 }
 
-export function paintCape(restored = 0, fresh = -1, fox = false, guardian = false): void {
+export function paintCape(restored = 0, fresh = -1, fox = false, guardian = false, sparkStage = 1): void {
   const art = document.querySelector<SVGSVGElement>('.menu-art');
   if (!art) return;
-  const key = `${restored}:${fresh}:${fox ? 1 : 0}:${guardian ? 1 : 0}`;
+  const key = `${restored}:${fresh}:${fox ? 1 : 0}:${guardian ? 1 : 0}:${sparkStage}`;
   if (key === menuKey && art.childNodes.length > 0) return;
   menuKey = key;
   const p = `ck${++instanceSeq}`;
-  art.innerHTML = sceneMarkup(p, restored, fresh, fox, guardian);
+  art.innerHTML = sceneMarkup(p, restored, fresh, fox, guardian, sparkStage);
 }
 
 export function paintIslandPreview(host: HTMLElement, restored: number, fresh = -1): void {
   const p = `cp${++instanceSeq}`;
-  host.innerHTML = `<svg class="cape-preview" viewBox="0 210 402 450" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${sceneMarkup(p, restored, fresh, false, false)}</svg>`;
+  host.innerHTML = `<svg class="cape-preview" viewBox="0 210 402 450" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${sceneMarkup(p, restored, fresh, false, false, 0)}</svg>`;
 }
