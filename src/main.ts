@@ -306,6 +306,7 @@ let storyRun: { scene: StorySceneDef; slide: number; onDone: () => void } | null
 let albumFilter: MemoryFilter = 'all';
 let albumPetIndex = 0;
 let albumPetTimer: number | null = null;
+let pendingImport: SaveData | null = null;
 
 // ------------------------------------------------------------------ screens
 
@@ -3721,20 +3722,46 @@ function bindButtons(): void {
     const input = e.target as HTMLInputElement;
     const file = input.files?.[0];
     if (!file) return;
-    void file.text().then((text) => {
-      try {
-        save = importSaveText(text);
-        ensureQuests(save, localDayKey());
-        ensureSeason(save, localDayKey());
-        void persistSave(save);
-        applySettings();
-        renderMenu();
-        toast('Сохранение загружено');
-      } catch (err) {
-        toast(err instanceof Error ? err.message : 'Не удалось загрузить сохранение');
-      }
-      input.value = '';
-    });
+    void file
+      .text()
+      .then((text) => {
+        try {
+          const next = importSaveText(text);
+          const currentStars = Object.values(save.progress.stars).reduce((a, b) => a + b, 0);
+          const nextStars = Object.values(next.progress.stars).reduce((a, b) => a + b, 0);
+          pendingImport = next;
+          $('import-text').textContent =
+            `Заменить текущий профиль (уровень ${save.progress.unlocked}, ★ ${currentStars}) ` +
+            `профилем из файла (уровень ${next.progress.unlocked}, ★ ${nextStars}, монет ${next.wallet.coins})?`;
+          openOverlay('modal-import');
+        } catch (err) {
+          pendingImport = null;
+          toast(err instanceof Error ? err.message : 'Не удалось загрузить сохранение');
+        }
+        input.value = '';
+      })
+      .catch(() => {
+        pendingImport = null;
+        input.value = '';
+        toast('Не удалось прочитать файл сохранения');
+      });
+  });
+  $('import-cancel').addEventListener('click', () => {
+    pendingImport = null;
+    closeOverlay('modal-import');
+  });
+  $('import-confirm').addEventListener('click', () => {
+    const next = pendingImport;
+    pendingImport = null;
+    closeOverlay('modal-import');
+    if (!next) return;
+    save = next;
+    ensureQuests(save, localDayKey());
+    ensureSeason(save, localDayKey());
+    void persistSave(save);
+    applySettings();
+    renderMenu();
+    toast('Сохранение загружено');
   });
 
   $('map-back').addEventListener('click', () => {

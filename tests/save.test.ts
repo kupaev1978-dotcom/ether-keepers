@@ -5,6 +5,7 @@ import {
   importSaveText,
   migrateSave,
   SCHEMA_VERSION,
+  validateSaveFile,
 } from '../src/save/db';
 
 describe('Save schema and migrations', () => {
@@ -59,6 +60,72 @@ describe('Save schema and migrations', () => {
   it('importSaveText rejects files that are not saves', () => {
     expect(() => importSaveText('not json')).toThrow(/JSON/);
     expect(() => importSaveText('{"hello":"world"}')).toThrow(/сохранени/);
+  });
+
+  it('recognises saves strictly by version and required schema fields', () => {
+    expect(validateSaveFile({ version: 9 })).not.toEqual([]);
+    expect(validateSaveFile({ version: 0 })).not.toEqual([]);
+    expect(validateSaveFile([])).not.toEqual([]);
+    expect(() => importSaveText('{"version":9}')).toThrow(/сохранени/);
+    expect(() => importSaveText('{"version":0}')).toThrow(/сохранени/);
+    expect(() => importSaveText('{"version":1,"name":"чужой файл"}')).toThrow(/сохранени/);
+    expect(() => importSaveText('{"version":10,"progress":{"unlocked":1,"stars":{},"best":{}}}')).toThrow(/новее/);
+    expect(() => importSaveText(JSON.stringify({ version: 9, progress: { unlocked: 1, stars: {}, best: {} } }))).toThrow(
+      /сохранени/,
+    );
+  });
+
+  it('accepts old exports only when their own schema fields are present', () => {
+    const legacy = importSaveText(JSON.stringify({ version: 0, unlockedLevel: 5, stars: { '1': 3 }, best: { '1': 900 } }));
+    expect(legacy.version).toBe(SCHEMA_VERSION);
+    expect(legacy.progress.unlocked).toBe(5);
+    expect(legacy.progress.stars['1']).toBe(3);
+
+    const v4 = {
+      version: 4,
+      progress: { unlocked: 31, stars: { '30': 3 }, best: { '30': 5000 } },
+      settings: {},
+      stats: {},
+      wallet: { coins: 120 },
+      streak: {},
+      daily: {},
+      wheel: {},
+      quests: {},
+      spark: {},
+      islands: {},
+      collections: {},
+      duel: {},
+      bosses: { defeated: [] },
+    };
+    const migrated = importSaveText(JSON.stringify(v4));
+    expect(migrated.version).toBe(SCHEMA_VERSION);
+    expect(migrated.progress.unlocked).toBe(31);
+    expect(migrated.wallet.coins).toBe(120);
+    expect(migrated.album).toEqual({ name: 'Лисёнок', photo: 0, memories: [] });
+    expect(() => importSaveText(JSON.stringify({ ...v4, bosses: undefined }))).toThrow(/bosses/);
+    expect(() =>
+      importSaveText(
+        JSON.stringify({
+          version: 8,
+          progress: { unlocked: 2, stars: {}, best: {} },
+          settings: {},
+          stats: {},
+          wallet: {},
+          streak: {},
+          daily: {},
+          wheel: {},
+          quests: {},
+          spark: {},
+          islands: {},
+          collections: {},
+          duel: {},
+          bosses: {},
+          events: {},
+          achievements: {},
+          resonance: {},
+        }),
+      ),
+    ).toThrow(/story/);
   });
 
   it('importSaveText accepts an exported save and old v0 files', () => {

@@ -378,6 +378,72 @@ export function exportSaveText(data: SaveData): string {
   return JSON.stringify(data, null, 2);
 }
 
+/**
+ * Checks that a parsed JSON really is an Ether Keepers save of a known schema
+ * version before any migration touches it. Old exports are recognised by the
+ * fields their schema version actually had.
+ */
+export function validateSaveFile(raw: unknown): string[] {
+  if (!isRecord(raw)) return ['ожидался объект сохранения'];
+  const versionRaw = raw.version;
+  if (versionRaw !== undefined) {
+    if (typeof versionRaw !== 'number' || !Number.isInteger(versionRaw) || versionRaw < 0) {
+      return ['некорректная версия сохранения'];
+    }
+    if (versionRaw > SCHEMA_VERSION) return ['сохранение из более новой версии игры'];
+  }
+  const version = versionRaw === undefined ? 0 : (versionRaw as number);
+  if (version === 0) {
+    const progress = raw.progress;
+    if (isRecord(progress)) {
+      if (typeof progress.unlocked !== 'number' || !Number.isFinite(progress.unlocked) || progress.unlocked < 1) {
+        return ['нет данных прогресса'];
+      }
+      if (progress.stars !== undefined && !isRecord(progress.stars)) return ['повреждены звёзды прогресса'];
+      if (progress.best !== undefined && !isRecord(progress.best)) return ['повреждены рекорды прогресса'];
+      if (raw.settings !== undefined && !isRecord(raw.settings)) return ['повреждены настройки'];
+      return [];
+    }
+    if (typeof raw.unlockedLevel !== 'number' || !Number.isFinite(raw.unlockedLevel) || raw.unlockedLevel < 1) {
+      return ['нет данных прогресса'];
+    }
+    if (raw.stars !== undefined && !isRecord(raw.stars)) return ['повреждены звёзды прогресса'];
+    if (raw.best !== undefined && !isRecord(raw.best)) return ['повреждены рекорды прогресса'];
+    if (raw.settings !== undefined && !isRecord(raw.settings)) return ['повреждены настройки'];
+    return [];
+  }
+  const progress = raw.progress;
+  if (!isRecord(progress)) return ['нет данных прогресса'];
+  if (typeof progress.unlocked !== 'number' || !Number.isInteger(progress.unlocked) || progress.unlocked < 1) {
+    return ['повреждён уровень прогресса'];
+  }
+  if (!isRecord(progress.stars)) return ['нет звёзд прогресса'];
+  if (!isRecord(progress.best)) return ['нет рекордов прогресса'];
+  const required: [string, number][] = [
+    ['settings', 1],
+    ['stats', 1],
+    ['wallet', 2],
+    ['streak', 2],
+    ['daily', 2],
+    ['wheel', 2],
+    ['quests', 2],
+    ['spark', 3],
+    ['islands', 3],
+    ['collections', 3],
+    ['duel', 4],
+    ['bosses', 4],
+    ['events', 5],
+    ['achievements', 5],
+    ['resonance', 6],
+    ['story', 8],
+    ['album', 9],
+  ];
+  for (const [field, since] of required) {
+    if (version >= since && !isRecord(raw[field])) return [`нет поля «${field}»`];
+  }
+  return [];
+}
+
 export function importSaveText(text: string): SaveData {
   let parsed: unknown;
   try {
@@ -385,8 +451,9 @@ export function importSaveText(text: string): SaveData {
   } catch {
     throw new Error('Файл не похож на сохранение: это не JSON.');
   }
-  if (!isRecord(parsed) || !('version' in parsed || 'progress' in parsed || 'unlockedLevel' in parsed)) {
-    throw new Error('В файле нет данных сохранения «Хранителей Эфира».');
+  const issues = validateSaveFile(parsed);
+  if (issues.length > 0) {
+    throw new Error(`Файл не похож на сохранение «Хранителей Эфира»: ${issues[0]}.`);
   }
   return migrateSave(parsed);
 }
