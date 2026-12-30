@@ -186,6 +186,22 @@ import {
   type Step,
 } from './core/types';
 import { firstUnseenScene, markSceneSeen, type StorySceneDef } from './core/story';
+import {
+  canAct,
+  createSessionState,
+  enterCascade,
+  enterMove,
+  finishSession,
+  isBusy,
+  isFinished,
+  isPaused,
+  pauseSession,
+  resumeSession,
+  settleAction,
+  startAim,
+  stopAim,
+  type SessionState,
+} from './core/sessionState';
 import { BoardView } from './render/boardView';
 import { storyArtSvg } from './render/storyArt';
 import {
@@ -241,9 +257,8 @@ interface Session {
   movesUsed: number;
   score: number;
   progress: GoalProgress;
-  busy: boolean;
-  paused: boolean;
-  finished: boolean;
+  /** Фаза партии: ход, каскад, прицеливание, пауза или результат. */
+  state: SessionState;
   starterUsed: boolean;
   pendingStarters: { pos: Pos; special: Special }[];
   lastActionAt: number;
@@ -1093,7 +1108,7 @@ function updateResonanceBar(): void {
   fill.style.width = `${pct}%`;
   fill.classList.toggle('ready', ready);
   bar.classList.toggle('ready', ready);
-  btn.disabled = !ready || s.busy || s.paused || s.finished || !!s.duel;
+  btn.disabled = !ready || !canAct(s.state) || !!s.duel;
   btn.textContent = ready ? 'Искра!' : `${Math.floor(s.energy)}/${def.cost}`;
   btn.setAttribute(
     'aria-label',
@@ -1136,7 +1151,7 @@ function addEnergy(s: Session, result: MoveResult, goalSteps: number): void {
 async function useAbility(): Promise<void> {
   const s = session;
   const v = view;
-  if (!s || !v || s.busy || s.paused || s.finished || s.duel || !s.ability) return;
+  if (!s || !v || !canAct(s.state) || s.duel || !s.ability) return;
   const def = abilityById(s.ability) ?? ABILITY_DEFS[0]!;
   if (s.energy < def.cost) {
     audio.playInvalid();
@@ -1150,7 +1165,8 @@ async function useAbility(): Promise<void> {
   }
   if (recordMemory(save.album, `spell-${def.id}`, localDayKey())) scheduleSave();
   s.energy = Math.max(0, s.energy - def.cost);
-  s.busy = true;
+  cancelAim(s);
+  s.state = enterCascade(s.state);
   cancelHint();
   v.clearFusionPreview();
   audio.playAbility(def.id);
@@ -1180,7 +1196,7 @@ async function finishSparkAction(s: Session, result: MoveResult): Promise<void> 
       await finishBoss(true);
       return;
     }
-    s.busy = false;
+    s.state = settleAction(s.state);
     syncActionControls();
     scheduleHint();
     flushBufferedMove();
@@ -1190,7 +1206,7 @@ async function finishSparkAction(s: Session, result: MoveResult): Promise<void> 
     await finishLevel(true);
     return;
   }
-  s.busy = false;
+  s.state = settleAction(s.state);
   syncActionControls();
   scheduleHint();
   flushBufferedMove();
@@ -1239,7 +1255,7 @@ function initFusionBar(): void {
     chip.addEventListener('click', () => {
       audio.unlock();
       audio.playUi();
-      if (!session || session.busy || session.paused || session.finished) return;
+      if (!session || !canAct(session.state)) return;
       fusionSelected = fusionSelected === def.id ? null : def.id;
       syncFusionUi();
     });
@@ -1342,7 +1358,7 @@ function syncFusionUi(): void {
     refs.chip.classList.toggle('ready', usable);
     refs.chip.classList.toggle('charged', ready);
     refs.chip.classList.toggle('selected', selected);
-    refs.chip.disabled = s.busy || s.paused || s.finished;
+    refs.chip.disabled = !canAct(s.state);
     refs.chip.setAttribute('aria-pressed', selected ? 'true' : 'false');
     refs.chip.setAttribute(
       'aria-label',
@@ -1355,9 +1371,7 @@ function syncFusionUi(): void {
     !!selectedDef &&
     fusionReady(s.fusion, selectedDef.id) &&
     selectedTargets.length > 0 &&
-    !s.busy &&
-    !s.paused &&
-    !s.finished;
+    canAct(s.state);
   if (fusionCastBtn) {
     fusionCastBtn.disabled = !canCast;
     fusionCastBtn.setAttribute(
@@ -1373,7 +1387,7 @@ function syncFusionUi(): void {
   if (selectedDef) {
     tip.textContent = fusionPreviewText(s, selectedDef);
     tip.classList.add('visible', 'preview');
-    if (v && selectedTargets.length > 0 && !s.busy && !s.paused && !s.finished) {
+    if (v && selectedTargets.length > 0 && canAct(s.state)) {
       const tint = parseInt(selectedDef.tint.replace('#', ''), 16) || 0xffe082;
       v.showFusionPreview(selectedTargets, tint);
     } else {
@@ -1431,7 +1445,7 @@ function syncReflectionUi(): void {
   $('reflection-status').textContent = status;
   $('reflection-fill').style.width = `${Math.round((pathLit / Math.max(1, pathTotal)) * 100)}%`;
   const btn = $<HTMLButtonElement>('reflection-btn');
-  btn.disabled = s.busy || s.paused || s.finished || state.rescued || (!inRefl && !ready);
+  btn.disabled = !canAct(s.state) || state.rescued || (!inRefl && !ready);
   btn.textContent = state.rescued ? 'Спасено' : inRefl ? 'Вернуться' : ready ? 'Войти' : `Через ${state.cooldown}`;
   btn.setAttribute(
     'aria-label',
@@ -1474,7 +1488,7 @@ function switchReflectionLayer(s: Session, next: ReflectionLayer, message?: stri
 function enterReflectionLayer(): void {
   const s = session;
   const v = view;
-  if (!s || !v || s.busy || s.paused || s.finished || s.duel || s.boss) return;
+  if (!s || !v || !canAct(s.state) || s.duel || s.boss) return;
   const def = s.level.reflection;
   const state = s.reflection;
   if (!def || !state || !s.reflectionBoard || !reflectionReady(state)) return;
@@ -1485,7 +1499,7 @@ function enterReflectionLayer(): void {
 function leaveReflectionLayer(): void {
   const s = session;
   const v = view;
-  if (!s || !v || s.busy || s.paused || s.finished) return;
+  if (!s || !v || !canAct(s.state)) return;
   const def = s.level.reflection;
   const state = s.reflection;
   if (!def || !state || !state.inReflection) return;
@@ -1533,7 +1547,7 @@ function handleReflectionResult(s: Session, result: MoveResult, countedMove: boo
 async function castFusion(): Promise<void> {
   const s = session;
   const v = view;
-  if (!s || !v || s.busy || s.paused || s.finished || s.duel || !s.fusionOn) return;
+  if (!s || !v || !canAct(s.state) || s.duel || !s.fusionOn) return;
   const id = fusionSelected;
   if (!id) return;
   const def = fusionById(id);
@@ -1556,7 +1570,8 @@ async function castFusion(): Promise<void> {
   }
   if (recordMemory(save.album, `spell-fusion-${id}`, localDayKey())) scheduleSave();
   s.fusion[id] = [0, 0];
-  s.busy = true;
+  cancelAim(s);
+  s.state = enterCascade(s.state);
   cancelHint();
   fusionSelected = null;
   v.clearFusionPreview();
@@ -1668,7 +1683,7 @@ function startLevel(levelId: number): void {
   showScreen('game');
 
   let starterNote = '';
-  if (!session || session.levelId !== levelId || session.finished || session.duel || session.boss) {
+  if (!session || session.levelId !== levelId || isFinished(session.state) || session.duel || session.boss) {
     const board = Board.fromLevel(level);
     const reflectionBoard = reflectionBoardFor(level);
     const reflection = createReflectionState(level.reflection);
@@ -1697,9 +1712,7 @@ function startLevel(levelId: number): void {
       movesUsed: 0,
       score: 0,
       progress: emptyProgress(board.colors),
-      busy: false,
-      paused: false,
-      finished: false,
+      state: createSessionState(),
       starterUsed: false,
       pendingStarters,
       lastActionAt: performance.now(),
@@ -1762,9 +1775,7 @@ function startDuel(opponent: DuelistDef): void {
     movesUsed: 0,
     score: 0,
     progress: emptyProgress(board.colors),
-    busy: false,
-    paused: false,
-    finished: false,
+    state: createSessionState(),
     starterUsed: true,
     pendingStarters: [],
     lastActionAt: performance.now(),
@@ -1827,9 +1838,7 @@ function startBoss(bossId: string): void {
     movesUsed: 0,
     score: 0,
     progress: emptyProgress(board.colors),
-    busy: false,
-    paused: false,
-    finished: false,
+    state: createSessionState(),
     starterUsed: false,
     pendingStarters: [],
     lastActionAt: performance.now(),
@@ -1946,7 +1955,7 @@ function launchGameView(): void {
     console.error(err);
     toast('Не удалось запустить поле. Обнови страницу.');
     if (session) {
-      session.busy = false;
+      session.state = settleAction(session.state);
       syncActionControls();
     }
   });
@@ -1997,7 +2006,7 @@ function syncActionControls(): void {
 
 function updateBoosterBar(): void {
   const s = session;
-  const active = !!s && !s.busy && !s.paused && !s.finished;
+  const active = !!s && canAct(s.state);
   const w = save.wallet;
   $('booster-hammer-count').textContent = String(w.hammer);
   $('booster-shuffle-count').textContent = String(w.shuffle);
@@ -2121,7 +2130,7 @@ function scheduleHint(): void {
   if (hintTimer !== null) clearTimeout(hintTimer);
   hintTimer = window.setTimeout(() => {
     hintTimer = null;
-    if (!session || session.busy || session.paused || session.finished || !view) return;
+    if (!session || !canAct(session.state) || !view) return;
     const hint = session.board.findHint();
     if (hint) view.showHint(hint.a, hint.b);
   }, sparkHintDelay(currentSparkStage()));
@@ -2139,21 +2148,29 @@ function clearBufferedMove(): void {
   bufferedMove = null;
 }
 
+/** Выход из прицеливания молотом: сбрасывает и фазу партии, и ожидание клетки. */
+function cancelAim(s: Session): void {
+  if (!hammerPick && s.state.phase !== 'aiming') return;
+  hammerPick = false;
+  view?.cancelPick();
+  s.state = stopAim(s.state);
+}
+
 /** Runs the one buffered player move once the current animation has settled. */
 function flushBufferedMove(): void {
   const s = session;
   const next = bufferedMove;
   bufferedMove = null;
-  if (!next || !s || next.session !== s || s.busy || s.paused || s.finished) return;
+  if (!next || !s || next.session !== s || !canAct(s.state)) return;
   if (s.duel && s.duel.turn !== 'player') return;
   void handleSwap(next.a, next.b);
 }
 
 async function handleSwap(a: Pos, b: Pos): Promise<void> {
   const s = session;
-  if (!s || s.paused || s.finished || !view) return;
-  if (s.busy || (s.duel && s.duel.turn !== 'player')) {
-    if (s.busy && (!s.duel || s.duel.turn === 'player')) bufferedMove = { a, b, session: s };
+  if (!s || isPaused(s.state) || isFinished(s.state) || !view) return;
+  if (isBusy(s.state) || (s.duel && s.duel.turn !== 'player')) {
+    if (isBusy(s.state) && (!s.duel || s.duel.turn === 'player')) bufferedMove = { a, b, session: s };
     return;
   }
   const board = s.board;
@@ -2170,7 +2187,8 @@ async function handleSwap(a: Pos, b: Pos): Promise<void> {
     return;
   }
 
-  s.busy = true;
+  cancelAim(s);
+  s.state = enterMove(s.state);
   cancelHint();
   view.clearFusionPreview();
   audio.playSwap();
@@ -2179,7 +2197,7 @@ async function handleSwap(a: Pos, b: Pos): Promise<void> {
   if (!valid) {
     await view.animateSwap(a, b, false);
     audio.playInvalid();
-    s.busy = false;
+    s.state = settleAction(s.state);
     syncActionControls();
     scheduleHint();
     flushBufferedMove();
@@ -2189,7 +2207,7 @@ async function handleSwap(a: Pos, b: Pos): Promise<void> {
   const result = board.applySwap(a, b);
   if (!result) {
     await view.animateSwap(a, b, false);
-    s.busy = false;
+    s.state = settleAction(s.state);
     syncActionControls();
     scheduleHint();
     flushBufferedMove();
@@ -2198,6 +2216,7 @@ async function handleSwap(a: Pos, b: Pos): Promise<void> {
 
   // The board already changed; the view plays swap + clear + fall steps.
   await view.animateSwap(a, b, true);
+  s.state = enterCascade(s.state);
   flownGoalColors = new Set();
   await view.animateResult(result, (n) => {
     if (n >= 2) toast(`Каскад ×${n}!`);
@@ -2209,8 +2228,8 @@ async function handleSwap(a: Pos, b: Pos): Promise<void> {
 async function handleActivateBonus(pos: Pos): Promise<void> {
   const s = session;
   const v = view;
-  if (!s || !v || s.paused || s.finished) return;
-  if (s.busy || (s.duel && s.duel.turn !== 'player')) return;
+  if (!s || !v || !canAct(s.state)) return;
+  if (s.duel && s.duel.turn !== 'player') return;
   const board = s.board;
   const tile = board.get(pos.r, pos.c);
   if (!tile || tile.special === 'none') return;
@@ -2219,18 +2238,18 @@ async function handleActivateBonus(pos: Pos): Promise<void> {
     toast('Бонус скован — сначала освободи клетку');
     return;
   }
-  s.busy = true;
+  cancelAim(s);
   cancelHint();
   v.clearFusionPreview();
   audio.playSpecial(tile.special);
   const result = board.activateBonus(pos.r, pos.c);
   if (!result) {
-    s.busy = false;
     audio.playInvalid();
     syncActionControls();
     scheduleHint();
     return;
   }
+  s.state = enterCascade(s.state);
   flownGoalColors = new Set();
   await v.animateResult(result, (n) => {
     if (n >= 2) toast(`Каскад ×${n}!`);
@@ -2278,7 +2297,7 @@ async function resolvePlayerAction(s: Session, result: MoveResult): Promise<void
       return;
     }
     await bossCounterAttack(s);
-    s.busy = false;
+    s.state = settleAction(s.state);
     syncActionControls();
     scheduleHint();
     flushBufferedMove();
@@ -2294,7 +2313,7 @@ async function resolvePlayerAction(s: Session, result: MoveResult): Promise<void
     await finishLevel(false);
     return;
   }
-  s.busy = false;
+  s.state = settleAction(s.state);
   syncActionControls();
   scheduleHint();
   flushBufferedMove();
@@ -2305,25 +2324,27 @@ async function botTurn(s: Session): Promise<void> {
   const d = s.duel;
   const v = view;
   if (!d || !v) {
-    s.busy = false;
+    s.state = settleAction(s.state);
     syncActionControls();
     return;
   }
   d.turn = 'opponent';
+  s.state = enterMove(s.state);
   updateDuelBar();
   await delay(save.settings.reduceMotion ? 140 : Math.round(620 / (save.settings.fastAnimations ? 1.6 : 1)));
-  if (session !== s || s.finished) return;
+  if (session !== s || isFinished(s.state)) return;
 
   const move = pickBotMove(s.board, d.botRng, d.opponent.skill, botWeightsFor(d.opponent));
   if (move) {
     const result = s.board.applySwap(move.a, move.b);
     if (result) {
       await v.animateSwap(move.a, move.b, true);
-      if (session !== s || s.finished) return;
+      if (session !== s || isFinished(s.state)) return;
+      s.state = enterCascade(s.state);
       await v.animateResult(result, (n) => {
         if (n >= 2) toast(`Соперник собрал каскад ×${n}`);
       });
-      if (session !== s || s.finished) return;
+      if (session !== s || isFinished(s.state)) return;
       d.opponentScore += Math.max(0, Math.round(result.points * d.opponent.scoreMult));
     }
   }
@@ -2335,7 +2356,7 @@ async function botTurn(s: Session): Promise<void> {
     await finishDuel();
     return;
   }
-  s.busy = false;
+  s.state = settleAction(s.state);
   syncActionControls();
   scheduleHint();
   flushBufferedMove();
@@ -2384,14 +2405,22 @@ async function bossCounterAttack(s: Session): Promise<void> {
   await delay(save.settings.reduceMotion ? 80 : Math.round(460 / (save.settings.fastAnimations ? 1.6 : 1)));
 }
 
-async function finishDuel(): Promise<void> {
-  const s = session;
-  if (!s || !s.duel || s.finished) return;
-  s.finished = true;
-  s.busy = true;
+/** Переводит партию в результат и закрывает паузу, чтобы она не перекрыла итог. */
+function markSessionResult(s: Session): void {
+  if (hammerPick) {
+    hammerPick = false;
+    view?.cancelPick();
+  }
+  s.state = finishSession(s.state);
+  closeOverlay('modal-pause');
   clearBufferedMove();
   cancelHint();
-  closeOverlay('modal-pause');
+}
+
+async function finishDuel(): Promise<void> {
+  const s = session;
+  if (!s || !s.duel || isFinished(s.state)) return;
+  markSessionResult(s);
   const d = s.duel;
   d.turn = 'over';
   updateDuelBar();
@@ -2458,12 +2487,8 @@ function showDuelResult(): void {
 
 async function finishBoss(won: boolean): Promise<void> {
   const s = session;
-  if (!s || !s.boss || s.finished) return;
-  s.finished = true;
-  s.busy = true;
-  clearBufferedMove();
-  cancelHint();
-  closeOverlay('modal-pause');
+  if (!s || !s.boss || isFinished(s.state)) return;
+  markSessionResult(s);
   const b = s.boss;
   const def = b.def;
   const first = won && !save.bosses.defeated.includes(def.id);
@@ -2553,11 +2578,8 @@ function checkWin(): boolean {
 
 async function finishLevel(won: boolean): Promise<void> {
   const s = session;
-  if (!s || s.finished || s.duel || s.boss) return;
-  s.finished = true;
-  s.busy = true;
-  clearBufferedMove();
-  cancelHint();
+  if (!s || isFinished(s.state) || s.duel || s.boss) return;
+  markSessionResult(s);
 
   const level = s.level;
 
@@ -2766,22 +2788,20 @@ async function showResult(won: boolean, stars: number): Promise<void> {
 }
 
 function pauseGame(): void {
-  if (!session || session.finished) {
+  if (!session || isFinished(session.state)) {
     const skip = document.getElementById('skip-salute') as HTMLButtonElement | null;
-    if (session?.finished && skip && !skip.hidden) {
+    if (session && isFinished(session.state) && skip && !skip.hidden) {
       skip.click();
       return;
     }
     showScreen(session?.duel ? 'duel' : 'map');
     return;
   }
-  // Pausing must not look like an animation in progress: «busy» stays reserved
-  // for an actually running move so restart/exit work as soon as it finishes.
-  session.paused = true;
-  if (hammerPick) {
-    hammerPick = false;
-    view?.cancelPick();
-  }
+  if (isPaused(session.state)) return;
+  // Пауза запоминает, шёл ли ход или каскад: выйти или начать заново можно
+  // будет только после окончания анимации, а результат закроет паузу сам.
+  cancelAim(session);
+  session.state = pauseSession(session.state);
   syncActionControls();
   cancelHint();
   $('pause-map').textContent = session.duel ? 'Выйти из дуэли' : 'Выйти к карте';
@@ -2790,8 +2810,8 @@ function pauseGame(): void {
 
 function resumeGame(): void {
   closeOverlay('modal-pause');
-  if (session && !session.finished) {
-    session.paused = false;
+  if (session && !isFinished(session.state)) {
+    session.state = resumeSession(session.state);
     syncActionControls();
     scheduleHint();
   }
@@ -2820,7 +2840,7 @@ function trackMoveQuests(result: MoveResult): void {
 
 function useMovesBooster(): void {
   const s = session;
-  if (!s || s.busy || s.paused || s.finished || save.wallet.moves <= 0) return;
+  if (!s || !canAct(s.state) || save.wallet.moves <= 0) return;
   save.wallet.moves--;
   s.movesLeft += 5;
   s.lastActionAt = performance.now();
@@ -2834,20 +2854,18 @@ function useMovesBooster(): void {
 async function useShuffleBooster(): Promise<void> {
   const s = session;
   const v = view;
-  if (!s || !v || s.busy || s.paused || s.finished || save.wallet.shuffle <= 0) return;
-  if (hammerPick) {
-    hammerPick = false;
-    v.cancelPick();
-  }
+  if (!s || !v || !canAct(s.state) || save.wallet.shuffle <= 0) return;
+  cancelAim(s);
   save.wallet.shuffle--;
-  s.busy = true;
+  s.state = enterCascade(s.state);
   cancelHint();
   audio.playShuffle();
   updateHud();
   const result = s.board.reshuffleResult();
   await v.animateResult(result, () => {});
+  if (session !== s) return;
   addQuestProgress(save, 'boosters', 1);
-  s.busy = false;
+  s.state = settleAction(s.state);
   updateHud();
   scheduleSave();
   scheduleHint();
@@ -2857,13 +2875,13 @@ async function useShuffleBooster(): Promise<void> {
 function useHammerBooster(): void {
   const s = session;
   const v = view;
-  if (!s || !v || s.busy || s.paused || s.finished || save.wallet.hammer <= 0) return;
+  if (!s || !v || !canAct(s.state) || save.wallet.hammer <= 0) return;
   if (hammerPick) {
-    hammerPick = false;
-    v.cancelPick();
+    cancelAim(s);
     syncActionControls();
     return;
   }
+  s.state = startAim(s.state);
   hammerPick = true;
   v.pickCellOnce((pos) => {
     void applyHammerAt(pos);
@@ -2877,10 +2895,12 @@ async function applyHammerAt(pos: Pos): Promise<void> {
   hammerPick = false;
   const s = session;
   const v = view;
-  if (!s || !v || s.paused || s.finished || save.wallet.hammer <= 0) {
+  if (!s || !v || !canAct(s.state) || save.wallet.hammer <= 0) {
+    if (s) s.state = stopAim(s.state);
     syncActionControls();
     return;
   }
+  s.state = stopAim(s.state);
   const result = s.board.applyHammer(pos.r, pos.c);
   if (!result) {
     audio.playInvalid();
@@ -2888,7 +2908,7 @@ async function applyHammerAt(pos: Pos): Promise<void> {
     syncActionControls();
     return;
   }
-  s.busy = true;
+  s.state = enterCascade(s.state);
   cancelHint();
   save.wallet.hammer--;
   syncActionControls();
@@ -2896,6 +2916,7 @@ async function applyHammerAt(pos: Pos): Promise<void> {
   await v.animateResult(result, (n) => {
     if (n >= 2) toast(`Каскад ×${n}!`);
   });
+  if (session !== s) return;
   sparkReact('move');
   const progressBefore = snapshotProgress(s.progress);
   addResultToProgress(s.progress, result);
@@ -2915,7 +2936,7 @@ async function applyHammerAt(pos: Pos): Promise<void> {
     else await finishLevel(true);
     return;
   }
-  s.busy = false;
+  s.state = settleAction(s.state);
   syncActionControls();
   scheduleHint();
   flushBufferedMove();
@@ -2924,7 +2945,7 @@ async function applyHammerAt(pos: Pos): Promise<void> {
 function useStarterBooster(): void {
   const s = session;
   const v = view;
-  if (!s || !v || s.busy || s.paused || s.finished || save.wallet.starter <= 0) return;
+  if (!s || !v || !canAct(s.state) || save.wallet.starter <= 0) return;
   if (s.starterUsed || s.movesUsed > 0) {
     toast('Стартовый бонус доступен до первого хода');
     return;
@@ -3891,7 +3912,7 @@ function bindButtons(): void {
     resumeGame();
   });
   $('pause-restart').addEventListener('click', () => {
-    if (session?.busy) {
+    if (session && isBusy(session.state)) {
       toast('Дождись окончания хода');
       return;
     }
@@ -3914,7 +3935,7 @@ function bindButtons(): void {
     }
   });
   $('pause-map').addEventListener('click', () => {
-    if (session?.busy) {
+    if (session && isBusy(session.state)) {
       toast('Дождись окончания хода');
       return;
     }
@@ -4005,6 +4026,10 @@ function bindButtons(): void {
     audio.playUi();
     pendingLevel = null;
     closeOverlay('modal-ability');
+    if (screenIsGame()) {
+      session = null;
+      showScreen('map');
+    }
   });
 
   document.addEventListener('visibilitychange', () => {
