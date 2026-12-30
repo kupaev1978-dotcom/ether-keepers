@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <defs>
+    <linearGradient id="stone" x1="0" y1="0" x2=".7" y2="1"><stop stop-color="#9fa293"/><stop offset=".55" stop-color="#6d7771"/><stop offset="1" stop-color="#3b484c"/></linearGradient>
+    <linearGradient id="stoneDark" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#5c6662"/><stop offset="1" stop-color="#2e3b41"/></linearGradient>
+    <linearGradient id="basin" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#6f8d8e"/><stop offset="1" stop-color="#3c5659"/></linearGradient>
+  </defs>
+  <ellipse cx="128" cy="226" rx="88" ry="15" fill="#10221f" opacity=".34"/>
+  <ellipse cx="128" cy="224" rx="66" ry="10" fill="#445f42" opacity=".55"/>
+  <g>
+    <path d="M45 204C64 216 94 220 124 218C146 217 172 211 190 199L183 189C166 199 142 205 120 206C93 207 68 202 52 194Z" fill="url(#stoneDark)" opacity=".9"/>
+    <path d="M70 206C68 190 72 174 82 165L99 170L103 207C92 209 79 208 70 206Z" fill="url(#stoneDark)"/>
+    <path d="M159 211L166 182L188 186C190 198 184 209 172 215Z" fill="url(#stoneDark)"/>
+    <path d="M109 205C108 188 112 165 128 161C144 165 148 188 147 205C135 210 121 210 109 205Z" fill="url(#stone)"/>
+    <ellipse cx="128" cy="164" rx="25" ry="10" fill="#737e76"/>
+    <ellipse cx="128" cy="164" rx="18" ry="6.5" fill="url(#basin)"/>
+    <path d="M115 164q7 4 15 1q6-2 11 0" fill="none" stroke="#2f4548" stroke-width="1.5" opacity=".7"/>
+    <path d="M128 161L129 182L124 190" fill="none" stroke="#2f4042" stroke-width="1.7" opacity=".72"/>
+    <path d="M120 180L135 184M128 190L141 195" fill="none" stroke="#344649" stroke-width="1.4" opacity=".65"/>
+    <g>
+      <path d="M60 198L58 179L74 174L78 194Z" fill="url(#stone)"/>
+      <path d="M78 199L96 205L103 222L83 217Z" fill="url(#stone)"/>
+      <path d="M158 217L174 207L187 214L171 225Z" fill="url(#stoneDark)"/>
+      <path d="M151 186L162 191L165 202L153 196Z" fill="#777f78"/>
+    </g>
+    <g fill="none" stroke-linecap="round">
+      <path d="M92 216q6-12 17-10M150 211q8-11 17-5M119 218q4-10 12-8M78 221q4-7 11-5" stroke="#3c6145" stroke-width="2.8"/>
+      <path d="M98 211q5-4 10 0M154 207q6-3 10 0" stroke="#8aa65a" stroke-width="1.6" opacity=".8"/>
+      <path d="M106 200q-3-12 4-21M141 203q6-10 15-12M63 198q-3-9 3-15" stroke="#4a6e4c" stroke-width="2.4"/>
+    </g>
+    <g fill="#c9dbe0" opacity=".7"><circle cx="69" cy="192" r="1.6"/><circle cx="111" cy="213" r="1.7"/></g>
+  </g>
+</svg>

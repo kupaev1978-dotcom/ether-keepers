@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 213" width="320" height="213">
+  <defs>
+    <linearGradient id="stone" x1="0" y1="0" x2=".7" y2="1"><stop stop-color="#b8b7a3"/><stop offset=".5" stop-color="#787f78"/><stop offset="1" stop-color="#3f4b50"/></linearGradient>
+    <linearGradient id="stoneDark" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#5d6562"/><stop offset="1" stop-color="#303c42"/></linearGradient>
+    <linearGradient id="wood" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#a37c55"/><stop offset=".6" stop-color="#6f5038"/><stop offset="1" stop-color="#3e2e28"/></linearGradient>
+  </defs>
+  <ellipse cx="160" cy="197" rx="124" ry="16" fill="#0f221f" opacity=".34"/>
+  <ellipse cx="86" cy="194" rx="32" ry="8" fill="#486842" opacity=".6"/>
+  <ellipse cx="242" cy="195" rx="38" ry="8" fill="#456640" opacity=".6"/>
+  <g>
+    <!-- left abutment -->
+    <path d="M34 189L37 166L63 153L84 160L91 185L65 197Z" fill="url(#stoneDark)"/>
+    <path d="M34 189L37 166L63 153L69 157L46 171L44 191Z" fill="url(#stone)"/>
+    <path d="M52 192L55 171L79 160L86 184L65 195Z" fill="url(#stone)"/>
+    <path d="M47 173L67 161M58 187L77 178" fill="none" stroke="#424f50" stroke-width="1.5" opacity=".7"/>
+    <path d="M58 164L61 143L70 142L69 159Z" fill="url(#wood)"/>
+    <ellipse cx="64" cy="142" rx="7" ry="3" fill="#516747"/>
+    <!-- right abutment -->
+    <path d="M232 185L238 157L262 145L292 160L296 188L260 199L240 194Z" fill="url(#stoneDark)"/>
+    <path d="M238 157L262 145L269 150L247 162L242 185L232 185Z" fill="url(#stone)"/>
+    <path d="M250 165L277 153L289 163L286 186L260 194Z" fill="url(#stone)"/>
+    <path d="M255 166L275 156M259 185L281 176" fill="none" stroke="#414d4f" stroke-width="1.5" opacity=".7"/>
+    <path d="M258 151L262 131L271 130L270 148Z" fill="url(#wood)"/>
+    <ellipse cx="265" cy="130" rx="7" ry="3" fill="#4d6545"/>
+    <!-- broken deck left -->
+    <path d="M78 150L128 139L141 146L133 153L120 150L111 158L99 154L88 163L78 159Z" fill="url(#wood)"/>
+    <path d="M81 151L127 141" fill="none" stroke="#d3a671" stroke-width="1.7" opacity=".5"/>
+    <path d="M86 157L93 173M109 151L117 164M128 146L135 156" fill="none" stroke="#4a342a" stroke-width="3" stroke-linecap="round"/>
+    <!-- broken deck right -->
+    <path d="M190 143L235 136L250 143L248 152L236 148L226 157L214 152L200 159L187 153Z" fill="url(#wood)"/>
+    <path d="M192 144L234 137" fill="none" stroke="#d3a671" stroke-width="1.7" opacity=".5"/>
+    <path d="M198 152L192 166M220 147L214 161M240 146L232 159" fill="none" stroke="#4a342a" stroke-width="3" stroke-linecap="round"/>
+    <!-- fallen planks and stones -->
+    <path d="M142 167L176 157L183 164L149 176Z" fill="url(#wood)" opacity=".92"/>
+    <path d="M153 178L193 174L195 181L156 187Z" fill="#5c4334" opacity=".85"/>
+    <path d="M124 181L138 173L151 180L148 190L132 192Z" fill="url(#stone)"/>
+    <path d="M170 186L184 178L197 185L192 195L178 196Z" fill="url(#stoneDark)"/>
+    <path d="M142 190L150 183L159 188L157 196L146 197Z" fill="#7a827b"/>
+    <!-- moss and vines -->
+    <g fill="none" stroke-linecap="round">
+      <path d="M41 186q9-9 19-4M292 186q-9-10-19-5M88 161q6-6 13-3M243 151q6-5 12-2" stroke="#3f6648" stroke-width="2.8"/>
+      <path d="M105 158q4 8 1 14M218 154q-4 7-2 13" stroke="#42694a" stroke-width="2.3"/>
+    </g>
+    <g fill="#8eaa5e"><circle cx="53" cy="168" r="2"/><circle cx="270" cy="158" r="2"/><circle cx="146" cy="195" r="1.7"/></g>
+  </g>
+</svg>

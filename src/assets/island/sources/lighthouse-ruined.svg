@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 300" width="240" height="300">
+  <defs>
+    <linearGradient id="stone" x1="0" y1="0" x2=".7" y2="1"><stop stop-color="#b9b7a2"/><stop offset=".5" stop-color="#777f79"/><stop offset="1" stop-color="#3c494e"/></linearGradient>
+    <linearGradient id="stoneDark" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#5b6561"/><stop offset="1" stop-color="#2f3b41"/></linearGradient>
+    <linearGradient id="wood" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#8a6544"/><stop offset="1" stop-color="#3f2e27"/></linearGradient>
+  </defs>
+  <ellipse cx="120" cy="270" rx="96" ry="16" fill="#0f211e" opacity=".34"/>
+  <ellipse cx="120" cy="267" rx="70" ry="10" fill="#456442" opacity=".58"/>
+  <g>
+    <!-- broken tower lower part -->
+    <path d="M74 262C69 238 69 212 75 192C79 177 90 167 100 160L111 168L120 157L130 170L143 162C158 176 168 194 169 218C172 238 168 254 164 264C138 273 98 273 74 262Z" fill="url(#stone)"/>
+    <path d="M74 262C69 238 69 212 75 192C79 177 90 167 100 160L104 166C93 180 88 201 88 224C88 245 93 260 100 268C90 267 81 265 74 262Z" fill="url(#stoneDark)" opacity=".75"/>
+    <path d="M130 170L143 162C158 176 168 194 169 218C172 238 168 254 164 264C155 267 145 269 135 270C149 249 151 224 146 198C143 186 137 177 130 170Z" fill="url(#stoneDark)" opacity=".68"/>
+    <!-- jagged broken top and rubble -->
+    <path d="M86 189L95 176L110 181L119 164L128 173L142 168L153 185L140 181L129 189L118 179L105 191L97 185Z" fill="#7a837c"/>
+    <path d="M91 180L100 171L108 178M128 171L137 174L145 182" fill="none" stroke="#d2cdb6" stroke-width="1.6" opacity=".55"/>
+    <g fill="none" stroke="#424e4d" stroke-width="1.5" opacity=".6">
+      <path d="M93 211q8 2 12 8M140 199q6 6 5 13M112 228q7 3 12 9M151 231q4 3 4 8"/>
+    </g>
+    <!-- dark doorway -->
+    <path d="M102 262C101 242 107 225 121 223C135 225 141 242 140 262C130 266 112 266 102 262Z" fill="#2f3030"/>
+    <path d="M108 261C108 245 112 232 121 229C130 232 134 245 134 261Z" fill="#463d35"/>
+    <path d="M121 229V261M109 245C115 240 127 240 133 245" fill="none" stroke="#6e543d" stroke-width="2"/>
+    <!-- fallen roof stones and beams -->
+    <path d="M59 252L72 239L87 244L83 259L67 263Z" fill="url(#stoneDark)"/>
+    <path d="M156 252L172 243L185 252L180 265L164 268Z" fill="url(#stone)"/>
+    <path d="M72 207L51 229L58 235L78 213Z" fill="url(#wood)"/>
+    <path d="M162 213L185 223L180 231L157 220Z" fill="url(#wood)"/>
+    <path d="M92 199L76 187L72 194L88 206Z" fill="#5d4434"/>
+    <path d="M145 192L160 180L164 187L149 199Z" fill="#594132"/>
+    <path d="M48 261L61 253L72 259L68 269L54 270Z" fill="#58625f"/>
+    <path d="M170 264L183 256L194 262L189 271L177 273Z" fill="#505c59"/>
+    <!-- moss and vines -->
+    <g fill="none" stroke-linecap="round">
+      <path d="M77 259q9-11 21-6M164 257q-8-10-19-6M95 185q6-6 12-1M151 183q-6-6-12-1" stroke="#3f6648" stroke-width="2.8"/>
+      <path d="M89 214q-4 11 1 21M152 215q4 10 1 20" stroke="#456c4b" stroke-width="2.2"/>
+      <path d="M74 267q6-8 14-7M163 267q7-8 15-6" stroke="#3b6246" stroke-width="2.8"/>
+    </g>
+    <g fill="#8eaa5e"><circle cx="95" cy="184" r="2"/><circle cx="146" cy="184" r="2"/><circle cx="80" cy="265" r="1.8"/></g>
+    <g fill="#e8d8a2"><circle cx="62" cy="249" r="1.8"/><circle cx="176" cy="255" r="1.7"/></g>
+  </g>
+</svg>
