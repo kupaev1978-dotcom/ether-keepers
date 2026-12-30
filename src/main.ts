@@ -1172,7 +1172,7 @@ async function finishSparkAction(s: Session, result: MoveResult): Promise<void> 
       return;
     }
     s.busy = false;
-    updateBoosterBar();
+    syncActionControls();
     scheduleHint();
     flushBufferedMove();
     return;
@@ -1182,7 +1182,7 @@ async function finishSparkAction(s: Session, result: MoveResult): Promise<void> 
     return;
   }
   s.busy = false;
-  updateBoosterBar();
+  syncActionControls();
   scheduleHint();
   flushBufferedMove();
 }
@@ -1936,7 +1936,10 @@ function launchGameView(): void {
   void initGameView().catch((err) => {
     console.error(err);
     toast('Не удалось запустить поле. Обнови страницу.');
-    if (session) session.busy = false;
+    if (session) {
+      session.busy = false;
+      syncActionControls();
+    }
   });
 }
 
@@ -1974,6 +1977,11 @@ function updateHud(): void {
   }
   if (s.duel) updateDuelBar();
   if (s.boss) updateBossBar();
+  syncActionControls();
+}
+
+/** Вся доступность игровых кнопок по текущему состоянию партии: Искра, слияния, Отражение, бустеры. */
+function syncActionControls(): void {
   updateResonanceBar();
   updateBoosterBar();
 }
@@ -2163,7 +2171,7 @@ async function handleSwap(a: Pos, b: Pos): Promise<void> {
     await view.animateSwap(a, b, false);
     audio.playInvalid();
     s.busy = false;
-    updateBoosterBar();
+    syncActionControls();
     scheduleHint();
     flushBufferedMove();
     return;
@@ -2173,7 +2181,7 @@ async function handleSwap(a: Pos, b: Pos): Promise<void> {
   if (!result) {
     await view.animateSwap(a, b, false);
     s.busy = false;
-    updateBoosterBar();
+    syncActionControls();
     scheduleHint();
     flushBufferedMove();
     return;
@@ -2210,6 +2218,7 @@ async function handleActivateBonus(pos: Pos): Promise<void> {
   if (!result) {
     s.busy = false;
     audio.playInvalid();
+    syncActionControls();
     scheduleHint();
     return;
   }
@@ -2261,7 +2270,7 @@ async function resolvePlayerAction(s: Session, result: MoveResult): Promise<void
     }
     await bossCounterAttack(s);
     s.busy = false;
-    updateBoosterBar();
+    syncActionControls();
     scheduleHint();
     flushBufferedMove();
     return;
@@ -2277,7 +2286,7 @@ async function resolvePlayerAction(s: Session, result: MoveResult): Promise<void
     return;
   }
   s.busy = false;
-  updateBoosterBar();
+  syncActionControls();
   scheduleHint();
   flushBufferedMove();
 }
@@ -2288,6 +2297,7 @@ async function botTurn(s: Session): Promise<void> {
   const v = view;
   if (!d || !v) {
     s.busy = false;
+    syncActionControls();
     return;
   }
   d.turn = 'opponent';
@@ -2317,7 +2327,7 @@ async function botTurn(s: Session): Promise<void> {
     return;
   }
   s.busy = false;
-  updateBoosterBar();
+  syncActionControls();
   scheduleHint();
   flushBufferedMove();
 }
@@ -2740,8 +2750,8 @@ function pauseGame(): void {
   if (hammerPick) {
     hammerPick = false;
     view?.cancelPick();
-    updateBoosterBar();
   }
+  syncActionControls();
   cancelHint();
   $('pause-map').textContent = session.duel ? 'Выйти из дуэли' : 'Выйти к карте';
   openOverlay('modal-pause');
@@ -2751,6 +2761,7 @@ function resumeGame(): void {
   closeOverlay('modal-pause');
   if (session && !session.finished) {
     session.paused = false;
+    syncActionControls();
     scheduleHint();
   }
 }
@@ -2819,7 +2830,7 @@ function useHammerBooster(): void {
   if (hammerPick) {
     hammerPick = false;
     v.cancelPick();
-    updateBoosterBar();
+    syncActionControls();
     return;
   }
   hammerPick = true;
@@ -2828,7 +2839,7 @@ function useHammerBooster(): void {
   });
   audio.playUi();
   toast('Выбери клетку для удара молотом');
-  updateBoosterBar();
+  syncActionControls();
 }
 
 async function applyHammerAt(pos: Pos): Promise<void> {
@@ -2836,20 +2847,20 @@ async function applyHammerAt(pos: Pos): Promise<void> {
   const s = session;
   const v = view;
   if (!s || !v || s.paused || s.finished || save.wallet.hammer <= 0) {
-    updateBoosterBar();
+    syncActionControls();
     return;
   }
   const result = s.board.applyHammer(pos.r, pos.c);
   if (!result) {
     audio.playInvalid();
     toast('Сюда не ударить');
-    updateBoosterBar();
+    syncActionControls();
     return;
   }
   s.busy = true;
   cancelHint();
   save.wallet.hammer--;
-  updateBoosterBar();
+  syncActionControls();
   audio.playSpecial('bomb');
   await v.animateResult(result, (n) => {
     if (n >= 2) toast(`Каскад ×${n}!`);
@@ -2874,7 +2885,7 @@ async function applyHammerAt(pos: Pos): Promise<void> {
     return;
   }
   s.busy = false;
-  updateBoosterBar();
+  syncActionControls();
   scheduleHint();
   flushBufferedMove();
 }
