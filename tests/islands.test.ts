@@ -12,7 +12,7 @@ import {
   totalRestored,
   totalStarsEarned,
 } from '../src/core/islands';
-import { defaultSave } from '../src/save/db';
+import { defaultSave, migrateSave } from '../src/save/db';
 
 describe('Island restoration for stars', () => {
   it('defines six buildings for every playable island', () => {
@@ -41,11 +41,11 @@ describe('Island restoration for stars', () => {
     expect(first!.restored).toBe(1);
     expect(first!.islandComplete).toBe(false);
     expect(restoredCount(save, 1)).toBe(1);
-    expect(availableStars(save)).toBe(1);
-    expect(spentStars(save)).toBe(2);
+    expect(availableStars(save)).toBe(0);
+    expect(spentStars(save)).toBe(3);
     expect(save.wallet.coins).toBe(40);
-    // The next building costs 3 stars, only 1 is left.
-    expect(nextBuilding(save, 1)?.cost).toBe(3);
+    // New prices start at 3 stars; the next building costs 5.
+    expect(nextBuilding(save, 1)?.cost).toBe(5);
     expect(restoreNextBuilding(save, 1)).toBeNull();
   });
 
@@ -65,8 +65,8 @@ describe('Island restoration for stars', () => {
     expect(islandFullyRestored(save, 1)).toBe(true);
     expect(totalRestored(save)).toBe(6);
     expect(restoreNextBuilding(save, 1)).toBeNull();
-    expect(spentStars(save)).toBe(27);
-    expect(availableStars(save)).toBe(18);
+    expect(spentStars(save)).toBe(42);
+    expect(availableStars(save)).toBe(3);
     // Rewards went to the wallet: coins from the coin buildings and boosters.
     expect(save.wallet.coins).toBe(40 + 60 + 150);
     expect(save.wallet.hammer).toBe(1);
@@ -76,9 +76,7 @@ describe('Island restoration for stars', () => {
   });
 
   it('restores the Emerald Cape view from old saves without charging again', () => {
-    const save = defaultSave();
-    save.progress.stars = { '1': 3, '2': 3, '3': 3 };
-    save.islands.restored = { '1': 3 };
+    const save = migrateSave({ version: 9, progress: { unlocked: 4, stars: { '1': 3, '2': 3, '3': 3 }, best: {} }, islands: { restored: { '1': 3 } } });
     expect(restoredCount(save, 1)).toBe(3);
     expect(spentStars(save)).toBe(2 + 3 + 4);
     expect(availableStars(save)).toBe(9 - 9);
@@ -89,7 +87,7 @@ describe('Island restoration for stars', () => {
     expect(availableStars(save)).toBe(0);
     expect(JSON.stringify(save)).toBe(snapshot);
     expect(restoreNextBuilding(save, 1)).toBeNull();
-    save.progress.stars['4'] = 5;
+    save.progress.stars['4'] = 8;
     expect(restoreNextBuilding(save, 1)?.building.name).toBe('Хижина хранителя');
     expect(restoredCount(save, 1)).toBe(4);
   });

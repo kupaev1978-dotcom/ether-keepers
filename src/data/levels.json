@@ -7,7 +7,7 @@
       "name": "Яйцо на мысе",
       "width": 8,
       "height": 8,
-      "moves": 20,
+      "moves": 13,
       "colors": 5,
       "seed": 1001,
       "goals": [
@@ -25,7 +25,7 @@
       "name": "Древо Эфира",
       "width": 8,
       "height": 8,
-      "moves": 22,
+      "moves": 14,
       "colors": 5,
       "seed": 1002,
       "goals": [
@@ -48,7 +48,7 @@
       "name": "Первое дыхание",
       "width": 8,
       "height": 8,
-      "moves": 24,
+      "moves": 17,
       "colors": 5,
       "seed": 1003,
       "goals": [
@@ -71,7 +71,7 @@
       "name": "Лунная тропа",
       "width": 8,
       "height": 8,
-      "moves": 24,
+      "moves": 15,
       "colors": 6,
       "seed": 1004,
       "goals": [
@@ -138,7 +138,7 @@
       "name": "Эфирный вихрь",
       "width": 8,
       "height": 8,
-      "moves": 24,
+      "moves": 17,
       "colors": 6,
       "seed": 1006,
       "goals": [
@@ -161,7 +161,7 @@
       "name": "Искры в ночи",
       "width": 8,
       "height": 8,
-      "moves": 26,
+      "moves": 15,
       "colors": 6,
       "seed": 1007,
       "goals": [
@@ -184,7 +184,7 @@
       "name": "Танец стихий",
       "width": 8,
       "height": 8,
-      "moves": 26,
+      "moves": 17,
       "colors": 6,
       "seed": 1008,
       "goals": [
@@ -217,7 +217,7 @@
       "name": "Сердце острова",
       "width": 8,
       "height": 8,
-      "moves": 28,
+      "moves": 21,
       "colors": 6,
       "seed": 1009,
       "goals": [
@@ -245,7 +245,7 @@
       "name": "Облачный лисёнок",
       "width": 8,
       "height": 8,
-      "moves": 28,
+      "moves": 19,
       "colors": 6,
       "seed": 1010,
       "goals": [
@@ -273,7 +273,7 @@
       "name": "Ледяной ручей",
       "width": 8,
       "height": 8,
-      "moves": 40,
+      "moves": 39,
       "colors": 6,
       "seed": 2011,
       "goals": [
@@ -462,7 +462,7 @@
       "name": "Морозная роса",
       "width": 8,
       "height": 8,
-      "moves": 40,
+      "moves": 44,
       "colors": 6,
       "seed": 2013,
       "goals": [
@@ -685,7 +685,7 @@
       "name": "Тихий омут",
       "width": 8,
       "height": 8,
-      "moves": 26,
+      "moves": 27,
       "colors": 6,
       "seed": 2015,
       "goals": [
@@ -760,7 +760,7 @@
       "name": "Ящики на тропе",
       "width": 8,
       "height": 8,
-      "moves": 36,
+      "moves": 45,
       "colors": 6,
       "seed": 2016,
       "goals": [
@@ -851,7 +851,7 @@
       "name": "Склад хранителей",
       "width": 8,
       "height": 8,
-      "moves": 36,
+      "moves": 32,
       "colors": 6,
       "seed": 2017,
       "goals": [
@@ -960,7 +960,7 @@
       "name": "Разбитый причал",
       "width": 8,
       "height": 8,
-      "moves": 32,
+      "moves": 31,
       "colors": 6,
       "seed": 2018,
       "goals": [
@@ -1055,7 +1055,7 @@
       "name": "Тропа громов",
       "width": 8,
       "height": 8,
-      "moves": 40,
+      "moves": 44,
       "colors": 6,
       "seed": 2019,
       "goals": [
@@ -1179,7 +1179,7 @@
       "name": "Передышка у костра",
       "width": 8,
       "height": 8,
-      "moves": 20,
+      "moves": 19,
       "colors": 6,
       "seed": 2020,
       "goals": [
@@ -1259,7 +1259,7 @@
       "name": "Молочный туман",
       "width": 8,
       "height": 8,
-      "moves": 16,
+      "moves": 17,
       "colors": 6,
       "seed": 2021,
       "goals": [
@@ -1305,7 +1305,7 @@
       "name": "Туманный лабиринт",
       "width": 8,
       "height": 8,
-      "moves": 28,
+      "moves": 27,
       "colors": 6,
       "seed": 2022,
       "goals": [
@@ -1385,7 +1385,7 @@
       "name": "Сквозь дымку",
       "width": 8,
       "height": 8,
-      "moves": 12,
+      "moves": 17,
       "colors": 6,
       "seed": 2023,
       "goals": [
@@ -1507,7 +1507,7 @@
       "name": "Ветреный утёс",
       "width": 8,
       "height": 8,
-      "moves": 20,
+      "moves": 23,
       "colors": 6,
       "seed": 2025,
       "goals": [
@@ -1563,7 +1563,7 @@
       "name": "Цепи старого маяка",
       "width": 8,
       "height": 8,
-      "moves": 26,
+      "moves": 30,
       "colors": 6,
       "seed": 2026,
       "goals": [
@@ -1605,7 +1605,7 @@
       "name": "Скованный источник",
       "width": 8,
       "height": 8,
-      "moves": 10,
+      "moves": 14,
       "colors": 6,
       "seed": 2027,
       "goals": [
@@ -1678,7 +1678,7 @@
       "name": "Звенья и искры",
       "width": 8,
       "height": 8,
-      "moves": 8,
+      "moves": 13,
       "colors": 6,
       "seed": 2028,
       "goals": [
@@ -1750,7 +1750,7 @@
       "name": "Кованые врата",
       "width": 8,
       "height": 8,
-      "moves": 20,
+      "moves": 16,
       "colors": 6,
       "seed": 2029,
       "goals": [
@@ -1846,7 +1846,7 @@
       "name": "Сердце мыса",
       "width": 8,
       "height": 8,
-      "moves": 12,
+      "moves": 17,
       "colors": 6,
       "seed": 2030,
       "goals": [
@@ -1956,7 +1956,7 @@
       "name": "Шторы водопада",
       "width": 8,
       "height": 8,
-      "moves": 24,
+      "moves": 20,
       "colors": 6,
       "seed": 2031,
       "goals": [
@@ -2002,7 +2002,7 @@
       "name": "Заросли у реки",
       "width": 8,
       "height": 8,
-      "moves": 16,
+      "moves": 18,
       "colors": 6,
       "seed": 2032,
       "goals": [
@@ -2069,7 +2069,7 @@
       "name": "Зелёный плен",
       "width": 8,
       "height": 8,
-      "moves": 41,
+      "moves": 46,
       "colors": 6,
       "seed": 2033,
       "goals": [
@@ -2148,7 +2148,7 @@
       "name": "Тропа сквозь лианы",
       "width": 8,
       "height": 8,
-      "moves": 21,
+      "moves": 19,
       "colors": 6,
       "seed": 2034,
       "goals": [
@@ -2240,7 +2240,7 @@
       "name": "Гладь порогов",
       "width": 8,
       "height": 8,
-      "moves": 21,
+      "moves": 23,
       "colors": 6,
       "seed": 2035,
       "goals": [
@@ -2267,7 +2267,7 @@
       "name": "Каменный гребень",
       "width": 8,
       "height": 8,
-      "moves": 32,
+      "moves": 37,
       "colors": 6,
       "seed": 2036,
       "goals": [
@@ -2307,7 +2307,7 @@
       "name": "Утёс молчания",
       "width": 8,
       "height": 8,
-      "moves": 40,
+      "moves": 45,
       "colors": 6,
       "seed": 2037,
       "goals": [
@@ -2375,7 +2375,7 @@
       "name": "Серые исполины",
       "width": 8,
       "height": 8,
-      "moves": 26,
+      "moves": 31,
       "colors": 6,
       "seed": 2038,
       "goals": [
@@ -2454,7 +2454,7 @@
       "name": "Осколки скал",
       "width": 8,
       "height": 8,
-      "moves": 42,
+      "moves": 48,
       "colors": 6,
       "seed": 2039,
       "goals": [
@@ -2522,7 +2522,7 @@
       "name": "Затишье перед бурей",
       "width": 8,
       "height": 8,
-      "moves": 13,
+      "moves": 18,
       "colors": 6,
       "seed": 2040,
       "goals": [
@@ -2574,7 +2574,7 @@
       "name": "Падающие звёзды",
       "width": 8,
       "height": 8,
-      "moves": 30,
+      "moves": 39,
       "colors": 6,
       "seed": 2042,
       "goals": [
@@ -2603,7 +2603,7 @@
       "name": "Река несёт свет",
       "width": 8,
       "height": 8,
-      "moves": 18,
+      "moves": 17,
       "colors": 6,
       "seed": 2043,
       "goals": [
@@ -2660,14 +2660,14 @@
       "name": "Сокровища порогов",
       "width": 8,
       "height": 8,
-      "moves": 37,
+      "moves": 46,
       "colors": 6,
       "seed": 2044,
       "goals": [
         {
           "type": "collect",
           "color": 5,
-          "count": 5
+          "count": 6
         },
         {
           "type": "drop",
@@ -2701,7 +2701,7 @@
       "name": "Омут желаний",
       "width": 8,
       "height": 8,
-      "moves": 25,
+      "moves": 20,
       "colors": 6,
       "seed": 2045,
       "goals": [
@@ -2728,7 +2728,7 @@
       "name": "Ночь на порогах",
       "width": 8,
       "height": 8,
-      "moves": 24,
+      "moves": 17,
       "colors": 6,
       "seed": 2046,
       "goals": [
@@ -2781,7 +2781,7 @@
       "name": "Зажжённые огни",
       "width": 8,
       "height": 8,
-      "moves": 20,
+      "moves": 18,
       "colors": 6,
       "seed": 2047,
       "goals": [
@@ -2826,7 +2826,7 @@
       "name": "Свет против стужи",
       "width": 8,
       "height": 8,
-      "moves": 14,
+      "moves": 18,
       "colors": 6,
       "seed": 2048,
       "goals": [
@@ -2918,7 +2918,7 @@
       "name": "Факельная тропа",
       "width": 8,
       "height": 8,
-      "moves": 26,
+      "moves": 31,
       "colors": 6,
       "seed": 2049,
       "goals": [
@@ -3029,7 +3029,7 @@
       "name": "Рассвет над рекой",
       "width": 8,
       "height": 8,
-      "moves": 18,
+      "moves": 21,
       "colors": 6,
       "seed": 2050,
       "goals": [
@@ -3056,7 +3056,7 @@
       "name": "Магические пути",
       "width": 8,
       "height": 8,
-      "moves": 24,
+      "moves": 23,
       "colors": 6,
       "seed": 2051,
       "goals": [
@@ -3132,7 +3132,7 @@
       "name": "Водовороты",
       "width": 8,
       "height": 8,
-      "moves": 12,
+      "moves": 17,
       "colors": 6,
       "seed": 2052,
       "goals": [
@@ -3227,7 +3227,7 @@
       "name": "Портал у водопада",
       "width": 8,
       "height": 8,
-      "moves": 30,
+      "moves": 35,
       "colors": 6,
       "seed": 2053,
       "goals": [
@@ -3295,7 +3295,7 @@
       "name": "Круговорот",
       "width": 8,
       "height": 8,
-      "moves": 24,
+      "moves": 29,
       "colors": 6,
       "seed": 2054,
       "goals": [
@@ -3406,7 +3406,7 @@
       "name": "Тихая заводь",
       "width": 8,
       "height": 8,
-      "moves": 17,
+      "moves": 21,
       "colors": 6,
       "seed": 2055,
       "goals": [
@@ -3433,7 +3433,7 @@
       "name": "Замки хранителей",
       "width": 8,
       "height": 8,
-      "moves": 24,
+      "moves": 25,
       "colors": 6,
       "seed": 2056,
       "goals": [
@@ -3477,7 +3477,7 @@
       "name": "Ключи у порогов",
       "width": 8,
       "height": 8,
-      "moves": 25,
+      "moves": 20,
       "colors": 6,
       "seed": 2057,
       "goals": [
@@ -3568,7 +3568,7 @@
       "name": "Последний оплот",
       "width": 8,
       "height": 8,
-      "moves": 32,
+      "moves": 39,
       "colors": 6,
       "seed": 2059,
       "goals": [
@@ -3685,7 +3685,7 @@
       "name": "Сердце порогов",
       "width": 8,
       "height": 8,
-      "moves": 24,
+      "moves": 30,
       "colors": 6,
       "seed": 2060,
       "goals": [
@@ -3835,7 +3835,7 @@
       "name": "Тёплый ветер",
       "width": 8,
       "height": 8,
-      "moves": 26,
+      "moves": 31,
       "colors": 6,
       "seed": 2061,
       "goals": [
@@ -3882,7 +3882,7 @@
       "name": "Первые террасы",
       "width": 8,
       "height": 8,
-      "moves": 15,
+      "moves": 17,
       "colors": 6,
       "seed": 2062,
       "goals": [
@@ -3931,7 +3931,7 @@
       "name": "Золотые колосья",
       "width": 8,
       "height": 8,
-      "moves": 22,
+      "moves": 20,
       "colors": 6,
       "seed": 2063,
       "goals": [
@@ -3982,7 +3982,7 @@
       "name": "Медовый склон",
       "width": 8,
       "height": 8,
-      "moves": 13,
+      "moves": 17,
       "colors": 6,
       "seed": 2064,
       "goals": [
@@ -4034,7 +4034,7 @@
       "name": "Светлые ступени",
       "width": 8,
       "height": 8,
-      "moves": 25,
+      "moves": 24,
       "colors": 6,
       "seed": 2065,
       "goals": [
@@ -4061,7 +4061,7 @@
       "name": "Летний зной",
       "width": 8,
       "height": 8,
-      "moves": 14,
+      "moves": 17,
       "colors": 6,
       "seed": 2066,
       "goals": [
@@ -4107,7 +4107,7 @@
       "name": "Солнечный водопад",
       "width": 8,
       "height": 8,
-      "moves": 22,
+      "moves": 19,
       "colors": 6,
       "seed": 2067,
       "goals": [
@@ -4150,7 +4150,7 @@
       "name": "Пыльца на ветру",
       "width": 8,
       "height": 8,
-      "moves": 15,
+      "moves": 17,
       "colors": 6,
       "seed": 2068,
       "goals": [
@@ -4205,7 +4205,7 @@
       "name": "Улей на утёсе",
       "width": 8,
       "height": 8,
-      "moves": 25,
+      "moves": 24,
       "colors": 6,
       "seed": 2069,
       "goals": [
@@ -4232,7 +4232,7 @@
       "name": "Янтарная тропа",
       "width": 8,
       "height": 8,
-      "moves": 16,
+      "moves": 20,
       "colors": 6,
       "seed": 2070,
       "goals": [
@@ -4281,7 +4281,7 @@
       "name": "Жаркий полдень",
       "width": 8,
       "height": 8,
-      "moves": 23,
+      "moves": 28,
       "colors": 6,
       "seed": 2071,
       "goals": [
@@ -4330,7 +4330,7 @@
       "name": "Искры над террасами",
       "width": 8,
       "height": 8,
-      "moves": 19,
+      "moves": 25,
       "colors": 6,
       "seed": 2072,
       "goals": [
@@ -4385,7 +4385,7 @@
       "name": "Тени у водопада",
       "width": 8,
       "height": 8,
-      "moves": 25,
+      "moves": 21,
       "colors": 6,
       "seed": 2073,
       "goals": [
@@ -4434,7 +4434,7 @@
       "name": "Спелый урожай",
       "width": 8,
       "height": 8,
-      "moves": 18,
+      "moves": 20,
       "colors": 6,
       "seed": 2074,
       "goals": [
@@ -4489,7 +4489,7 @@
       "name": "Стрекозы",
       "width": 8,
       "height": 8,
-      "moves": 21,
+      "moves": 18,
       "colors": 6,
       "seed": 2075,
       "goals": [
@@ -4540,7 +4540,7 @@
       "name": "Тёплый ливень",
       "width": 8,
       "height": 8,
-      "moves": 17,
+      "moves": 19,
       "colors": 6,
       "seed": 2076,
       "goals": [
@@ -4606,7 +4606,7 @@
       "name": "Зеркальные лужи",
       "width": 8,
       "height": 8,
-      "moves": 25,
+      "moves": 18,
       "colors": 6,
       "seed": 2077,
       "goals": [
@@ -4633,7 +4633,7 @@
       "name": "Закатный склон",
       "width": 8,
       "height": 8,
-      "moves": 22,
+      "moves": 21,
       "colors": 6,
       "seed": 2078,
       "goals": [
@@ -4680,7 +4680,7 @@
       "name": "Золотая мельница",
       "width": 8,
       "height": 8,
-      "moves": 25,
+      "moves": 30,
       "colors": 6,
       "seed": 2079,
       "goals": [
@@ -4754,7 +4754,7 @@
       "name": "Медовый лабиринт",
       "width": 8,
       "height": 8,
-      "moves": 12,
+      "moves": 17,
       "colors": 6,
       "seed": 2080,
       "goals": [
@@ -4823,7 +4823,7 @@
       "name": "Свет в оранжерее",
       "width": 8,
       "height": 8,
-      "moves": 27,
+      "moves": 31,
       "colors": 6,
       "seed": 2081,
       "goals": [
@@ -4850,7 +4850,7 @@
       "name": "Янтарные врата",
       "width": 8,
       "height": 8,
-      "moves": 44,
+      "moves": 48,
       "colors": 6,
       "seed": 2082,
       "goals": [
@@ -4925,7 +4925,7 @@
       "name": "Солнечные часы",
       "width": 8,
       "height": 8,
-      "moves": 22,
+      "moves": 26,
       "colors": 6,
       "seed": 2083,
       "goals": [
@@ -4980,7 +4980,7 @@
       "name": "Терраса мотыльков",
       "width": 8,
       "height": 8,
-      "moves": 20,
+      "moves": 25,
       "colors": 6,
       "seed": 2084,
       "goals": [
@@ -5056,7 +5056,7 @@
       "name": "Пчёлы-хранители",
       "width": 8,
       "height": 8,
-      "moves": 25,
+      "moves": 22,
       "colors": 6,
       "seed": 2085,
       "goals": [
@@ -5107,7 +5107,7 @@
       "name": "Засуха",
       "width": 8,
       "height": 8,
-      "moves": 15,
+      "moves": 17,
       "colors": 6,
       "seed": 2086,
       "goals": [
@@ -5157,7 +5157,7 @@
       "name": "Раскалённый камень",
       "width": 8,
       "height": 8,
-      "moves": 21,
+      "moves": 18,
       "colors": 6,
       "seed": 2087,
       "goals": [
@@ -5212,14 +5212,14 @@
       "name": "Пепел и золото",
       "width": 8,
       "height": 8,
-      "moves": 44,
+      "moves": 43,
       "colors": 6,
       "seed": 2088,
       "goals": [
         {
           "type": "collect",
           "color": 0,
-          "count": 11
+          "count": 6
         },
         {
           "type": "drop",
@@ -5227,7 +5227,7 @@
         },
         {
           "type": "light",
-          "count": 5
+          "count": 3
         }
       ],
       "layout": {
@@ -5243,14 +5243,6 @@
           {
             "r": 3,
             "c": 7
-          },
-          {
-            "r": 5,
-            "c": 6
-          },
-          {
-            "r": 4,
-            "c": 3
           }
         ],
         "artifacts": [
@@ -5279,7 +5271,7 @@
       "name": "Последний луч",
       "width": 8,
       "height": 8,
-      "moves": 25,
+      "moves": 21,
       "colors": 6,
       "seed": 2089,
       "goals": [
@@ -5334,7 +5326,7 @@
       "name": "Сердце террас",
       "width": 8,
       "height": 8,
-      "moves": 27,
+      "moves": 33,
       "colors": 6,
       "seed": 2090,
       "goals": [
@@ -5538,7 +5530,7 @@
       "name": "Тихий вечер",
       "width": 8,
       "height": 8,
-      "moves": 25,
+      "moves": 22,
       "colors": 6,
       "seed": 2091,
       "goals": [
@@ -5586,7 +5578,7 @@
       "name": "Серебряная роса",
       "width": 8,
       "height": 8,
-      "moves": 19,
+      "moves": 21,
       "colors": 6,
       "seed": 2092,
       "goals": [
@@ -5683,7 +5675,7 @@
       "name": "Тропа светлячков",
       "width": 8,
       "height": 8,
-      "moves": 25,
+      "moves": 30,
       "colors": 6,
       "seed": 2093,
       "goals": [
@@ -5745,7 +5737,7 @@
       "name": "Лунный пруд",
       "width": 8,
       "height": 8,
-      "moves": 24,
+      "moves": 29,
       "colors": 6,
       "seed": 2094,
       "goals": [
@@ -5792,7 +5784,7 @@
       "name": "Сад ночных цветов",
       "width": 8,
       "height": 8,
-      "moves": 37,
+      "moves": 42,
       "colors": 6,
       "seed": 2095,
       "goals": [
@@ -5863,7 +5855,7 @@
       "name": "Прохлада",
       "width": 8,
       "height": 8,
-      "moves": 29,
+      "moves": 34,
       "colors": 6,
       "seed": 2096,
       "goals": [
@@ -5941,7 +5933,7 @@
       "name": "Звёздная аллея",
       "width": 8,
       "height": 8,
-      "moves": 25,
+      "moves": 18,
       "colors": 6,
       "seed": 2097,
       "goals": [
@@ -5997,7 +5989,7 @@
       "name": "Сонные лилии",
       "width": 8,
       "height": 8,
-      "moves": 37,
+      "moves": 45,
       "colors": 6,
       "seed": 2098,
       "goals": [
@@ -6084,7 +6076,7 @@
       "name": "Туман над садом",
       "width": 8,
       "height": 8,
-      "moves": 44,
+      "moves": 48,
       "colors": 6,
       "seed": 2099,
       "goals": [
@@ -6132,7 +6124,7 @@
       "name": "Серебряный мост",
       "width": 8,
       "height": 8,
-      "moves": 19,
+      "moves": 23,
       "colors": 6,
       "seed": 2100,
       "goals": [
@@ -6224,7 +6216,7 @@
       "name": "Ночная оранжерея",
       "width": 8,
       "height": 8,
-      "moves": 25,
+      "moves": 21,
       "colors": 6,
       "seed": 2101,
       "goals": [
@@ -6280,7 +6272,7 @@
       "name": "Фонарики",
       "width": 8,
       "height": 8,
-      "moves": 12,
+      "moves": 17,
       "colors": 6,
       "seed": 2102,
       "goals": [
@@ -6357,7 +6349,7 @@
       "name": "Шёпот листьев",
       "width": 8,
       "height": 8,
-      "moves": 20,
+      "moves": 21,
       "colors": 6,
       "seed": 2103,
       "goals": [
@@ -6426,14 +6418,14 @@
       "name": "Лунный водопад",
       "width": 8,
       "height": 8,
-      "moves": 44,
+      "moves": 48,
       "colors": 6,
       "seed": 2104,
       "goals": [
         {
           "type": "collect",
           "color": 5,
-          "count": 11
+          "count": 9
         },
         {
           "type": "break",
@@ -6490,11 +6482,6 @@
             "r": 4,
             "c": 2,
             "hp": 1
-          },
-          {
-            "r": 6,
-            "c": 7,
-            "hp": 1
           }
         ]
       }
@@ -6505,7 +6492,7 @@
       "name": "Сад теней",
       "width": 8,
       "height": 8,
-      "moves": 25,
+      "moves": 21,
       "colors": 6,
       "seed": 2105,
       "goals": [
@@ -6532,7 +6519,7 @@
       "name": "Ледяные цветы",
       "width": 8,
       "height": 8,
-      "moves": 34,
+      "moves": 40,
       "colors": 6,
       "seed": 2106,
       "goals": [
@@ -6587,29 +6574,29 @@
       "name": "Светлячковый хоровод",
       "width": 8,
       "height": 8,
-      "moves": 44,
+      "moves": 28,
       "colors": 6,
       "seed": 2107,
       "goals": [
         {
           "type": "collect",
           "color": 0,
-          "count": 12
+          "count": 10
         },
         {
           "type": "collect",
           "color": 3,
-          "count": 10
+          "count": 9
         },
         {
           "type": "break",
           "obstacle": "fog",
-          "count": 5
+          "count": 4
         },
         {
           "type": "break",
           "obstacle": "heat",
-          "count": 4
+          "count": 3
         }
       ],
       "layout": {
@@ -6629,10 +6616,6 @@
           {
             "r": 4,
             "c": 7
-          },
-          {
-            "r": 7,
-            "c": 0
           }
         ],
         "heat": [
@@ -6650,11 +6633,6 @@
             "r": 1,
             "c": 6,
             "hp": 1
-          },
-          {
-            "r": 1,
-            "c": 3,
-            "hp": 1
           }
         ]
       }
@@ -6665,7 +6643,7 @@
       "name": "Тишина",
       "width": 8,
       "height": 8,
-      "moves": 21,
+      "moves": 26,
       "colors": 6,
       "seed": 2108,
       "goals": [
@@ -6749,7 +6727,7 @@
       "name": "Мерцание",
       "width": 8,
       "height": 8,
-      "moves": 25,
+      "moves": 17,
       "colors": 6,
       "seed": 2109,
       "goals": [
@@ -6765,7 +6743,7 @@
       "name": "Беседка снов",
       "width": 8,
       "height": 8,
-      "moves": 12,
+      "moves": 17,
       "colors": 6,
       "seed": 2110,
       "goals": [
@@ -6828,7 +6806,7 @@
       "name": "Звёздопад",
       "width": 8,
       "height": 8,
-      "moves": 12,
+      "moves": 17,
       "colors": 6,
       "seed": 2111,
       "goals": [
@@ -6875,7 +6853,7 @@
       "name": "Серебряные пруды",
       "width": 8,
       "height": 8,
-      "moves": 12,
+      "moves": 17,
       "colors": 6,
       "seed": 2112,
       "goals": [
@@ -6975,7 +6953,7 @@
       "name": "Тёмные аллеи",
       "width": 8,
       "height": 8,
-      "moves": 25,
+      "moves": 23,
       "colors": 6,
       "seed": 2113,
       "goals": [
@@ -7030,7 +7008,7 @@
       "name": "Цветок в ночи",
       "width": 8,
       "height": 8,
-      "moves": 15,
+      "moves": 17,
       "colors": 6,
       "seed": 2114,
       "goals": [
@@ -7086,7 +7064,7 @@
       "name": "Мотыльки",
       "width": 8,
       "height": 8,
-      "moves": 42,
+      "moves": 47,
       "colors": 6,
       "seed": 2115,
       "goals": [
@@ -7151,7 +7129,7 @@
       "name": "Студёная ночь",
       "width": 8,
       "height": 8,
-      "moves": 12,
+      "moves": 17,
       "colors": 6,
       "seed": 2116,
       "goals": [
@@ -7250,7 +7228,7 @@
       "name": "Осколки льда",
       "width": 8,
       "height": 8,
-      "moves": 25,
+      "moves": 17,
       "colors": 6,
       "seed": 2117,
       "goals": [
@@ -7266,7 +7244,7 @@
       "name": "Звёздное зеркало",
       "width": 8,
       "height": 8,
-      "moves": 41,
+      "moves": 47,
       "colors": 6,
       "seed": 2118,
       "goals": [
@@ -7344,7 +7322,7 @@
       "name": "Утро в саду",
       "width": 8,
       "height": 8,
-      "moves": 14,
+      "moves": 18,
       "colors": 6,
       "seed": 2119,
       "goals": [
@@ -7434,7 +7412,7 @@
       "name": "Сердце сада",
       "width": 8,
       "height": 8,
-      "moves": 44,
+      "moves": 48,
       "colors": 6,
       "seed": 2120,
       "goals": [
@@ -7641,7 +7619,7 @@
       "name": "Вход в шпили",
       "width": 8,
       "height": 8,
-      "moves": 44,
+      "moves": 48,
       "colors": 6,
       "seed": 2121,
       "goals": [
@@ -7734,7 +7712,7 @@
       "name": "Фиолетовые ступени",
       "width": 8,
       "height": 8,
-      "moves": 31,
+      "moves": 37,
       "colors": 6,
       "seed": 2122,
       "goals": [
@@ -7800,7 +7778,7 @@
       "name": "Кристальные стены",
       "width": 8,
       "height": 8,
-      "moves": 23,
+      "moves": 28,
       "colors": 6,
       "seed": 2123,
       "goals": [
@@ -7874,14 +7852,14 @@
       "name": "Эхо в шахтах",
       "width": 8,
       "height": 8,
-      "moves": 26,
+      "moves": 45,
       "colors": 6,
       "seed": 2124,
       "goals": [
         {
           "type": "collect",
           "color": 1,
-          "count": 6
+          "count": 8
         },
         {
           "type": "drop",
@@ -7889,7 +7867,7 @@
         },
         {
           "type": "light",
-          "count": 6
+          "count": 8
         }
       ],
       "layout": {
@@ -7916,6 +7894,14 @@
           },
           {
             "r": 4,
+            "c": 6
+          },
+          {
+            "r": 4,
+            "c": 2
+          },
+          {
+            "r": 6,
             "c": 6
           }
         ],
@@ -7945,7 +7931,7 @@
       "name": "Новая жила",
       "width": 8,
       "height": 8,
-      "moves": 25,
+      "moves": 22,
       "colors": 6,
       "seed": 2125,
       "goals": [
@@ -8000,7 +7986,7 @@
       "name": "Гул шпилей",
       "width": 8,
       "height": 8,
-      "moves": 13,
+      "moves": 17,
       "colors": 6,
       "seed": 2126,
       "goals": [
@@ -8115,7 +8101,7 @@
       "name": "Каменные лианы",
       "width": 8,
       "height": 8,
-      "moves": 15,
+      "moves": 17,
       "colors": 6,
       "seed": 2127,
       "goals": [
@@ -8212,7 +8198,7 @@
       "name": "Зал отражений",
       "width": 8,
       "height": 8,
-      "moves": 43,
+      "moves": 47,
       "colors": 6,
       "seed": 2128,
       "goals": [
@@ -8297,7 +8283,7 @@
       "name": "Кристальный дождь",
       "width": 8,
       "height": 8,
-      "moves": 25,
+      "moves": 18,
       "colors": 6,
       "seed": 2129,
       "goals": [
@@ -8313,7 +8299,7 @@
       "name": "Сверкающие грани",
       "width": 8,
       "height": 8,
-      "moves": 22,
+      "moves": 26,
       "colors": 6,
       "seed": 2130,
       "goals": [
@@ -8384,7 +8370,7 @@
       "name": "Портальный круг",
       "width": 8,
       "height": 8,
-      "moves": 44,
+      "moves": 48,
       "colors": 6,
       "seed": 2131,
       "goals": [
@@ -8445,7 +8431,7 @@
       "name": "Замки гильдии",
       "width": 8,
       "height": 8,
-      "moves": 17,
+      "moves": 20,
       "colors": 6,
       "seed": 2132,
       "goals": [
@@ -8544,7 +8530,7 @@
       "name": "Кузня кристаллов",
       "width": 8,
       "height": 8,
-      "moves": 25,
+      "moves": 24,
       "colors": 6,
       "seed": 2133,
       "goals": [
@@ -8571,7 +8557,7 @@
       "name": "Грани и тени",
       "width": 8,
       "height": 8,
-      "moves": 22,
+      "moves": 27,
       "colors": 6,
       "seed": 2134,
       "goals": [
@@ -8618,7 +8604,7 @@
       "name": "Ледяные шпили",
       "width": 8,
       "height": 8,
-      "moves": 28,
+      "moves": 35,
       "colors": 6,
       "seed": 2135,
       "goals": [
@@ -8671,7 +8657,7 @@
       "name": "Осколки Эфира",
       "width": 8,
       "height": 8,
-      "moves": 19,
+      "moves": 21,
       "colors": 6,
       "seed": 2136,
       "goals": [
@@ -8765,7 +8751,7 @@
       "name": "Поющие кристаллы",
       "width": 8,
       "height": 8,
-      "moves": 25,
+      "moves": 23,
       "colors": 6,
       "seed": 2137,
       "goals": [
@@ -8792,7 +8778,7 @@
       "name": "Витражный свод",
       "width": 8,
       "height": 8,
-      "moves": 43,
+      "moves": 48,
       "colors": 6,
       "seed": 2138,
       "goals": [
@@ -8950,7 +8936,7 @@
       "name": "Барьер",
       "width": 8,
       "height": 8,
-      "moves": 30,
+      "moves": 37,
       "colors": 6,
       "seed": 2140,
       "goals": [
@@ -9005,7 +8991,7 @@
       "name": "Ключ хранителей",
       "width": 8,
       "height": 8,
-      "moves": 25,
+      "moves": 17,
       "colors": 6,
       "seed": 2141,
       "goals": [
@@ -9050,7 +9036,7 @@
       "name": "Отражённый свет",
       "width": 8,
       "height": 8,
-      "moves": 12,
+      "moves": 17,
       "colors": 6,
       "seed": 2142,
       "goals": [
@@ -9119,7 +9105,7 @@
       "name": "Лабиринт граней",
       "width": 8,
       "height": 8,
-      "moves": 28,
+      "moves": 33,
       "colors": 6,
       "seed": 2143,
       "goals": [
@@ -9172,7 +9158,7 @@
       "name": "Пылающий самоцвет",
       "width": 8,
       "height": 8,
-      "moves": 15,
+      "moves": 17,
       "colors": 6,
       "seed": 2144,
       "goals": [
@@ -9253,7 +9239,7 @@
       "name": "Врата Эфира",
       "width": 8,
       "height": 8,
-      "moves": 25,
+      "moves": 23,
       "colors": 6,
       "seed": 2145,
       "goals": [
@@ -9280,7 +9266,7 @@
       "name": "Эфирный прилив",
       "width": 8,
       "height": 8,
-      "moves": 26,
+      "moves": 32,
       "colors": 6,
       "seed": 2146,
       "goals": [
@@ -9340,7 +9326,7 @@
       "name": "Сердце кристалла",
       "width": 8,
       "height": 8,
-      "moves": 28,
+      "moves": 33,
       "colors": 6,
       "seed": 2147,
       "goals": [
@@ -9411,7 +9397,7 @@
       "name": "Последняя грань",
       "width": 8,
       "height": 8,
-      "moves": 41,
+      "moves": 45,
       "colors": 6,
       "seed": 2148,
       "goals": [
@@ -9512,7 +9498,7 @@
       "name": "Сияние шпилей",
       "width": 8,
       "height": 8,
-      "moves": 25,
+      "moves": 17,
       "colors": 6,
       "seed": 2149,
       "goals": [
@@ -9528,7 +9514,7 @@
       "name": "Вершина шпилей",
       "width": 8,
       "height": 8,
-      "moves": 37,
+      "moves": 41,
       "colors": 6,
       "seed": 2150,
       "goals": [
@@ -9754,7 +9740,7 @@
       "name": "Первый ветер",
       "width": 8,
       "height": 8,
-      "moves": 25,
+      "moves": 23,
       "colors": 6,
       "seed": 2151,
       "goals": [
@@ -9782,7 +9768,7 @@
       "name": "Травяные волны",
       "width": 8,
       "height": 8,
-      "moves": 33,
+      "moves": 38,
       "colors": 6,
       "seed": 2152,
       "goals": [
@@ -9895,7 +9881,7 @@
       "name": "Тропа пастуха",
       "width": 8,
       "height": 8,
-      "moves": 25,
+      "moves": 21,
       "colors": 6,
       "seed": 2153,
       "goals": [
@@ -9922,7 +9908,7 @@
       "name": "Ветряные качели",
       "width": 8,
       "height": 8,
-      "moves": 37,
+      "moves": 43,
       "colors": 6,
       "seed": 2154,
       "goals": [
@@ -10067,7 +10053,7 @@
       "name": "Лёгкое дыхание",
       "width": 8,
       "height": 8,
-      "moves": 23,
+      "moves": 29,
       "colors": 6,
       "seed": 2156,
       "goals": [
@@ -10166,7 +10152,7 @@
       "name": "Шёпот трав",
       "width": 8,
       "height": 8,
-      "moves": 25,
+      "moves": 17,
       "colors": 6,
       "seed": 2157,
       "goals": [
@@ -10182,7 +10168,7 @@
       "name": "Воздушный змей",
       "width": 8,
       "height": 8,
-      "moves": 22,
+      "moves": 25,
       "colors": 6,
       "seed": 2158,
       "goals": [
@@ -10330,22 +10316,22 @@
       "name": "Стан пастухов",
       "width": 8,
       "height": 8,
-      "moves": 22,
+      "moves": 34,
       "colors": 6,
       "seed": 2160,
       "goals": [
         {
           "type": "collect",
           "color": 3,
-          "count": 9
-        },
-        {
-          "type": "clear",
           "count": 11
         },
         {
+          "type": "clear",
+          "count": 12
+        },
+        {
           "type": "light",
-          "count": 10
+          "count": 12
         }
       ],
       "layout": {
@@ -10378,6 +10364,11 @@
           {
             "r": 7,
             "c": 4,
+            "hp": 1
+          },
+          {
+            "r": 2,
+            "c": 7,
             "hp": 1
           }
         ],
@@ -10421,6 +10412,14 @@
           {
             "r": 2,
             "c": 2
+          },
+          {
+            "r": 1,
+            "c": 2
+          },
+          {
+            "r": 5,
+            "c": 3
           }
         ],
         "portals": [
@@ -10443,7 +10442,7 @@
       "name": "Ветер с холмов",
       "width": 8,
       "height": 8,
-      "moves": 25,
+      "moves": 17,
       "colors": 6,
       "seed": 2161,
       "goals": [
@@ -10493,29 +10492,29 @@
       "name": "Полёт шмеля",
       "width": 8,
       "height": 8,
-      "moves": 44,
+      "moves": 42,
       "colors": 6,
       "seed": 2162,
       "goals": [
         {
           "type": "collect",
           "color": 4,
-          "count": 12
+          "count": 5
         },
         {
           "type": "collect",
           "color": 1,
-          "count": 10
+          "count": 5
         },
         {
           "type": "break",
           "obstacle": "fog",
-          "count": 9
+          "count": 4
         },
         {
           "type": "break",
           "obstacle": "heat",
-          "count": 7
+          "count": 3
         }
       ],
       "layout": {
@@ -10535,26 +10534,6 @@
           {
             "r": 6,
             "c": 1
-          },
-          {
-            "r": 1,
-            "c": 0
-          },
-          {
-            "r": 3,
-            "c": 4
-          },
-          {
-            "r": 6,
-            "c": 0
-          },
-          {
-            "r": 2,
-            "c": 3
-          },
-          {
-            "r": 7,
-            "c": 3
           }
         ],
         "heat": [
@@ -10572,26 +10551,6 @@
             "r": 4,
             "c": 0,
             "hp": 1
-          },
-          {
-            "r": 1,
-            "c": 7,
-            "hp": 1
-          },
-          {
-            "r": 5,
-            "c": 6,
-            "hp": 1
-          },
-          {
-            "r": 5,
-            "c": 4,
-            "hp": 1
-          },
-          {
-            "r": 0,
-            "c": 7,
-            "hp": 1
           }
         ]
       }
@@ -10602,7 +10561,7 @@
       "name": "Зелёный прибой",
       "width": 8,
       "height": 8,
-      "moves": 13,
+      "moves": 17,
       "colors": 6,
       "seed": 2163,
       "goals": [
@@ -10697,7 +10656,7 @@
       "name": "Свист в траве",
       "width": 8,
       "height": 8,
-      "moves": 13,
+      "moves": 17,
       "colors": 6,
       "seed": 2164,
       "goals": [
@@ -10792,7 +10751,7 @@
       "name": "Облачная тень",
       "width": 8,
       "height": 8,
-      "moves": 25,
+      "moves": 23,
       "colors": 6,
       "seed": 2165,
       "goals": [
@@ -10859,7 +10818,7 @@
       "name": "Луговая радуга",
       "width": 8,
       "height": 8,
-      "moves": 22,
+      "moves": 25,
       "colors": 6,
       "seed": 2166,
       "goals": [
@@ -10910,7 +10869,7 @@
       "name": "Тёплый бриз",
       "width": 8,
       "height": 8,
-      "moves": 29,
+      "moves": 34,
       "colors": 6,
       "seed": 2167,
       "goals": [
@@ -10975,7 +10934,7 @@
       "name": "Пыльца в воздухе",
       "width": 8,
       "height": 8,
-      "moves": 27,
+      "moves": 33,
       "colors": 6,
       "seed": 2168,
       "goals": [
@@ -11072,7 +11031,7 @@
       "name": "Пастуший рожок",
       "width": 8,
       "height": 8,
-      "moves": 25,
+      "moves": 18,
       "colors": 6,
       "seed": 2169,
       "goals": [
@@ -11135,7 +11094,7 @@
       "name": "Шумные травы",
       "width": 8,
       "height": 8,
-      "moves": 12,
+      "moves": 17,
       "colors": 6,
       "seed": 2170,
       "goals": [
@@ -11201,7 +11160,7 @@
       "name": "Сенокос",
       "width": 8,
       "height": 8,
-      "moves": 41,
+      "moves": 48,
       "colors": 6,
       "seed": 2171,
       "goals": [
@@ -11272,7 +11231,7 @@
       "name": "Серебряный ковыль",
       "width": 8,
       "height": 8,
-      "moves": 15,
+      "moves": 18,
       "colors": 6,
       "seed": 2172,
       "goals": [
@@ -11369,7 +11328,7 @@
       "name": "Танцующие метёлки",
       "width": 8,
       "height": 8,
-      "moves": 25,
+      "moves": 17,
       "colors": 6,
       "seed": 2173,
       "goals": [
@@ -11419,7 +11378,7 @@
       "name": "Вечерний бриз",
       "width": 8,
       "height": 8,
-      "moves": 15,
+      "moves": 17,
       "colors": 6,
       "seed": 2175,
       "goals": [
@@ -11466,24 +11425,24 @@
       "name": "Гроза на горизонте",
       "width": 8,
       "height": 8,
-      "moves": 29,
+      "moves": 34,
       "colors": 6,
       "seed": 2176,
       "goals": [
         {
           "type": "collect",
           "color": 3,
-          "count": 8
+          "count": 11
         },
         {
           "type": "break",
           "obstacle": "ice",
-          "count": 6
+          "count": 8
         },
         {
           "type": "break",
           "obstacle": "fog",
-          "count": 6
+          "count": 9
         }
       ],
       "layout": {
@@ -11512,6 +11471,16 @@
             "r": 2,
             "c": 2,
             "hp": 1
+          },
+          {
+            "r": 2,
+            "c": 6,
+            "hp": 1
+          },
+          {
+            "r": 2,
+            "c": 1,
+            "hp": 1
           }
         ],
         "fog": [
@@ -11538,6 +11507,18 @@
           {
             "r": 7,
             "c": 4
+          },
+          {
+            "r": 2,
+            "c": 0
+          },
+          {
+            "r": 3,
+            "c": 7
+          },
+          {
+            "r": 0,
+            "c": 0
           }
         ]
       }
@@ -11575,7 +11556,7 @@
       "name": "Последний порыв",
       "width": 8,
       "height": 8,
-      "moves": 17,
+      "moves": 20,
       "colors": 6,
       "seed": 2178,
       "goals": [
@@ -11643,7 +11624,7 @@
       "name": "Затишье в травах",
       "width": 8,
       "height": 8,
-      "moves": 37,
+      "moves": 43,
       "colors": 6,
       "seed": 2179,
       "goals": [
@@ -11745,19 +11726,19 @@
       "name": "Сердце лугов",
       "width": 8,
       "height": 8,
-      "moves": 24,
+      "moves": 31,
       "colors": 6,
       "seed": 2180,
       "goals": [
         {
           "type": "collect",
           "color": 2,
-          "count": 7
+          "count": 8
         },
         {
           "type": "break",
           "obstacle": "vine",
-          "count": 2
+          "count": 3
         },
         {
           "type": "drop",
@@ -11765,7 +11746,7 @@
         },
         {
           "type": "light",
-          "count": 4
+          "count": 6
         }
       ],
       "tip": "Впереди Звёздная кузня!",
@@ -11784,6 +11765,12 @@
             "hp": 1
           },
           {
+            "r": 7,
+            "c": 4,
+            "kind": "crate",
+            "hp": 1
+          },
+          {
             "r": 2,
             "c": 6,
             "kind": "vine",
@@ -11792,6 +11779,12 @@
           {
             "r": 5,
             "c": 3,
+            "kind": "vine",
+            "hp": 1
+          },
+          {
+            "r": 3,
+            "c": 4,
             "kind": "vine",
             "hp": 1
           }
@@ -11811,6 +11804,11 @@
             "r": 1,
             "c": 1,
             "hp": 1
+          },
+          {
+            "r": 1,
+            "c": 4,
+            "hp": 1
           }
         ],
         "fog": [
@@ -11825,6 +11823,10 @@
           {
             "r": 0,
             "c": 0
+          },
+          {
+            "r": 2,
+            "c": 2
           }
         ],
         "dark": [
@@ -11837,12 +11839,20 @@
             "c": 6
           },
           {
+            "r": 4,
+            "c": 1
+          },
+          {
             "r": 2,
+            "c": 1
+          },
+          {
+            "r": 6,
             "c": 2
           },
           {
-            "r": 4,
-            "c": 1
+            "r": 0,
+            "c": 4
           }
         ],
         "artifacts": [
@@ -11898,7 +11908,7 @@
       "name": "Искры у горна",
       "width": 8,
       "height": 8,
-      "moves": 25,
+      "moves": 17,
       "colors": 6,
       "seed": 2181,
       "goals": [
@@ -11949,7 +11959,7 @@
       "name": "Раскалённые меха",
       "width": 8,
       "height": 8,
-      "moves": 20,
+      "moves": 19,
       "colors": 6,
       "seed": 2182,
       "goals": [
@@ -12020,7 +12030,7 @@
       "name": "Наковальня звёзд",
       "width": 8,
       "height": 8,
-      "moves": 42,
+      "moves": 48,
       "colors": 6,
       "seed": 2183,
       "goals": [
@@ -12079,7 +12089,7 @@
       "name": "Металлический гул",
       "width": 8,
       "height": 8,
-      "moves": 38,
+      "moves": 44,
       "colors": 6,
       "seed": 2184,
       "goals": [
@@ -12203,7 +12213,7 @@
       "name": "Кузнечный двор",
       "width": 8,
       "height": 8,
-      "moves": 25,
+      "moves": 20,
       "colors": 6,
       "seed": 2185,
       "goals": [
@@ -12219,7 +12229,7 @@
       "name": "Жаркие угли",
       "width": 8,
       "height": 8,
-      "moves": 12,
+      "moves": 17,
       "colors": 6,
       "seed": 2186,
       "goals": [
@@ -12334,7 +12344,7 @@
       "name": "Серебряные слитки",
       "width": 8,
       "height": 8,
-      "moves": 22,
+      "moves": 18,
       "colors": 6,
       "seed": 2187,
       "goals": [
@@ -12381,7 +12391,7 @@
       "name": "Звёздная плавка",
       "width": 8,
       "height": 8,
-      "moves": 12,
+      "moves": 17,
       "colors": 6,
       "seed": 2188,
       "goals": [
@@ -12474,7 +12484,7 @@
       "name": "Молот хранителя",
       "width": 8,
       "height": 8,
-      "moves": 25,
+      "moves": 17,
       "colors": 6,
       "seed": 2189,
       "goals": [
@@ -12490,7 +12500,7 @@
       "name": "Огненные брызги",
       "width": 8,
       "height": 8,
-      "moves": 41,
+      "moves": 48,
       "colors": 6,
       "seed": 2190,
       "goals": [
@@ -12524,7 +12534,7 @@
       "name": "Клинок рассвета",
       "width": 8,
       "height": 8,
-      "moves": 17,
+      "moves": 20,
       "colors": 6,
       "seed": 2191,
       "goals": [
@@ -12623,7 +12633,7 @@
       "name": "Золотая закалка",
       "width": 8,
       "height": 8,
-      "moves": 18,
+      "moves": 24,
       "colors": 6,
       "seed": 2192,
       "goals": [
@@ -12670,7 +12680,7 @@
       "name": "Печь кузнеца",
       "width": 8,
       "height": 8,
-      "moves": 25,
+      "moves": 30,
       "colors": 6,
       "seed": 2193,
       "goals": [
@@ -12738,7 +12748,7 @@
       "name": "Угольная пыль",
       "width": 8,
       "height": 8,
-      "moves": 22,
+      "moves": 27,
       "colors": 6,
       "seed": 2194,
       "goals": [
@@ -12837,29 +12847,29 @@
       "name": "Звон наковален",
       "width": 8,
       "height": 8,
-      "moves": 44,
+      "moves": 45,
       "colors": 6,
       "seed": 2195,
       "goals": [
         {
           "type": "collect",
           "color": 3,
-          "count": 12
+          "count": 8
         },
         {
           "type": "collect",
           "color": 5,
-          "count": 10
+          "count": 7
         },
         {
           "type": "break",
           "obstacle": "ice",
-          "count": 8
+          "count": 6
         },
         {
           "type": "break",
           "obstacle": "heat",
-          "count": 7
+          "count": 5
         }
       ],
       "layout": {
@@ -12888,16 +12898,6 @@
             "r": 1,
             "c": 5,
             "hp": 1
-          },
-          {
-            "r": 6,
-            "c": 5,
-            "hp": 1
-          },
-          {
-            "r": 3,
-            "c": 7,
-            "hp": 1
           }
         ],
         "heat": [
@@ -12920,16 +12920,6 @@
             "r": 7,
             "c": 5,
             "hp": 1
-          },
-          {
-            "r": 2,
-            "c": 5,
-            "hp": 1
-          },
-          {
-            "r": 3,
-            "c": 1,
-            "hp": 1
           }
         ]
       }
@@ -12940,7 +12930,7 @@
       "name": "Пламя и сталь",
       "width": 8,
       "height": 8,
-      "moves": 12,
+      "moves": 17,
       "colors": 6,
       "seed": 2196,
       "goals": [
@@ -13002,7 +12992,7 @@
       "name": "Литейная яма",
       "width": 8,
       "height": 8,
-      "moves": 25,
+      "moves": 22,
       "colors": 6,
       "seed": 2197,
       "goals": [
@@ -13036,17 +13026,17 @@
         {
           "type": "collect",
           "color": 1,
-          "count": 8
+          "count": 10
         },
         {
           "type": "collect",
           "color": 5,
-          "count": 7
+          "count": 9
         },
         {
           "type": "break",
           "obstacle": "ice",
-          "count": 5
+          "count": 6
         }
       ],
       "layout": {
@@ -13066,6 +13056,10 @@
           {
             "r": 0,
             "c": 3
+          },
+          {
+            "r": 4,
+            "c": 7
           }
         ],
         "ice": [
@@ -13088,6 +13082,11 @@
             "r": 5,
             "c": 0,
             "hp": 1
+          },
+          {
+            "r": 5,
+            "c": 3,
+            "hp": 1
           }
         ]
       }
@@ -13098,7 +13097,7 @@
       "name": "Звёздный сплав",
       "width": 8,
       "height": 8,
-      "moves": 12,
+      "moves": 17,
       "colors": 6,
       "seed": 2199,
       "goals": [
@@ -13193,14 +13192,14 @@
       "name": "Кованые звёзды",
       "width": 8,
       "height": 8,
-      "moves": 35,
+      "moves": 40,
       "colors": 6,
       "seed": 2200,
       "goals": [
         {
           "type": "collect",
           "color": 3,
-          "count": 9
+          "count": 11
         },
         {
           "type": "break",
@@ -13209,7 +13208,7 @@
         },
         {
           "type": "light",
-          "count": 11
+          "count": 13
         }
       ],
       "layout": {
@@ -13265,6 +13264,14 @@
           {
             "r": 7,
             "c": 7
+          },
+          {
+            "r": 7,
+            "c": 2
+          },
+          {
+            "r": 4,
+            "c": 5
           }
         ],
         "keys": [
@@ -13285,7 +13292,7 @@
       "name": "Тигель Эфира",
       "width": 8,
       "height": 8,
-      "moves": 29,
+      "moves": 34,
       "colors": 6,
       "seed": 2201,
       "goals": [
@@ -13359,7 +13366,7 @@
       "name": "Искрящийся шлак",
       "width": 8,
       "height": 8,
-      "moves": 41,
+      "moves": 46,
       "colors": 6,
       "seed": 2202,
       "goals": [
@@ -13524,7 +13531,7 @@
       "name": "Раскалённый вихрь",
       "width": 8,
       "height": 8,
-      "moves": 19,
+      "moves": 25,
       "colors": 6,
       "seed": 2204,
       "goals": [
@@ -13631,7 +13638,7 @@
       "name": "Кузница грёз",
       "width": 8,
       "height": 8,
-      "moves": 25,
+      "moves": 24,
       "colors": 6,
       "seed": 2205,
       "goals": [
@@ -13723,7 +13730,7 @@
       "name": "Тусклый горн",
       "width": 8,
       "height": 8,
-      "moves": 41,
+      "moves": 48,
       "colors": 6,
       "seed": 2207,
       "goals": [
@@ -13829,7 +13836,7 @@
       "name": "Последняя ковка",
       "width": 8,
       "height": 8,
-      "moves": 36,
+      "moves": 42,
       "colors": 6,
       "seed": 2208,
       "goals": [
@@ -13927,7 +13934,7 @@
       "name": "Звёздный закат",
       "width": 8,
       "height": 8,
-      "moves": 25,
+      "moves": 27,
       "colors": 6,
       "seed": 2209,
       "goals": [
@@ -13954,14 +13961,14 @@
       "name": "Сердце кузни",
       "width": 8,
       "height": 8,
-      "moves": 44,
+      "moves": 43,
       "colors": 6,
       "seed": 2210,
       "goals": [
         {
           "type": "collect",
           "color": 3,
-          "count": 10
+          "count": 9
         },
         {
           "type": "break",
@@ -13974,7 +13981,7 @@
         },
         {
           "type": "light",
-          "count": 8
+          "count": 7
         }
       ],
       "tip": "Кристальный храм уже близко!",
@@ -14027,10 +14034,6 @@
           {
             "r": 3,
             "c": 0
-          },
-          {
-            "r": 0,
-            "c": 0
           }
         ],
         "dark": [
@@ -14061,10 +14064,6 @@
           {
             "r": 7,
             "c": 7
-          },
-          {
-            "r": 5,
-            "c": 3
           }
         ],
         "chains": [
@@ -14086,11 +14085,6 @@
           {
             "r": 7,
             "c": 1,
-            "hp": 1
-          },
-          {
-            "r": 6,
-            "c": 5,
             "hp": 1
           }
         ],
@@ -14122,7 +14116,7 @@
       "name": "Врата храма",
       "width": 8,
       "height": 8,
-      "moves": 25,
+      "moves": 22,
       "colors": 6,
       "seed": 2211,
       "goals": [
@@ -14186,7 +14180,7 @@
       "name": "Белые колонны",
       "width": 8,
       "height": 8,
-      "moves": 27,
+      "moves": 32,
       "colors": 6,
       "seed": 2212,
       "goals": [
@@ -14317,7 +14311,7 @@
       "name": "Зеркальный зал",
       "width": 8,
       "height": 8,
-      "moves": 25,
+      "moves": 17,
       "colors": 6,
       "seed": 2213,
       "goals": [
@@ -14333,7 +14327,7 @@
       "name": "Хрустальный свод",
       "width": 8,
       "height": 8,
-      "moves": 13,
+      "moves": 17,
       "colors": 6,
       "seed": 2214,
       "goals": [
@@ -14414,7 +14408,7 @@
       "name": "Поющие грани",
       "width": 8,
       "height": 8,
-      "moves": 31,
+      "moves": 37,
       "colors": 6,
       "seed": 2215,
       "goals": [
@@ -14518,7 +14512,7 @@
       "name": "Алтарь света",
       "width": 8,
       "height": 8,
-      "moves": 34,
+      "moves": 38,
       "colors": 6,
       "seed": 2216,
       "goals": [
@@ -14644,7 +14638,7 @@
       "name": "Тихая молитва",
       "width": 8,
       "height": 8,
-      "moves": 25,
+      "moves": 21,
       "colors": 6,
       "seed": 2217,
       "goals": [
@@ -14671,7 +14665,7 @@
       "name": "Звонкие сферы",
       "width": 8,
       "height": 8,
-      "moves": 12,
+      "moves": 17,
       "colors": 6,
       "seed": 2218,
       "goals": [
@@ -14745,7 +14739,7 @@
       "name": "Ледяная часовня",
       "width": 8,
       "height": 8,
-      "moves": 36,
+      "moves": 43,
       "colors": 6,
       "seed": 2219,
       "goals": [
@@ -14810,7 +14804,7 @@
       "name": "Отблески витражей",
       "width": 8,
       "height": 8,
-      "moves": 41,
+      "moves": 44,
       "colors": 6,
       "seed": 2220,
       "goals": [
@@ -14916,7 +14910,7 @@
       "name": "Свечи в нишах",
       "width": 8,
       "height": 8,
-      "moves": 25,
+      "moves": 21,
       "colors": 6,
       "seed": 2221,
       "goals": [
@@ -14943,7 +14937,7 @@
       "name": "Каменные статуи",
       "width": 8,
       "height": 8,
-      "moves": 18,
+      "moves": 19,
       "colors": 6,
       "seed": 2222,
       "goals": [
@@ -15015,7 +15009,7 @@
       "name": "Лабиринт колонн",
       "width": 8,
       "height": 8,
-      "moves": 22,
+      "moves": 23,
       "colors": 6,
       "seed": 2223,
       "goals": [
@@ -15099,7 +15093,7 @@
       "name": "Серебряные чаши",
       "width": 8,
       "height": 8,
-      "moves": 12,
+      "moves": 17,
       "colors": 6,
       "seed": 2224,
       "goals": [
@@ -15221,7 +15215,7 @@
       "name": "Хор кристаллов",
       "width": 8,
       "height": 8,
-      "moves": 25,
+      "moves": 21,
       "colors": 6,
       "seed": 2225,
       "goals": [
@@ -15248,7 +15242,7 @@
       "name": "Прозрачный мост",
       "width": 8,
       "height": 8,
-      "moves": 22,
+      "moves": 26,
       "colors": 6,
       "seed": 2226,
       "goals": [
@@ -15347,12 +15341,12 @@
         {
           "type": "collect",
           "color": 2,
-          "count": 5
+          "count": 8
         },
         {
           "type": "collect",
           "color": 1,
-          "count": 5
+          "count": 7
         },
         {
           "type": "drop",
@@ -15374,7 +15368,7 @@
       "name": "Тайна жреца",
       "width": 8,
       "height": 8,
-      "moves": 34,
+      "moves": 39,
       "colors": 6,
       "seed": 2228,
       "goals": [
@@ -15495,7 +15489,7 @@
       "name": "Гранёный купол",
       "width": 8,
       "height": 8,
-      "moves": 25,
+      "moves": 20,
       "colors": 6,
       "seed": 2229,
       "goals": [
@@ -15522,7 +15516,7 @@
       "name": "Зеркала памяти",
       "width": 8,
       "height": 8,
-      "moves": 27,
+      "moves": 32,
       "colors": 6,
       "seed": 2230,
       "goals": [
@@ -15618,7 +15612,7 @@
       "name": "Лунные витражи",
       "width": 8,
       "height": 8,
-      "moves": 33,
+      "moves": 39,
       "colors": 6,
       "seed": 2231,
       "goals": [
@@ -15685,7 +15679,7 @@
       "name": "Ледяные ступени",
       "width": 8,
       "height": 8,
-      "moves": 12,
+      "moves": 17,
       "colors": 6,
       "seed": 2232,
       "goals": [
@@ -15808,7 +15802,7 @@
       "name": "Эхо в залах",
       "width": 8,
       "height": 8,
-      "moves": 25,
+      "moves": 17,
       "colors": 6,
       "seed": 2233,
       "goals": [
@@ -15863,7 +15857,7 @@
       "name": "Свет изнутри",
       "width": 8,
       "height": 8,
-      "moves": 19,
+      "moves": 18,
       "colors": 6,
       "seed": 2234,
       "goals": [
@@ -15933,7 +15927,7 @@
       "name": "Кристальный хор",
       "width": 8,
       "height": 8,
-      "moves": 38,
+      "moves": 45,
       "colors": 6,
       "seed": 2235,
       "goals": [
@@ -16065,7 +16059,7 @@
       "name": "Печать храма",
       "width": 8,
       "height": 8,
-      "moves": 35,
+      "moves": 40,
       "colors": 6,
       "seed": 2236,
       "goals": [
@@ -16150,7 +16144,7 @@
       "name": "Последний обряд",
       "width": 8,
       "height": 8,
-      "moves": 25,
+      "moves": 22,
       "colors": 6,
       "seed": 2237,
       "goals": [
@@ -16256,7 +16250,7 @@
       "name": "Пробуждение храма",
       "width": 8,
       "height": 8,
-      "moves": 23,
+      "moves": 28,
       "colors": 6,
       "seed": 2239,
       "goals": [
@@ -16345,7 +16339,7 @@
       "name": "Сердце храма",
       "width": 8,
       "height": 8,
-      "moves": 39,
+      "moves": 41,
       "colors": 6,
       "seed": 2240,
       "goals": [
@@ -16576,7 +16570,7 @@
       "name": "Осколки неба",
       "width": 8,
       "height": 8,
-      "moves": 25,
+      "moves": 17,
       "colors": 6,
       "seed": 2241,
       "goals": [
@@ -16604,7 +16598,7 @@
       "name": "Первый уступ",
       "width": 8,
       "height": 8,
-      "moves": 14,
+      "moves": 17,
       "colors": 6,
       "seed": 2242,
       "goals": [
@@ -16706,22 +16700,22 @@
         {
           "type": "collect",
           "color": 2,
-          "count": 7
+          "count": 5
         },
         {
           "type": "collect",
           "color": 4,
-          "count": 6
+          "count": 5
         },
         {
           "type": "break",
           "obstacle": "vine",
-          "count": 4
+          "count": 3
         },
         {
           "type": "break",
           "obstacle": "heat",
-          "count": 5
+          "count": 4
         }
       ],
       "layout": {
@@ -16743,12 +16737,6 @@
             "c": 1,
             "kind": "vine",
             "hp": 1
-          },
-          {
-            "r": 1,
-            "c": 0,
-            "kind": "vine",
-            "hp": 1
           }
         ],
         "heat": [
@@ -16766,11 +16754,6 @@
             "r": 6,
             "c": 2,
             "hp": 1
-          },
-          {
-            "r": 6,
-            "c": 7,
-            "hp": 1
           }
         ]
       }
@@ -16781,7 +16764,7 @@
       "name": "Каменные стражи",
       "width": 8,
       "height": 8,
-      "moves": 32,
+      "moves": 37,
       "colors": 6,
       "seed": 2244,
       "goals": [
@@ -16904,7 +16887,7 @@
       "name": "Забытые плиты",
       "width": 8,
       "height": 8,
-      "moves": 25,
+      "moves": 17,
       "colors": 6,
       "seed": 2245,
       "goals": [
@@ -16927,17 +16910,17 @@
         {
           "type": "collect",
           "color": 5,
-          "count": 5
+          "count": 8
         },
         {
           "type": "collect",
           "color": 3,
-          "count": 5
+          "count": 7
         },
         {
           "type": "break",
           "obstacle": "heat",
-          "count": 4
+          "count": 6
         },
         {
           "type": "drop",
@@ -16966,6 +16949,16 @@
             "r": 7,
             "c": 0,
             "hp": 1
+          },
+          {
+            "r": 6,
+            "c": 3,
+            "hp": 1
+          },
+          {
+            "r": 1,
+            "c": 4,
+            "hp": 1
           }
         ]
       }
@@ -16976,7 +16969,7 @@
       "name": "Парящие ступени",
       "width": 8,
       "height": 8,
-      "moves": 39,
+      "moves": 45,
       "colors": 6,
       "seed": 2247,
       "goals": [
@@ -17010,7 +17003,7 @@
       "name": "Тень исполина",
       "width": 8,
       "height": 8,
-      "moves": 19,
+      "moves": 22,
       "colors": 6,
       "seed": 2248,
       "goals": [
@@ -17144,7 +17137,7 @@
       "name": "Древние письмена",
       "width": 8,
       "height": 8,
-      "moves": 25,
+      "moves": 22,
       "colors": 6,
       "seed": 2249,
       "goals": [
@@ -17171,7 +17164,7 @@
       "name": "Разлом",
       "width": 8,
       "height": 8,
-      "moves": 23,
+      "moves": 28,
       "colors": 6,
       "seed": 2250,
       "goals": [
@@ -17245,7 +17238,7 @@
       "name": "Облачный причал",
       "width": 8,
       "height": 8,
-      "moves": 19,
+      "moves": 21,
       "colors": 6,
       "seed": 2251,
       "goals": [
@@ -17334,7 +17327,7 @@
       "name": "Каменный сад",
       "width": 8,
       "height": 8,
-      "moves": 21,
+      "moves": 26,
       "colors": 6,
       "seed": 2252,
       "goals": [
@@ -17444,7 +17437,7 @@
       "name": "Воронка Эфира",
       "width": 8,
       "height": 8,
-      "moves": 25,
+      "moves": 20,
       "colors": 6,
       "seed": 2253,
       "goals": [
@@ -17632,29 +17625,29 @@
       "name": "Забытая башня",
       "width": 8,
       "height": 8,
-      "moves": 40,
+      "moves": 48,
       "colors": 6,
       "seed": 2255,
       "goals": [
         {
           "type": "collect",
           "color": 3,
-          "count": 7
+          "count": 8
         },
         {
           "type": "collect",
           "color": 1,
-          "count": 6
+          "count": 7
         },
         {
           "type": "break",
           "obstacle": "chain",
-          "count": 4
+          "count": 5
         },
         {
           "type": "break",
           "obstacle": "heat",
-          "count": 4
+          "count": 5
         }
       ],
       "layout": {
@@ -17673,6 +17666,11 @@
             "r": 4,
             "c": 2,
             "hp": 1
+          },
+          {
+            "r": 6,
+            "c": 7,
+            "hp": 1
           }
         ],
         "heat": [
@@ -17690,6 +17688,11 @@
             "r": 1,
             "c": 6,
             "hp": 1
+          },
+          {
+            "r": 1,
+            "c": 1,
+            "hp": 1
           }
         ]
       }
@@ -17700,7 +17703,7 @@
       "name": "Небесный архипелаг",
       "width": 8,
       "height": 8,
-      "moves": 35,
+      "moves": 40,
       "colors": 6,
       "seed": 2256,
       "goals": [
@@ -17812,7 +17815,7 @@
       "name": "Гул пустоты",
       "width": 8,
       "height": 8,
-      "moves": 25,
+      "moves": 19,
       "colors": 6,
       "seed": 2257,
       "goals": [
@@ -17885,7 +17888,7 @@
       "name": "Звёздные врата",
       "width": 8,
       "height": 8,
-      "moves": 32,
+      "moves": 40,
       "colors": 6,
       "seed": 2258,
       "goals": [
@@ -17958,7 +17961,7 @@
       "name": "Осколки колонн",
       "width": 8,
       "height": 8,
-      "moves": 22,
+      "moves": 26,
       "colors": 6,
       "seed": 2259,
       "goals": [
@@ -18025,7 +18028,7 @@
       "name": "Пыль веков",
       "width": 8,
       "height": 8,
-      "moves": 20,
+      "moves": 25,
       "colors": 6,
       "seed": 2260,
       "goals": [
@@ -18155,7 +18158,7 @@
       "name": "Мёртвый город",
       "width": 8,
       "height": 8,
-      "moves": 25,
+      "moves": 18,
       "colors": 6,
       "seed": 2261,
       "goals": [
@@ -18171,7 +18174,7 @@
       "name": "Летучие камни",
       "width": 8,
       "height": 8,
-      "moves": 33,
+      "moves": 40,
       "colors": 6,
       "seed": 2262,
       "goals": [
@@ -18205,7 +18208,7 @@
       "name": "Тропа теней",
       "width": 8,
       "height": 8,
-      "moves": 22,
+      "moves": 20,
       "colors": 6,
       "seed": 2263,
       "goals": [
@@ -18301,22 +18304,22 @@
       "name": "Древний механизм",
       "width": 8,
       "height": 8,
-      "moves": 21,
+      "moves": 27,
       "colors": 6,
       "seed": 2264,
       "goals": [
         {
           "type": "collect",
           "color": 2,
-          "count": 9
+          "count": 11
         },
         {
           "type": "clear",
-          "count": 12
+          "count": 14
         },
         {
           "type": "light",
-          "count": 11
+          "count": 13
         }
       ],
       "layout": {
@@ -18352,6 +18355,10 @@
           {
             "r": 2,
             "c": 1
+          },
+          {
+            "r": 1,
+            "c": 3
           }
         ],
         "dark": [
@@ -18398,6 +18405,14 @@
           {
             "r": 6,
             "c": 3
+          },
+          {
+            "r": 2,
+            "c": 4
+          },
+          {
+            "r": 1,
+            "c": 1
           }
         ]
       }
@@ -18408,7 +18423,7 @@
       "name": "Разбитый купол",
       "width": 8,
       "height": 8,
-      "moves": 25,
+      "moves": 19,
       "colors": 6,
       "seed": 2265,
       "goals": [
@@ -18435,7 +18450,7 @@
       "name": "Эхо падения",
       "width": 8,
       "height": 8,
-      "moves": 13,
+      "moves": 17,
       "colors": 6,
       "seed": 2266,
       "goals": [
@@ -18556,7 +18571,7 @@
       "name": "Край бездны",
       "width": 8,
       "height": 8,
-      "moves": 25,
+      "moves": 31,
       "colors": 6,
       "seed": 2267,
       "goals": [
@@ -18603,7 +18618,7 @@
       "name": "Последний рывок",
       "width": 8,
       "height": 8,
-      "moves": 26,
+      "moves": 32,
       "colors": 6,
       "seed": 2268,
       "goals": [
@@ -18721,7 +18736,7 @@
       "name": "Тишина руин",
       "width": 8,
       "height": 8,
-      "moves": 25,
+      "moves": 26,
       "colors": 6,
       "seed": 2269,
       "goals": [
@@ -18748,7 +18763,7 @@
       "name": "Сердце руин",
       "width": 8,
       "height": 8,
-      "moves": 42,
+      "moves": 47,
       "colors": 6,
       "seed": 2270,
       "goals": [
@@ -19001,7 +19016,7 @@
       "name": "Порог Эфира",
       "width": 8,
       "height": 8,
-      "moves": 25,
+      "moves": 26,
       "colors": 6,
       "seed": 2271,
       "goals": [
@@ -19068,22 +19083,22 @@
       "name": "Сияющая тропа",
       "width": 8,
       "height": 8,
-      "moves": 46,
+      "moves": 33,
       "colors": 6,
       "seed": 2272,
       "goals": [
         {
           "type": "collect",
           "color": 4,
-          "count": 9
+          "count": 8
         },
         {
           "type": "drop",
-          "count": 2
+          "count": 1
         },
         {
           "type": "light",
-          "count": 10
+          "count": 8
         }
       ],
       "layout": {
@@ -19103,62 +19118,46 @@
           {
             "r": 5,
             "c": 0
-          },
-          {
-            "r": 7,
-            "c": 1
           }
         ],
         "dark": [
           {
-            "r": 4,
-            "c": 7
+            "r": 2,
+            "c": 3
+          },
+          {
+            "r": 7,
+            "c": 0
           },
           {
             "r": 6,
-            "c": 6
-          },
-          {
-            "r": 3,
-            "c": 5
-          },
-          {
-            "r": 5,
-            "c": 1
-          },
-          {
-            "r": 4,
-            "c": 6
+            "c": 7
           },
           {
             "r": 7,
             "c": 7
           },
           {
-            "r": 6,
-            "c": 1
+            "r": 4,
+            "c": 4
           },
           {
-            "r": 6,
-            "c": 7
+            "r": 7,
+            "c": 5
           },
           {
-            "r": 3,
-            "c": 6
+            "r": 5,
+            "c": 4
           },
           {
-            "r": 2,
+            "r": 1,
             "c": 2
           }
         ],
         "artifacts": [
           {
             "r": 6,
-            "c": 2
-          },
-          {
-            "r": 6,
-            "c": 4
+            "c": 1
           }
         ]
       }
@@ -19169,7 +19168,7 @@
       "name": "Зал творения",
       "width": 8,
       "height": 8,
-      "moves": 25,
+      "moves": 18,
       "colors": 6,
       "seed": 2273,
       "goals": [
@@ -19196,7 +19195,7 @@
       "name": "Первозданный свет",
       "width": 8,
       "height": 8,
-      "moves": 25,
+      "moves": 31,
       "colors": 6,
       "seed": 2274,
       "goals": [
@@ -19257,7 +19256,7 @@
       "name": "Песнь сфер",
       "width": 8,
       "height": 8,
-      "moves": 22,
+      "moves": 25,
       "colors": 6,
       "seed": 2275,
       "goals": [
@@ -19304,26 +19303,26 @@
       "name": "Источник жизни",
       "width": 8,
       "height": 8,
-      "moves": 36,
+      "moves": 48,
       "colors": 6,
       "seed": 2276,
       "goals": [
         {
           "type": "collect",
           "color": 2,
-          "count": 8
+          "count": 9
         },
         {
           "type": "clear",
-          "count": 8
+          "count": 9
         },
         {
           "type": "drop",
-          "count": 1
+          "count": 2
         },
         {
           "type": "light",
-          "count": 8
+          "count": 9
         }
       ],
       "layout": {
@@ -19359,12 +19358,20 @@
           {
             "r": 4,
             "c": 1
+          },
+          {
+            "r": 7,
+            "c": 3
           }
         ],
         "artifacts": [
           {
             "r": 6,
             "c": 2
+          },
+          {
+            "r": 6,
+            "c": 5
           }
         ],
         "belts": [
@@ -19410,6 +19417,11 @@
             "r": 3,
             "c": 2,
             "hp": 1
+          },
+          {
+            "r": 5,
+            "c": 3,
+            "hp": 1
           }
         ]
       }
@@ -19420,7 +19432,7 @@
       "name": "Венец кристаллов",
       "width": 8,
       "height": 8,
-      "moves": 25,
+      "moves": 17,
       "colors": 6,
       "seed": 2277,
       "goals": [
@@ -19476,7 +19488,7 @@
       "name": "Небесный свод",
       "width": 8,
       "height": 8,
-      "moves": 22,
+      "moves": 20,
       "colors": 6,
       "seed": 2278,
       "goals": [
@@ -19549,7 +19561,7 @@
       "name": "Око Эфира",
       "width": 8,
       "height": 8,
-      "moves": 35,
+      "moves": 40,
       "colors": 6,
       "seed": 2279,
       "goals": [
@@ -19620,7 +19632,7 @@
       "name": "Тропа звёзд",
       "width": 8,
       "height": 8,
-      "moves": 15,
+      "moves": 17,
       "colors": 6,
       "seed": 2280,
       "goals": [
@@ -19770,7 +19782,7 @@
       "name": "Полёт над бездной",
       "width": 8,
       "height": 8,
-      "moves": 25,
+      "moves": 26,
       "colors": 6,
       "seed": 2281,
       "goals": [
@@ -19831,7 +19843,7 @@
       "name": "Млечный мост",
       "width": 8,
       "height": 8,
-      "moves": 22,
+      "moves": 26,
       "colors": 6,
       "seed": 2282,
       "goals": [
@@ -19897,7 +19909,7 @@
       "name": "Хор светил",
       "width": 8,
       "height": 8,
-      "moves": 30,
+      "moves": 36,
       "colors": 6,
       "seed": 2283,
       "goals": [
@@ -20044,7 +20056,7 @@
       "name": "Золотая спираль",
       "width": 8,
       "height": 8,
-      "moves": 19,
+      "moves": 24,
       "colors": 6,
       "seed": 2284,
       "goals": [
@@ -20175,7 +20187,7 @@
       "name": "Сердце мира",
       "width": 8,
       "height": 8,
-      "moves": 25,
+      "moves": 23,
       "colors": 6,
       "seed": 2285,
       "goals": [
@@ -20202,7 +20214,7 @@
       "name": "Белый огонь",
       "width": 8,
       "height": 8,
-      "moves": 39,
+      "moves": 46,
       "colors": 6,
       "seed": 2286,
       "goals": [
@@ -20299,7 +20311,7 @@
       "name": "Зеркало судеб",
       "width": 8,
       "height": 8,
-      "moves": 25,
+      "moves": 30,
       "colors": 6,
       "seed": 2287,
       "goals": [
@@ -20374,7 +20386,7 @@
       "name": "Первый хранитель",
       "width": 8,
       "height": 8,
-      "moves": 22,
+      "moves": 27,
       "colors": 6,
       "seed": 2288,
       "goals": [
@@ -20455,7 +20467,7 @@
       "name": "Чертог Эфира",
       "width": 8,
       "height": 8,
-      "moves": 25,
+      "moves": 21,
       "colors": 6,
       "seed": 2289,
       "goals": [
@@ -20521,7 +20533,7 @@
       "name": "Слияние стихий",
       "width": 8,
       "height": 8,
-      "moves": 22,
+      "moves": 24,
       "colors": 6,
       "seed": 2290,
       "goals": [
@@ -20580,7 +20592,7 @@
       "name": "Звёздная пыль",
       "width": 8,
       "height": 8,
-      "moves": 24,
+      "moves": 29,
       "colors": 6,
       "seed": 2291,
       "goals": [
@@ -20649,7 +20661,7 @@
       "name": "Врата рассвета",
       "width": 8,
       "height": 8,
-      "moves": 12,
+      "moves": 17,
       "colors": 6,
       "seed": 2292,
       "goals": [
@@ -20746,7 +20758,7 @@
       "name": "Свет изначальный",
       "width": 8,
       "height": 8,
-      "moves": 25,
+      "moves": 23,
       "colors": 6,
       "seed": 2293,
       "goals": [
@@ -20805,7 +20817,7 @@
       "name": "Танцующие созвездия",
       "width": 8,
       "height": 8,
-      "moves": 32,
+      "moves": 37,
       "colors": 6,
       "seed": 2294,
       "goals": [
@@ -20958,7 +20970,7 @@
       "name": "Эфирный шторм",
       "width": 8,
       "height": 8,
-      "moves": 19,
+      "moves": 22,
       "colors": 6,
       "seed": 2296,
       "goals": [
@@ -21051,7 +21063,7 @@
       "name": "Грань бытия",
       "width": 8,
       "height": 8,
-      "moves": 25,
+      "moves": 22,
       "colors": 6,
       "seed": 2297,
       "goals": [
@@ -21078,7 +21090,7 @@
       "name": "Последнее испытание",
       "width": 8,
       "height": 8,
-      "moves": 22,
+      "moves": 21,
       "colors": 6,
       "seed": 2298,
       "goals": [
@@ -21151,24 +21163,24 @@
       "name": "Сияние Эфира",
       "width": 8,
       "height": 8,
-      "moves": 44,
+      "moves": 32,
       "colors": 6,
       "seed": 2299,
       "goals": [
         {
           "type": "collect",
           "color": 3,
-          "count": 12
+          "count": 7
         },
         {
           "type": "collect",
           "color": 4,
-          "count": 10
+          "count": 6
         },
         {
           "type": "break",
           "obstacle": "vine",
-          "count": 7
+          "count": 4
         }
       ],
       "layout": {
@@ -21196,24 +21208,6 @@
             "c": 0,
             "kind": "vine",
             "hp": 1
-          },
-          {
-            "r": 7,
-            "c": 0,
-            "kind": "vine",
-            "hp": 1
-          },
-          {
-            "r": 7,
-            "c": 1,
-            "kind": "vine",
-            "hp": 1
-          },
-          {
-            "r": 5,
-            "c": 1,
-            "kind": "vine",
-            "hp": 1
           }
         ]
       }
@@ -21224,7 +21218,7 @@
       "name": "Сердце Эфира",
       "width": 8,
       "height": 8,
-      "moves": 44,
+      "moves": 45,
       "colors": 6,
       "seed": 2300,
       "goals": [

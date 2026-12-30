@@ -1149,13 +1149,14 @@ export class BoardView {
     for (const o of centers.slice(0, 4)) {
       const x = this.sx(o.c);
       const y = this.sy(o.r);
-      this.ring(x, y, 0xffe692, this.cell * (combo ? 3.4 : 2.6), this.dur(combo ? 540 : 440), 4.5);
-      this.ring(x, y, 0x9ff6ff, this.cell * (combo ? 2.1 : 1.6), this.dur(360), 2.5);
+      this.ring(x, y, 0xffe692, this.cell * (combo ? 3.4 : 2.6), this.dur(combo ? 680 : 560), 4.5);
+      this.ring(x, y, 0x9ff6ff, this.cell * (combo ? 2.1 : 1.6), this.dur(combo ? 540 : 460), 2.5);
     }
     this.shake(Math.min(10, (combo ? 5 : 3.4) + Math.min(5, dying.length * 0.14)));
 
-    const baseDur = Math.max(1, this.dur(combo ? 340 : 280));
-    const maxDelay = this.dur(combo ? 150 : 110);
+    const baseDur = Math.max(1, this.dur(combo ? 460 : 380));
+    const maxDelay = this.dur(combo ? 300 : 240);
+    const chargePortion = 0.3;
     const items = dying.map((v) => {
       let dist = 99;
       for (const o of centers) dist = Math.min(dist, Math.abs(v.r - o.r) + Math.abs(v.c - o.c));
@@ -1172,17 +1173,17 @@ export class BoardView {
       const time = t * total;
       for (const it of items) {
         const local = Math.min(1, Math.max(0, (time - it.delay) / baseDur));
-        if (!it.burst && local >= 0.22) {
+        if (!it.burst && local >= chargePortion) {
           it.burst = true;
           this.burst(it.x, it.y, it.v.color, it.v.special !== 'none' || combo);
         }
         const v = it.v;
-        if (local < 0.22) {
-          v.container.scale.set(1 + 0.16 * (local / 0.22));
+        if (local < chargePortion) {
+          v.container.scale.set(1 + 0.2 * (local / chargePortion));
           v.container.alpha = 1;
         } else {
-          const k = (local - 0.22) / 0.78;
-          v.container.scale.set(1.16 * (1 - 0.62 * k * k));
+          const k = (local - chargePortion) / (1 - chargePortion);
+          v.container.scale.set(1.2 * (1 - 0.66 * k * k));
           v.container.alpha = 1 - k * k;
         }
       }

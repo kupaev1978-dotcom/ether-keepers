@@ -70,7 +70,7 @@ describe('Save schema and migrations', () => {
     expect(() => importSaveText('{"version":9}')).toThrow(/сохранени/);
     expect(() => importSaveText('{"version":0}')).toThrow(/сохранени/);
     expect(() => importSaveText('{"version":1,"name":"чужой файл"}')).toThrow(/сохранени/);
-    expect(() => importSaveText('{"version":10,"progress":{"unlocked":1,"stars":{},"best":{}}}')).toThrow(/более новой/);
+    expect(() => importSaveText('{"version":11,"progress":{"unlocked":1,"stars":{},"best":{}}}')).toThrow(/более новой/);
     expect(() => importSaveText(JSON.stringify({ version: 9, progress: { unlocked: 1, stars: {}, best: {} } }))).toThrow(
       /сохранени/,
     );
@@ -244,7 +244,7 @@ describe('Save schema and migrations', () => {
     expect(migrated.wallet.coins).toBe(120);
     expect(migrated.wallet.hammer).toBe(2);
     expect(migrated.spark).toEqual({ xp: 0, skin: 'emerald' });
-    expect(migrated.islands).toEqual({ restored: {} });
+    expect(migrated.islands).toEqual({ restored: {}, legacyRestored: {} });
     expect(migrated.collections).toEqual({ crystals: [], artifacts: [] });
   });
 
@@ -257,6 +257,7 @@ describe('Save schema and migrations', () => {
     });
     expect(junk.spark).toEqual({ xp: 0, skin: 'emerald' });
     expect(junk.islands.restored).toEqual({ '1': 6, '7': 4 });
+    expect(junk.islands.legacyRestored).toEqual({ '1': 6, '7': 4 });
     expect(junk.collections.crystals).toEqual(['crystal-emerald']);
     expect(junk.collections.artifacts).toEqual(['artifact-beacon']);
     const good = migrateSave({
@@ -286,6 +287,7 @@ describe('Save schema and migrations', () => {
     expect(migrated.wallet).toEqual({ coins: 45, hammer: 1, shuffle: 0, moves: 0, starter: 0 });
     expect(migrated.spark).toEqual({ xp: 120, skin: 'amber' });
     expect(migrated.islands.restored).toEqual({ '1': 2 });
+    expect(migrated.islands.legacyRestored).toEqual({ '1': 2 });
     expect(migrated.collections.artifacts).toEqual(['artifact-beacon']);
     expect(migrated.duel).toEqual({ rating: 0, wins: 0, losses: 0, draws: 0, matches: 0 });
     expect(migrated.bosses).toEqual({ defeated: [] });

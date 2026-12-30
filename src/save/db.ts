@@ -22,7 +22,7 @@ import { STORY_IDS } from '../core/story';
 
 /** IndexedDB persistence with explicit schema versioning and pure migrations. */
 
-export const SCHEMA_VERSION = 9;
+export const SCHEMA_VERSION = 10;
 const DB_NAME = 'ether-keepers';
 const DB_VERSION = 1;
 const STORE = 'kv';
@@ -62,7 +62,7 @@ export interface SaveData {
   wheel: WheelState;
   quests: QuestsState;
   spark: SparkState;
-  islands: { restored: Record<string, number> };
+  islands: { restored: Record<string, number>; legacyRestored: Record<string, number> };
   collections: { crystals: string[]; artifacts: string[] };
   duel: DuelState;
   bosses: { defeated: string[] };
@@ -96,7 +96,7 @@ export function defaultSave(): SaveData {
     wheel: { lastSpinDay: null },
     quests: { day: null, items: [], weekly: { weekKey: null, progress: 0, claimed: false } },
     spark: { xp: 0, skin: 'emerald' },
-    islands: { restored: {} },
+    islands: { restored: {}, legacyRestored: {} },
     collections: { crystals: [], artifacts: [] },
     duel: defaultDuelState(),
     bosses: { defeated: [] },
@@ -197,6 +197,8 @@ export function migrateSave(raw: unknown): SaveData {
   // v6 -> v7: animation speed and board shake preferences are added below.
   // v7 -> v8: seen story scenes are added below.
   // v8 -> v9: the inhabitant album with memories is added below.
+  // v9 -> v10: record which restored buildings retain their old star prices.
+  const sourceVersion = version;
 
   const progressSrc = isRecord(data.progress) ? data.progress : {};
   const settingsSrc = isRecord(data.settings) ? data.settings : {};
@@ -210,6 +212,7 @@ export function migrateSave(raw: unknown): SaveData {
   const sparkSrc = isRecord(data.spark) ? data.spark : {};
   const islandsSrc = isRecord(data.islands) ? data.islands : {};
   const restoredSrc = isRecord(islandsSrc.restored) ? islandsSrc.restored : {};
+  const legacyRestoredSrc = isRecord(islandsSrc.legacyRestored) ? islandsSrc.legacyRestored : {};
   const collectionsSrc = isRecord(data.collections) ? data.collections : {};
   const duelSrc = isRecord(data.duel) ? data.duel : {};
   const bossesSrc = isRecord(data.bosses) ? data.bosses : {};
@@ -229,6 +232,13 @@ export function migrateSave(raw: unknown): SaveData {
     const count = Math.min(6, nonNegInt(restoredSrc[String(islandId)]));
     if (count > 0) restored[String(islandId)] = count;
   }
+  const legacyRestored: Record<string, number> = {};
+  for (const islandId of ISLAND_IDS) {
+    const count = sourceVersion < 10 ? restored[String(islandId)] ?? 0 : Math.min(restored[String(islandId)] ?? 0, nonNegInt(legacyRestoredSrc[String(islandId)]));
+    if (count > 0) legacyRestored[String(islandId)] = count;
+  }
+  // Previous saves paid the former [2, 3, 4, 5, 6, 7] price list. Keep those
+  // restored buildings grandfathered; newly restored ones use current prices.
   const skin = typeof sparkSrc.skin === 'string' && SPARK_SKINS.some((s) => s.id === sparkSrc.skin) ? sparkSrc.skin : 'emerald';
   const collectionIds = (value: unknown, allowed: string[]): string[] =>
     Array.isArray(value) ? [...new Set(value.filter((id): id is string => typeof id === 'string' && allowed.includes(id)))] : [];
@@ -285,7 +295,7 @@ export function migrateSave(raw: unknown): SaveData {
       xp: nonNegInt(sparkSrc.xp),
       skin,
     },
-    islands: { restored },
+    islands: { restored, legacyRestored },
     collections: {
       crystals: collectionIds(collectionsSrc.crystals, CRYSTAL_IDS),
       artifacts: collectionIds(collectionsSrc.artifacts, ARTIFACT_IDS),

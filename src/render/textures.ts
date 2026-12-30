@@ -334,46 +334,87 @@ function drawBase(color: number, colorblind: boolean): HTMLCanvasElement {
   return canvas;
 }
 
-/** Dark round backplate with a bright rim: the same frame for every bonus emblem. */
+/** Faceted enamel-and-metal medallion shared by the five distinct bonus emblems. */
 function badgePlate(ctx: CanvasRenderingContext2D, rim: string, glowColor: string): void {
   const c = BADGE / 2;
   ctx.save();
   ctx.shadowColor = glowColor;
-  ctx.shadowBlur = 16;
-  const pg = ctx.createRadialGradient(c, c, 4, c, c, 60);
-  pg.addColorStop(0, 'rgba(16,10,48,0.88)');
-  pg.addColorStop(0.7, 'rgba(16,10,48,0.72)');
+  ctx.shadowBlur = 20;
+  const platePath = (): void => {
+    ctx.beginPath();
+    ctx.moveTo(c, 7);
+    ctx.lineTo(109, 20);
+    ctx.lineTo(124, 38);
+    ctx.lineTo(124, 90);
+    ctx.lineTo(108, 108);
+    ctx.lineTo(c, 121);
+    ctx.lineTo(20, 108);
+    ctx.lineTo(4, 90);
+    ctx.lineTo(4, 38);
+    ctx.lineTo(20, 20);
+    ctx.closePath();
+  };
+  const pg = ctx.createRadialGradient(c, c, 18, c, c, 74);
+  pg.addColorStop(0, 'rgba(189,164,255,0.3)');
+  pg.addColorStop(0.65, 'rgba(72,49,130,0.22)');
   pg.addColorStop(1, 'rgba(16,10,48,0)');
   ctx.beginPath();
   ctx.arc(c, c, 60, 0, Math.PI * 2);
   ctx.fillStyle = pg;
   ctx.fill();
   ctx.shadowBlur = 0;
-  const metal = ctx.createLinearGradient(30, 18, 94, 110);
-  metal.addColorStop(0, '#ffffef');
-  metal.addColorStop(0.23, rim);
-  metal.addColorStop(0.48, rim === '#ffe082' ? '#af5317' : '#582792');
-  metal.addColorStop(0.72, rim);
-  metal.addColorStop(1, '#fff8e0');
-  ctx.beginPath();
-  ctx.arc(c, c + 4, 51, 0, Math.PI * 2);
-  ctx.lineWidth = 11;
-  ctx.strokeStyle = '#180f35';
-  ctx.stroke();
-  ctx.beginPath();
-  ctx.arc(c, c, 51, 0, Math.PI * 2);
-  ctx.lineWidth = 9;
+  const metal = ctx.createLinearGradient(15, 12, 112, 116);
+  metal.addColorStop(0, '#fff9d8');
+  metal.addColorStop(0.2, rim);
+  metal.addColorStop(0.48, rim === '#ffe082' ? '#9a4518' : '#4c287c');
+  metal.addColorStop(0.76, rim);
+  metal.addColorStop(1, '#fff3bf');
+  platePath();
+  ctx.save();
+  ctx.translate(0, 4);
+  ctx.fillStyle = '#100a2b';
+  ctx.fill();
+  ctx.restore();
+  platePath();
+  ctx.lineWidth = 10;
   ctx.strokeStyle = metal;
   ctx.stroke();
-  const enamel = ctx.createRadialGradient(43, 32, 2, c, c, 47);
-  enamel.addColorStop(0, '#605492');
-  enamel.addColorStop(0.62, '#241843');
-  enamel.addColorStop(1, '#0b0d29');
+  ctx.save();
+  ctx.clip();
+  const enamel = ctx.createRadialGradient(48, 34, 3, c, c, 72);
+  enamel.addColorStop(0, '#62578e');
+  enamel.addColorStop(0.48, '#302254');
+  enamel.addColorStop(1, '#11112f');
   ctx.fillStyle = enamel;
+  ctx.fillRect(0, 0, BADGE, BADGE);
+  ctx.globalAlpha = 0.22;
+  ctx.strokeStyle = rim;
+  ctx.lineWidth = 1.5;
   ctx.beginPath();
-  ctx.arc(c, c, 46, 0, Math.PI * 2);
-  ctx.fill();
-  highlight(ctx, 38, 31, 16, 4, -0.7);
+  ctx.moveTo(18, 26);
+  ctx.lineTo(42, 46);
+  ctx.lineTo(42, 82);
+  ctx.moveTo(110, 26);
+  ctx.lineTo(86, 46);
+  ctx.lineTo(86, 82);
+  ctx.stroke();
+  ctx.restore();
+  ctx.globalAlpha = 1;
+  platePath();
+  ctx.strokeStyle = 'rgba(255,255,255,0.62)';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+  for (const [x, y] of [[18, 36], [110, 36], [18, 91], [110, 91]] as const) {
+    ctx.beginPath();
+    ctx.arc(x, y, 3.2, 0, Math.PI * 2);
+    ctx.fillStyle = '#fff4c2';
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(x, y + 1, 1.3, 0, Math.PI * 2);
+    ctx.fillStyle = rim;
+    ctx.fill();
+  }
+  highlight(ctx, 43, 28, 18, 4, -0.7);
   ctx.restore();
 }
 
@@ -422,7 +463,11 @@ function drawRocket(ctx: CanvasRenderingContext2D): void {
   ctx.lineTo(124, c);
   ctx.lineTo(84, c + 26);
   ctx.closePath();
-  ctx.fillStyle = '#f87171';
+  const nose = ctx.createLinearGradient(84, c - 26, 124, c + 26);
+  nose.addColorStop(0, '#fff1cf');
+  nose.addColorStop(0.38, '#fb7185');
+  nose.addColorStop(1, '#9f1239');
+  ctx.fillStyle = nose;
   ctx.fill();
   ctx.stroke();
   // body
@@ -436,6 +481,14 @@ function drawRocket(ctx: CanvasRenderingContext2D): void {
   ctx.fill();
   ctx.strokeStyle = 'rgba(120,53,15,0.95)';
   ctx.lineWidth = 5;
+  ctx.stroke();
+  ctx.strokeStyle = 'rgba(255,255,255,0.72)';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(37, c - 15);
+  ctx.lineTo(49, c - 15);
+  ctx.moveTo(37, c + 15);
+  ctx.lineTo(49, c + 15);
   ctx.stroke();
   ctx.strokeStyle = 'rgba(255,255,255,0.85)';
   ctx.lineWidth = 3;
@@ -475,6 +528,21 @@ function drawBomb(ctx: CanvasRenderingContext2D): void {
   ctx.strokeStyle = '#fbbf24';
   ctx.lineWidth = 6;
   ctx.stroke();
+  ctx.strokeStyle = 'rgba(255,238,170,0.76)';
+  ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  ctx.arc(c, c + 10, 29, -2.45, -0.6);
+  ctx.stroke();
+  glow(ctx, 'rgba(251,191,36,0.9)', 10);
+  ctx.beginPath();
+  ctx.arc(c + 5, c + 12, 9, 0, Math.PI * 2);
+  ctx.fillStyle = '#fbbf24';
+  ctx.fill();
+  ctx.shadowBlur = 0;
+  ctx.beginPath();
+  ctx.arc(c + 2, c + 9, 4, 0, Math.PI * 2);
+  ctx.fillStyle = '#fff7c2';
+  ctx.fill();
   // cap
   ctx.beginPath();
   ctx.roundRect(c - 13, c - 40, 26, 16, 6);
@@ -529,7 +597,11 @@ function drawDragon(ctx: CanvasRenderingContext2D): void {
     ctx.quadraticCurveTo(48, -24, 54, -4);
     ctx.quadraticCurveTo(34, -8, 26, 10);
     ctx.closePath();
-    ctx.fillStyle = '#fde68a';
+    const membrane = ctx.createLinearGradient(10, -44, 55, 14);
+    membrane.addColorStop(0, '#fff7c2');
+    membrane.addColorStop(0.55, '#fbbf24');
+    membrane.addColorStop(1, '#b45309');
+    ctx.fillStyle = membrane;
     ctx.fill();
     ctx.shadowBlur = 0;
     ctx.strokeStyle = 'rgba(146,64,14,0.95)';
@@ -540,6 +612,12 @@ function drawDragon(ctx: CanvasRenderingContext2D): void {
     ctx.quadraticCurveTo(30, -22, 48, -30);
     ctx.strokeStyle = 'rgba(251,191,36,0.9)';
     ctx.lineWidth = 3.5;
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(19, 0);
+    ctx.quadraticCurveTo(36, -11, 52, -8);
+    ctx.strokeStyle = 'rgba(255,248,205,0.72)';
+    ctx.lineWidth = 2;
     ctx.stroke();
     ctx.restore();
   };
@@ -557,6 +635,12 @@ function drawDragon(ctx: CanvasRenderingContext2D): void {
   ctx.ellipse(c, c + 42, 9, 12, 0, 0, Math.PI * 2);
   ctx.fillStyle = '#fef3c7';
   ctx.fill();
+  ctx.fillStyle = 'rgba(180,83,9,0.5)';
+  for (const [x, y] of [[c - 8, c + 32], [c + 8, c + 32], [c - 8, c + 44], [c + 8, c + 44]] as const) {
+    ctx.beginPath();
+    ctx.arc(x, y, 2.2, 0, Math.PI * 2);
+    ctx.fill();
+  }
   // head
   ctx.beginPath();
   ctx.arc(c, c + 8, 19, 0, Math.PI * 2);
@@ -637,6 +721,24 @@ function drawSphere(ctx: CanvasRenderingContext2D): void {
   ctx.beginPath();
   ctx.arc(c, c, 44, Math.PI * 1.05, Math.PI * 1.35);
   ctx.stroke();
+  ctx.save();
+  ctx.translate(c, c);
+  ctx.rotate(-0.48);
+  ctx.beginPath();
+  ctx.ellipse(0, 0, 55, 17, 0, Math.PI, Math.PI * 2);
+  ctx.strokeStyle = 'rgba(255,255,255,0.86)';
+  ctx.lineWidth = 3;
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.ellipse(0, 0, 55, 17, 0, 0, Math.PI);
+  ctx.strokeStyle = 'rgba(196,181,253,0.9)';
+  ctx.lineWidth = 4;
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(52, 0, 5, 0, Math.PI * 2);
+  ctx.fillStyle = '#fff7c2';
+  ctx.fill();
+  ctx.restore();
   ctx.restore();
 }
 

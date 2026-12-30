@@ -46,6 +46,16 @@ function usesMechanic(plan: (typeof CAMPAIGN)[number], key: MechanicKey): boolea
   }
 }
 
+function expectManualLevelPublished(plan: (typeof CAMPAIGN)[number]): void {
+  const manual = manualLevelDef(plan);
+  const published = LEVELS.find((level) => level.id === plan.id);
+  expect(manual, `ручной уровень ${plan.id}`).not.toBeNull();
+  expect(published, `опубликованный уровень ${plan.id}`).toBeDefined();
+  if (!manual || !published) return;
+  expect({ ...published, moves: manual.moves }).toEqual(manual);
+  expect(published.moves, `ходы уровня ${plan.id}`).toBeGreaterThanOrEqual(8);
+}
+
 describe('Campaign plan', () => {
   it('has 300 levels: 30 per island on ten islands', () => {
     expect(CAMPAIGN).toHaveLength(300);
@@ -83,7 +93,7 @@ describe('Campaign plan', () => {
     }
   });
 
-  it('hand-authors the first ten story levels and ships them verbatim', () => {
+  it('preserves authored first-ten level design with calibrated move counts', () => {
     for (const plan of CAMPAIGN.filter((p) => p.id <= 10)) {
       const manual = manualLevelDef(plan);
       expect(manual, `ручной уровень ${plan.id}`).not.toBeNull();
@@ -92,7 +102,7 @@ describe('Campaign plan', () => {
       expect(plan.tip).toBeTruthy();
       expect(plan.colors === 5 || plan.colors === 6).toBe(true);
       expect(plan.collect.length).toBeGreaterThan(0);
-      expect(LEVELS.find((l) => l.id === plan.id)).toEqual(manual);
+      expectManualLevelPublished(plan);
       const board = Board.fromLevel(manual!);
       expect(board.findMatches(), `стартовые совпадения ${plan.id}`).toHaveLength(0);
       expect(board.hasValidMove(), `нет ходов ${plan.id}`).toBe(true);
@@ -213,7 +223,7 @@ describe('Campaign plan', () => {
     for (const plan of CAMPAIGN.filter((p) => p.id >= 11 && p.id <= 20)) {
       const manual = manualLevelDef(plan);
       expect(manual, `ручной уровень ${plan.id}`).not.toBeNull();
-      expect(LEVELS.find((l) => l.id === plan.id)).toEqual(manual);
+      expectManualLevelPublished(plan);
       const refl = manual!.reflection;
       expect(refl, `Отражение ${plan.id}`).toBeDefined();
       expect(refl!.moves).toBeGreaterThanOrEqual(1);
@@ -242,7 +252,7 @@ describe('Campaign plan', () => {
     for (const plan of CAMPAIGN.filter((p) => p.id >= 21 && p.id <= 30)) {
       const manual = manualLevelDef(plan);
       expect(manual, `ручной уровень ${plan.id}`).not.toBeNull();
-      expect(LEVELS.find((l) => l.id === plan.id)).toEqual(manual);
+      expectManualLevelPublished(plan);
       if (plan.tip) expect(manual!.tip, `подсказка ${plan.id}`).toBe(plan.tip);
       const board = Board.fromLevel(manual!);
       expect(board.findMatches(), `стартовые совпадения ${plan.id}`).toHaveLength(0);

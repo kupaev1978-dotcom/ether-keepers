@@ -17,18 +17,23 @@ import type { BlockerKind, LevelDef, LevelGoal, LevelLayout, Pos } from '../src/
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const CAL_RUNS = 80;
 const FINAL_RUNS = 200;
-const UPDATED = '2026-09-04';
+const UPDATED = '2026-12-30';
+const MIN_MANUAL_MOVES = 8;
+const MIN_GENERATED_MOVES = 12;
+const BUFFER_MOVES = 5;
+const MAX_GENERATED_MOVES = 48;
+// If a tier's win-rate floor is unreachable, keep the previously shipped fallback cap.
+const FALLBACK_GENERATED_MOVES = 44;
 
 interface Target {
   win: [number, number];
-  left: [number, number];
 }
 
 const TARGETS: Record<Tier, Target> = {
-  intro: { win: [0.96, 1.0], left: [8, 60] },
-  growth: { win: [0.84, 0.98], left: [3, 12] },
-  peak: { win: [0.6, 0.82], left: [1, 6] },
-  rest: { win: [0.93, 1.0], left: [5, 60] },
+  intro: { win: [0.96, 1.0] },
+  growth: { win: [0.84, 0.98] },
+  peak: { win: [0.6, 0.82] },
+  rest: { win: [0.93, 1.0] },
 };
 
 function scaled(n: number, scale: number): number {
@@ -300,81 +305,100 @@ interface BalanceRow {
   avgMovesLeft: number;
   avgScore: number;
   moves: number;
+  minimumMoves: number | null;
+}
+
+/** Minimum budget that clears the tier's win-rate floor in the fixed-seed bot sample. */
+function minimumWinningMoves(level: LevelDef, minMoves: number, maxMoves: number, winFloor: number): number | null {
+  if (simulateLevel({ ...level, moves: maxMoves }, CAL_RUNS).winRate < winFloor) return null;
+  let low = minMoves;
+  let high = maxMoves;
+  while (low < high) {
+    const mid = Math.floor((low + high) / 2);
+    if (simulateLevel({ ...level, moves: mid }, CAL_RUNS).winRate >= winFloor) high = mid;
+    else low = mid + 1;
+  }
+  return low;
 }
 
 function calibrate(plan: LevelPlan): { level: LevelDef; balance: BalanceRow } {
   const manual = manualLevelDef(plan);
+  const targets = TARGETS[plan.tier];
   if (manual) {
     const errors = validateLevel(manual);
     if (errors.length > 0) throw new Error(`Ручной уровень ${plan.id} не прошёл проверку: ${errors.join(', ')}`);
-    const sim = simulateLevel(manual, FINAL_RUNS);
+    const minimumMoves = minimumWinningMoves(manual, MIN_MANUAL_MOVES, 47, targets.win[0]);
+    let tuned = minimumMoves === null ? manual : { ...manual, moves: Math.min(50, minimumMoves + BUFFER_MOVES) };
+    let sim = simulateLevel(tuned, FINAL_RUNS);
+    for (let buffer = BUFFER_MOVES; minimumMoves !== null && sim.winRate < targets.win[0] && buffer < 7 && tuned.moves < 50; buffer++) {
+      tuned = { ...tuned, moves: tuned.moves + 1 };
+      sim = simulateLevel(tuned, FINAL_RUNS);
+    }
     if (sim.winRate < 0.5) throw new Error(`Ручной уровень ${plan.id} слишком сложный: ${sim.winRate}`);
     return {
-      level: manual,
+      level: tuned,
       balance: {
-        id: manual.id,
+        id: tuned.id,
         runs: FINAL_RUNS,
         winRate: Math.round(sim.winRate * 10000) / 10000,
         avgMovesLeft: Math.round(sim.avgMovesLeft * 100) / 100,
         avgScore: Math.round(sim.avgScore),
-        moves: manual.moves,
+        moves: tuned.moves,
+        minimumMoves,
       },
     };
   }
-  const targets = TARGETS[plan.tier];
   const scales = [1, 0.85, 0.7, 0.55, 0.45];
   let chosen: LevelDef | null = null;
+  let chosenMinimum: number | null = null;
+  let chosenSim: SimResult | null = null;
+  let fallback: { level: LevelDef; sim: SimResult } | null = null;
 
-  search: for (const scale of scales) {
+  for (const scale of scales) {
     const base = buildLevel(plan, scale);
     if (base.goals.length === 0) continue;
-    let moves = plan.baseMoves;
-    let candidate: LevelDef = { ...base, moves };
-    let lastSim: SimResult = simulateLevel(candidate, CAL_RUNS);
-    for (let iter = 0; iter < 14; iter++) {
-      const sim = lastSim;
-      const tooHard = sim.winRate < targets.win[0] || sim.avgMovesLeft < targets.left[0];
-      const tooEasy = sim.winRate > targets.win[1] || sim.avgMovesLeft > targets.left[1];
-      if (!tooHard && !tooEasy) break;
-      let next = moves;
-      if (tooHard) {
-        if (moves >= 44) break;
-        let step = Math.max(1, Math.ceil((targets.win[0] - sim.winRate) * 25));
-        if (sim.winRate >= targets.win[0]) step = 1;
-        next = Math.min(44, moves + Math.min(4, step));
-      } else {
-        if (moves <= 12) break;
-        let step = Math.max(1, Math.ceil((sim.winRate - targets.win[1]) * 25));
-        if (sim.avgMovesLeft > targets.left[1]) step = Math.max(step, Math.ceil((sim.avgMovesLeft - targets.left[1]) * 0.5));
-        next = Math.max(12, moves - Math.min(4, step));
-      }
-      if (next === moves) break;
-      moves = next;
-      candidate = { ...base, moves };
-      lastSim = simulateLevel(candidate, CAL_RUNS);
+    const minimumMoves = minimumWinningMoves(base, MIN_GENERATED_MOVES, MAX_GENERATED_MOVES - 3, targets.win[0]);
+    if (minimumMoves === null) {
+      const candidate = { ...base, moves: FALLBACK_GENERATED_MOVES };
+      const sim = simulateLevel(candidate, FINAL_RUNS);
+      if (!fallback || sim.winRate > fallback.sim.winRate) fallback = { level: candidate, sim };
+      continue;
     }
-    const nearTargets = lastSim.winRate >= targets.win[0] - 0.04 && lastSim.avgMovesLeft >= targets.left[0] - 1;
-    chosen = candidate;
-    if (nearTargets) break search;
-    // Still too hard even with the move cap: try a lighter layout.
+    let candidate = { ...base, moves: Math.min(MAX_GENERATED_MOVES, minimumMoves + BUFFER_MOVES) };
+    let sim = simulateLevel(candidate, FINAL_RUNS);
+    while (sim.winRate < targets.win[0] && candidate.moves < Math.min(MAX_GENERATED_MOVES, minimumMoves + 7)) {
+      candidate = { ...candidate, moves: candidate.moves + 1 };
+      sim = simulateLevel(candidate, FINAL_RUNS);
+    }
+    if (sim.winRate >= targets.win[0]) {
+      chosen = candidate;
+      chosenMinimum = minimumMoves;
+      chosenSim = sim;
+      break;
+    }
+    if (!fallback || sim.winRate > fallback.sim.winRate) fallback = { level: candidate, sim };
   }
 
-  if (!chosen) throw new Error(`Не удалось собрать уровень ${plan.id}`);
-  // Last-resort safety: a level must never be a wall.
-  let level = chosen;
-  let sim: SimResult = simulateLevel(level, FINAL_RUNS);
-  for (let i = 0; i < 6 && sim.winRate < 0.55 && level.moves < 48; i++) {
+  let level = chosen ?? fallback?.level ?? null;
+  let sim = chosenSim ?? fallback?.sim ?? null;
+  if (!level || !sim) throw new Error(`Не удалось собрать уровень ${plan.id}`);
+  let minimumMoves = chosenMinimum;
+  // Last-resort safety: a level must never be a wall, even if no tested layout
+  // reached its tier target with room for the five-move buffer.
+  for (let i = 0; i < 6 && sim.winRate < 0.55 && level.moves < MAX_GENERATED_MOVES; i++) {
     level = { ...level, moves: level.moves + 2 };
     sim = simulateLevel(level, FINAL_RUNS);
+    minimumMoves = null;
   }
   if (sim.winRate < 0.55) {
     const light = buildLevel(plan, 0.3);
     if (light.goals.length > 0) {
-      const fallback: LevelDef = { ...light, moves: 48 };
-      const fallbackSim = simulateLevel(fallback, FINAL_RUNS);
-      if (fallbackSim.winRate > sim.winRate) {
-        level = fallback;
-        sim = fallbackSim;
+      const safety: LevelDef = { ...light, moves: MAX_GENERATED_MOVES };
+      const safetySim = simulateLevel(safety, FINAL_RUNS);
+      if (safetySim.winRate > sim.winRate) {
+        level = safety;
+        sim = safetySim;
+        minimumMoves = null;
       }
     }
   }
@@ -389,6 +413,7 @@ function calibrate(plan: LevelPlan): { level: LevelDef; balance: BalanceRow } {
       avgMovesLeft: Math.round(sim.avgMovesLeft * 100) / 100,
       avgScore: Math.round(sim.avgScore),
       moves: level.moves,
+      minimumMoves,
     },
   };
 }
@@ -402,6 +427,7 @@ for (const plan of CAMPAIGN) {
   balance.push(row);
   console.log(
     `#${String(plan.id).padStart(2, ' ')} ${plan.name.padEnd(26, ' ')} ${plan.tier.padEnd(6)} ` +
+      `мин ${String(row.minimumMoves ?? '—').padStart(2, ' ')} +${String(row.minimumMoves === null ? '—' : level.moves - row.minimumMoves).padStart(2, ' ')}  ` +
       `ходов ${String(level.moves).padStart(2, ' ')}  побед ${(row.winRate * 100).toFixed(1).padStart(5, ' ')}%  ` +
       `запас ${row.avgMovesLeft.toFixed(1).padStart(4, ' ')}`,
   );

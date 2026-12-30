@@ -10,6 +10,7 @@ interface BalanceRow {
   avgMovesLeft: number;
   avgScore: number;
   moves: number;
+  minimumMoves: number | null;
 }
 
 const balance = balanceRaw as unknown as {
@@ -45,7 +46,21 @@ describe('Balance data', () => {
       expect(row!.avgMovesLeft).toBeGreaterThanOrEqual(0);
       expect(row!.avgMovesLeft).toBeLessThanOrEqual(level.moves);
       expect(row!.moves).toBe(level.moves);
+      if (row!.minimumMoves !== null) {
+        const buffer = row!.moves - row!.minimumMoves;
+        expect(buffer, `запас от минимума, уровень ${level.id}`).toBeGreaterThanOrEqual(3);
+        expect(buffer, `запас от минимума, уровень ${level.id}`).toBeLessThanOrEqual(7);
+      }
       expect(Number.isFinite(row!.avgScore)).toBe(true);
+    }
+  });
+
+  it('records why a level cannot be shortened to the tier target', () => {
+    expect(balance.levels.every((row) => row.minimumMoves === null || Number.isInteger(row.minimumMoves))).toBe(true);
+    expect(balance.levels.filter((row) => row.minimumMoves === null).length).toBeLessThan(60);
+    for (const row of balance.levels.filter((entry) => entry.minimumMoves === null)) {
+      const plan = CAMPAIGN_BY_ID.get(row.id);
+      expect(row.moves, `fallback ходов уровня ${row.id}`).toBeLessThanOrEqual(plan?.manual?.moves ?? 44);
     }
   });
 
