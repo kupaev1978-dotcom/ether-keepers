@@ -69,7 +69,7 @@ describe('Save schema and migrations', () => {
     expect(() => importSaveText('{"version":9}')).toThrow(/сохранени/);
     expect(() => importSaveText('{"version":0}')).toThrow(/сохранени/);
     expect(() => importSaveText('{"version":1,"name":"чужой файл"}')).toThrow(/сохранени/);
-    expect(() => importSaveText('{"version":10,"progress":{"unlocked":1,"stars":{},"best":{}}}')).toThrow(/новее/);
+    expect(() => importSaveText('{"version":10,"progress":{"unlocked":1,"stars":{},"best":{}}}')).toThrow(/более новой/);
     expect(() => importSaveText(JSON.stringify({ version: 9, progress: { unlocked: 1, stars: {}, best: {} } }))).toThrow(
       /сохранени/,
     );
