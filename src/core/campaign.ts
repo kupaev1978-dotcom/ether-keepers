@@ -411,7 +411,7 @@ const CORE_CAMPAIGN: LevelPlan[] = [
     breaks: ['ice'],
     collect: [{ color: 0, count: 12 }],
     manual: {
-      moves: 50,
+      moves: 35,
       goals: [
         { type: 'collect', color: 0, count: 12 },
         { type: 'break', obstacle: 'ice', count: 7 },
@@ -696,7 +696,7 @@ const CORE_CAMPAIGN: LevelPlan[] = [
     breaks: ['fog'],
     collect: [{ color: 0, count: 10 }],
     manual: {
-      moves: 26,
+      moves: 28,
       goals: [
         { type: 'collect', color: 0, count: 10 },
         { type: 'break', obstacle: 'fog', count: 8 },

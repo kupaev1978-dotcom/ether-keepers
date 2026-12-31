@@ -361,7 +361,7 @@
       "name": "Студёные ступени",
       "width": 8,
       "height": 8,
-      "moves": 50,
+      "moves": 35,
       "colors": 6,
       "seed": 2012,
       "goals": [
@@ -1435,7 +1435,7 @@
       "name": "Затерянные огни",
       "width": 8,
       "height": 8,
-      "moves": 26,
+      "moves": 28,
       "colors": 6,
       "seed": 2024,
       "goals": [
@@ -2562,8 +2562,8 @@
       "layout": {
         "artifacts": [
           {
-            "r": 6,
-            "c": 7
+            "r": 5,
+            "c": 3
           }
         ]
       }
@@ -16339,7 +16339,7 @@
       "name": "Сердце храма",
       "width": 8,
       "height": 8,
-      "moves": 41,
+      "moves": 42,
       "colors": 6,
       "seed": 2240,
       "goals": [
@@ -16931,7 +16931,7 @@
         {
           "type": "break",
           "obstacle": "heat",
-          "count": 8
+          "count": 7
         },
         {
           "type": "drop",
@@ -19328,7 +19328,7 @@
       "name": "Источник жизни",
       "width": 8,
       "height": 8,
-      "moves": 48,
+      "moves": 51,
       "colors": 6,
       "seed": 2276,
       "goals": [
@@ -21243,7 +21243,7 @@
       "name": "Сердце Эфира",
       "width": 8,
       "height": 8,
-      "moves": 45,
+      "moves": 46,
       "colors": 6,
       "seed": 2300,
       "goals": [

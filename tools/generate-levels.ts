@@ -104,10 +104,12 @@ function buildLevel(plan: LevelPlan, scale: number): LevelDef {
   // 1. Артефакты: разные колонки, предпоследний ряд (до низа — один шаг); путь вниз свободен.
   const artifactCount = scaled(plan.artifacts, scale);
   if (artifactCount > 0) {
-    const cols = Array.from({ length: W }, (_, i) => i).filter((c) => !holeCols.has(c));
+    const cols = plan.id === 41
+      ? [3]
+      : Array.from({ length: W }, (_, i) => i).filter((c) => !holeCols.has(c));
     for (const c of rng.shuffle(cols)) {
       if (layout.artifacts.length >= artifactCount) break;
-      const r = H - 2;
+      const r = plan.id === 41 ? H - 3 : H - 2;
       const i = idx(r, c);
       if (hard.has(i)) continue;
       layout.artifacts.push({ r, c });
@@ -248,7 +250,10 @@ function buildLevel(plan: LevelPlan, scale: number): LevelDef {
     else if (kind === 'fog') count = fogPlaced;
     else if (kind === 'chain') count = chainPlaced + Math.min(chainPlaced, chainHp2);
     else if (kind === 'dark') count = darkPlaced;
-    else if (kind === 'heat') count = heatPlaced + Math.min(heatPlaced, heatHp2);
+    else if (kind === 'heat') {
+      count = heatPlaced + Math.min(heatPlaced, heatHp2);
+      if (plan.id === 246) count = Math.max(1, count - 1);
+    }
     else count = layout.blockers.filter((bl) => bl.kind === kind).length;
     if (count > 0) goals.push({ type: 'break', obstacle: kind, count });
   }
