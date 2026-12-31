@@ -66,12 +66,12 @@ describe('Inhabitant album: the cloud fox cub', () => {
   it('takes photos whose poses cycle deterministically', () => {
     const album = emptyAlbum();
     expect(foxPhotoVariant(album)).toBe(-1);
-    for (let i = 0; i < 4; i++) {
+    for (let i = 0; i < 6; i++) {
       const shot = takeFoxPhoto(album);
       expect(shot.photo).toBe(i + 1);
       expect(shot.variant).toBe(i % FOX_PHOTO_COUNT);
     }
-    expect(album.photo).toBe(4);
+    expect(album.photo).toBe(6);
     expect(foxPhotoVariant(album)).toBe(0);
   });
 

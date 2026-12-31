@@ -18,6 +18,7 @@ import {
   type MemoryKind,
 } from './core/album';
 import { foxHabitatSvg, foxPhotoPlaceholderSvg, foxPhotoSvg } from './render/fox';
+import { keeperPortraitSvg } from './render/keeperPortrait';
 import { sparkSvg, sparkTintForSkin } from './render/spark';
 import roadmapData from '../roadmap.json';
 import { achievementList, claimAchievement, claimableAchievements } from './core/achievements';
@@ -3033,7 +3034,7 @@ async function showResult(won: boolean, stars: number): Promise<void> {
   $('result-title').classList.toggle('lose', !won);
   const keeper = keeperById(save.journal.keeper) ?? KEEPERS[0]!;
   const reaction = $('result-reaction');
-  reaction.textContent = `${keeper.emoji} ${keeper.name}: «${keeperReaction(keeper, won ? 'win' : 'loss', save.stats.wins + save.stats.losses)}»`;
+  reaction.innerHTML = `<span class="keeper-reaction-portrait ${won ? 'happy' : 'sad'}" aria-hidden="true">${keeperPortraitSvg(keeper.id, won ? 'happy' : 'sad')}</span><span><b>${escapeHtml(keeper.name)}</b>: «${escapeHtml(keeperReaction(keeper, won ? 'win' : 'loss', save.stats.wins + save.stats.losses))}»</span>`;
   reaction.classList.toggle('loss', !won);
   $('result-score').textContent = `${s.score} очков`;
   const starsEl = $('result-stars');
@@ -4122,11 +4123,11 @@ function renderWorldJournal(): void {
       const isOpen = unlockedIds.includes(keeper.id);
       const isActive = keeper.id === active.id;
       return `<button class="keeper-card${isActive ? ' active' : ''}${isOpen ? '' : ' locked'}" type="button" data-keeper="${keeper.id}" ${isOpen ? '' : 'disabled'}>` +
-        `<span class="keeper-emoji" aria-hidden="true">${keeper.emoji}</span><b>${escapeHtml(keeper.name)}</b>` +
+        `<span class="keeper-card-portrait" aria-hidden="true">${keeperPortraitSvg(keeper.id, isActive ? 'talk' : 'idle')}</span><b>${escapeHtml(keeper.name)}</b>` +
         `<small>${escapeHtml(isOpen ? keeper.title : '🔒 ещё не открыт')}</small></button>`;
     }).join('')}</div>` +
     `<div class="keeper-detail" style="--keeper-color:${active.color}">` +
-      `<div class="keeper-detail-head"><span class="keeper-detail-emoji">${active.emoji}</span><div><h4>${escapeHtml(active.name)} · ${escapeHtml(active.title)}</h4><span>${escapeHtml(active.role)}</span></div></div>` +
+      `<div class="keeper-detail-head"><span class="keeper-detail-portrait" aria-hidden="true">${keeperPortraitSvg(active.id, 'talk')}</span><div><h4>${escapeHtml(active.name)} · ${escapeHtml(active.title)}</h4><span>${escapeHtml(active.role)}</span></div></div>` +
       `<p>${escapeHtml(active.personality)}</p>` +
       `<p class="keeper-ability"><b>${active.ability.icon} ${escapeHtml(active.ability.name)}${trustPreview >= 3 ? ' · усилена' : ''}</b> · ${escapeHtml(abilityText)}</p>` +
       `<p class="keeper-quote">«${escapeHtml(keeperReaction(active, 'greet', save.journal.openedKeepers.length))}»</p>` +

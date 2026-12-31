@@ -162,10 +162,10 @@ export function foxHabitatSvg(): string {
   );
 }
 
-/** Фотография лисёнка: три детерминированных сюжета по кругу. */
+/** Фотография лисёнка: пять детерминированных сюжетов по кругу. */
 export function foxPhotoSvg(variant: number): string {
   const p = nextPrefix('fxp');
-  const v = ((Math.floor(variant) % 3) + 3) % 3;
+  const v = ((Math.floor(variant) % 5) + 5) % 5;
   let scene = '';
   let fox = '';
   if (v === 0) {
@@ -193,7 +193,7 @@ export function foxPhotoSvg(variant: number): string {
       `<g fill="rgba(255,255,255,.55)"><circle cx="62" cy="118" r="2"/><circle cx="286" cy="132" r="2.2"/><circle cx="118" cy="102" r="1.6"/></g>` +
       `<g fill="none" stroke="#dfe9ff" stroke-width="2" stroke-linecap="round" opacity=".8"><path d="M214 116 q8-8 16 0M236 104 q8-8 16 0"/></g>`;
     fox = `<ellipse class="album-fox-aura" cx="148" cy="178" rx="58" ry="12"/>${albumFoxSprite(100, 26, 98, 151, 1)}`;
-  } else {
+  } else if (v === 2) {
     scene =
       `<rect width="320" height="220" fill="url(#${p}-dawn)"/>` +
       `<circle cx="70" cy="50" r="52" fill="url(#${p}-glow)"/>` +
@@ -204,6 +204,24 @@ export function foxPhotoSvg(variant: number): string {
       `<g fill="#e6ff9e" opacity=".8"><circle cx="62" cy="182" r="2"/><circle cx="244" cy="192" r="2"/><circle cx="286" cy="176" r="1.8"/></g>` +
       `<g fill="#bff2ff"><circle cx="184" cy="96" r="2.4"/><circle cx="224" cy="118" r="1.8"/><circle cx="134" cy="112" r="2"/></g>`;
     fox = `<ellipse class="album-fox-aura" cx="164" cy="201" rx="67" ry="13"/>${albumFoxSprite(98, 50, 118, 154, 2)}`;
+  } else if (v === 3) {
+    scene =
+      `<rect width="320" height="220" fill="url(#${p}-dawn)"/>` +
+      `<circle cx="256" cy="52" r="46" fill="url(#${p}-glow)"/>` +
+      `<path d="M0 150Q54 126 112 144T224 138T320 146V220H0Z" fill="#1d6c68"/>` +
+      `<path d="M0 178Q72 158 142 174T320 166V220H0Z" fill="#104b4d"/>` +
+      `<g fill="#c8f28d"><circle cx="42" cy="174" r="2.2"/><circle cx="76" cy="154" r="1.7"/><circle cx="242" cy="170" r="2"/><circle cx="282" cy="184" r="1.8"/></g>` +
+      `<path d="M184 174q8-32 16 0M202 174q8-42 16 0M220 174q8-28 16 0" fill="none" stroke="#9be08c" stroke-width="3" stroke-linecap="round"/>`;
+    fox = `<ellipse class="album-fox-aura" cx="150" cy="201" rx="65" ry="13"/>${albumFoxSprite(96, 48, 116, 154, 2)}`;
+  } else {
+    scene =
+      `<rect width="320" height="220" fill="url(#${p}-night)"/>` +
+      `<g fill="url(#${p}-cloud)" opacity=".9"><ellipse cx="82" cy="78" rx="55" ry="18"/><ellipse cx="136" cy="92" rx="72" ry="22"/><ellipse cx="262" cy="64" rx="64" ry="19"/></g>` +
+      `<path d="M0 156Q78 132 150 150T320 142V220H0Z" fill="#203a68"/>` +
+      `<path d="M0 184Q82 164 170 180T320 174V220H0Z" fill="#14254b"/>` +
+      `<g stroke="#bdefff" stroke-width="2" stroke-linecap="round" opacity=".72"><path d="M52 118l-7 16M84 110l-7 16M272 112l-7 16M300 126l-7 16"/></g>` +
+      `<g fill="#fff0a8"><circle cx="42" cy="92" r="2"/><circle cx="218" cy="112" r="1.8"/><circle cx="292" cy="92" r="2.1"/></g>`;
+    fox = `<ellipse class="album-fox-aura" cx="154" cy="201" rx="65" ry="13"/>${albumFoxSprite(98, 50, 116, 154, 1)}`;
   }
   return (
     `<svg class="album-photo-svg" viewBox="0 0 320 220" preserveAspectRatio="xMidYMid slice" aria-hidden="true">` +

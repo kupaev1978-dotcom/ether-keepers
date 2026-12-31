@@ -52,7 +52,7 @@ export interface AlbumHost {
 
 export const DEFAULT_FOX_NAME = 'Лисёнок';
 export const FOX_NAME_MAX = 16;
-export const FOX_PHOTO_COUNT = 3;
+export const FOX_PHOTO_COUNT = 5;
 export const MEMORY_KINDS: MemoryKind[] = ['meeting', 'spell', 'restore'];
 export const MEMORY_FILTERS: MemoryFilter[] = ['all', 'meeting', 'spell', 'restore'];
 export const MEMORY_KIND_TITLES: Record<MemoryKind, string> = {

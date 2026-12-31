@@ -2451,7 +2451,18 @@ html[data-reduce-motion='1'] .cape-guardian.is-greeted .cape-guardian-leaf { opa
 .keeper-card { min-width: 0; padding: 8px 4px; border-radius: 15px; display: flex; flex-direction: column; align-items: center; gap: 2px; color: #fff; background: rgba(10, 6, 35, .54); border: 1px solid rgba(255,255,255,.14); }
 .keeper-card.active { border-color: #ffe082; background: rgba(255,212,101,.16); box-shadow: 0 0 0 2px rgba(255,212,101,.18); }
 .keeper-card.locked { opacity: .52; }
-.keeper-emoji { font-size: 25px; line-height: 1.05; }
+.keeper-card-portrait { width: 54px; height: 58px; display: grid; place-items: end center; overflow: hidden; border-radius: 14px; background: radial-gradient(circle at 50% 20%, rgba(255,255,255,.18), transparent 65%), rgba(255,255,255,.06); }
+.keeper-detail-portrait { flex: 0 0 64px; width: 64px; height: 70px; display: block; overflow: hidden; border-radius: 16px; background: rgba(255,255,255,.08); }
+.keeper-portrait-svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.keeper-card-portrait .keeper-portrait-svg { width: 58px; height: 64px; transform: translateY(5px); transform-origin: 50% 100%; animation: keeperBreathe 3.8s ease-in-out infinite; }
+.keeper-detail-portrait .keeper-portrait-svg { transform: translateY(4px); transform-origin: 50% 100%; animation: keeperBreathe 3.8s ease-in-out infinite; }
+.keeper-portrait-talk { animation: keeperTalk .7s ease-in-out infinite alternate; transform-origin: 50% 72%; }
+@keyframes keeperBreathe { 0%, 100% { transform: translateY(5px) scaleY(1); } 50% { transform: translateY(3px) scaleY(1.018); } }
+@keyframes keeperTalk { from { transform: translateY(1px) rotate(-1deg); } to { transform: translateY(-1px) rotate(1deg); } }
+.keeper-reaction-portrait { display: inline-grid; width: 38px; height: 42px; margin-right: 6px; vertical-align: middle; overflow: hidden; border-radius: 10px; background: rgba(255,255,255,.09); }
+.keeper-reaction-portrait .keeper-portrait-svg { transform: translateY(3px); }
+.result-reaction { display: flex; align-items: center; gap: 5px; }
+.result-reaction > span:last-child { min-width: 0; }
 .keeper-card b { font-size: 12px; }
 .keeper-card small { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); font-size: 9px; }
 .keeper-detail { margin-top: 10px; padding: 10px; border-radius: 16px; border: 1px solid color-mix(in srgb, var(--keeper-color) 55%, transparent); background: linear-gradient(135deg, color-mix(in srgb, var(--keeper-color) 17%, transparent), rgba(10,6,35,.45)); }
@@ -2585,4 +2596,14 @@ html[data-reduce-motion='1'] .cape-guardian.is-greeted .cape-guardian-leaf { opa
   .bestiary-grid { grid-template-columns: 1fr; }
   .journal-tab { padding-inline: 8px; font-size: 10px; }
   .album-fox-real { filter: drop-shadow(0 4px 4px rgba(5, 18, 30, .38)); }
+}
+
+@media (max-width: 380px) {
+  .keeper-grid { gap: 4px; }
+  .keeper-card { padding-left: 2px; padding-right: 2px; }
+  .keeper-card-portrait { width: 48px; height: 53px; }
+  .keeper-card-portrait .keeper-portrait-svg { width: 53px; height: 59px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .keeper-card-portrait .keeper-portrait-svg, .keeper-detail-portrait .keeper-portrait-svg, .keeper-portrait-talk { animation: none; }
 }
