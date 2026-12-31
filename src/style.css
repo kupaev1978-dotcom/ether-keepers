@@ -2293,18 +2293,59 @@ html[data-shake='0'] .boss-bar.hit { animation: none; }
   to { transform: translate(2px, 0) rotate(0.35deg); }
 }
 .cape-fox-hearts { display: none; transform-box: fill-box; transform-origin: center; }
-.cape-fox.is-petted .cape-fox-hearts { display: block; animation: capeFoxHearts 1.05s ease-out both; }
-.cape-fox.is-petted .cape-fox-frame { animation: capeHeroHop 0.55s ease; }
+.cape-fox .cape-character-image { transition: filter 180ms ease-out; }
+.cape-fox.is-petted .cape-fox-hearts { display: block; animation: capeFoxHearts 1.25s ease-out both; }
+.cape-fox.is-petted .cape-fox-frame { animation: capeFoxHappy 1.05s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.cape-fox.is-petted .cape-character-image { filter: drop-shadow(0 0 8px rgba(255, 197, 104, 0.8)) brightness(1.08); }
+@keyframes capeFoxHappy {
+  0%, 100% { transform: translateY(0) scale(1) rotate(0); }
+  18% { transform: translateY(-8px) scale(1.04) rotate(-3deg); }
+  36% { transform: translateY(0) scale(0.98, 1.04) rotate(2deg); }
+  55% { transform: translateY(-4px) scale(1.02) rotate(-1.5deg); }
+  75% { transform: translateY(0) scale(1) rotate(0.8deg); }
+}
 @keyframes capeFoxHearts {
   0% { opacity: 0; transform: translateY(6px) scale(0.6); }
   25% { opacity: 1; }
   100% { opacity: 0; transform: translateY(-18px) scale(1.08); }
 }
-.cape-guardian.is-greeted .cape-guardian-frame { animation: capeGuardianBow 0.85s ease; }
+.cape-guardian-welcome { opacity: 0; pointer-events: none; }
+.cape-guardian-heart-glow {
+  fill: #ffd475; opacity: 0; filter: drop-shadow(0 0 7px rgba(255, 198, 92, 0.9));
+  transform-box: fill-box; transform-origin: center;
+}
+.cape-guardian-leaf {
+  fill: #b9e77b; stroke: #efffc8; stroke-width: 1; opacity: 0;
+  transform-box: fill-box; transform-origin: center;
+}
+.cape-guardian.is-greeted .cape-guardian-welcome { animation: capeGuardianWelcome 1.15s ease-out both; }
+.cape-guardian.is-greeted .cape-guardian-heart-glow { animation: capeGuardianCore 1.2s ease-out both; }
+.cape-guardian.is-greeted .cape-guardian-leaf { animation: capeGuardianLeaf 1.05s ease-out both; }
+.cape-guardian.is-greeted .leaf-left { animation-delay: 0.02s; }
+.cape-guardian.is-greeted .leaf-right { animation-delay: 0.12s; }
+.cape-guardian.is-greeted .leaf-center { animation-delay: 0.08s; }
+@keyframes capeGuardianWelcome {
+  0% { opacity: 0; }
+  24% { opacity: 1; }
+  100% { opacity: 0.35; }
+}
+@keyframes capeGuardianCore {
+  0%, 100% { opacity: 0; transform: scale(0.7); }
+  32% { opacity: 0.72; transform: scale(1.12); }
+  58% { opacity: 0.28; transform: scale(1.35); }
+}
+@keyframes capeGuardianLeaf {
+  0% { opacity: 0; transform: translateY(5px) scale(0.45) rotate(-12deg); }
+  32% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(-13px) scale(1.08) rotate(12deg); }
+}
+.cape-guardian.is-greeted .cape-guardian-frame { animation: capeGuardianBow 1.1s cubic-bezier(0.2, 0.8, 0.2, 1); }
 @keyframes capeGuardianBow {
   0%, 100% { transform: translateY(0) rotate(0); }
-  35% { transform: translateY(2px) rotate(-2.2deg); }
-  70% { transform: translateY(1px) rotate(1.2deg); }
+  22% { transform: translateY(0) rotate(0); }
+  42% { transform: translateY(4px) rotate(-4deg); }
+  62% { transform: translateY(-2px) rotate(2deg); }
+  82% { transform: translateY(1px) rotate(-1deg); }
 }
 .cape-spark.is-greeted .cape-spark-frame { animation: capeHeroHop 0.5s ease; }
 @keyframes capeHeroHop {
@@ -2322,8 +2363,11 @@ html[data-shake='0'] .boss-bar.hit { animation: none; }
 
 @media (prefers-reduced-motion: reduce) {
   .cape-fox-walk, .cape-guardian-walk, .cape-fox-hearts,
-  .cape-fox-frame, .cape-guardian-frame, .cape-spark-frame { animation: none !important; }
+  .cape-fox-frame, .cape-guardian-frame, .cape-spark-frame,
+  .cape-guardian-welcome, .cape-guardian-heart-glow, .cape-guardian-leaf { animation: none !important; }
   .cape-fox-hearts { display: none; }
+  .cape-fox.is-petted .cape-character-image { filter: none; }
+  .cape-guardian-welcome, .cape-guardian-heart-glow, .cape-guardian-leaf { opacity: 0; }
 }
 html[data-reduce-motion='1'] .cape-fox-walk,
 html[data-reduce-motion='1'] .cape-guardian-walk,
@@ -2331,6 +2375,10 @@ html[data-reduce-motion='1'] .cape-fox-frame,
 html[data-reduce-motion='1'] .cape-guardian-frame,
 html[data-reduce-motion='1'] .cape-spark-frame { animation: none !important; }
 html[data-reduce-motion='1'] .cape-fox-hearts { display: none; }
+html[data-reduce-motion='1'] .cape-fox.is-petted .cape-character-image { filter: none; }
+html[data-reduce-motion='1'] .cape-guardian-welcome,
+html[data-reduce-motion='1'] .cape-guardian-heart-glow,
+html[data-reduce-motion='1'] .cape-guardian-leaf { animation: none !important; opacity: 0; }
 
 @media (max-height: 640px) {
   .rules-art { height: 128px; }

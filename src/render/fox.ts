@@ -230,7 +230,7 @@ export function foxPhotoPlaceholderSvg(): string {
 export function foxCapeMarkup(prefix: string, x = 96, y = 540, scale = 1.12): string {
   void prefix;
   return (
-    `<g class="cape-fox cape-hero cape-place" data-hero="fox" role="button" tabindex="0" aria-label="Погладить лисёнка и открыть альбом" transform="translate(${x} ${y}) scale(${scale})">` +
+    `<g class="cape-fox cape-hero cape-place" data-hero="fox" role="button" tabindex="0" aria-label="Погладить лисёнка" transform="translate(${x} ${y}) scale(${scale})">` +
     `<rect class="cape-hit" x="-34" y="-86" width="68" height="92" fill="transparent" pointer-events="all"/>` +
     `<ellipse class="cape-sprite-shadow" cx="0" cy="1" rx="36" ry="5"/>` +
     `<g class="cape-fox-walk"><g class="cape-fox-frame">` +

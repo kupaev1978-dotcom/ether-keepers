@@ -65,6 +65,10 @@ describe('Emerald Cape SVG scene', () => {
     expect(menuMarkup.match(/class="cape-hit"/g)).toHaveLength(3);
     expect(menuMarkup.match(/class="cape-character-image"/g)).toHaveLength(3);
     expect(menuMarkup).toContain('role="button"');
+    expect(menuMarkup).toContain('aria-label="Погладить лисёнка"');
+    expect(menuMarkup).not.toContain('Погладить лисёнка и открыть альбом');
+    expect(menuMarkup).toContain('aria-label="Поприветствовать Корнестража"');
+    expect(menuMarkup).toContain('class="cape-guardian-welcome"');
   });
 
   it('uses isolated prefixed IDs when the menu and restoration preview coexist', () => {
