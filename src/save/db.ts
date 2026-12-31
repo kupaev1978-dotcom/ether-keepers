@@ -20,10 +20,11 @@ import { DEFAULT_ABILITY, isAbilityId } from '../core/resonance';
 import { SPARK_SKINS, type SparkState } from '../core/spark';
 import { STORY_IDS } from '../core/story';
 import { normalizeResume, type ResumeSnapshot } from '../core/resume';
+import { emptyMastery, normalizeMastery, type MasteryState } from '../core/mastery';
 
 /** IndexedDB persistence with explicit schema versioning and pure migrations. */
 
-export const SCHEMA_VERSION = 11;
+export const SCHEMA_VERSION = 12;
 const DB_NAME = 'ether-keepers';
 const DB_VERSION = 1;
 const STORE = 'kv';
@@ -71,8 +72,10 @@ export interface SaveData {
   achievements: { claimed: string[] };
   /** Выбранная перед уровнем активная способность Искры. */
   resonance: { ability: string };
-  /** Просмотренные сюжетные сцены первых десяти уровней. */
+  /** Просмотренные однократные сюжетные сцены кампании. */
   story: { seen: string[] };
+  /** Необязательные мастерские медали по уровням, без влияния на прогресс кампании. */
+  mastery: MasteryState;
   /** Альбом обитателей: имя, фото и книга воспоминаний. */
   album: AlbumState;
   /** Незавершённая партия для продолжения после сворачивания. */
@@ -107,6 +110,7 @@ export function defaultSave(): SaveData {
     achievements: { claimed: [] },
     resonance: { ability: DEFAULT_ABILITY },
     story: { seen: [] },
+    mastery: emptyMastery(),
     album: emptyAlbum(),
     resume: null,
   };
@@ -203,6 +207,7 @@ export function migrateSave(raw: unknown): SaveData {
   // v8 -> v9: the inhabitant album with memories is added below.
   // v9 -> v10: record which restored buildings retain their old star prices.
   // v10 -> v11: the unfinished session snapshot for resuming after backgrounding.
+  // v11 -> v12: optional mastery medals are added without changing level progress.
   const sourceVersion = version;
 
   const progressSrc = isRecord(data.progress) ? data.progress : {};
@@ -330,6 +335,7 @@ export function migrateSave(raw: unknown): SaveData {
     story: {
       seen: collectionIds(storySrc.seen, STORY_IDS),
     },
+    mastery: normalizeMastery(data.mastery),
     album: normalizeAlbum(data.album),
     resume: sourceVersion >= 11 ? normalizeResume(data.resume) : null,
   };
@@ -469,9 +475,15 @@ export function validateSaveFile(raw: unknown): string[] {
     ['resonance', 6],
     ['story', 8],
     ['album', 9],
+    ['resume', 11],
+    ['mastery', 12],
   ];
   for (const [field, since] of required) {
-    if (version >= since && !isRecord(raw[field])) return [`нет поля «${field}»`];
+    if (version >= since) {
+      const value = raw[field];
+      const missingOrInvalid = field === 'resume' ? value === undefined || (value !== null && !isRecord(value)) : !isRecord(value);
+      if (missingOrInvalid) return [`нет поля «${field}»`];
+    }
   }
   return [];
 }

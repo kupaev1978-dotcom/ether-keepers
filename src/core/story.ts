@@ -1,13 +1,13 @@
 import storyRaw from '../data/story.json';
 
 /**
- * Сюжет первых десяти уровней: пять коротких сцен с пропуском. Сцена
+ * Сюжетные открытия кампании: короткие сцены с пропуском. Каждая сцена
  * показывается один раз (её id запоминается в сохранении), а повтор уровня
  * не сбрасывает профиль и не повторяет сцену.
  */
 
 export type StoryPlacement = 'before' | 'after';
-export type StoryArtKind = 'egg' | 'tree' | 'breath' | 'fusion' | 'fox';
+export type StoryArtKind = 'egg' | 'tree' | 'breath' | 'fusion' | 'fox' | 'journey';
 
 export interface StorySlide {
   text: string;
@@ -33,7 +33,7 @@ const raw = storyRaw as unknown as StoryFile;
 
 export const STORY_SCENES: StorySceneDef[] = raw.scenes;
 export const STORY_IDS: string[] = STORY_SCENES.map((s) => s.id);
-export const STORY_ART_KINDS: StoryArtKind[] = ['egg', 'tree', 'breath', 'fusion', 'fox'];
+export const STORY_ART_KINDS: StoryArtKind[] = ['egg', 'tree', 'breath', 'fusion', 'fox', 'journey'];
 export const STORY_MIN_MS = 5000;
 export const STORY_MAX_MS = 15000;
 

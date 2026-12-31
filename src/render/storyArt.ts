@@ -161,7 +161,29 @@ function foxArt(): string {
   );
 }
 
-const ART: Record<StoryArtKind, () => string> = { egg: eggArt, tree: treeArt, breath: breathArt, fusion: fusionArt, fox: foxArt };
+function journeyArt(): string {
+  return (
+    `<svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true">` +
+    `<defs>` +
+    `<linearGradient id="sj-sky" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#111b43"/><stop offset="1" stop-color="#154763"/></linearGradient>` +
+    `<radialGradient id="sj-glow" cx=".5" cy=".5" r=".5"><stop stop-color="#fff2ad" stop-opacity=".95"/><stop offset="1" stop-color="#ffd166" stop-opacity="0"/></radialGradient>` +
+    `<linearGradient id="sj-island" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#68d5ac"/><stop offset="1" stop-color="#126557"/></linearGradient>` +
+    `</defs>` +
+    `<rect width="320" height="180" fill="url(#sj-sky)"/>` +
+    `<g fill="#fff" opacity=".8"><circle cx="32" cy="30" r="1.4"/><circle cx="90" cy="22" r="1"/><circle cx="140" cy="38" r="1.2"/><circle cx="206" cy="20" r="1.4"/><circle cx="280" cy="36" r="1"/><circle cx="244" cy="66" r="1.1"/></g>` +
+    `<path d="M0 132Q80 118 160 134T320 122V180H0Z" fill="#0c3146"/>` +
+    `<path d="M49 104Q86 82 121 102L108 116Q83 110 62 124Z" fill="url(#sj-island)" stroke="#163d4d" stroke-width="3"/>` +
+    `<path d="M195 68Q229 48 266 70L252 84Q228 78 208 92Z" fill="url(#sj-island)" stroke="#163d4d" stroke-width="3"/>` +
+    `<path d="M95 101Q148 48 218 70" fill="none" stroke="#ffe08a" stroke-width="2.5" stroke-dasharray="5 7" class="story-glow"/>` +
+    `<circle cx="95" cy="101" r="27" fill="url(#sj-glow)" class="story-glow"/><circle cx="231" cy="70" r="32" fill="url(#sj-glow)" class="story-glow"/>` +
+    `<path d="M94 88l4 10 10 2-8 6 2 11-8-6-9 6 3-11-8-6 10-2Z" fill="#fff2ad" class="story-float"/>` +
+    `<path d="M230 55l5 12 12 2-9 8 3 12-11-6-10 6 3-12-9-8 12-2Z" fill="#fff2ad" class="story-float"/>` +
+    `<g fill="#ffe08a"><circle cx="156" cy="66" r="2.4" class="story-glow"/><circle cx="178" cy="85" r="1.8" class="story-glow"/><circle cx="137" cy="90" r="1.6"/></g>` +
+    `</svg>`
+  );
+}
+
+const ART: Record<StoryArtKind, () => string> = { egg: eggArt, tree: treeArt, breath: breathArt, fusion: fusionArt, fox: foxArt, journey: journeyArt };
 
 export function storyArtSvg(kind: StoryArtKind): string {
   return (ART[kind] ?? eggArt)();

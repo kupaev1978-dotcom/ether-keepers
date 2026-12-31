@@ -24,6 +24,7 @@ describe('Save schema and migrations', () => {
     save.progress.best['3'] = 4200;
     save.settings.sound = false;
     save.stats.wins = 12;
+    save.mastery.byLevel['3'] = ['combo', 'no-boosters'];
     expect(migrateSave(JSON.parse(exportSaveText(save)))).toEqual(save);
   });
 
@@ -70,7 +71,10 @@ describe('Save schema and migrations', () => {
     expect(() => importSaveText('{"version":9}')).toThrow(/сохранени/);
     expect(() => importSaveText('{"version":0}')).toThrow(/сохранени/);
     expect(() => importSaveText('{"version":1,"name":"чужой файл"}')).toThrow(/сохранени/);
-    expect(() => importSaveText('{"version":12,"progress":{"unlocked":1,"stars":{},"best":{}}}')).toThrow(/более новой/);
+    expect(() => importSaveText('{"version":13,"progress":{"unlocked":1,"stars":{},"best":{}}}')).toThrow(/более новой/);
+    const current = defaultSave();
+    expect(validateSaveFile(current)).toEqual([]);
+    expect(validateSaveFile({ ...current, resume: undefined })).toContain('нет поля «resume»');
     expect(() => importSaveText(JSON.stringify({ version: 9, progress: { unlocked: 1, stars: {}, best: {} } }))).toThrow(
       /сохранени/,
     );
@@ -438,5 +442,23 @@ describe('Save schema and migrations', () => {
     save.album.name = 'Облачко';
     save.album.photo = 1;
     expect(importSaveText(exportSaveText(save))).toEqual(save);
+  });
+
+  it('migrates v10 saves into v12 with empty optional mastery and preserves existing progress', () => {
+    const migrated = migrateSave({
+      version: 10,
+      progress: { unlocked: 31, stars: { '30': 3 }, best: { '30': 7200 } },
+      story: { seen: ['story-fox', 'story-island-1'] },
+      album: { name: 'Облачко', photo: 1, memories: [] },
+    });
+    expect(migrated.version).toBe(SCHEMA_VERSION);
+    expect(migrated.progress.unlocked).toBe(31);
+    expect(migrated.progress.stars['30']).toBe(3);
+    expect(migrated.story.seen).toEqual(['story-fox', 'story-island-1']);
+    expect(migrated.album.name).toBe('Облачко');
+    expect(migrated.mastery).toEqual({ byLevel: {} });
+
+    const junk = migrateSave({ version: 11, mastery: { byLevel: { '1': ['combo', 'fake'], '999': ['no-boosters'] } } });
+    expect(junk.mastery).toEqual({ byLevel: { '1': ['combo'] } });
   });
 });

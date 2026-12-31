@@ -4,11 +4,11 @@ import { ARTIFACTS, ARTIFACT_IDS, CRYSTALS, CRYSTAL_IDS, refreshCollections } fr
 import { defaultSave, type SaveData } from '../src/save/db';
 
 describe('Collections of crystals and artifacts', () => {
-  it('has ten island crystals and ten artifacts with unique ids', () => {
+  it('has ten island crystals and twelve artifacts with unique ids', () => {
     expect(CRYSTALS).toHaveLength(10);
-    expect(ARTIFACTS).toHaveLength(10);
+    expect(ARTIFACTS).toHaveLength(12);
     expect(new Set(CRYSTAL_IDS).size).toBe(10);
-    expect(new Set(ARTIFACT_IDS).size).toBe(10);
+    expect(new Set(ARTIFACT_IDS).size).toBe(12);
     expect(CRYSTALS.map((c) => c.island)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
     for (const item of [...CRYSTALS, ...ARTIFACTS]) {
       expect(item.name.length).toBeGreaterThan(0);
@@ -77,5 +77,19 @@ describe('Collections of crystals and artifacts', () => {
     const unlocked = refreshCollections(save);
     expect(unlocked.crystals.map((c) => c.id)).toEqual(['crystal-ether']);
     expect(save.collections.crystals).toEqual(['crystal-ether']);
+  });
+
+  it('unlocks collectible artifacts after five optional medals of each type', () => {
+    const save: SaveData = defaultSave();
+    for (let level = 1; level <= 5; level++) {
+      save.mastery.byLevel[String(level)] = ['combo', 'no-boosters'];
+    }
+    expect(refreshCollections(save).artifacts.map((a) => a.id).sort()).toEqual([
+      'artifact-combo-medal',
+      'artifact-pure-magic',
+    ]);
+    expect(save.collections.artifacts).toContain('artifact-combo-medal');
+    expect(save.collections.artifacts).toContain('artifact-pure-magic');
+    expect(refreshCollections(save).artifacts).toEqual([]);
   });
 });

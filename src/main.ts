@@ -131,10 +131,12 @@ import {
   availableStars,
   buildingsOf,
   islandFullyRestored,
+  nextBuilding,
   restoredCount,
   restoreNextBuilding,
   totalStarsEarned,
 } from './core/islands';
+import { MASTERY_GOALS, hasMasteryMedal, recordMasteryResult, type MasteryMedalId } from './core/mastery';
 import {
   getIsland,
   getLevel,
@@ -271,6 +273,8 @@ interface Session {
   layer: ReflectionLayer;
   movesLeft: number;
   movesUsed: number;
+  /** Число расходуемых бустеров, реально применённых в этой партии. */
+  boostersUsed: number;
   score: number;
   progress: GoalProgress;
   /** Фаза партии: ход, каскад, прицеливание, пауза или результат. */
@@ -305,6 +309,7 @@ let hintTimer: number | null = null;
 let hammerPick = false;
 let lastOutcome: LevelOutcome | null = null;
 let lastWinNotes: string[] = [];
+let lastMastery: MasteryMedalId[] = [];
 let lastDuelInfo: {
   opponent: DuelistDef;
   playerScore: number;
@@ -1713,6 +1718,7 @@ function captureResume(s: Session): ResumeSnapshot {
     levelId: s.duel || s.boss ? 0 : s.levelId,
     movesLeft: s.movesLeft,
     movesUsed: s.movesUsed,
+    boostersUsed: s.boostersUsed,
     score: s.score,
     progress: {
       collected: [...s.progress.collected],
@@ -1841,6 +1847,7 @@ function restoreSessionFromResume(snapshot: ResumeSnapshot): { session: Session;
     layer,
     movesLeft: snapshot.movesLeft,
     movesUsed: snapshot.movesUsed,
+    boostersUsed: snapshot.boostersUsed,
     score: snapshot.score,
     progress: {
       collected: [...snapshot.progress.collected],
@@ -1925,6 +1932,7 @@ function startLevel(levelId: number): void {
   fusionSelected = null;
   lastOutcome = null;
   lastWinNotes = [];
+  lastMastery = [];
   ensureQuests(save, localDayKey());
   showScreen('game');
 
@@ -1956,6 +1964,7 @@ function startLevel(levelId: number): void {
       layer: 'real',
       movesLeft: movesWithSparkBonus(level.moves, sparkStage),
       movesUsed: 0,
+      boostersUsed: 0,
       score: 0,
       progress: emptyProgress(board.colors),
       state: createSessionState(),
@@ -2001,6 +2010,7 @@ function startDuel(opponent: DuelistDef): void {
   fusionSelected = null;
   lastOutcome = null;
   lastWinNotes = [];
+  lastMastery = [];
   ensureQuests(save, localDayKey());
 
   // Новая встреча — новый детерминированный seed; номер встречи хранится в сохранении.
@@ -2019,6 +2029,7 @@ function startDuel(opponent: DuelistDef): void {
     layer: 'real',
     movesLeft: DUEL_MOVES_PER_SIDE,
     movesUsed: 0,
+    boostersUsed: 0,
     score: 0,
     progress: emptyProgress(board.colors),
     state: createSessionState(),
@@ -2070,6 +2081,7 @@ function startBoss(bossId: string): void {
   fusionSelected = null;
   lastOutcome = null;
   lastWinNotes = [];
+  lastMastery = [];
   ensureQuests(save, localDayKey());
 
   const level = bossLevel(boss);
@@ -2084,6 +2096,7 @@ function startBoss(bossId: string): void {
     layer: 'real',
     movesLeft: movesWithSparkBonus(level.moves, currentSparkStage()),
     movesUsed: 0,
+    boostersUsed: 0,
     score: 0,
     progress: emptyProgress(board.colors),
     state: createSessionState(),
@@ -2867,10 +2880,19 @@ async function finishLevel(won: boolean): Promise<void> {
     completed = addQuestProgress(save, 'win', 1);
     const sparkResult = addSparkXp(save, sparkXpForWin(stars));
     if (sparkResult.stageUp) lastWinNotes.push(`🐉 Искра выросла: ${sparkResult.stageUp.name}!`);
-    lastWinNotes.push(...collectUnlocks());
+    lastMastery = recordMasteryResult(save.mastery, level.id, {
+      won: true,
+      combos: s.progress.combos,
+      boostersUsed: s.boostersUsed,
+    });
+    for (const medalId of lastMastery) {
+      const medal = MASTERY_GOALS.find((goal) => goal.id === medalId);
+      if (medal) lastWinNotes.push(`🏅 Получена необязательная награда: ${medal.medal}`);
+    }
     const eventDay = localDayKey();
     const eventPts = addEventPoints(save, eventDay, eventPointsForLevel(stars));
     if (eventPts > 0) lastWinNotes.push(`🎉 Событие «${activeSeason(eventDay).name}»: +${eventPts} очков`);
+    lastWinNotes.push(...collectUnlocks());
   } else {
     save.stats.losses++;
   }
@@ -2991,6 +3013,34 @@ async function showResult(won: boolean, stars: number): Promise<void> {
     goalsEl.appendChild(row);
   }
 
+  const masteryEl = $('result-mastery');
+  masteryEl.replaceChildren();
+  const heading = document.createElement('h3');
+  heading.className = 'mastery-heading';
+  heading.textContent = 'МАСТЕРСКИЕ ЦЕЛИ · НЕОБЯЗАТЕЛЬНО';
+  masteryEl.appendChild(heading);
+  for (const goal of MASTERY_GOALS) {
+    const earnedBefore = hasMasteryMedal(save.mastery, level.id, goal.id);
+    const earnedNow = lastMastery.includes(goal.id);
+    const row = document.createElement('div');
+    row.className = `mastery-row${earnedBefore ? ' earned' : ''}`;
+    const icon = document.createElement('span');
+    icon.className = 'mastery-icon';
+    icon.textContent = goal.icon;
+    const copy = document.createElement('span');
+    copy.className = 'mastery-copy';
+    const title = document.createElement('strong');
+    title.textContent = goal.title;
+    const description = document.createElement('small');
+    description.textContent = goal.description;
+    copy.append(title, description);
+    const status = document.createElement('span');
+    status.className = 'mastery-status';
+    status.textContent = earnedNow ? 'Новая медаль!' : earnedBefore ? 'Уже есть' : won ? 'Не выполнено' : 'Попробуй';
+    row.append(icon, copy, status);
+    masteryEl.appendChild(row);
+  }
+
   const rewardsEl = $('result-rewards');
   rewardsEl.innerHTML = '';
   if (lastOutcome) {
@@ -3021,6 +3071,24 @@ async function showResult(won: boolean, stars: number): Promise<void> {
     }
   }
 
+  const restoreInfo = $('result-restoration');
+  const restoreButton = $<HTMLButtonElement>('result-map');
+  const upcomingBuilding = won ? nextBuilding(save, level.island) : null;
+  const restorationReady = !!upcomingBuilding && availableStars(save) >= upcomingBuilding.cost;
+  if (won && upcomingBuilding) {
+    const free = availableStars(save);
+    restoreInfo.textContent = restorationReady
+      ? `⭐ Свободных звёзд: ${free}. Их хватит на «${upcomingBuilding.name}» — победа уже приблизила остров к восстановлению.`
+      : `⭐ Свободных звёзд: ${free}. Следующая постройка «${upcomingBuilding.name}» стоит ${upcomingBuilding.cost} — осталось собрать ещё ${upcomingBuilding.cost - free}.`;
+    restoreButton.textContent = restorationReady ? 'К карте · восстановить постройку' : 'К карте · к восстановлению';
+  } else if (won) {
+    restoreInfo.textContent = '✨ На этом острове все постройки уже восстановлены. Звёзды помогут оживить следующий остров.';
+    restoreButton.textContent = 'К карте';
+  } else {
+    restoreInfo.textContent = '';
+    restoreButton.textContent = 'К карте';
+  }
+
   const retry = $<HTMLButtonElement>('result-retry');
   retry.textContent = won ? 'Заново' : 'Ещё раз';
   const next = $<HTMLButtonElement>('result-next');
@@ -3037,11 +3105,13 @@ async function showResult(won: boolean, stars: number): Promise<void> {
     session = null;
     requestLevelStart(level.id);
   };
-  $('result-map').onclick = () => {
+  restoreButton.onclick = () => {
     audio.playUi();
     closeOverlay('modal-result');
     session = null;
+    mapIsland = level.island;
     showScreen('map');
+    if (restorationReady) openRestore(level.island);
   };
 
   openOverlay('modal-result');
@@ -3149,6 +3219,7 @@ function useMovesBooster(): void {
   const s = session;
   if (!s || !canAct(s.state) || save.wallet.moves <= 0) return;
   save.wallet.moves--;
+  s.boostersUsed++;
   s.movesLeft += 5;
   s.lastActionAt = performance.now();
   audio.playSpecial('dragon');
@@ -3171,6 +3242,7 @@ async function useShuffleBooster(): Promise<void> {
   await v.animateResult(result, () => {});
   if (session !== s) return;
   save.wallet.shuffle--;
+  s.boostersUsed++;
   addQuestProgress(save, 'boosters', 1);
   s.state = settleAction(s.state);
   updateHud();
@@ -3224,6 +3296,7 @@ async function applyHammerAt(pos: Pos): Promise<void> {
   });
   if (session !== s) return;
   save.wallet.hammer--;
+  s.boostersUsed++;
   sparkReact('move');
   const progressBefore = snapshotProgress(s.progress);
   addResultToProgress(s.progress, result);
@@ -3263,6 +3336,7 @@ function useStarterBooster(): void {
     return;
   }
   save.wallet.starter--;
+  s.boostersUsed++;
   s.starterUsed = true;
   v.applyCreatedSpecial(created.pos, created.special);
   toast(`Стартовый бонус: ${SPECIAL_LABELS[created.special] || 'бонус'}`);
@@ -4277,6 +4351,14 @@ function bindButtons(): void {
   $('rules-close').addEventListener('click', () => {
     audio.playUi();
     closeRulesBook();
+  });
+  $('pause-help').addEventListener('click', () => {
+    audio.playUi();
+    openOverlay('modal-help');
+  });
+  $('help-close').addEventListener('click', () => {
+    audio.playUi();
+    closeOverlay('modal-help');
   });
   $('pause-restart').addEventListener('click', () => {
     if (session && isBusy(session.state)) {

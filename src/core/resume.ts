@@ -33,6 +33,7 @@ export interface ResumeSnapshot {
   levelId: number;
   movesLeft: number;
   movesUsed: number;
+  boostersUsed: number;
   score: number;
   progress: GoalProgress;
   starterUsed: boolean;
@@ -169,6 +170,7 @@ export function normalizeResume(raw: unknown): ResumeSnapshot | null {
     levelId,
     movesLeft: Math.max(0, intOf(raw.movesLeft)),
     movesUsed: Math.max(0, intOf(raw.movesUsed)),
+    boostersUsed: Math.max(0, intOf(raw.boostersUsed)),
     score: Math.max(0, intOf(raw.score)),
     progress: sanitizeProgress(raw.progress, realBoard.colors),
     starterUsed: raw.starterUsed === true,

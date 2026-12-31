@@ -400,6 +400,8 @@
           <div class="result-stars" id="result-stars"><span>★</span><span>★</span><span>★</span></div>
           <div class="result-score" id="result-score">0 очков</div>
           <div class="result-goals" id="result-goals"></div>
+          <div class="result-mastery" id="result-mastery" aria-live="polite"></div>
+          <p class="result-restoration" id="result-restoration" aria-live="polite"></p>
           <div class="result-rewards" id="result-rewards"></div>
           <div class="result-actions">
             <button id="result-retry" class="btn btn-ghost">Заново</button>
@@ -486,6 +488,7 @@
           <h2>Пауза</h2>
           <button id="pause-resume" class="btn btn-primary">Продолжить</button>
           <button id="pause-rules" class="btn btn-ghost" type="button">Книга хранителя</button>
+          <button id="pause-help" class="btn btn-ghost">Как играть</button>
           <button id="pause-restart" class="btn btn-ghost">Начать заново</button>
           <button id="pause-map" class="btn btn-link">Выйти к карте</button>
         </div>
@@ -507,6 +510,30 @@
             <button id="rules-next" class="btn btn-primary" type="button">Дальше</button>
           </div>
           <button id="rules-close" class="btn btn-link" type="button">К паузе</button>
+        </div>
+      </div>
+
+      <div id="modal-help" class="overlay" role="dialog" aria-modal="true" aria-labelledby="help-title">
+        <div class="sheet tutorial-sheet">
+          <h2 id="help-title">Памятка хранителя</h2>
+          <p class="muted">Короткие правила и подсказки. Партия остаётся на паузе, пока ты читаешь.</p>
+          <section class="tutorial-section">
+            <h3>1. Собирай фишки</h3>
+            <p>Меняй местами соседние фишки, чтобы выстроить три или больше одинаковых по горизонтали или вертикали. Следи за целью уровня и оставшимися ходами.</p>
+          </section>
+          <section class="tutorial-section">
+            <h3>2. Используй магию Искры</h3>
+            <p>Удачные ходы наполняют Резонанс. Когда шкала полна, нажми на способность. Новые способности открываются постепенно; с 5-го уровня можно сливать стихии.</p>
+          </section>
+          <section class="tutorial-section">
+            <h3>3. Если нужен ориентир</h3>
+            <p>Мерцание на поле показывает возможный ход, а подсказка уровня напоминает его особое правило. Бустеры помогают в трудной ситуации, но для мастерской медали «Чистая магия» их не используй.</p>
+          </section>
+          <section class="tutorial-section">
+            <h3>4. Возвращай острову жизнь</h3>
+            <p>За победы получай звёзды. На карте выбери остров и открой восстановление: звёзды превращаются в новые постройки, а остров постепенно оживает.</p>
+          </section>
+          <button id="help-close" class="btn btn-primary">Вернуться к паузе</button>
         </div>
       </div>
 

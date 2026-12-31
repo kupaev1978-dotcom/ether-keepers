@@ -1,6 +1,7 @@
 import { BOSS_IDS } from './bosses';
 import type { QuestsState } from './economy';
 import { ISLAND_IDS, islandFullyRestored, totalRestored } from './islands';
+import { countMasteryMedals, type MasteryState } from './mastery';
 import { sparkStageForXp, type SparkState } from './spark';
 
 /** Коллекции кристаллов островов и артефактов-достижений. */
@@ -34,6 +35,7 @@ export interface CollectionView {
   streak: { best: number };
   duel: { wins: number };
   bosses: { defeated: string[] };
+  mastery: MasteryState;
 }
 
 export interface ArtifactDef {
@@ -114,6 +116,20 @@ export const ARTIFACTS: ArtifactDef[] = [
     icon: '🛡️',
     hint: 'Победи боссов всех десяти островов',
     achieved: (v) => v.bosses.defeated.length >= BOSS_IDS.length,
+  },
+  {
+    id: 'artifact-combo-medal',
+    name: 'Знак молниеносной связки',
+    icon: '⚡',
+    hint: 'Собери пять медалей «Эфирное комбо» на разных уровнях',
+    achieved: (v) => countMasteryMedals(v.mastery, 'combo') >= 5,
+  },
+  {
+    id: 'artifact-pure-magic',
+    name: 'Печать чистой магии',
+    icon: '✧',
+    hint: 'Собери пять медалей «Чистая магия» на разных уровнях',
+    achieved: (v) => countMasteryMedals(v.mastery, 'no-boosters') >= 5,
   },
 ];
 

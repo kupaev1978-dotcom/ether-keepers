@@ -15,6 +15,7 @@ function makeSnapshot(): { snapshot: ResumeSnapshot; board: Board } {
     levelId: level.id,
     movesLeft: 7,
     movesUsed: 2,
+    boostersUsed: 2,
     score: 540,
     progress: {
       collected: new Array<number>(board.colors).fill(0),
@@ -49,6 +50,7 @@ describe('Resume snapshot', () => {
     expect(normalized!.mode).toBe('level');
     expect(normalized!.levelId).toBe(1);
     expect(normalized!.movesLeft).toBe(7);
+    expect(normalized!.boostersUsed).toBe(2);
     expect(normalized!.realBoard).toEqual(snapshot.realBoard);
     expect(normalized!.realBoard.colors).toBe(board.colors);
     expect(resumeSummaryLabel(normalized!)).toBe('Уровень 1 · 7 ходов');
@@ -59,6 +61,7 @@ describe('Resume snapshot', () => {
     const normalized = normalizeResume({
       ...snapshot,
       movesLeft: -5,
+      boostersUsed: -4,
       score: -100,
       energy: 9999,
       starterUsed: 'yes',
@@ -68,6 +71,7 @@ describe('Resume snapshot', () => {
     });
     expect(normalized).not.toBeNull();
     expect(normalized!.movesLeft).toBe(0);
+    expect(normalized!.boostersUsed).toBe(0);
     expect(normalized!.score).toBe(0);
     expect(normalized!.energy).toBe(100);
     expect(normalized!.starterUsed).toBe(false);
@@ -140,7 +144,7 @@ describe('Resume snapshot', () => {
     expect(migrated.islands.legacyRestored).toEqual({ '1': 1 });
   });
 
-  it('keeps a valid v11 resume through export and import and clears a broken one', () => {
+  it('keeps a valid v12 resume through export and import and clears a broken one', () => {
     const save = defaultSave();
     const { snapshot } = makeSnapshot();
     save.resume = snapshot;
@@ -152,5 +156,14 @@ describe('Resume snapshot', () => {
       resume: { v: 1, mode: 'level', levelId: 1 },
     });
     expect(broken.resume).toBeNull();
+  });
+
+  it('migrates v11 resume snapshots into v12 and defaults old booster counts to zero', () => {
+    const { snapshot } = makeSnapshot();
+    const { boostersUsed: _ignored, ...v11Snapshot } = snapshot;
+    const migrated = migrateSave({ version: 11, resume: v11Snapshot });
+    expect(migrated.version).toBe(12);
+    expect(migrated.resume?.boostersUsed).toBe(0);
+    expect(migrated.mastery).toEqual({ byLevel: {} });
   });
 });

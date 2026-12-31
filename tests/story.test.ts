@@ -19,14 +19,24 @@ import {
 import { LEVELS } from '../src/core/levels';
 import { defaultSave, migrateSave, SCHEMA_VERSION } from '../src/save/db';
 
-describe('Story scenes of the first ten levels', () => {
-  it('covers levels 1, 2, 3, 5 and 10 with the right placement', () => {
+describe('Story scenes across the campaign', () => {
+  it('covers the tutorial beats and every island finale with the right placement', () => {
     expect(STORY_SCENES.map((s) => [s.level, s.at])).toEqual([
       [1, 'before'],
       [2, 'before'],
       [3, 'before'],
       [5, 'before'],
       [10, 'after'],
+      [30, 'after'],
+      [60, 'after'],
+      [90, 'after'],
+      [120, 'after'],
+      [150, 'after'],
+      [180, 'after'],
+      [210, 'after'],
+      [240, 'after'],
+      [270, 'after'],
+      [300, 'after'],
     ]);
     expect(new Set(STORY_IDS).size).toBe(STORY_SCENES.length);
     for (const scene of STORY_SCENES) {
@@ -60,6 +70,7 @@ describe('Story scenes of the first ten levels', () => {
     expect(markSceneSeen(store, 'nope')).toBe(false);
     expect(store.seen).toEqual([scene.id]);
     expect(firstUnseenScene(store.seen, 10, 'after')?.id).toBe('story-fox');
+    expect(firstUnseenScene(store.seen, 30, 'after')?.id).toBe('story-island-1');
     expect(firstUnseenScene(store.seen, 5, 'after')).toBeNull();
   });
 
