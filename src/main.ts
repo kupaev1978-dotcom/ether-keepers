@@ -2013,6 +2013,7 @@ function startLevel(levelId: number): void {
   audio.startMusic({ root: theme.root, tempo: theme.tempo, accent: theme.accent });
   launchGameView();
   if (session) void commitResumeSnapshot(session);
+  if (levelId === 1 && !tutorialSeen()) window.setTimeout(openFirstRunTutorial, 120);
 }
 
 function startDuel(opponent: DuelistDef): void {
@@ -2459,7 +2460,9 @@ async function handleSwap(a: Pos, b: Pos): Promise<void> {
   const s = session;
   if (!s || isPaused(s.state) || isFinished(s.state) || !view) return;
   if (isBusy(s.state) || (s.duel && s.duel.turn !== 'player')) {
-    if (isBusy(s.state) && (!s.duel || s.duel.turn === 'player')) bufferedMove = { a, b, session: s };
+    // Не ставим второй тап в очередь: на телефоне это часто случайное двойное
+    // касание, которое иначе превращается в неожиданный следующий ход.
+    clearBufferedMove();
     return;
   }
   const board = s.board;
@@ -3186,6 +3189,29 @@ function renderRulesPage(): void {
 function closeRulesBook(): void {
   closeOverlay('modal-rules');
   if (session && !isFinished(session.state)) openOverlay('modal-pause');
+}
+
+const TUTORIAL_MARKER = 'tutorial:core-v1';
+
+function tutorialSeen(): boolean {
+  return save.story.seen.includes(TUTORIAL_MARKER);
+}
+
+function finishTutorial(): void {
+  if (!tutorialSeen()) {
+    save.story.seen.push(TUTORIAL_MARKER);
+    scheduleSave();
+  }
+  closeOverlay('modal-help');
+  if (session && isPaused(session.state)) openOverlay('modal-pause');
+}
+
+function openFirstRunTutorial(): void {
+  if (!session || session.levelId !== 1 || tutorialSeen()) return;
+  pauseGame();
+  const subtitle = document.getElementById('help-subtitle');
+  if (subtitle) subtitle.textContent = 'Короткое обучение перед первым ходом. Его можно пропустить, а правила всегда доступны из паузы.';
+  openOverlay('modal-help');
 }
 
 function pauseGame(): void {
@@ -4361,11 +4387,17 @@ function bindButtons(): void {
   });
   $('pause-help').addEventListener('click', () => {
     audio.playUi();
+    const subtitle = document.getElementById('help-subtitle');
+    if (subtitle) subtitle.textContent = 'Короткие правила и подсказки. Партия остаётся на паузе, пока ты читаешь.';
     openOverlay('modal-help');
   });
   $('help-close').addEventListener('click', () => {
     audio.playUi();
-    closeOverlay('modal-help');
+    finishTutorial();
+  });
+  $('help-skip').addEventListener('click', () => {
+    audio.playUi();
+    finishTutorial();
   });
   $('pause-restart').addEventListener('click', () => {
     if (session && isBusy(session.state)) {

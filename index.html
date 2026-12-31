@@ -516,7 +516,7 @@
       <div id="modal-help" class="overlay" role="dialog" aria-modal="true" aria-labelledby="help-title">
         <div class="sheet tutorial-sheet">
           <h2 id="help-title">Памятка хранителя</h2>
-          <p class="muted">Короткие правила и подсказки. Партия остаётся на паузе, пока ты читаешь.</p>
+          <p class="muted" id="help-subtitle">Короткие правила и подсказки. Партия остаётся на паузе, пока ты читаешь.</p>
           <section class="tutorial-section">
             <h3>1. Собирай фишки</h3>
             <p>Меняй местами соседние фишки, чтобы выстроить три или больше одинаковых по горизонтали или вертикали. Следи за целью уровня и оставшимися ходами.</p>
@@ -533,7 +533,10 @@
             <h3>4. Возвращай острову жизнь</h3>
             <p>За победы получай звёзды. На карте выбери остров и открой восстановление: звёзды превращаются в новые постройки, а остров постепенно оживает.</p>
           </section>
-          <button id="help-close" class="btn btn-primary">Вернуться к паузе</button>
+          <div class="result-actions tutorial-actions">
+            <button id="help-skip" class="btn btn-ghost" type="button">Пропустить обучение</button>
+            <button id="help-close" class="btn btn-primary">Начать игру</button>
+          </div>
         </div>
       </div>
 
