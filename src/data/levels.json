@@ -1435,7 +1435,7 @@
       "name": "Затерянные огни",
       "width": 8,
       "height": 8,
-      "moves": 28,
+      "moves": 26,
       "colors": 6,
       "seed": 2024,
       "goals": [
@@ -16339,7 +16339,7 @@
       "name": "Сердце храма",
       "width": 8,
       "height": 8,
-      "moves": 42,
+      "moves": 41,
       "colors": 6,
       "seed": 2240,
       "goals": [
@@ -16914,7 +16914,7 @@
       "name": "Ветер в проломах",
       "width": 8,
       "height": 8,
-      "moves": 44,
+      "moves": 46,
       "colors": 6,
       "seed": 2246,
       "goals": [
@@ -19328,7 +19328,7 @@
       "name": "Источник жизни",
       "width": 8,
       "height": 8,
-      "moves": 51,
+      "moves": 48,
       "colors": 6,
       "seed": 2276,
       "goals": [
@@ -21243,7 +21243,7 @@
       "name": "Сердце Эфира",
       "width": 8,
       "height": 8,
-      "moves": 46,
+      "moves": 45,
       "colors": 6,
       "seed": 2300,
       "goals": [
