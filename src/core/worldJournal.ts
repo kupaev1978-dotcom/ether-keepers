@@ -1,0 +1,82 @@
+import { BOSS_DEFS, type BossDef } from './bosses';
+import { ISLANDS, type IslandDef } from './levels';
+import { KEEPERS, type KeeperDef } from './keepers';
+
+export interface IslandEpisode {
+  island: number;
+  localCharacter: { name: string; title: string; emoji: string; personality: string };
+  opening: string;
+  meeting: string;
+  conflict: string;
+  recovery: string;
+  finale: string;
+  artifactHint: string;
+}
+
+const LOCAL_CHARACTERS = [
+  ['Тея', 'Садовница голосов', '🌿', 'Слышит настроение леса и разговаривает с корнями.'],
+  ['Неро', 'Смотритель порогов', '💧', 'Собирает карты течений и никогда не спорит с водой.'],
+  ['Сола', 'Певица террас', '🌞', 'Поёт полям ритм, в котором созревает урожай.'],
+  ['Лунь', 'Хранитель снов', '🌙', 'Записывает сны острова на серебряных листьях.'],
+  ['Эллиан', 'Резчик шпилей', '💜', 'Видит в кристаллах воспоминания прежних хранителей.'],
+  ['Вея', 'Пастушка ветров', '🍃', 'Знает имена всех воздушных духов и их любимые маршруты.'],
+  ['Брам', 'Мастер горна', '⚒️', 'Кует ключи из звёздного света и учится не торопить огонь.'],
+  ['Ирис', 'Звонарь храма', '🔔', 'Слышит правильную ноту даже в зеркальном шуме.'],
+  ['Тарн', 'Архивариус руин', '🗿', 'Возвращает древним камням забытые имена.'],
+  ['Эхо', 'Голос Сердца', '✨', 'Помнит первые слова Эфира и ищет нового собеседника.'],
+] as const;
+
+const EPISODE_BEATS = [
+  ['Лира находит хранительницу среди корней.', 'Корни запирают сердце и не различают друга.', 'После очищения Тея возвращает лесу его голос.', 'Корнестраж склоняет ветви и признаёт нового хранителя.', 'Осколок зелёного рассвета лежит у тихого корня.'],
+  ['Каэль встречает смотрителя на мосту, которого больше нет.', 'Прилив размывает пути и уносит артефакты в порталы.', 'Неро направляет воду через восстановленный шлюз.', 'Приливень опускает волну и открывает древнюю карту.', 'Лазурный фрагмент спрятан под водяным колесом.'],
+  ['Мира слышит песню Солнцегрива на выжженной террасе.', 'Жар превращает урожай в пепел и питает бурю.', 'Сола возвращает полям ритм через цепочку комбо.', 'Лев гасит гриву и оставляет хранителю золотое перо.', 'Золотой артефакт светится в первой оранжерее.'],
+  ['Орен встречает Лунёя у обсерватории, где застыли сны.', 'Тьма и лёд скрывают руну, ведущую к саду.', 'Лунь собирает свет по отражениям и возвращает снам цвет.', 'Полуночник закрывает глаза и отдаёт серебряный осколок.', 'Осколок луны отмечен на карте звёзд.'],
+  ['Эллиан встречает хранителей в кристаллическом эхе.', 'Каждая ошибка множит отражение и запирает шпили.', 'Кристаллы складываются в безопасный узор.', 'Аметистовый Дракон разжимает когти над ключом.', 'Осколок резонанса спрятан в зале кристаллов.'],
+  ['Вея ловит на ладонь ветер, который забыл направление.', 'Потоки сдвигают поле и кружат духов по кругу.', 'Вея соединяет конвейеры в один спокойный маршрут.', 'Ветрогон становится попутным ветром для островов.', 'Перо свободного ветра хранится у воздушного змея.'],
+  ['Брам встречает хранителя у остывшего горна.', 'Жар и цепи не дают выкопать звёздный ключ.', 'Мира помогает выковать новый ритм специальными фишками.', 'Звездоков отдаёт молот и признаёт мастерство.', 'Звёздная стружка лежит у наковальни.'],
+  ['Ирис встречает хранителя у немого зеркала.', 'Замки отражают каждый неверный шаг и глушат алтарь.', 'Правильная последовательность света возвращает храму голос.', 'Кристаллон становится хранителем, а не испытанием.', 'Зеркальный осколок звучит в звоннице.'],
+  ['Тарн показывает карту руин, на которой нет половины острова.', 'Каменные стражи сдвигают саму геометрию пути.', 'Архивариус возвращает рунам их имена.', 'Древень отступает и открывает звёздные врата.', 'Имя первого строителя высечено у древнего моста.'],
+  ['Эхо встречает хранителя у Сердца Эфира.', 'Все старые конфликты сходятся в одном расколотом ритме.', 'Острова отвечают друг другу через общий свет.', 'Первый хранитель передаёт Сердце новому поколению.', 'Последний артефакт — это запись голоса самого Эфира.'],
+] as const;
+
+export const ISLAND_EPISODES: IslandEpisode[] = ISLANDS.map((island, index) => {
+  const [name, title, emoji, personality] = LOCAL_CHARACTERS[index] ?? LOCAL_CHARACTERS[0]!;
+  const beats = EPISODE_BEATS[index] ?? EPISODE_BEATS[0]!;
+  return {
+    island: island.id,
+    localCharacter: { name, title, emoji, personality },
+    opening: island.campaign.opening,
+    meeting: beats[0],
+    conflict: `${island.campaign.conflict} ${beats[1]}`,
+    recovery: `${beats[2]} ${island.campaign.restorationReward.description}`,
+    finale: `${beats[3]} ${island.campaign.restorationReward.name}.`,
+    artifactHint: beats[4],
+  };
+});
+
+export function episodeForIsland(islandId: number): IslandEpisode | undefined {
+  return ISLAND_EPISODES.find((episode) => episode.island === islandId);
+}
+
+export function bossForEpisode(islandId: number): BossDef | undefined {
+  return BOSS_DEFS.find((boss) => boss.island === islandId);
+}
+
+export function journalIslandState(host: { progress: { unlocked: number; stars: Record<string, number> }; islands: { restored: Record<string, number> }; bosses: { defeated: string[] }; collections: { artifacts: string[] } }, island: IslandDef): 'locked' | 'discovered' | 'restored' | 'complete' {
+  const unlocked = host.progress.unlocked >= (island.id - 1) * 30 + 1;
+  if (!unlocked) return 'locked';
+  const restored = Number(host.islands.restored[String(island.id)] ?? 0);
+  const boss = bossForEpisode(island.id);
+  const defeated = boss ? host.bosses.defeated.includes(boss.id) : false;
+  if (defeated && restored >= 6) return 'complete';
+  if (restored > 0 || Number(host.progress.stars[String(island.id * 30)] ?? 0) > 0) return 'restored';
+  return 'discovered';
+}
+
+export function unlockedKeeperIds(host: { progress: { unlocked: number }; bosses: { defeated: string[] }; collections: { artifacts: string[] } }): string[] {
+  const ids = new Set<string>(['lyra']);
+  if (host.progress.unlocked >= 30) ids.add('kael');
+  if (host.bosses.defeated.length > 0) ids.add('mira');
+  if (host.collections.artifacts.length > 0) ids.add('oren');
+  return KEEPERS.filter((keeper: KeeperDef) => ids.has(keeper.id)).map((keeper) => keeper.id);
+}

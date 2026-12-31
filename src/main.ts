@@ -234,6 +234,8 @@ import {
 } from './save/db';
 import { abilityIcon } from './ui/abilityIcons';
 import { isOfflineReady, registerOfflineWorker } from './pwa/offline';
+import { DEFAULT_KEEPER, KEEPERS, keeperById, keeperReaction, unlockedKeepersFor } from './core/keepers';
+import { ISLAND_EPISODES, bossForEpisode, journalIslandState } from './core/worldJournal';
 
 import { TOKEN_PALETTE, tokenImage } from './render/textures';
 
@@ -245,7 +247,7 @@ const $ = <T extends HTMLElement>(id: string): T => {
 };
 const delay = (ms: number): Promise<void> => new Promise((resolve) => window.setTimeout(resolve, ms));
 
-type Screen = 'menu' | 'map' | 'game' | 'roadmap' | 'rewards' | 'spark' | 'duel' | 'achievements' | 'album';
+type Screen = 'menu' | 'map' | 'game' | 'roadmap' | 'rewards' | 'spark' | 'duel' | 'achievements' | 'album' | 'journal';
 
 interface DuelRuntime {
   opponent: DuelistDef;
@@ -353,7 +355,7 @@ let rulesIndex = 0;
 
 // ------------------------------------------------------------------ screens
 
-const SCREENS: Screen[] = ['menu', 'map', 'game', 'roadmap', 'rewards', 'spark', 'duel', 'achievements', 'album'];
+const SCREENS: Screen[] = ['menu', 'map', 'game', 'roadmap', 'rewards', 'spark', 'duel', 'achievements', 'album', 'journal'];
 
 function showScreen(name: Screen): void {
   hideToast();
@@ -373,6 +375,7 @@ function showScreen(name: Screen): void {
   if (name === 'duel') renderDuelScreen();
   if (name === 'achievements') renderAchievements();
   if (name === 'album') renderAlbum();
+  if (name === 'journal') renderWorldJournal();
 }
 
 function applySettings(): void {
@@ -3022,6 +3025,10 @@ async function showResult(won: boolean, stars: number): Promise<void> {
         : 'Победа!'
     : 'Ход завершён';
   $('result-title').classList.toggle('lose', !won);
+  const keeper = keeperById(save.journal.keeper) ?? KEEPERS[0]!;
+  const reaction = $('result-reaction');
+  reaction.textContent = `${keeper.emoji} ${keeper.name}: «${keeperReaction(keeper, won ? 'win' : 'loss', save.stats.wins + save.stats.losses)}»`;
+  reaction.classList.toggle('loss', !won);
   $('result-score').textContent = `${s.score} очков`;
   const starsEl = $('result-stars');
   starsEl.innerHTML = '';
@@ -4052,6 +4059,97 @@ function buildMemoryBookCard(): HTMLElement {
   return card;
 }
 
+// ------------------------------------------------------------------ world journal
+
+function renderWorldJournal(): void {
+  const body = $('journal-body');
+  const unlocked = unlockedKeepersFor(save);
+  const unlockedIds: string[] = unlocked.map((keeper) => keeper.id);
+  const nextOpened = [...new Set([...save.journal.openedKeepers, ...unlockedIds])];
+  if (nextOpened.length !== save.journal.openedKeepers.length) {
+    save.journal.openedKeepers = nextOpened;
+    scheduleSave();
+  }
+  if (!keeperById(save.journal.keeper) || !unlockedIds.includes(save.journal.keeper)) {
+    save.journal.keeper = unlocked[0]?.id ?? DEFAULT_KEEPER;
+    scheduleSave();
+  }
+  const active = keeperById(save.journal.keeper) ?? KEEPERS[0]!;
+  $('journal-pill').textContent = `${save.journal.readEpisodes.length}/${ISLAND_EPISODES.length}`;
+  body.innerHTML = '';
+
+  const keepersCard = document.createElement('section');
+  keepersCard.className = 'reward-card journal-card';
+  keepersCard.innerHTML =
+    `<h3>Хранители Эфира</h3>` +
+    `<p class="reward-sub">У каждого хранителя свой взгляд на острова. Выбор меняет голос подсказок и не ограничивает прохождение уровней.</p>` +
+    `<div class="keeper-grid">${KEEPERS.map((keeper) => {
+      const isOpen = unlockedIds.includes(keeper.id);
+      const isActive = keeper.id === active.id;
+      return `<button class="keeper-card${isActive ? ' active' : ''}${isOpen ? '' : ' locked'}" type="button" data-keeper="${keeper.id}" ${isOpen ? '' : 'disabled'}>` +
+        `<span class="keeper-emoji" aria-hidden="true">${keeper.emoji}</span><b>${escapeHtml(keeper.name)}</b>` +
+        `<small>${escapeHtml(isOpen ? keeper.title : '🔒 ещё не открыт')}</small></button>`;
+    }).join('')}</div>` +
+    `<div class="keeper-detail" style="--keeper-color:${active.color}">` +
+      `<div class="keeper-detail-head"><span class="keeper-detail-emoji">${active.emoji}</span><div><h4>${escapeHtml(active.name)} · ${escapeHtml(active.title)}</h4><span>${escapeHtml(active.role)}</span></div></div>` +
+      `<p>${escapeHtml(active.personality)}</p>` +
+      `<p class="keeper-ability"><b>${active.ability.icon} ${escapeHtml(active.ability.name)}</b> · ${escapeHtml(active.ability.description)}</p>` +
+      `<p class="keeper-quote">«${escapeHtml(keeperReaction(active, 'greet', save.journal.openedKeepers.length))}»</p>` +
+    `</div>`;
+  for (const button of keepersCard.querySelectorAll<HTMLButtonElement>('[data-keeper]')) {
+    button.addEventListener('click', () => {
+      const id = button.dataset.keeper;
+      if (!id || !unlockedIds.includes(id)) return;
+      audio.unlock();
+      audio.playUi();
+      save.journal.keeper = id;
+      scheduleSave();
+      renderWorldJournal();
+    });
+  }
+  body.appendChild(keepersCard);
+
+  const summary = document.createElement('section');
+  summary.className = 'reward-card journal-card';
+  summary.innerHTML = `<h3>Состояние мира</h3><p class="reward-sub">Открыто хранителей: ${unlocked.length}/${KEEPERS.length} · артефактов: ${save.collections.artifacts.length}/${ARTIFACTS.length} · прочитано эпизодов: ${save.journal.readEpisodes.length}/${ISLAND_EPISODES.length}</p>`;
+  body.appendChild(summary);
+
+  for (const episode of ISLAND_EPISODES) {
+    const island = getIsland(episode.island);
+    const state = journalIslandState(save, island);
+    const boss = bossForEpisode(episode.island);
+    const read = save.journal.readEpisodes.includes(`island-episode-${episode.island}`);
+    const card = document.createElement('article');
+    card.className = `reward-card journal-episode ${state}`;
+    if (state === 'locked') {
+      card.innerHTML = `<div class="journal-episode-head"><span>Остров ${episode.island}</span><b>🔒 ${escapeHtml(island.name)}</b></div><p class="reward-sub">Эпизод откроется по мере прохождения кампании.</p>`;
+    } else {
+      card.innerHTML =
+        `<div class="journal-episode-head"><span>Остров ${episode.island}</span><b>${escapeHtml(island.name)}</b><i>${state === 'complete' ? 'восстановлен' : state === 'restored' ? 'исследован' : 'найден'}</i></div>` +
+        `<div class="journal-character"><span>${episode.localCharacter.emoji}</span><div><b>${escapeHtml(episode.localCharacter.name)}</b><small>${escapeHtml(episode.localCharacter.title)}</small></div></div>` +
+        `<p class="journal-character-note">${escapeHtml(episode.localCharacter.personality)}</p>` +
+        `<div class="journal-beats">` +
+          `<p><b>Вступление</b>${escapeHtml(episode.opening)}</p>` +
+          `<p><b>Встреча</b>${escapeHtml(episode.meeting)}</p>` +
+          `<p><b>Конфликт</b>${escapeHtml(episode.conflict)}</p>` +
+          `<p><b>Восстановление</b>${escapeHtml(episode.recovery)}</p>` +
+          `<p><b>Финальная сцена</b>${escapeHtml(episode.finale)}</p>` +
+        `</div>` +
+        `<p class="journal-artifact">🏺 ${escapeHtml(episode.artifactHint)}</p>` +
+        `<p class="journal-boss">${boss?.icon ?? '👁️'} <b>${escapeHtml(boss?.name ?? 'Страж острова')}</b> · ${boss && save.bosses.defeated.includes(boss.id) ? 'повержен' : 'сведения откроются после встречи'}</p>` +
+        `<button class="btn btn-ghost journal-read" type="button">${read ? 'Эпизод прочитан' : 'Отметить эпизод прочитанным'}</button>`;
+      const readButton = card.querySelector<HTMLButtonElement>('.journal-read')!;
+      readButton.disabled = read;
+      readButton.addEventListener('click', () => {
+        save.journal.readEpisodes = [...new Set([...save.journal.readEpisodes, `island-episode-${episode.island}`])];
+        scheduleSave();
+        renderWorldJournal();
+      });
+    }
+    body.appendChild(card);
+  }
+}
+
 // ------------------------------------------------------------------ roadmap
 
 interface RoadmapStageItem {
@@ -4247,7 +4345,16 @@ function bindButtons(): void {
     audio.playUi();
     showScreen('album');
   });
+  $('btn-journal').addEventListener('click', () => {
+    audio.unlock();
+    audio.playUi();
+    showScreen('journal');
+  });
   $('album-back').addEventListener('click', () => {
+    audio.playUi();
+    showScreen('menu');
+  });
+  $('journal-back').addEventListener('click', () => {
     audio.playUi();
     showScreen('menu');
   });

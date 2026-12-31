@@ -2433,3 +2433,48 @@ html[data-reduce-motion='1'] .cape-guardian.is-greeted .cape-guardian-leaf { opa
 .menu-tab-wrap .menu-tab { flex: 1; width: 100%; }
 .badge-dot { pointer-events: none; }
 .menu-tab-wrap .badge-dot { top: 5px; right: 5px; width: 15px; height: 15px; border-color: #0c3046; }
+
+/* ---------------- 0.20: ЖУРНАЛ МИРА ---------------- */
+.menu-nav { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+#screen-journal { background: linear-gradient(170deg, #21184d 0%, #102f43 55%, #070517 100%); }
+.journal-body { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; padding-top: 4px; padding-left: max(14px, var(--safe-left)); padding-right: max(14px, var(--safe-right)); padding-bottom: calc(var(--safe-bottom) + 24px); display: flex; flex-direction: column; gap: 12px; overscroll-behavior: contain; }
+.journal-card h3 { margin: 0; font-size: 16px; font-weight: 900; }
+.keeper-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px; margin-top: 10px; }
+.keeper-card { min-width: 0; padding: 8px 4px; border-radius: 15px; display: flex; flex-direction: column; align-items: center; gap: 2px; color: #fff; background: rgba(10, 6, 35, .54); border: 1px solid rgba(255,255,255,.14); }
+.keeper-card.active { border-color: #ffe082; background: rgba(255,212,101,.16); box-shadow: 0 0 0 2px rgba(255,212,101,.18); }
+.keeper-card.locked { opacity: .52; }
+.keeper-emoji { font-size: 25px; line-height: 1.05; }
+.keeper-card b { font-size: 12px; }
+.keeper-card small { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); font-size: 9px; }
+.keeper-detail { margin-top: 10px; padding: 10px; border-radius: 16px; border: 1px solid color-mix(in srgb, var(--keeper-color) 55%, transparent); background: linear-gradient(135deg, color-mix(in srgb, var(--keeper-color) 17%, transparent), rgba(10,6,35,.45)); }
+.keeper-detail-head, .journal-character { display: flex; align-items: center; gap: 9px; }
+.keeper-detail-emoji { font-size: 32px; }
+.keeper-detail h4 { margin: 0; font-size: 14px; }
+.keeper-detail-head span:not(.keeper-detail-emoji), .journal-character small { display: block; color: var(--muted); font-size: 11px; margin-top: 2px; }
+.keeper-detail p { margin: 8px 0 0; color: #f1eaff; font-size: 12px; line-height: 1.4; }
+.keeper-detail .keeper-ability { color: #fff1b0; }
+.keeper-quote { font-style: italic; opacity: .9; }
+.journal-episode { border-left: 3px solid rgba(255,255,255,.16); }
+.journal-episode.discovered { border-left-color: #67d9ff; }
+.journal-episode.restored { border-left-color: #86f0c3; }
+.journal-episode.complete { border-left-color: #ffe082; }
+.journal-episode-head { display: flex; align-items: baseline; gap: 7px; flex-wrap: wrap; }
+.journal-episode-head span { color: var(--muted); font-size: 11px; font-weight: 900; text-transform: uppercase; }
+.journal-episode-head b { font-size: 15px; }
+.journal-episode-head i { margin-left: auto; color: #86f0c3; font-size: 10px; font-style: normal; font-weight: 800; }
+.journal-character { margin-top: 10px; padding: 8px; border-radius: 12px; background: rgba(255,255,255,.06); }
+.journal-character > span { font-size: 27px; }
+.journal-character b { display: block; font-size: 13px; }
+.journal-character-note { margin: 7px 0; color: var(--muted); font-size: 11.5px; line-height: 1.35; }
+.journal-beats { display: grid; gap: 5px; }
+.journal-beats p { margin: 0; padding: 7px 8px; border-radius: 10px; background: rgba(10,6,35,.38); color: #eeeaff; font-size: 11.5px; line-height: 1.35; }
+.journal-beats b { display: block; color: #ffe082; font-size: 10px; text-transform: uppercase; letter-spacing: .5px; margin-bottom: 2px; }
+.journal-artifact, .journal-boss { margin: 8px 0 0; color: var(--muted); font-size: 11.5px; line-height: 1.35; }
+.journal-boss { color: #dceaff; }
+.journal-read { width: 100%; min-height: 38px; margin-top: 9px; font-size: 12px; }
+.journal-read:disabled { opacity: .65; }
+.result-reaction { margin: 7px 0 0; padding: 8px 10px; border-radius: 12px; background: rgba(134,240,195,.1); border: 1px solid rgba(134,240,195,.24); color: #dffff0; font-size: 12px; line-height: 1.35; font-weight: 700; }
+.result-reaction.loss { background: rgba(190,150,255,.1); border-color: rgba(190,150,255,.24); color: #eee2ff; }
+@media (max-width: 500px) {
+  .menu-nav { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}

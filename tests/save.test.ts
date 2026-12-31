@@ -71,7 +71,7 @@ describe('Save schema and migrations', () => {
     expect(() => importSaveText('{"version":9}')).toThrow(/сохранени/);
     expect(() => importSaveText('{"version":0}')).toThrow(/сохранени/);
     expect(() => importSaveText('{"version":1,"name":"чужой файл"}')).toThrow(/сохранени/);
-    expect(() => importSaveText('{"version":14,"progress":{"unlocked":1,"stars":{},"best":{}}}')).toThrow(/более новой/);
+    expect(() => importSaveText('{"version":15,"progress":{"unlocked":1,"stars":{},"best":{}}}')).toThrow(/более новой/);
     const current = defaultSave();
     expect(validateSaveFile(current)).toEqual([]);
     expect(validateSaveFile({ ...current, resume: undefined })).toContain('нет поля «resume»');
@@ -460,5 +460,27 @@ describe('Save schema and migrations', () => {
 
     const junk = migrateSave({ version: 11, mastery: { byLevel: { '1': ['combo', 'fake'], '999': ['no-boosters'] } } });
     expect(junk.mastery).toEqual({ byLevel: { '1': ['combo'] } });
+  });
+
+  it('migrates v13 saves with a default world journal', () => {
+    const migrated = migrateSave({
+      version: 13,
+      progress: { unlocked: 30, stars: { '1': 3 }, best: {} },
+      collections: { artifacts: ['artifact-beacon'], crystals: [] },
+    });
+    expect(migrated.version).toBe(SCHEMA_VERSION);
+    expect(migrated.journal).toEqual({ keeper: 'lyra', openedKeepers: ['lyra'], readEpisodes: [] });
+  });
+
+  it('sanitises world journal selections and episode ids', () => {
+    const migrated = migrateSave({
+      version: 14,
+      journal: {
+        keeper: 'unknown',
+        openedKeepers: ['lyra', 'kael', 'lyra', 'fake'],
+        readEpisodes: ['island-episode-1', 'island-episode-1', 'island-episode-11', 'bad'],
+      },
+    });
+    expect(migrated.journal).toEqual({ keeper: 'lyra', openedKeepers: ['lyra', 'kael'], readEpisodes: ['island-episode-1'] });
   });
 });

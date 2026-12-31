@@ -112,6 +112,13 @@
                 </svg>
                 <span>Альбом</span>
               </button>
+              <button id="btn-journal" class="menu-tab" type="button" aria-label="Журнал мира">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M6 4.5h11a2 2 0 0 1 2 2V20H8a2 2 0 0 1-2-2V4.5Z" />
+                  <path d="M6 6.5H4.5v12A1.5 1.5 0 0 0 6 20h11M10 9h6M10 12h6M10 15h4" />
+                </svg>
+                <span>Журнал</span>
+              </button>
               <button id="btn-duel" class="menu-tab" type="button" aria-label="Дуэли с ботами">
                 <svg viewBox="0 0 24 24" aria-hidden="true">
                   <rect x="5" y="8" width="14" height="11" rx="3.5" />
@@ -171,6 +178,19 @@
           <div class="pill" id="album-pill">0/1</div>
         </header>
         <div class="album-body safe-bottom" id="album-body"></div>
+      </section>
+
+      <!-- ЖУРНАЛ МИРА -->
+      <section id="screen-journal" class="screen">
+        <header class="topbar safe-top">
+          <button id="journal-back" class="icon-btn" aria-label="Назад">‹</button>
+          <div class="topbar-title">
+            <div class="eyebrow">Сюжет и персонажи</div>
+            <h2>Журнал мира</h2>
+          </div>
+          <div class="pill" id="journal-pill">0/10</div>
+        </header>
+        <div class="journal-body safe-bottom" id="journal-body"></div>
       </section>
 
       <!-- КАРТА ОСТРОВА -->
@@ -399,6 +419,7 @@
           <h2 id="result-title">Победа!</h2>
           <div class="result-stars" id="result-stars"><span>★</span><span>★</span><span>★</span></div>
           <div class="result-score" id="result-score">0 очков</div>
+          <p class="result-reaction" id="result-reaction" aria-live="polite"></p>
           <div class="result-goals" id="result-goals"></div>
           <div class="result-mastery" id="result-mastery" aria-live="polite"></div>
           <p class="result-restoration" id="result-restoration" aria-live="polite"></p>

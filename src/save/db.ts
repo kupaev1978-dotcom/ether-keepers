@@ -23,10 +23,11 @@ import { STORY_IDS } from '../core/story';
 import { normalizeResume, type ResumeSnapshot } from '../core/resume';
 import { emptyMastery, normalizeMastery, type MasteryState } from '../core/mastery';
 import { emptyCosmetics, normalizeCosmetics, type CosmeticState } from '../core/cosmetics';
+import { KEEPER_IDS, normalizeKeeperId } from '../core/keepers';
 
 /** IndexedDB persistence with explicit schema versioning and pure migrations. */
 
-export const SCHEMA_VERSION = 13;
+export const SCHEMA_VERSION = 14;
 const DB_NAME = 'ether-keepers';
 const DB_VERSION = 1;
 const STORE = 'kv';
@@ -82,6 +83,8 @@ export interface SaveData {
   mastery: MasteryState;
   /** Альбом обитателей: имя, фото и книга воспоминаний. */
   album: AlbumState;
+  /** Журнал мира: выбранный хранитель и открытые сюжетные записи. */
+  journal: { keeper: string; openedKeepers: string[]; readEpisodes: string[] };
   /** Незавершённая партия для продолжения после сворачивания. */
   resume: ResumeSnapshot | null;
 }
@@ -118,6 +121,7 @@ export function defaultSave(): SaveData {
     story: { seen: [] },
     mastery: emptyMastery(),
     album: emptyAlbum(),
+    journal: { keeper: 'lyra', openedKeepers: ['lyra'], readEpisodes: [] },
     resume: null,
   };
 }
@@ -214,6 +218,8 @@ export function migrateSave(raw: unknown): SaveData {
   // v9 -> v10: record which restored buildings retain their old star prices.
   // v10 -> v11: the unfinished session snapshot for resuming after backgrounding.
   // v11 -> v12: optional mastery medals are added without changing level progress.
+  // v12 -> v13: cosmetic resources and the cosmetic collection are added.
+  // v13 -> v14: the world journal and keeper roster are added.
   const sourceVersion = version;
 
   const progressSrc = isRecord(data.progress) ? data.progress : {};
@@ -237,6 +243,7 @@ export function migrateSave(raw: unknown): SaveData {
   const achievementsSrc = isRecord(data.achievements) ? data.achievements : {};
   const resonanceSrc = isRecord(data.resonance) ? data.resonance : {};
   const storySrc = isRecord(data.story) ? data.story : {};
+  const journalSrc = isRecord(data.journal) ? data.journal : {};
 
   const unlocked = Math.max(1, Math.floor(numberOf(progressSrc.unlocked, base.progress.unlocked)));
   const stars = numberMap(progressSrc.stars);
@@ -349,6 +356,15 @@ export function migrateSave(raw: unknown): SaveData {
     },
     mastery: normalizeMastery(data.mastery),
     album: normalizeAlbum(data.album),
+    journal: {
+      keeper: normalizeKeeperId(journalSrc.keeper),
+      openedKeepers: Array.isArray(journalSrc.openedKeepers)
+        ? collectionIds(journalSrc.openedKeepers, KEEPER_IDS)
+        : base.journal.openedKeepers,
+      readEpisodes: Array.isArray(journalSrc.readEpisodes)
+        ? [...new Set(journalSrc.readEpisodes.filter((id): id is string => typeof id === 'string' && /^island-episode-([1-9]|10)$/.test(id)).slice(0, 10))]
+        : [],
+    },
     resume: sourceVersion >= 11 ? normalizeResume(data.resume) : null,
   };
 }
@@ -491,6 +507,7 @@ export function validateSaveFile(raw: unknown): string[] {
     ['album', 9],
     ['resume', 11],
     ['mastery', 12],
+    ['journal', 14],
   ];
   for (const [field, since] of required) {
     if (version >= since) {
