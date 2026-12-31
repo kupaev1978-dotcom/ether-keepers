@@ -61,7 +61,7 @@ function buildLevel(plan: LevelPlan, scale: number): LevelDef {
   for (let i = 0; i < W * H; i++) allCells.push(i);
   const shuffled = (): number[] => rng.shuffle([...allCells]);
 
-  const layout: Required<LevelLayout> = {
+  const layout: Omit<Required<LevelLayout>, 'cloudRoute'> = {
     holes: [],
     blockers: [],
     ice: [],

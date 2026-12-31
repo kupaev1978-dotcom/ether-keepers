@@ -183,6 +183,7 @@ import {
 import { createRng, createRngFromState, hashSeed, type Rng } from './core/rng';
 import { movesWord, normalizeResume, resumeSummaryLabel, type ResumeSnapshot } from './core/resume';
 import { addTimeTrialBonus, timeBonusForMove, tickTimeTrial, type TimeTrialState } from './core/timeTrial';
+import { advanceCloudRoute, createRouteState, type RouteState } from './core/cloudRoutes';
 import { buildRulePages, type RulePage } from './core/rulesBook';
 import {
   SPARK_SKINS,
@@ -306,6 +307,7 @@ interface Session {
   duel?: DuelRuntime;
   boss?: BossRuntime;
   timeTrial?: TimeTrialState;
+  route?: RouteState;
 }
 
 interface LevelOutcome {
@@ -1822,6 +1824,7 @@ function captureResume(s: Session): ResumeSnapshot {
         }
       : null,
     timeTrial: s.timeTrial ? { ...s.timeTrial } : undefined,
+    route: s.route ? { ...s.route, pathHealth: [...s.route.pathHealth], restored: [...s.route.restored], encountersSeen: [...s.route.encountersSeen] } : undefined,
     boss: s.boss
       ? {
           bossId: s.boss.def.id,
@@ -1932,6 +1935,7 @@ function restoreSessionFromResume(snapshot: ResumeSnapshot): { session: Session;
     fusionOn: snapshot.fusionOn,
     fusion,
     timeTrial: level.timeTrial ? (snapshot.timeTrial ? { ...snapshot.timeTrial, paused: false } : { remaining: level.timeTrial.seconds, elapsed: 0, paused: false, lost: false }) : undefined,
+    route: level.layout?.cloudRoute ? (snapshot.route ?? createRouteState(level.layout, `level-${level.id}`)) : undefined,
     duel,
     boss,
   };
@@ -2043,6 +2047,7 @@ function startLevel(levelId: number): void {
       fusionOn: fusionUnlockedAt(level.id),
       fusion: emptyFusionCharges(),
       timeTrial: level.timeTrial ? { remaining: level.timeTrial.seconds, elapsed: 0, paused: false, lost: false } : undefined,
+      route: createRouteState(level.layout, `level-${level.id}`),
     };
     applyBoardGoalMeta(session);
   }
@@ -2612,6 +2617,15 @@ async function resolvePlayerAction(s: Session, result: MoveResult): Promise<void
   const progressBefore = snapshotProgress(s.progress);
   addResultToProgress(s.progress, result);
   applyBoardGoalMeta(s);
+  if (s.route) {
+    const routeEvent = advanceCloudRoute(s.route, s.level.layout, result);
+    if (routeEvent.destroyedPath !== null) toast(`Ветер разрушил маршрут ${routeEvent.destroyedPath + 1}`);
+    if (routeEvent.restoredPath !== null) toast(`Маршрут ${routeEvent.restoredPath + 1} восстановлен`);
+    if (routeEvent.encounterId) {
+      const encounter = s.level.layout?.cloudRoute?.encounters?.find((item) => item.id === routeEvent.encounterId);
+      if (encounter) toast(`${encounter.resident}: ${encounter.hint}`);
+    }
+  }
   s.score += result.points;
   s.lastActionAt = performance.now();
   addEnergy(s, result, goalStepsFor(s, progressBefore));

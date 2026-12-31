@@ -4,6 +4,8 @@ import island11Raw from '../data/island11.json';
 import island12And13Raw from '../data/island12-13.json';
 import { ISLAND_14, ISLAND_15, ISLAND_16 } from './island14-16';
 import island14To16Raw from '../data/island14-16.json';
+import { ISLAND_17, ISLAND_18, ISLAND_19 } from './island17-19';
+import island17To19Raw from '../data/island17-19.json';
 import { OBSTACLE_KINDS } from './goals';
 import { ISLAND_11 } from './island11';
 import { ISLAND_12, ISLAND_13 } from './island12-13';
@@ -35,8 +37,9 @@ export const LEVELS: LevelDef[] = [
   ...(island11Raw.levels as unknown as LevelDef[]),
   ...(island12And13Raw.levels as unknown as LevelDef[]),
   ...(island14To16Raw.levels as unknown as LevelDef[]),
+  ...(island17To19Raw.levels as unknown as LevelDef[]),
 ];
-export const ISLANDS: IslandDef[] = [...(islandsRaw.islands as unknown as IslandDef[]), ISLAND_11, ISLAND_12, ISLAND_13, ISLAND_14, ISLAND_15, ISLAND_16];
+export const ISLANDS: IslandDef[] = [...(islandsRaw.islands as unknown as IslandDef[]), ISLAND_11, ISLAND_12, ISLAND_13, ISLAND_14, ISLAND_15, ISLAND_16, ISLAND_17, ISLAND_18, ISLAND_19];
 
 /** Уровней на острове (остров открывается целиком после предыдущего). */
 export const LEVELS_PER_ISLAND = 30;
@@ -49,6 +52,9 @@ export function islandStartLevel(islandId: number): number {
   if (islandId === 14) return 601;
   if (islandId === 15) return 701;
   if (islandId === 16) return 801;
+  if (islandId === 17) return 901;
+  if (islandId === 18) return 1001;
+  if (islandId === 19) return 1101;
   return 1;
 }
 
@@ -58,6 +64,7 @@ export function islandEndLevel(islandId: number): number {
   if (islandId === 12) return 500;
   if (islandId === 13) return 600;
   if (islandId >= 14 && islandId <= 16) return islandId * 100 - 700;
+  if (islandId >= 17 && islandId <= 19) return islandId * 100 - 799;
   return LEVELS_PER_ISLAND;
 }
 
@@ -111,7 +118,7 @@ export function levelArchetypes(level: LevelDef): LevelArchetype[] {
 
 export function validateIsland(island: IslandDef): string[] {
   const errors: string[] = [];
-  if (!Number.isInteger(island.id) || island.id < 1 || island.id > 16) errors.push('id');
+  if (!Number.isInteger(island.id) || island.id < 1 || island.id > 19) errors.push('id');
   if (!island.name.trim()) errors.push('name');
   const campaign = island.campaign;
   if (!campaign || !campaign.opening.trim() || !campaign.problem.trim() || !campaign.conflict.trim()) errors.push('story');
@@ -184,6 +191,13 @@ export function validateLevel(level: LevelDef): string[] {
       if (!Array.isArray(b.cells) || b.cells.length < 3 || b.cells.some((c) => !inside(c)) || (b.dir !== 1 && b.dir !== -1)) {
         errors.push('layout.belt');
       }
+    }
+    const route = layout.cloudRoute;
+    if (route) {
+      if (!Array.isArray(route.paths) || route.paths.length < 2 || route.paths.some((path) => !Array.isArray(path) || path.length < 2 || path.some((p) => !inside(p)))) errors.push('layout.cloudRoute.paths');
+      if (!Number.isInteger(route.pathLength) || route.pathLength < 1) errors.push('layout.cloudRoute.pathLength');
+      if (!Number.isInteger(route.destroyEvery) || route.destroyEvery < 1 || !Number.isInteger(route.restoreEvery) || route.restoreEvery < 1) errors.push('layout.cloudRoute.timing');
+      for (const encounter of route.encounters ?? []) if (!encounter.id || !encounter.resident || !encounter.hint || !Number.isInteger(encounter.afterTurn) || encounter.afterTurn < 1) errors.push('layout.cloudRoute.encounter');
     }
   }
   if (layout?.forgeThreshold !== undefined && (!Number.isInteger(layout.forgeThreshold) || layout.forgeThreshold < 1)) errors.push('layout.forgeThreshold');

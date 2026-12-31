@@ -5,6 +5,7 @@ import { FUSION_DEFS, FUSION_NEED, type FusionCharges } from './fusion';
 import { OBSTACLE_KINDS, emptyObstacleCounts, type GoalProgress } from './goals';
 import type { ReflectionLayer, ReflectionState } from './reflection';
 import { RESONANCE_MAX, isAbilityId } from './resonance';
+import type { RouteState } from './cloudRoutes';
 
 /** Полный снимок незавершённой партии для атомарного сохранения при сворачивании. */
 export type ResumeMode = 'level' | 'duel' | 'boss';
@@ -48,6 +49,7 @@ export interface ResumeSnapshot {
   duel: ResumeDuel | null;
   boss: ResumeBoss | null;
   timeTrial?: { remaining: number; elapsed: number; paused: boolean; lost: boolean };
+  route?: RouteState;
   savedAt: number;
 }
 
@@ -109,6 +111,14 @@ function sanitizeFusion(raw: unknown): FusionCharges {
     ];
   }
   return out;
+}
+
+function sanitizeRoute(raw: unknown): RouteState | undefined {
+  if (!isRecord(raw) || typeof raw.routeId !== 'string' || !Array.isArray(raw.pathHealth) || !Array.isArray(raw.restored) || !Array.isArray(raw.encountersSeen)) return undefined;
+  const pathHealth = raw.pathHealth.map((v) => Math.max(0, intOf(v)));
+  const restored = raw.restored.map((v) => v === true);
+  if (pathHealth.length < 2 || pathHealth.length !== restored.length || !raw.encountersSeen.every((v) => typeof v === 'string')) return undefined;
+  return { routeId: raw.routeId, turns: Math.max(0, intOf(raw.turns)), pathHealth, restored, encountersSeen: [...raw.encountersSeen] as string[] };
 }
 
 /** Проверяет и очищает снимок партии; повреждённый снимок возвращает null. */
@@ -186,6 +196,7 @@ export function normalizeResume(raw: unknown): ResumeSnapshot | null {
     duel,
     boss,
     timeTrial: isRecord(raw.timeTrial) ? { remaining: Math.max(0, intOf(raw.timeTrial.remaining)), elapsed: Math.max(0, intOf(raw.timeTrial.elapsed)), paused: raw.timeTrial.paused === true, lost: raw.timeTrial.lost === true } : undefined,
+    route: sanitizeRoute(raw.route),
     savedAt: Math.max(0, intOf(raw.savedAt, Date.now())),
   };
 }

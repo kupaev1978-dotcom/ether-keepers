@@ -57,23 +57,29 @@ function expectManualLevelPublished(plan: (typeof CAMPAIGN)[number]): void {
 }
 
 describe('Campaign plan', () => {
-  it('keeps 300 campaign plans and exposes 900 playable levels on sixteen islands', () => {
+  it('keeps 300 campaign plans and exposes 1200 playable levels on nineteen islands', () => {
     expect(CAMPAIGN).toHaveLength(300);
-    expect(LEVELS).toHaveLength(900);
+    expect(LEVELS).toHaveLength(1200);
     for (const island of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]) expect(levelsOfIsland(island)).toHaveLength(LEVELS_PER_ISLAND);
     expect(levelsOfIsland(11)).toHaveLength(100);
     expect(levelsOfIsland(12)).toHaveLength(100);
     expect(levelsOfIsland(13)).toHaveLength(100);
-    expect(new Set(LEVELS.map((l) => l.id)).size).toBe(900);
-    expect(new Set(LEVELS.map((l) => l.island))).toEqual(new Set([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]));
-    expect(new Set(LEVELS.map((l) => l.name)).size).toBe(900);
+    expect(levelsOfIsland(14)).toHaveLength(100);
+    expect(levelsOfIsland(15)).toHaveLength(100);
+    expect(levelsOfIsland(16)).toHaveLength(100);
+    expect(levelsOfIsland(17)).toHaveLength(100);
+    expect(levelsOfIsland(18)).toHaveLength(100);
+    expect(levelsOfIsland(19)).toHaveLength(100);
+    expect(new Set(LEVELS.map((l) => l.id)).size).toBe(1200);
+    expect(new Set(LEVELS.map((l) => l.island))).toEqual(new Set([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]));
+    expect(new Set(LEVELS.map((l) => l.name)).size).toBe(1200);
     for (const level of LEVELS) expect(validateLevel(level), `уровень ${level.id}`).toEqual([]);
   });
 
   it('gives every island a complete, unique campaign identity', () => {
-    expect(ISLANDS).toHaveLength(16);
-    expect(new Set(ISLANDS.map((island) => island.campaign.mechanic.id)).size).toBe(16);
-    expect(new Set(ISLANDS.map((island) => island.campaign.finalBoss)).size).toBe(16);
+    expect(ISLANDS).toHaveLength(19);
+    expect(new Set(ISLANDS.map((island) => island.campaign.mechanic.id)).size).toBe(19);
+    expect(new Set(ISLANDS.map((island) => island.campaign.finalBoss)).size).toBe(19);
     for (const island of ISLANDS) {
       expect(validateIsland(island), `остров ${island.id}`).toEqual([]);
       expect(island.campaign.restorationReward.icon).toBeTruthy();

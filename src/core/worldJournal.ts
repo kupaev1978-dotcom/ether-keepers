@@ -29,6 +29,9 @@ const LOCAL_CHARACTERS = [
   ['Эллиан', 'Мастер жил', '💎', 'Читает память кристаллов и строит безопасные узоры.'],
   ['Брам', 'Мастер горна', '⚒️', 'Заряжает клетки ритмом каскадов.'],
   ['Люма', 'Проводница времени', '⏳', 'Слышит, куда повернёт падение в следующую секунду.'],
+  ['Аэла', 'Картограф облаков', '☁️', 'Находит два безопасных пути даже в тумане.'],
+  ['Орин', 'Собиратель мостов', '🗺️', 'Запоминает, какой пролёт восстановится следующим.'],
+  ['Нива', 'Хранительница гнёзд', '🪽', 'Оставляет подсказки ветру, но никогда не закрывает дорогу.'],
 ] as const;
 
 const EPISODE_BEATS = [
@@ -44,6 +47,9 @@ const EPISODE_BEATS = [
   ['Эхо встречает хранителя у Сердца Эфира.', 'Все старые конфликты сходятся в одном расколотом ритме.', 'Острова отвечают друг другу через общий свет.', 'Первый хранитель передаёт Сердце новому поколению.', 'Последний артефакт — это запись голоса самого Эфира.'],
   ['Люма встречает хранителя у разорванного маршрута.', 'Проводники гаснут, если свет зажигается не по порядку.', 'Люма возвращает маршрутам общий ритм.', 'Небесный Люмис складывает лучи в единую дорогу.', 'Осколок последовательного света хранится в призме.'],
   ['Вейра встречает хранителя на дрейфующей террасе.', 'Воздушные клетки меняют направление и уносят путь в облака.', 'Вейра учит Искру читать следующий порыв.', 'Владыка Веяния отпускает сердце лугов.', 'Перо попутного ветра спрятано у облачного причала.'],
+  ['Аэла показывает два пути к облачному маяку.', 'Порыв разрушает один маршрут, но второй остаётся безопасным.', 'Аэла отмечает восстановленный пролёт на карте.', 'Облачный Страж признаёт силу выбора.', 'Метка маяка спрятана у облачного причала.'],
+  ['Орин приносит карту дрейфующих мостов.', 'Пролёты исчезают между ходами и возвращаются в другом ритме.', 'Орин подсказывает, какой мост восстановится первым.', 'Мостовой Страж складывает карту обратно.', 'Фрагмент высот лежит у старого моста.'],
+  ['Нива встречает Искру у гнёзд ветров.', 'Разлом путает гнёзда, но не закрывает путь.', 'Нива оставляет необязательную подсказку о безопасном шаге.', 'Хранительница Гнёзд открывает воздушное сердце.', 'Перо попутного ветра ждёт в самом высоком гнезде.'],
 ] as const;
 
 const ISLAND_11_JOURNAL_BOSS: BossDef = {
@@ -74,6 +80,9 @@ const ISLAND_12_JOURNAL_BOSS: BossDef = {
 const ISLAND_14_JOURNAL_BOSS: BossDef = { id:'boss-amethyst-dragon', island:14, name:'Аметистовый Дракон', title:'Босс Кристаллических жил', icon:'🐉', intro:'Жилы меняют соседние клетки в два такта.', hp:3, moves:18, attackEvery:3, attack:{kind:'stone',count:1,text:'Дракон запечатывает жилу камнем.'}, phases:[{title:'Гул жил',attack:{kind:'stone',count:1,text:'Жила становится камнем.'}},{title:'Разлом',attack:{kind:'chain',count:1,text:'Кристалл связывает клетку.'}}], reward:{coins:220}, arena:{width:8,height:8,colors:6,seed:14600} };
 const ISLAND_15_JOURNAL_BOSS: BossDef = { id:'boss-starforge', island:15, name:'Звездоков', title:'Босс Кузнечных клеток', icon:'⚒️', intro:'Горн заряжается каждым каскадом.', hp:3, moves:18, attackEvery:3, attack:{kind:'heat',count:1,text:'Горн перегревает клетку.'}, phases:[{title:'Искра',attack:{kind:'heat',count:1,text:'Кузня раскаляется.'}},{title:'Плавка',attack:{kind:'crate',count:1,text:'Кузня ставит ящик.'}}], reward:{coins:240}, arena:{width:8,height:8,colors:6,seed:15600} };
 const ISLAND_16_JOURNAL_BOSS: BossDef = { id:'boss-timekeeper', island:16, name:'Хранитель Времени', title:'Босс Временной гравитации', icon:'⏳', intro:'Направление падения меняется после каждого хода.', hp:3, moves:18, attackEvery:3, attack:{kind:'ice',count:1,text:'Время замораживает клетку.'}, phases:[{title:'Замедление',attack:{kind:'ice',count:1,text:'Падение замедлено.'}},{title:'Переворот',attack:{kind:'vine',count:1,text:'Путь обвит корнями.'}}], reward:{coins:260}, arena:{width:8,height:8,colors:6,seed:16600} };
+const ISLAND_17_JOURNAL_BOSS: BossDef = { id:'boss-cloud-warden', island:17, name:'Облачный Страж', title:'Босс Облачных лабиринтов', icon:'☁️', intro:'Страж разрывает один пролёт, но второй маршрут остаётся открытым.', hp:3, moves:18, attackEvery:3, attack:{kind:'fog',count:1,text:'Страж окутывает пролёт туманом.'}, reward:{coins:280}, arena:{width:8,height:8,colors:6,seed:17900} };
+const ISLAND_18_JOURNAL_BOSS: BossDef = { id:'boss-bridge-warden', island:18, name:'Мостовой Страж', title:'Босс Дрейфующих мостов', icon:'🗺️', intro:'Каждый удар смещает карту, но маршрут можно восстановить.', hp:3, moves:18, attackEvery:3, attack:{kind:'crate',count:1,text:'Страж ставит ящик на пролёте.'}, reward:{coins:300}, arena:{width:8,height:8,colors:6,seed:18900} };
+const ISLAND_19_JOURNAL_BOSS: BossDef = { id:'boss-nest-warden', island:19, name:'Хранительница Гнёзд', title:'Босс Гнёзд ветров', icon:'🪽', intro:'Она проверяет ритм ветра, но не закрывает необязательные встречи.', hp:3, moves:18, attackEvery:3, attack:{kind:'vine',count:1,text:'Ветер оплетает гнездо корнями.'}, reward:{coins:320}, arena:{width:8,height:8,colors:6,seed:19900} };
 
 const ISLAND_13_JOURNAL_BOSS: BossDef = {
   id: 'boss-wind-crown', island: 13, name: 'Владыка Веяния', title: 'Босс Небесных лугов', icon: '🪽',
@@ -111,6 +120,9 @@ export function bossForEpisode(islandId: number): BossDef | undefined {
   if (islandId === 14) return ISLAND_14_JOURNAL_BOSS;
   if (islandId === 15) return ISLAND_15_JOURNAL_BOSS;
   if (islandId === 16) return ISLAND_16_JOURNAL_BOSS;
+  if (islandId === 17) return ISLAND_17_JOURNAL_BOSS;
+  if (islandId === 18) return ISLAND_18_JOURNAL_BOSS;
+  if (islandId === 19) return ISLAND_19_JOURNAL_BOSS;
   return BOSS_DEFS.find((boss) => boss.island === islandId);
 }
 

@@ -126,7 +126,9 @@ export function generateIsland11Levels(): Island11Level[] {
       height: 8,
       // The 100-level extension adds layered score/obstacle goals; keep a
       // playable reserve instead of compressing late preparation stages to 18 moves.
-      moves: stage === 'finale' ? 26 : Math.max(22, 28 - Math.floor(offset / 5)),
+      // Level 384 combines a vine, ice, fog, mirror cells and a high score target;
+      // Three additional moves give this combined challenge a comfortable CI balance margin.
+      moves: id === 384 ? 26 : stage === 'finale' ? 26 : Math.max(22, 28 - Math.floor(offset / 5)),
       colors: 6,
       seed: 11000 + id,
       goals: goalsFor(offset, stage),

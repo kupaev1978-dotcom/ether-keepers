@@ -142,6 +142,9 @@ const ISLAND_PLACES: Record<number, { icon: string; name: string }[]> = {
 ISLAND_PLACES[14] = [{icon:'💎',name:'Кристальная шахта'},{icon:'🔷',name:'Зал жил'},{icon:'🪞',name:'Призма'},{icon:'🗿',name:'Свод мастера'},{icon:'✨',name:'Кристальный мост'},{icon:'💠',name:'Сердце жил'}];
 ISLAND_PLACES[15] = [{icon:'🔥',name:'Горн'},{icon:'⚒️',name:'Наковальня'},{icon:'🧱',name:'Кузнечные клетки'},{icon:'⛓️',name:'Меха'},{icon:'🌟',name:'Звёздный плавильник'},{icon:'❤️‍🔥',name:'Сердце кузни'}];
 ISLAND_PLACES[16] = [{icon:'⏳',name:'Часовая башня'},{icon:'🌀',name:'Временной шлюз'},{icon:'🧭',name:'Зал направлений'},{icon:'🌌',name:'Обсерватория падения'},{icon:'🪽',name:'Путь проводницы'},{icon:'💠',name:'Сердце времени'}];
+ISLAND_PLACES[17] = [{icon:'☁️',name:'Облачный причал'},{icon:'🗺️',name:'Карта лабиринтов'},{icon:'🌉',name:'Безопасный мост'},{icon:'🔭',name:'Маяк высоты'},{icon:'🪽',name:'Дом Аэлы'},{icon:'💠',name:'Сердце облаков'}];
+ISLAND_PLACES[18] = [{icon:'🌉',name:'Дрейфующий пролёт'},{icon:'🪢',name:'Узел мостов'},{icon:'🗺️',name:'Зал картографа'},{icon:'🧭',name:'Компас высот'},{icon:'✨',name:'Архив Орина'},{icon:'💠',name:'Карта высот'}];
+ISLAND_PLACES[19] = [{icon:'🪶',name:'Нижнее гнездо'},{icon:'🌬️',name:'Башня ветров'},{icon:'🪽',name:'Гнездо Нивы'},{icon:'🥚',name:'Хранилище перьев'},{icon:'☁️',name:'Сад потоков'},{icon:'💠',name:'Сердце гнёзд'}];
 
 export const ISLAND_BUILDINGS: Record<number, BuildingDef[]> = Object.fromEntries(
   Object.entries(ISLAND_PLACES).map(([islandId, places]) => {
@@ -159,7 +162,7 @@ export const ISLAND_BUILDINGS: Record<number, BuildingDef[]> = Object.fromEntrie
   }),
 );
 
-export const ISLAND_IDS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16];
+export const ISLAND_IDS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19];
 
 export function buildingsOf(islandId: number): BuildingDef[] {
   return ISLAND_BUILDINGS[islandId] ?? [];

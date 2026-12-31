@@ -33,6 +33,7 @@ jobs:
         run: |
           npm run generate-island11
           npm run generate-island14-16
+          npm run generate-island17-19
 
       - name: Generate levels and balance (calibrated)
         run: npm run generate-levels
@@ -42,7 +43,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add src/data/levels.json src/data/balance.json src/data/island11.json src/data/island14-16.json
+          git add src/data/levels.json src/data/balance.json src/data/island11.json src/data/island14-16.json src/data/island17-19.json
           if ! git diff --cached --quiet; then
             git commit -m "Данные уровней: генерация и калибровка [skip ci]"
             git push

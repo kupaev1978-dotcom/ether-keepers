@@ -118,6 +118,22 @@ export interface LayoutBelt {
   dir: 1 | -1;
 }
 
+export interface CloudRouteEncounter {
+  id: string;
+  resident: string;
+  hint: string;
+  afterTurn: number;
+}
+
+export interface CloudRouteLayout {
+  /** Минимум два независимых воспроизводимых пути победы. */
+  paths: Pos[][];
+  pathLength: number;
+  destroyEvery: number;
+  restoreEvery: number;
+  encounters?: CloudRouteEncounter[];
+}
+
 /** Необязательное описание препятствий и механизмов уровня. */
 export type GravityDirection = 'down' | 'up' | 'left' | 'right';
 
@@ -146,6 +162,7 @@ export interface LevelLayout {
   forge?: Pos[];
   forgeThreshold?: number;
   gravity?: GravityDirection;
+  cloudRoute?: CloudRouteLayout;
 }
 
 export interface LevelDef {
