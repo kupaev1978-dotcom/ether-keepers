@@ -431,7 +431,10 @@ function renderCompanion(stage: number, skin: string): void {
       .live-pet.sleep .wing{animation:none}
       .live-pet.stroke .heart,.live-pet.last:not(.stroke,.sleep,.react-win) .brows,.live-pet:is(.react-cheer,.react-win) .stars,.ready .live-pet .stars{display:block}
       .ready .live-pet svg{filter:drop-shadow(0 0 4px #ffda65)}
-      .live-pet.stroke .head{animation:petWing .35s alternate 3}
+      .live-pet.stroke .body{animation:petHappyBounce .72s ease-out}
+      .live-pet.stroke .head{animation:petHappyNuzzle .62s ease-in-out 2}
+      .live-pet.stroke .wing{animation:petHappyWing .22s ease-in-out alternate 5}
+      .live-pet.stroke .heart{transform-box:fill-box;transform-origin:center;animation:petHeartFloat 1s ease-out both}
       .live-pet.react-cheer .body{animation:petJump .45s}
       .live-pet.react-win .body{animation:petJump .55s 2}
       .live-pet.last .head{animation:petWorry 1.4s infinite}
@@ -441,9 +444,13 @@ function renderCompanion(stage: number, skin: string): void {
       @keyframes petWing{to{transform:rotate(12deg)}}
       @keyframes petJump{45%{transform:translateY(-8px) rotate(-9deg)}}
       @keyframes petWorry{50%{transform:rotate(-6deg)}}
-      [data-reduce-motion="1"] .live-pet g{animation:none!important;transition:none!important}
+      @keyframes petHappyBounce{0%,100%{transform:translateY(0) scale(1)}35%{transform:translateY(-5px) scale(1.03,.97)}65%{transform:translateY(-2px) scale(.99,1.02)}}
+      @keyframes petHappyNuzzle{0%,100%{transform:rotate(0)}35%{transform:translateY(-2px) rotate(-7deg)}70%{transform:rotate(5deg)}}
+      @keyframes petHappyWing{to{transform:rotate(18deg) scaleY(.86)}}
+      @keyframes petHeartFloat{0%{opacity:0;transform:translateY(4px) scale(.55)}22%{opacity:1}100%{opacity:0;transform:translateY(-13px) scale(1.12)}}
+      [data-reduce-motion="1"] .live-pet g,[data-reduce-motion="1"] .live-pet .heart{animation:none!important;transition:none!important}
       [data-reduce-motion="1"] .live-pet .pupil{transform:none}
-      @media(prefers-reduced-motion:reduce){.live-pet g{animation:none!important;transition:none!important}.live-pet .pupil{transform:none}}
+      @media(prefers-reduced-motion:reduce){.live-pet g,.live-pet .heart{animation:none!important;transition:none!important}.live-pet .pupil{transform:none}}
       @media(max-width:375px){#resonance-bar{gap:4px;padding-inline:4px}#resonance-icon{display:none}}
     `;
     document.head.append(style);

@@ -14,71 +14,57 @@ export function sparkTintForSkin(skin: string): string {
   return SKIN_TINTS[skin] ?? SKIN_TINTS.emerald!;
 }
 
-/** Локальная SVG-фигурка Искры: природный силуэт и общая схема для всех экранов. */
+/** Дружелюбная игровая Искра: округлые пропорции и выразительное лицо прежней «живой» версии. */
 export function sparkSvg(stage: number, tint: string): string {
   const p = `sp${++sparkSequence}`;
-  const broadWings = stage >= 4;
-  const horns = stage >= 2;
-  const crest = stage >= 5;
-  const halo = stage >= 6;
-  const wing = (side: number): string => `
-    <g class="wing" transform="translate(60 67) scale(${side} 1)">
-      <path d="M5 3 C-3 -17 -17 -41 -48 -48 C-47 -28 -38 -10 -20 1 C-31 -4 -40 -3 -47 1 C-31 14 -12 17 4 10Z"
-        fill="url(#${p}-wing)" stroke="#356f67" stroke-width="2.2" stroke-linejoin="round"/>
-      <path d="M2 6Q-19 -23 -45 -45M-19 -14L-39 -25M-27 -2L-43 -1" fill="none"
-        stroke="rgba(235,255,241,.7)" stroke-width="1.5" stroke-linecap="round"/>
-      <path d="M-43 -43Q-33 -31 -19 -24" fill="none" stroke="rgba(20,83,79,.38)" stroke-width="1.2"/>
-    </g>`;
-  const smallWing = (side: number): string => `
-    <g class="wing" transform="translate(60 67) scale(${side} .72)">
-      <path d="M5 4Q-8 -21 -34 -24Q-32 -5 -12 8Q-24 4 -31 8Q-13 21 4 12Z"
-        fill="url(#${p}-wing)" stroke="#356f67" stroke-width="2" stroke-linejoin="round"/>
-      <path d="M2 7Q-13 -9 -31 -21M-17 -4L-29 -2" fill="none" stroke="rgba(235,255,241,.7)" stroke-width="1.4" stroke-linecap="round"/>
-    </g>`;
-  const wings = broadWings ? wing(-1) + wing(1) : smallWing(-1) + smallWing(1);
-  const hornMarkup = horns
-    ? `<path d="M41 34Q34 25 39 17Q46 23 48 32M74 33Q79 24 75 17Q68 23 67 32" fill="url(#${p}-horn)" stroke="#645a40" stroke-width="1.6" stroke-linejoin="round"/>`
-    : `<path d="M42 35Q35 30 37 25Q43 27 47 33M73 34Q79 29 76 25Q70 27 67 33" fill="#b8e9d0" stroke="#56796c" stroke-width="1.4" stroke-linejoin="round"/>`;
-  return `<svg class="spark-character" aria-hidden="true" viewBox="0 0 120 116" xmlns="http://www.w3.org/2000/svg">
+  const wings = stage >= 4
+    ? `<g transform="translate(60 67)"><g class="wing">
+        <path d="M-15 20Q-45 22-56-27Q-28-23-15 6L-24-4Z" fill="url(#${p}-wing)" stroke="#35466f" stroke-width="2" stroke-linejoin="round"/>
+        <path d="M-21 9L-45-17L-31 10" fill="none" stroke="#fff1c4" stroke-width="2" stroke-linecap="round"/>
+      </g></g><g transform="translate(60 67) scale(-1 1)"><g class="wing">
+        <path d="M-15 20Q-45 22-56-27Q-28-23-15 6L-24-4Z" fill="url(#${p}-wing)" stroke="#35466f" stroke-width="2" stroke-linejoin="round"/>
+        <path d="M-21 9L-45-17L-31 10" fill="none" stroke="#fff1c4" stroke-width="2" stroke-linecap="round"/>
+      </g></g>`
+    : '';
+  return `<svg class="spark-character" aria-hidden="true" viewBox="0 0 120 110" xmlns="http://www.w3.org/2000/svg">
     <defs>
-      <radialGradient id="${p}-scale" cx="34%" cy="23%" r="82%"><stop stop-color="#f1fff1"/><stop offset=".35" stop-color="${tint}"/><stop offset="1" stop-color="#176b68"/></radialGradient>
-      <linearGradient id="${p}-belly" x1=".18" y1="0" x2=".82" y2="1"><stop stop-color="#fff0c6"/><stop offset=".55" stop-color="#e8c99b"/><stop offset="1" stop-color="#a37c61"/></linearGradient>
-      <linearGradient id="${p}-wing" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#eaffd9" stop-opacity=".88"/><stop offset=".55" stop-color="${tint}" stop-opacity=".52"/><stop offset="1" stop-color="#277b78" stop-opacity=".78"/></linearGradient>
-      <linearGradient id="${p}-horn" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff0ba"/><stop offset="1" stop-color="#9a7952"/></linearGradient>
-      <radialGradient id="${p}-heart-glow"><stop stop-color="#fff8cf" stop-opacity=".95"/><stop offset=".35" stop-color="#ffc965" stop-opacity=".5"/><stop offset="1" stop-color="#ffc965" stop-opacity="0"/></radialGradient>
-      <pattern id="${p}-scales" width="12" height="9" patternUnits="userSpaceOnUse"><path d="M0 1Q3 6 6 6Q9 6 12 1M-6 1Q-3 6 0 6Q3 6 6 1" fill="none" stroke="#efffe9" stroke-opacity=".28" stroke-width=".8"/></pattern>
+      <radialGradient id="${p}-scale" cx="35%" cy="25%" r="80%"><stop stop-color="#edfff9"/><stop offset=".43" stop-color="${tint}"/><stop offset="1" stop-color="#342568"/></radialGradient>
+      <linearGradient id="${p}-wing" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff6d4"/><stop offset=".58" stop-color="${tint}"/><stop offset="1" stop-color="#6475b5"/></linearGradient>
+      <linearGradient id="${p}-belly" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff8d9"/><stop offset="1" stop-color="#f1d69d"/></linearGradient>
     </defs>
-    ${halo ? '<ellipse cx="60" cy="32" rx="34" ry="7" fill="none" stroke="#fff0a6" stroke-width="3" opacity=".9"/>' : ''}
-    <g class="body" stroke="#31554d" stroke-linejoin="round" stroke-linecap="round">
+    ${stage >= 6 ? `<ellipse cx="60" cy="11" rx="44" ry="8" stroke="#fff6b0" stroke-width="4" fill="none"/>` : ''}
+    <g class="body" stroke="#29365f" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M64 82Q101 105 108 70Q93 85 69 67Z" fill="url(#${p}-scale)"/>
+      <path d="M103 73Q112 64 108 55Q120 63 114 75Q110 82 103 82Z" fill="#f2d889" stroke-width="1.5"/>
       ${wings}
-      <ellipse cx="59" cy="103" rx="27" ry="5" fill="rgba(11,28,37,.28)" stroke="none"/>
-      <path d="M48 75Q36 86 29 102Q28 107 33 108Q40 106 47 97L56 87M70 78Q80 88 88 102Q90 107 85 108Q78 106 72 98L65 88" fill="url(#${p}-scale)" stroke-width="2.2"/>
-      <path d="M30 101l-4 3M34 103l-2 4M85 102l4 3M81 103l2 4" fill="none" stroke="#e8d9a8" stroke-width="1.6"/>
-      <path d="M51 75Q83 83 99 67Q108 59 104 49Q98 59 91 58Q83 57 76 64L63 59Z" fill="url(#${p}-scale)" stroke-width="2.4"/>
-      <path d="M100 57Q106 51 105 43Q112 51 108 61Q105 67 98 68Z" fill="#c7efbd" stroke-width="1.3"/>
-      <path d="M39 64Q39 49 43 39Q47 30 60 29Q75 29 79 41Q83 51 79 70Q75 87 60 89Q45 87 39 72Z" fill="url(#${p}-scale)" stroke-width="2.6"/>
-      <path d="M42 45Q48 55 48 72Q55 83 65 84Q76 79 78 68Q78 48 73 38Q63 34 53 37Z" fill="url(#${p}-scales)" stroke="none"/>
-      <path d="M48 63Q58 58 71 63L74 81Q60 89 46 80Z" fill="url(#${p}-belly)" stroke-width="1.5"/>
-      <path d="M50 69Q60 72 71 69M49 75Q60 78 72 75" fill="none" stroke="#b08b68" stroke-opacity=".55" stroke-width="1.1"/>
+      <ellipse cx="60" cy="80" rx="27" ry="23" fill="url(#${p}-scale)"/>
+      <ellipse cx="60" cy="86" rx="15" ry="13" fill="url(#${p}-belly)" stroke="none"/>
       <g class="head">
-      <path d="M43 45Q39 34 45 25L51 31M76 44Q81 33 76 25L70 31" fill="url(#${p}-scale)" stroke-width="2.2"/>
-      ${hornMarkup}
-      ${crest ? '<path d="M50 29L54 20L60 27L66 19L71 29" fill="#f1d184" stroke="#806a43" stroke-width="1.5" stroke-linejoin="round"/>' : ''}
-      <path d="M45 42Q50 34 60 34Q71 34 76 43Q78 54 72 59Q65 64 60 64Q53 64 47 59Q42 53 45 42Z" fill="url(#${p}-scale)" stroke-width="2.2"/>
-      <path d="M47 53Q53 55 59 54Q68 56 74 52Q72 63 61 65Q51 64 47 53Z" fill="#b6d3a7" stroke="#587166" stroke-width="1.1"/>
-      <g class="eyes">
-        <ellipse cx="53" cy="45" rx="4.3" ry="6.1" fill="#fff4d8" stroke="none"/>
-        <ellipse cx="68" cy="45" rx="4.3" ry="6.1" fill="#fff4d8" stroke="none"/>
-        <g class="pupil"><ellipse cx="53" cy="46" rx="2.2" ry="4.1" fill="#203631" stroke="none"/><ellipse cx="68" cy="46" rx="2.2" ry="4.1" fill="#203631" stroke="none"/><circle cx="52" cy="44" r=".9" fill="#fff" stroke="none"/><circle cx="67" cy="44" r=".9" fill="#fff" stroke="none"/></g>
+        <path d="M34 43Q18 46 14 22Q31 23 43 36M86 43Q102 46 106 22Q89 23 77 36" fill="url(#${p}-scale)" stroke-width="2.2"/>
+        ${stage >= 2 ? `<path d="M35 32L29 9L48 25M85 32L91 9L72 25" fill="#ffdc83" stroke="#77614a" stroke-width="1.6"/>` : ''}
+        <rect x="22" y="20" width="76" height="62" rx="30" fill="url(#${p}-scale)"/>
+        ${stage >= 5 ? `<path d="M41 22L37 6L51 14L60 2L69 14L83 6L79 22Z" fill="#ffd359" stroke="#a67b42" stroke-width="1.5"/>` : ''}
+        ${stage >= 3 ? `<path d="M60 76L67 83L60 91L53 83Z" fill="#fff4ac" stroke="#a8864b" stroke-width="1.5"/>` : ''}
+        <ellipse cx="33" cy="63" rx="7" ry="3.5" fill="#ff8eaa" opacity=".55" stroke="none"/>
+        <ellipse cx="87" cy="63" rx="7" ry="3.5" fill="#ff8eaa" opacity=".55" stroke="none"/>
+        <g class="eyes">
+          <ellipse cx="43" cy="50" rx="11" ry="14" fill="#fffdf3" stroke="none"/>
+          <ellipse cx="77" cy="50" rx="11" ry="14" fill="#fffdf3" stroke="none"/>
+          <g class="pupil">
+            <ellipse cx="44" cy="52" rx="7" ry="10" fill="#21183c" stroke="none"/>
+            <ellipse cx="78" cy="52" rx="7" ry="10" fill="#21183c" stroke="none"/>
+            <circle cx="41" cy="48" r="3" fill="#fff" stroke="none"/>
+            <circle cx="75" cy="48" r="3" fill="#fff" stroke="none"/>
+          </g>
+        </g>
+        <path class="brows" d="M32 36Q41 30 50 36M70 36Q79 30 88 36" fill="none" stroke="#29365f" stroke-width="3.2"/>
+        <path class="lids" d="M32 52Q43 63 54 52M66 52Q77 63 88 52" fill="none" stroke="#29365f" stroke-width="4.5"/>
+        <ellipse cx="60" cy="68" rx="21" ry="11" fill="#fff2ca" stroke="none"/>
+        <path class="smile" d="M50 67Q60 78 70 67" fill="none" stroke="#754d56" stroke-width="2.8"/>
+        <path class="heart" d="M99 12C85-4 72 15 99 34C126 15 113-4 99 12Z" fill="#ff538c" stroke="#fff" stroke-width="2"/>
       </g>
-      <path class="brows" d="M48 38Q53 35 57 38M64 38Q69 35 73 38" fill="none" stroke="#31554d" stroke-width="1.7"/>
-      <path class="lids" d="M49 47Q53 52 57 47M64 47Q68 52 72 47" fill="none" stroke="#31554d" stroke-width="2"/>
-      <path d="M57 55Q60 57 63 55" fill="none" stroke="#715c43" stroke-width="1.4"/>
-      <ellipse cx="60" cy="36" rx="20" ry="17" fill="url(#${p}-heart-glow)" opacity=".36" stroke="none"/>
-      <g class="heart"><path d="M60 38C55 33 50 39 60 47C70 39 65 33 60 38Z" fill="#ffd47a" stroke="#fff2c0" stroke-width="1"/></g>
-      </g>
+      <g class="stars" fill="#ffec82"><path d="M12 3L16 13L25 16L16 20L12 30L8 20L0 16L8 13Z"/><path d="M105 59L109 70L120 74L109 78L105 89L101 78L90 74L101 70Z"/></g>
     </g>
-    <g class="stars" fill="#fff1a8"><path d="M17 27l2.5 6 6 2.5-6 2.5-2.5 6-2.5-6-6-2.5 6-2.5Z"/><path d="M101 30l1.8 4.4 4.4 1.8-4.4 1.8-1.8 4.4-1.8-4.4-4.4-1.8 4.4-1.8Z"/></g>
   </svg>`;
 }
 
