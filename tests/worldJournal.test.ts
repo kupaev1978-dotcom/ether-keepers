@@ -2,6 +2,9 @@ import { describe, expect, it } from 'vitest';
 import { ISLANDS } from '../src/core/levels';
 import { BOSS_DEFS } from '../src/core/bosses';
 import { bossForEpisode, episodeForIsland, ISLAND_EPISODES, journalIslandState, unlockedKeeperIds } from '../src/core/worldJournal';
+import { ARSENAL_ENTRIES } from '../src/core/arsenal';
+import { eventsForIsland, ISLAND_EVENTS } from '../src/core/livingIslands';
+import { KEEPER_STORIES, keeperStoriesFor, keeperTrustLevel } from '../src/core/keeperStories';
 
 describe('World journal', () => {
   it('contains one complete five-beat episode for every island', () => {
@@ -27,5 +30,29 @@ describe('World journal', () => {
   it('exposes keeper unlocks consistently for the journal', () => {
     expect(unlockedKeeperIds({ progress: { unlocked: 1 }, bosses: { defeated: [] }, collections: { artifacts: [] } })).toEqual(['lyra']);
     expect(unlockedKeeperIds({ progress: { unlocked: 30 }, bosses: { defeated: ['boss-1'] }, collections: { artifacts: ['artifact-1'] } })).toEqual(['lyra', 'kael', 'mira', 'oren']);
+  });
+
+  it('contains four progressive living-island events for every island', () => {
+    expect(ISLAND_EVENTS).toHaveLength(40);
+    for (const island of ISLANDS) {
+      expect(eventsForIsland(island.id)).toHaveLength(4);
+      expect(eventsForIsland(island.id).map((event) => event.order)).toEqual([1, 2, 3, 4]);
+    }
+  });
+
+  it('contains three personal scenes and four trust levels per keeper', () => {
+    expect(KEEPER_STORIES).toHaveLength(12);
+    for (const keeper of ['lyra', 'kael', 'mira', 'oren'] as const) {
+      expect(keeperStoriesFor(keeper)).toHaveLength(3);
+      expect(keeperTrustLevel(keeper, [])).toBe(1);
+      expect(keeperTrustLevel(keeper, [`keeper-story-${keeper}-1`, `keeper-story-${keeper}-2`, `keeper-story-${keeper}-3`])).toBe(4);
+    }
+  });
+
+  it('documents the existing boosters and special pieces in the arsenal', () => {
+    expect(ARSENAL_ENTRIES).toHaveLength(9);
+    expect(ARSENAL_ENTRIES.filter((entry) => entry.category === 'booster')).toHaveLength(4);
+    expect(ARSENAL_ENTRIES.filter((entry) => entry.category === 'special')).toHaveLength(5);
+    expect(ARSENAL_ENTRIES.every((entry) => entry.name && entry.description && entry.hint)).toBe(true);
   });
 });

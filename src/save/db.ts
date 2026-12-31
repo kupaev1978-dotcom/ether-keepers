@@ -24,10 +24,12 @@ import { normalizeResume, type ResumeSnapshot } from '../core/resume';
 import { emptyMastery, normalizeMastery, type MasteryState } from '../core/mastery';
 import { emptyCosmetics, normalizeCosmetics, type CosmeticState } from '../core/cosmetics';
 import { KEEPER_IDS, normalizeKeeperId } from '../core/keepers';
+import { ISLAND_EVENT_IDS } from '../core/livingIslands';
+import { KEEPER_STORY_IDS } from '../core/keeperStories';
 
 /** IndexedDB persistence with explicit schema versioning and pure migrations. */
 
-export const SCHEMA_VERSION = 14;
+export const SCHEMA_VERSION = 15;
 const DB_NAME = 'ether-keepers';
 const DB_VERSION = 1;
 const STORE = 'kv';
@@ -83,8 +85,15 @@ export interface SaveData {
   mastery: MasteryState;
   /** Альбом обитателей: имя, фото и книга воспоминаний. */
   album: AlbumState;
-  /** Журнал мира: выбранный хранитель и открытые сюжетные записи. */
-  journal: { keeper: string; openedKeepers: string[]; readEpisodes: string[] };
+  /** Журнал мира: хранитель, доверие и открытые сюжетные записи. */
+  journal: {
+    keeper: string;
+    openedKeepers: string[];
+    readEpisodes: string[];
+    readEvents: string[];
+    readKeeperStories: string[];
+    keeperTrust: Record<string, number>;
+  };
   /** Незавершённая партия для продолжения после сворачивания. */
   resume: ResumeSnapshot | null;
 }
@@ -121,7 +130,7 @@ export function defaultSave(): SaveData {
     story: { seen: [] },
     mastery: emptyMastery(),
     album: emptyAlbum(),
-    journal: { keeper: 'lyra', openedKeepers: ['lyra'], readEpisodes: [] },
+    journal: { keeper: 'lyra', openedKeepers: ['lyra'], readEpisodes: [], readEvents: [], readKeeperStories: [], keeperTrust: { lyra: 1 } },
     resume: null,
   };
 }
@@ -220,6 +229,7 @@ export function migrateSave(raw: unknown): SaveData {
   // v11 -> v12: optional mastery medals are added without changing level progress.
   // v12 -> v13: cosmetic resources and the cosmetic collection are added.
   // v13 -> v14: the world journal and keeper roster are added.
+  // v14 -> v15: living island events, keeper stories and trust levels are added.
   const sourceVersion = version;
 
   const progressSrc = isRecord(data.progress) ? data.progress : {};
@@ -266,6 +276,12 @@ export function migrateSave(raw: unknown): SaveData {
   const skin = typeof sparkSrc.skin === 'string' && SPARK_SKINS.some((s) => s.id === sparkSrc.skin) ? sparkSrc.skin : 'emerald';
   const collectionIds = (value: unknown, allowed: string[]): string[] =>
     Array.isArray(value) ? [...new Set(value.filter((id): id is string => typeof id === 'string' && allowed.includes(id)))] : [];
+  const keeperTrust: Record<string, number> = {};
+  const trustSrc = isRecord(journalSrc.keeperTrust) ? journalSrc.keeperTrust : {};
+  for (const keeperId of KEEPER_IDS) {
+    const value = nonNegInt(trustSrc[keeperId], base.journal.keeperTrust[keeperId] ?? 0);
+    if (value > 0) keeperTrust[keeperId] = Math.min(4, Math.max(1, value));
+  }
 
   return {
     version: SCHEMA_VERSION,
@@ -364,6 +380,9 @@ export function migrateSave(raw: unknown): SaveData {
       readEpisodes: Array.isArray(journalSrc.readEpisodes)
         ? [...new Set(journalSrc.readEpisodes.filter((id): id is string => typeof id === 'string' && /^island-episode-([1-9]|10)$/.test(id)).slice(0, 10))]
         : [],
+      readEvents: collectionIds(journalSrc.readEvents, ISLAND_EVENT_IDS),
+      readKeeperStories: collectionIds(journalSrc.readKeeperStories, KEEPER_STORY_IDS),
+      keeperTrust,
     },
     resume: sourceVersion >= 11 ? normalizeResume(data.resume) : null,
   };
