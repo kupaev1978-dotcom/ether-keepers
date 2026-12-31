@@ -619,11 +619,18 @@ function renderMenu(): void {
 }
 
 /** Коротко подсвечивает героя острова при нажатии. */
+const heroPulseTimers = new WeakMap<Element, number>();
 function pulseHero(el: Element, cls: string, ms: number): void {
+  const previous = heroPulseTimers.get(el);
+  if (previous !== undefined) window.clearTimeout(previous);
   el.classList.remove(cls);
   void el.getBoundingClientRect();
   el.classList.add(cls);
-  window.setTimeout(() => el.classList.remove(cls), ms);
+  const timer = window.setTimeout(() => {
+    el.classList.remove(cls);
+    heroPulseTimers.delete(el);
+  }, ms);
+  heroPulseTimers.set(el, timer);
 }
 
 
@@ -4075,25 +4082,9 @@ function bindButtons(): void {
       audio.unlock();
       audio.playUi();
       if (hero === 'fox') {
-        pulseHero(heroEl, 'is-petted', 1150);
-        window.setTimeout(
-          () => {
-            if (!$('screen-menu').classList.contains('active')) return;
-            if (document.querySelector('.overlay.open')) return;
-            showScreen('album');
-          },
-          save.settings.reduceMotion ? 0 : 360,
-        );
+        pulseHero(heroEl, 'is-petted', 1300);
       } else if (hero === 'guardian') {
-        pulseHero(heroEl, 'is-greeted', 900);
-        window.setTimeout(
-          () => {
-            if (!$('screen-menu').classList.contains('active')) return;
-            if (document.querySelector('.overlay.open')) return;
-            openAbilityPick({ kind: 'boss', id: ROOT_GUARDIAN_BOSS_ID });
-          },
-          save.settings.reduceMotion ? 0 : 420,
-        );
+        pulseHero(heroEl, 'is-greeted', 1250);
       } else if (hero === 'spark') {
         pulseHero(heroEl, 'is-greeted', 520);
         showScreen('spark');
