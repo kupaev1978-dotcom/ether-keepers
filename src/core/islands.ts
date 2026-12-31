@@ -139,6 +139,10 @@ const ISLAND_PLACES: Record<number, { icon: string; name: string }[]> = {
   ],
 };
 
+ISLAND_PLACES[14] = [{icon:'💎',name:'Кристальная шахта'},{icon:'🔷',name:'Зал жил'},{icon:'🪞',name:'Призма'},{icon:'🗿',name:'Свод мастера'},{icon:'✨',name:'Кристальный мост'},{icon:'💠',name:'Сердце жил'}];
+ISLAND_PLACES[15] = [{icon:'🔥',name:'Горн'},{icon:'⚒️',name:'Наковальня'},{icon:'🧱',name:'Кузнечные клетки'},{icon:'⛓️',name:'Меха'},{icon:'🌟',name:'Звёздный плавильник'},{icon:'❤️‍🔥',name:'Сердце кузни'}];
+ISLAND_PLACES[16] = [{icon:'⏳',name:'Часовая башня'},{icon:'🌀',name:'Временной шлюз'},{icon:'🧭',name:'Зал направлений'},{icon:'🌌',name:'Обсерватория падения'},{icon:'🪽',name:'Путь проводницы'},{icon:'💠',name:'Сердце времени'}];
+
 export const ISLAND_BUILDINGS: Record<number, BuildingDef[]> = Object.fromEntries(
   Object.entries(ISLAND_PLACES).map(([islandId, places]) => {
     const island = Number(islandId);
@@ -155,7 +159,7 @@ export const ISLAND_BUILDINGS: Record<number, BuildingDef[]> = Object.fromEntrie
   }),
 );
 
-export const ISLAND_IDS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13];
+export const ISLAND_IDS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16];
 
 export function buildingsOf(islandId: number): BuildingDef[] {
   return ISLAND_BUILDINGS[islandId] ?? [];

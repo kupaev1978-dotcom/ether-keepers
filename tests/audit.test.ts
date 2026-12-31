@@ -54,7 +54,7 @@ describe('Audit fixes: moves and island before start', () => {
     expect(progressIslandId(31)).toBe(2);
     expect(progressIslandId(61)).toBe(3);
     expect(progressIslandId(300)).toBe(10);
-    expect(progressIslandId(999)).toBe(13);
+    expect(progressIslandId(999)).toBe(16);
 
     const main = readFileSync(join(root, 'src/main.ts'), 'utf8');
     expect(main).toContain('menu-island-num');

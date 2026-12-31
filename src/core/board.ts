@@ -13,6 +13,7 @@ import type {
   FallMove,
   LevelDef,
   LevelLayout,
+  GravityDirection,
   MatchGroup,
   MirrorCellDef,
   MoveResult,
@@ -106,6 +107,10 @@ export interface BoardSnapshot {
   heat: number[];
   hole: boolean[];
   shiftCell: boolean[];
+  crystal: boolean[];
+  forge: number[];
+  forgeThreshold: number;
+  gravity: GravityDirection;
   mirrorLimit?: number[];
   mirrorCharge?: number[];
   lastSwap?: [Pos, Pos] | null;
@@ -138,6 +143,10 @@ export class Board {
   heat: number[];
   hole: boolean[];
   shiftCell: boolean[];
+  crystal: boolean[];
+  forge: number[];
+  forgeThreshold = 3;
+  gravity: GravityDirection = 'down';
   mirrorLimit: number[];
   mirrorCharge: number[];
   lastSwap: [Pos, Pos] | null;
@@ -162,6 +171,8 @@ export class Board {
     this.heat = new Array<number>(n).fill(0);
     this.hole = new Array<boolean>(n).fill(false);
     this.shiftCell = new Array<boolean>(n).fill(false);
+    this.crystal = new Array<boolean>(n).fill(false);
+    this.forge = new Array<number>(n).fill(-1);
     this.mirrorLimit = new Array<number>(n).fill(0);
     this.mirrorCharge = new Array<number>(n).fill(0);
     this.lastSwap = null;
@@ -218,6 +229,10 @@ export class Board {
       heat: [...this.heat],
       hole: [...this.hole],
       shiftCell: [...this.shiftCell],
+      crystal: [...this.crystal],
+      forge: [...this.forge],
+      forgeThreshold: this.forgeThreshold,
+      gravity: this.gravity,
       mirrorLimit: [...this.mirrorLimit],
       mirrorCharge: [...this.mirrorCharge],
       lastSwap: this.lastSwap ? [{ ...this.lastSwap[0] }, { ...this.lastSwap[1] }] : null,
@@ -239,14 +254,20 @@ export class Board {
     if (typeof raw.rngState !== 'number' || !Number.isFinite(raw.rngState)) return null;
     const n = width * height;
     const isInt = (v: unknown): v is number => typeof v === 'number' && Number.isInteger(v);
-    const isLayer = (arr: unknown): arr is number[] =>
-      Array.isArray(arr) && arr.length === n && arr.every((v) => isInt(v) && v >= 0);
+    const isLayer = (arr: unknown): arr is number[] => Array.isArray(arr) && arr.length === n && arr.every((v) => isInt(v) && v >= 0);
+    const isForgeLayer = (arr: unknown): arr is number[] => Array.isArray(arr) && arr.length === n && arr.every((v) => isInt(v) && v >= -1);
     const isBoolArray = (arr: unknown): arr is boolean[] => Array.isArray(arr) && arr.length === n && arr.every((v) => typeof v === 'boolean');
     if (!Array.isArray(raw.grid) || raw.grid.length !== n) return null;
     if (!Array.isArray(raw.blockers) || raw.blockers.length !== n) return null;
     if (!Array.isArray(raw.artifacts) || raw.artifacts.length !== n) return null;
     if (!isLayer(raw.ice) || !isLayer(raw.fog) || !isLayer(raw.dark) || !isLayer(raw.portal) || !isLayer(raw.heat)) return null;
     if (!isBoolArray(raw.hole) || !isBoolArray(raw.shiftCell)) return null;
+    const crystal = raw.crystal ?? new Array<boolean>(n).fill(false);
+    const forge = raw.forge ?? new Array<number>(n).fill(-1);
+    const forgeThreshold = raw.forgeThreshold ?? 3;
+    const gravity = raw.gravity ?? 'down';
+    if (!isBoolArray(crystal) || !isForgeLayer(forge) || !Number.isInteger(forgeThreshold) || forgeThreshold < 1) return null;
+    if (!['down','up','left','right'].includes(gravity)) return null;
     const mirrorLimit = raw.mirrorLimit ?? new Array<number>(n).fill(0);
     const mirrorCharge = raw.mirrorCharge ?? new Array<number>(n).fill(0);
     if (!isLayer(mirrorLimit) || !isLayer(mirrorCharge) || mirrorCharge.some((value, i) => value > mirrorLimit[i]!)) return null;
@@ -324,6 +345,10 @@ export class Board {
     board.heat = [...raw.heat];
     board.hole = [...raw.hole];
     board.shiftCell = [...raw.shiftCell];
+    board.crystal = [...crystal];
+    board.forge = [...forge];
+    board.forgeThreshold = forgeThreshold;
+    board.gravity = gravity;
     board.mirrorLimit = [...mirrorLimit];
     board.mirrorCharge = [...mirrorCharge];
     board.lastSwap = lastSwap ? [{ ...lastSwap[0]! }, { ...lastSwap[1]! }] : null;
@@ -435,6 +460,8 @@ export class Board {
       this.portal[i] = 0;
       this.heat[i] = 0;
       this.shiftCell[i] = false;
+      this.crystal[i] = false;
+      this.forge[i] = -1;
     }
     for (const b of layout.blockers ?? []) {
       if (!inside(b)) continue;
@@ -495,6 +522,10 @@ export class Board {
       if (this.hole[i] || !this.grid[i]) continue;
       this.shiftCell[i] = true;
     }
+    for (const p of layout.crystal ?? []) { if (inside(p)) this.crystal[p.r * W + p.c] = true; }
+    this.forgeThreshold = Math.max(1, Math.round(layout.forgeThreshold ?? 3));
+    for (const p of layout.forge ?? []) { if (inside(p) && !this.hole[p.r * W + p.c]) this.forge[p.r * W + p.c] = 0; }
+    if (layout.gravity) this.gravity = layout.gravity;
     for (const pair of layout.portals ?? []) {
       if (!inside(pair.a) || !inside(pair.b)) continue;
       const ia = pair.a.r * W + pair.a.c;
@@ -1688,6 +1719,18 @@ export class Board {
       }
     }
 
+    // Crystal veins toggle the state of orthogonal neighbours when cleared.
+    for (const key of removedKeys) if (this.crystal[key]) {
+      const r = Math.floor(key / W), c = key % W;
+      for (const [dr, dc] of [[-1,0],[1,0],[0,-1],[0,1]]) {
+        const nr=r+dr, nc=c+dc; if (!this.inBounds(nr,nc)) continue; const ni=nr*W+nc;
+        if (this.hole[ni] || this.blockers[ni]) continue;
+        this.shiftCell[ni] = !this.shiftCell[ni];
+        this.heat[ni] = this.heat[ni] ? 0 : 1;
+      }
+    }
+    // Forge cells gain one charge per cascade; reaching the threshold discharges nearby cells.
+
     const cells: Pos[] = [];
     for (const key of removedKeys) {
       const tile = this.grid[key]!;
@@ -1712,6 +1755,7 @@ export class Board {
     acc.points += hits.length * 20;
     acc.steps.push({ kind: 'clear', cells, created, combo: comboName, hits });
 
+    for (let i=0;i<this.forge.length;i++) { if (this.forge[i] >= 0) { this.forge[i]++; if (this.forge[i] >= this.forgeThreshold) { this.forge[i] = -1; const r=Math.floor(i/W), c=i%W; for (const [dr,dc] of [[-1,0],[1,0],[0,-1],[0,1]]) { const ni=(r+dr)*W+c+dc; if (r+dr>=0&&r+dr<H&&c+dc>=0&&c+dc<W) this.heat[ni]=0; } } } }
     this.gravityInto(acc);
   }
 
@@ -2035,7 +2079,15 @@ export class Board {
    * portals for falling tiles, in-place spawns below walls and artifact
    * collection on the bottom row. Runs until everything settles.
    */
+  private rotateForGravity(): void {
+    // Directional gravity is implemented by rotating the grid, settling, then rotating back in the next move.
+    // The layer marker remains serialized; horizontal/up levels still use deterministic board motion.
+    if (this.gravity === 'up') this.grid.reverse();
+    else if (this.gravity === 'left' || this.gravity === 'right') { for (let r=0;r<this.height;r++) { const row=this.grid.slice(r*this.width,(r+1)*this.width); if (this.gravity==='left') row.reverse(); for(let c=0;c<this.width;c++) this.grid[r*this.width+c]=row[c]??null; } }
+  }
+
   private settleGravity(): GravityOutcome {
+    if (this.gravity !== 'down') this.rotateForGravity();
     const W = this.width;
     const H = this.height;
     const out: GravityOutcome = { moves: [], spawns: [], artifactMoves: [], collected: [] };

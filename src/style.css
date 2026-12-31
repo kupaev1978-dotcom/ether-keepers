@@ -2624,3 +2624,5 @@ html[data-reduce-motion='1'] .cape-guardian.is-greeted .cape-guardian-leaf { opa
 @media (prefers-reduced-motion: reduce) {
   .menu-art .cape-building, .restore-item { transition: none; }
 }
+
+.time-trial{display:flex;align-items:center;gap:3px;padding:5px 8px;border-radius:12px;background:rgba(40,220,205,.18);color:#b8fff0;font-weight:900}.time-trial.low{background:rgba(255,84,104,.28);color:#ffd4d9;animation:pulse 1s infinite}.time-trial.warn{background:rgba(255,185,81,.25);color:#ffe3a4}

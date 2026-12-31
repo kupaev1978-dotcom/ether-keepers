@@ -2,6 +2,8 @@ import levelsRaw from '../data/levels.json';
 import islandsRaw from '../data/islands.json';
 import island11Raw from '../data/island11.json';
 import island12And13Raw from '../data/island12-13.json';
+import { ISLAND_14, ISLAND_15, ISLAND_16 } from './island14-16';
+import island14To16Raw from '../data/island14-16.json';
 import { OBSTACLE_KINDS } from './goals';
 import { ISLAND_11 } from './island11';
 import { ISLAND_12, ISLAND_13 } from './island12-13';
@@ -32,8 +34,9 @@ export const LEVELS: LevelDef[] = [
   ...(levelsRaw.levels as unknown as LevelDef[]),
   ...(island11Raw.levels as unknown as LevelDef[]),
   ...(island12And13Raw.levels as unknown as LevelDef[]),
+  ...(island14To16Raw.levels as unknown as LevelDef[]),
 ];
-export const ISLANDS: IslandDef[] = [...(islandsRaw.islands as unknown as IslandDef[]), ISLAND_11, ISLAND_12, ISLAND_13];
+export const ISLANDS: IslandDef[] = [...(islandsRaw.islands as unknown as IslandDef[]), ISLAND_11, ISLAND_12, ISLAND_13, ISLAND_14, ISLAND_15, ISLAND_16];
 
 /** Уровней на острове (остров открывается целиком после предыдущего). */
 export const LEVELS_PER_ISLAND = 30;
@@ -43,6 +46,9 @@ export function islandStartLevel(islandId: number): number {
   if (islandId === 11) return 301;
   if (islandId === 12) return 401;
   if (islandId === 13) return 501;
+  if (islandId === 14) return 601;
+  if (islandId === 15) return 701;
+  if (islandId === 16) return 801;
   return 1;
 }
 
@@ -51,6 +57,7 @@ export function islandEndLevel(islandId: number): number {
   if (islandId === 11) return 400;
   if (islandId === 12) return 500;
   if (islandId === 13) return 600;
+  if (islandId >= 14 && islandId <= 16) return islandId * 100 - 700;
   return LEVELS_PER_ISLAND;
 }
 
@@ -95,6 +102,7 @@ export function levelArchetypes(level: LevelDef): LevelArchetype[] {
   const hasArtifacts = level.goals.some((g) => g.type === 'drop') || Boolean(level.layout?.artifacts?.length);
   if (level.id === islandEndLevel(level.island)) kinds.add('boss');
   if (level.moves <= 20) kinds.add('limited-moves');
+  if (level.timeTrial) kinds.add('limited-moves');
   if (hasObstacles) kinds.add('obstacles');
   if (hasArtifacts) kinds.add('artifacts');
   if (kinds.size === 0) kinds.add('normal');
@@ -103,7 +111,7 @@ export function levelArchetypes(level: LevelDef): LevelArchetype[] {
 
 export function validateIsland(island: IslandDef): string[] {
   const errors: string[] = [];
-  if (!Number.isInteger(island.id) || island.id < 1 || island.id > 13) errors.push('id');
+  if (!Number.isInteger(island.id) || island.id < 1 || island.id > 16) errors.push('id');
   if (!island.name.trim()) errors.push('name');
   const campaign = island.campaign;
   if (!campaign || !campaign.opening.trim() || !campaign.problem.trim() || !campaign.conflict.trim()) errors.push('story');
@@ -165,7 +173,7 @@ export function validateLevel(level: LevelDef): string[] {
     for (const b of layout.blockers ?? []) {
       if (!inside(b) || !BLOCKER_KINDS.includes(b.kind)) errors.push('layout.blocker');
     }
-    const cellLists = [layout.ice, layout.fog, layout.dark, layout.chains, layout.keys, layout.artifacts, layout.heat, layout.shift];
+    const cellLists = [layout.ice, layout.fog, layout.dark, layout.chains, layout.keys, layout.artifacts, layout.heat, layout.shift, layout.crystal, layout.forge];
     for (const list of cellLists) {
       for (const p of list ?? []) if (!inside(p)) errors.push('layout.cell');
     }
@@ -178,6 +186,9 @@ export function validateLevel(level: LevelDef): string[] {
       }
     }
   }
+  if (layout?.forgeThreshold !== undefined && (!Number.isInteger(layout.forgeThreshold) || layout.forgeThreshold < 1)) errors.push('layout.forgeThreshold');
+  if (layout?.gravity && !['down','up','left','right'].includes(layout.gravity)) errors.push('layout.gravity');
+  if (level.timeTrial && (!Number.isFinite(level.timeTrial.seconds) || level.timeTrial.seconds <= 0 || level.timeTrial.capSeconds < level.timeTrial.seconds)) errors.push('timeTrial.seconds');
   const mirrorKeys = new Set<number>();
   for (const cell of level.mirrorCells ?? []) {
     if (!inside(cell) || !Number.isInteger(cell.charge) || cell.charge < 1 || cell.charge > 8) errors.push('mirror.cell');

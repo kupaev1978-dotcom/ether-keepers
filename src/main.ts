@@ -182,6 +182,7 @@ import {
 } from './core/resonance';
 import { createRng, createRngFromState, hashSeed, type Rng } from './core/rng';
 import { movesWord, normalizeResume, resumeSummaryLabel, type ResumeSnapshot } from './core/resume';
+import { addTimeTrialBonus, timeBonusForMove, tickTimeTrial, type TimeTrialState } from './core/timeTrial';
 import { buildRulePages, type RulePage } from './core/rulesBook';
 import {
   SPARK_SKINS,
@@ -304,6 +305,7 @@ interface Session {
   fusion: FusionCharges;
   duel?: DuelRuntime;
   boss?: BossRuntime;
+  timeTrial?: TimeTrialState;
 }
 
 interface LevelOutcome {
@@ -362,6 +364,8 @@ let pendingImport: SaveData | null = null;
 let saveRetryResolve: (() => void) | null = null;
 let rulesPages: RulePage[] = [];
 let rulesIndex = 0;
+let timeTrialTimer: number | null = null;
+let lastTimeTrialTick = 0;
 
 // ------------------------------------------------------------------ screens
 
@@ -1817,6 +1821,7 @@ function captureResume(s: Session): ResumeSnapshot {
           botRngState: s.duel.botRng.getState(),
         }
       : null,
+    timeTrial: s.timeTrial ? { ...s.timeTrial } : undefined,
     boss: s.boss
       ? {
           bossId: s.boss.def.id,
@@ -1926,6 +1931,7 @@ function restoreSessionFromResume(snapshot: ResumeSnapshot): { session: Session;
     ability: snapshot.ability && abilityById(snapshot.ability) ? (snapshot.ability as AbilityId) : null,
     fusionOn: snapshot.fusionOn,
     fusion,
+    timeTrial: level.timeTrial ? (snapshot.timeTrial ? { ...snapshot.timeTrial, paused: false } : { remaining: level.timeTrial.seconds, elapsed: 0, paused: false, lost: false }) : undefined,
     duel,
     boss,
   };
@@ -2036,6 +2042,7 @@ function startLevel(levelId: number): void {
       ability: abilityForLevel(level.id),
       fusionOn: fusionUnlockedAt(level.id),
       fusion: emptyFusionCharges(),
+      timeTrial: level.timeTrial ? { remaining: level.timeTrial.seconds, elapsed: 0, paused: false, lost: false } : undefined,
     };
     applyBoardGoalMeta(session);
   }
@@ -2305,6 +2312,8 @@ function updateHud(): void {
       ? `Босс · ${s.boss.def.name}`
       : `Уровень ${level.id} · ${level.name}`;
   $('hud-score').textContent = String(s.score);
+  const timerEl = document.getElementById('hud-timer');
+  if (timerEl) { const timed = !!s.timeTrial; timerEl.hidden = !timed; if (timed) { const value = Math.ceil(s.timeTrial!.remaining); document.getElementById('hud-timer-value')!.textContent = `${value}s`; timerEl.classList.toggle('low', value <= 5); timerEl.classList.toggle('warn', value <= 15 && value > 5); } }
   const movesLeft = Math.max(0, s.movesLeft);
   const movesEl = $('hud-moves');
   movesEl.querySelector('.moves-num')!.textContent = String(movesLeft);
@@ -2593,6 +2602,7 @@ async function handleActivateBonus(pos: Pos): Promise<void> {
 
 /** Общая часть хода после анимации: расход хода, цели, энергия, дуэли и босс. */
 async function resolvePlayerAction(s: Session, result: MoveResult): Promise<void> {
+  if (s.timeTrial && s.level.timeTrial) { const bonus = timeBonusForMove(result, s.level.timeTrial.timeBonuses); if (bonus) s.timeTrial = addTimeTrialBonus(s.timeTrial, bonus, s.level.timeTrial.capSeconds); }
   ensureGoalFlights(s, result);
   if ((result.mirrored ?? 0) > 0) toast(`Отражённый ход ×${result.mirrored}`);
   sparkReact(result.cascades >= 2 ? 'cheer' : 'move');
@@ -3284,6 +3294,7 @@ function pauseGame(): void {
   // будет только после окончания анимации, а результат закроет паузу сам.
   cancelAim(session);
   session.state = pauseSession(session.state);
+  if (session.timeTrial) session.timeTrial.paused = true;
   syncActionControls();
   cancelHint();
   $('pause-map').textContent = session.duel ? 'Выйти из дуэли' : 'Выйти к карте';
@@ -3294,6 +3305,7 @@ function resumeGame(): void {
   closeOverlay('modal-pause');
   if (session && !isFinished(session.state)) {
     session.state = resumeSession(session.state);
+    if (session.timeTrial) { session.timeTrial.paused = false; lastTimeTrialTick = performance.now(); }
     syncActionControls();
     scheduleHint();
   }
@@ -4917,11 +4929,15 @@ function bindButtons(): void {
     void persistSave(save);
   };
 
+  window.setInterval(() => { const s=session; if (!s?.timeTrial || s.timeTrial.paused || isFinished(s.state) || document.hidden) return; const now=performance.now(); if (!lastTimeTrialTick) lastTimeTrialTick=now; s.timeTrial=tickTimeTrial(s.timeTrial,(now-lastTimeTrialTick)/1000,s.level.timeTrial?.capSeconds ?? 999); lastTimeTrialTick=now; updateHud(); if (s.timeTrial.lost) void finishLevel(false); }, 250);
+
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) {
+      if (session?.timeTrial) session.timeTrial.paused = true;
       audio.suspend();
       onHide();
     } else {
+      if (session?.timeTrial && !isPaused(session.state)) { session.timeTrial.paused = false; lastTimeTrialTick = performance.now(); }
       audio.resume();
       // День мог смениться, пока игра была свёрнута: обновляем задания и награды.
       ensureQuests(save, localDayKey());

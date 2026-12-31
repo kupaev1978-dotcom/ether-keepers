@@ -74,6 +74,10 @@ function buildLevel(plan: LevelPlan, scale: number): LevelDef {
     belts: [],
     heat: [],
     shift: [],
+    crystal: [],
+    forge: [],
+    forgeThreshold: 3,
+    gravity: 'down',
   };
 
   // 0. Маска поля: дырки по краям, не больше трети поля и не больше двух на линию.

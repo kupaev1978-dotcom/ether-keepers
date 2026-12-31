@@ -1,0 +1,8835 @@
+{
+  "version": 1,
+  "levels": [
+    {
+      "id": 601,
+      "island": 14,
+      "name": "Жила 1",
+      "width": 8,
+      "height": 8,
+      "moves": 28,
+      "colors": 6,
+      "seed": 14601,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 0,
+          "count": 12
+        },
+        {
+          "type": "score",
+          "count": 1100
+        }
+      ],
+      "tip": "Очистка жилы переключает соседние клетки.",
+      "layout": {
+        "crystal": [
+          {
+            "r": 2,
+            "c": 2
+          },
+          {
+            "r": 4,
+            "c": 4
+          }
+        ]
+      },
+      "timeTrial": {
+        "seconds": 45,
+        "capSeconds": 60,
+        "timeBonuses": {
+          "triple": 1,
+          "rocket": 3,
+          "bomb": 4,
+          "helper": 3,
+          "sphere": 5,
+          "bundle": 5,
+          "cascade": [
+            2,
+            4
+          ]
+        }
+      }
+    },
+    {
+      "id": 602,
+      "island": 14,
+      "name": "Жила 2",
+      "width": 8,
+      "height": 8,
+      "moves": 28,
+      "colors": 6,
+      "seed": 14602,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 1,
+          "count": 12
+        }
+      ],
+      "tip": "Очистка жилы переключает соседние клетки.",
+      "layout": {
+        "crystal": [
+          {
+            "r": 3,
+            "c": 2
+          },
+          {
+            "r": 4,
+            "c": 5
+          }
+        ]
+      },
+      "timeTrial": {
+        "seconds": 45,
+        "capSeconds": 60,
+        "timeBonuses": {
+          "triple": 1,
+          "rocket": 3,
+          "bomb": 4,
+          "helper": 3,
+          "sphere": 5,
+          "bundle": 5,
+          "cascade": [
+            2,
+            4
+          ]
+        }
+      }
+    },
+    {
+      "id": 603,
+      "island": 14,
+      "name": "Жила 3",
+      "width": 8,
+      "height": 8,
+      "moves": 28,
+      "colors": 6,
+      "seed": 14603,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 2,
+          "count": 12
+        }
+      ],
+      "tip": "Очистка жилы переключает соседние клетки.",
+      "layout": {
+        "crystal": [
+          {
+            "r": 4,
+            "c": 2
+          },
+          {
+            "r": 4,
+            "c": 4
+          }
+        ]
+      },
+      "timeTrial": {
+        "seconds": 45,
+        "capSeconds": 60,
+        "timeBonuses": {
+          "triple": 1,
+          "rocket": 3,
+          "bomb": 4,
+          "helper": 3,
+          "sphere": 5,
+          "bundle": 5,
+          "cascade": [
+            2,
+            4
+          ]
+        }
+      }
+    },
+    {
+      "id": 604,
+      "island": 14,
+      "name": "Жила 4",
+      "width": 8,
+      "height": 8,
+      "moves": 28,
+      "colors": 6,
+      "seed": 14604,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 3,
+          "count": 12
+        }
+      ],
+      "tip": "Очистка жилы переключает соседние клетки.",
+      "layout": {
+        "crystal": [
+          {
+            "r": 2,
+            "c": 2
+          },
+          {
+            "r": 4,
+            "c": 5
+          }
+        ]
+      },
+      "timeTrial": {
+        "seconds": 45,
+        "capSeconds": 60,
+        "timeBonuses": {
+          "triple": 1,
+          "rocket": 3,
+          "bomb": 4,
+          "helper": 3,
+          "sphere": 5,
+          "bundle": 5,
+          "cascade": [
+            2,
+            4
+          ]
+        }
+      }
+    },
+    {
+      "id": 605,
+      "island": 14,
+      "name": "Жила 5",
+      "width": 8,
+      "height": 8,
+      "moves": 28,
+      "colors": 6,
+      "seed": 14605,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 4,
+          "count": 12
+        },
+        {
+          "type": "score",
+          "count": 1132
+        }
+      ],
+      "tip": "Очистка жилы переключает соседние клетки.",
+      "layout": {
+        "crystal": [
+          {
+            "r": 3,
+            "c": 2
+          },
+          {
+            "r": 4,
+            "c": 4
+          }
+        ]
+      },
+      "timeTrial": {
+        "seconds": 42,
+        "capSeconds": 60,
+        "timeBonuses": {
+          "triple": 1,
+          "rocket": 3,
+          "bomb": 4,
+          "helper": 3,
+          "sphere": 5,
+          "bundle": 5,
+          "cascade": [
+            2,
+            4
+          ]
+        }
+      }
+    },
+    {
+      "id": 606,
+      "island": 14,
+      "name": "Жила 6",
+      "width": 8,
+      "height": 8,
+      "moves": 28,
+      "colors": 6,
+      "seed": 14606,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 5,
+          "count": 12
+        }
+      ],
+      "tip": "Очистка жилы переключает соседние клетки.",
+      "layout": {
+        "crystal": [
+          {
+            "r": 4,
+            "c": 2
+          },
+          {
+            "r": 4,
+            "c": 5
+          }
+        ]
+      },
+      "timeTrial": {
+        "seconds": 42,
+        "capSeconds": 60,
+        "timeBonuses": {
+          "triple": 1,
+          "rocket": 3,
+          "bomb": 4,
+          "helper": 3,
+          "sphere": 5,
+          "bundle": 5,
+          "cascade": [
+            2,
+            4
+          ]
+        }
+      }
+    },
+    {
+      "id": 607,
+      "island": 14,
+      "name": "Жила 7",
+      "width": 8,
+      "height": 8,
+      "moves": 28,
+      "colors": 6,
+      "seed": 14607,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 0,
+          "count": 12
+        }
+      ],
+      "tip": "Очистка жилы переключает соседние клетки.",
+      "layout": {
+        "crystal": [
+          {
+            "r": 2,
+            "c": 2
+          },
+          {
+            "r": 4,
+            "c": 4
+          }
+        ]
+      },
+      "timeTrial": {
+        "seconds": 42,
+        "capSeconds": 60,
+        "timeBonuses": {
+          "triple": 1,
+          "rocket": 3,
+          "bomb": 4,
+          "helper": 3,
+          "sphere": 5,
+          "bundle": 5,
+          "cascade": [
+            2,
+            4
+          ]
+        }
+      }
+    },
+    {
+      "id": 608,
+      "island": 14,
+      "name": "Жила 8",
+      "width": 8,
+      "height": 8,
+      "moves": 28,
+      "colors": 6,
+      "seed": 14608,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 1,
+          "count": 12
+        }
+      ],
+      "tip": "Очистка жилы переключает соседние клетки.",
+      "layout": {
+        "crystal": [
+          {
+            "r": 3,
+            "c": 2
+          },
+          {
+            "r": 4,
+            "c": 5
+          }
+        ]
+      },
+      "timeTrial": {
+        "seconds": 42,
+        "capSeconds": 60,
+        "timeBonuses": {
+          "triple": 1,
+          "rocket": 3,
+          "bomb": 4,
+          "helper": 3,
+          "sphere": 5,
+          "bundle": 5,
+          "cascade": [
+            2,
+            4
+          ]
+        }
+      }
+    },
+    {
+      "id": 609,
+      "island": 14,
+      "name": "Жила 9",
+      "width": 8,
+      "height": 8,
+      "moves": 28,
+      "colors": 6,
+      "seed": 14609,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 2,
+          "count": 12
+        },
+        {
+          "type": "score",
+          "count": 1164
+        }
+      ],
+      "tip": "Очистка жилы переключает соседние клетки.",
+      "layout": {
+        "crystal": [
+          {
+            "r": 4,
+            "c": 2
+          },
+          {
+            "r": 4,
+            "c": 4
+          }
+        ]
+      },
+      "timeTrial": {
+        "seconds": 39,
+        "capSeconds": 60,
+        "timeBonuses": {
+          "triple": 1,
+          "rocket": 3,
+          "bomb": 4,
+          "helper": 3,
+          "sphere": 5,
+          "bundle": 5,
+          "cascade": [
+            2,
+            4
+          ]
+        }
+      }
+    },
+    {
+      "id": 610,
+      "island": 14,
+      "name": "Жила 10",
+      "width": 8,
+      "height": 8,
+      "moves": 28,
+      "colors": 6,
+      "seed": 14610,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 3,
+          "count": 12
+        }
+      ],
+      "tip": "Очистка жилы переключает соседние клетки.",
+      "layout": {
+        "crystal": [
+          {
+            "r": 2,
+            "c": 2
+          },
+          {
+            "r": 4,
+            "c": 5
+          }
+        ]
+      },
+      "timeTrial": {
+        "seconds": 39,
+        "capSeconds": 60,
+        "timeBonuses": {
+          "triple": 1,
+          "rocket": 3,
+          "bomb": 4,
+          "helper": 3,
+          "sphere": 5,
+          "bundle": 5,
+          "cascade": [
+            2,
+            4
+          ]
+        }
+      }
+    },
+    {
+      "id": 611,
+      "island": 14,
+      "name": "Жила 11",
+      "width": 8,
+      "height": 8,
+      "moves": 28,
+      "colors": 6,
+      "seed": 14611,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 4,
+          "count": 12
+        }
+      ],
+      "tip": "Очистка жилы переключает соседние клетки.",
+      "layout": {
+        "crystal": [
+          {
+            "r": 3,
+            "c": 2
+          },
+          {
+            "r": 4,
+            "c": 4
+          }
+        ]
+      }
+    },
+    {
+      "id": 612,
+      "island": 14,
+      "name": "Жила 12",
+      "width": 8,
+      "height": 8,
+      "moves": 28,
+      "colors": 6,
+      "seed": 14612,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 5,
+          "count": 12
+        }
+      ],
+      "tip": "Очистка жилы переключает соседние клетки.",
+      "layout": {
+        "crystal": [
+          {
+            "r": 4,
+            "c": 2
+          },
+          {
+            "r": 4,
+            "c": 5
+          }
+        ]
+      }
+    },
+    {
+      "id": 613,
+      "island": 14,
+      "name": "Жила 13",
+      "width": 8,
+      "height": 8,
+      "moves": 28,
+      "colors": 6,
+      "seed": 14613,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 0,
+          "count": 12
+        },
+        {
+          "type": "score",
+          "count": 1196
+        }
+      ],
+      "tip": "Очистка жилы переключает соседние клетки.",
+      "layout": {
+        "crystal": [
+          {
+            "r": 2,
+            "c": 2
+          },
+          {
+            "r": 4,
+            "c": 4
+          }
+        ]
+      }
+    },
+    {
+      "id": 614,
+      "island": 14,
+      "name": "Жила 14",
+      "width": 8,
+      "height": 8,
+      "moves": 28,
+      "colors": 6,
+      "seed": 14614,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 1,
+          "count": 12
+        }
+      ],
+      "tip": "Очистка жилы переключает соседние клетки.",
+      "layout": {
+        "crystal": [
+          {
+            "r": 3,
+            "c": 2
+          },
+          {
+            "r": 4,
+            "c": 5
+          }
+        ]
+      }
+    },
+    {
+      "id": 615,
+      "island": 14,
+      "name": "Жила 15",
+      "width": 8,
+      "height": 8,
+      "moves": 28,
+      "colors": 6,
+      "seed": 14615,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 2,
+          "count": 12
+        }
+      ],
+      "tip": "Очистка жилы переключает соседние клетки.",
+      "layout": {
+        "crystal": [
+          {
+            "r": 4,
+            "c": 2
+          },
+          {
+            "r": 4,
+            "c": 4
+          }
+        ]
+      }
+    },
+    {
+      "id": 616,
+      "island": 14,
+      "name": "Жила 16",
+      "width": 8,
+      "height": 8,
+      "moves": 28,
+      "colors": 6,
+      "seed": 14616,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 3,
+          "count": 12
+        }
+      ],
+      "tip": "Очистка жилы переключает соседние клетки.",
+      "layout": {
+        "crystal": [
+          {
+            "r": 2,
+            "c": 2
+          },
+          {
+            "r": 4,
+            "c": 5
+          }
+        ]
+      }
+    },
+    {
+      "id": 617,
+      "island": 14,
+      "name": "Жила 17",
+      "width": 8,
+      "height": 8,
+      "moves": 28,
+      "colors": 6,
+      "seed": 14617,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 4,
+          "count": 12
+        },
+        {
+          "type": "score",
+          "count": 1228
+        }
+      ],
+      "tip": "Очистка жилы переключает соседние клетки.",
+      "layout": {
+        "crystal": [
+          {
+            "r": 3,
+            "c": 2
+          },
+          {
+            "r": 4,
+            "c": 4
+          }
+        ]
+      }
+    },
+    {
+      "id": 618,
+      "island": 14,
+      "name": "Жила 18",
+      "width": 8,
+      "height": 8,
+      "moves": 28,
+      "colors": 6,
+      "seed": 14618,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 5,
+          "count": 12
+        }
+      ],
+      "tip": "Очистка жилы переключает соседние клетки.",
+      "layout": {
+        "crystal": [
+          {
+            "r": 4,
+            "c": 2
+          },
+          {
+            "r": 4,
+            "c": 5
+          }
+        ]
+      }
+    },
+    {
+      "id": 619,
+      "island": 14,
+      "name": "Жила 19",
+      "width": 8,
+      "height": 8,
+      "moves": 28,
+      "colors": 6,
+      "seed": 14619,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 0,
+          "count": 12
+        }
+      ],
+      "tip": "Очистка жилы переключает соседние клетки.",
+      "layout": {
+        "crystal": [
+          {
+            "r": 2,
+            "c": 2
+          },
+          {
+            "r": 4,
+            "c": 4
+          }
+        ]
+      }
+    },
+    {
+      "id": 620,
+      "island": 14,
+      "name": "Жила 20",
+      "width": 8,
+      "height": 8,
+      "moves": 28,
+      "colors": 6,
+      "seed": 14620,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 1,
+          "count": 12
+        }
+      ],
+      "tip": "Очистка жилы переключает соседние клетки.",
+      "layout": {
+        "crystal": [
+          {
+            "r": 3,
+            "c": 2
+          },
+          {
+            "r": 4,
+            "c": 5
+          }
+        ]
+      }
+    },
+    {
+      "id": 621,
+      "island": 14,
+      "name": "Жила 21",
+      "width": 8,
+      "height": 8,
+      "moves": 28,
+      "colors": 6,
+      "seed": 14621,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 2,
+          "count": 12
+        },
+        {
+          "type": "score",
+          "count": 1260
+        }
+      ],
+      "tip": "Очистка жилы переключает соседние клетки.",
+      "layout": {
+        "crystal": [
+          {
+            "r": 4,
+            "c": 2
+          },
+          {
+            "r": 4,
+            "c": 4
+          }
+        ]
+      }
+    },
+    {
+      "id": 622,
+      "island": 14,
+      "name": "Жила 22",
+      "width": 8,
+      "height": 8,
+      "moves": 28,
+      "colors": 6,
+      "seed": 14622,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 3,
+          "count": 12
+        }
+      ],
+      "tip": "Очистка жилы переключает соседние клетки.",
+      "layout": {
+        "crystal": [
+          {
+            "r": 2,
+            "c": 2
+          },
+          {
+            "r": 4,
+            "c": 5
+          }
+        ]
+      }
+    },
+    {
+      "id": 623,
+      "island": 14,
+      "name": "Жила 23",
+      "width": 8,
+      "height": 8,
+      "moves": 28,
+      "colors": 6,
+      "seed": 14623,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 4,
+          "count": 12
+        }
+      ],
+      "tip": "Очистка жилы переключает соседние клетки.",
+      "layout": {
+        "crystal": [
+          {
+            "r": 3,
+            "c": 2
+          },
+          {
+            "r": 4,
+            "c": 4
+          }
+        ]
+      }
+    },
+    {
+      "id": 624,
+      "island": 14,
+      "name": "Жила 24",
+      "width": 8,
+      "height": 8,
+      "moves": 28,
+      "colors": 6,
+      "seed": 14624,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 5,
+          "count": 12
+        }
+      ],
+      "tip": "Очистка жилы переключает соседние клетки.",
+      "layout": {
+        "crystal": [
+          {
+            "r": 4,
+            "c": 2
+          },
+          {
+            "r": 4,
+            "c": 5
+          }
+        ]
+      }
+    },
+    {
+      "id": 625,
+      "island": 14,
+      "name": "Жила 25",
+      "width": 8,
+      "height": 8,
+      "moves": 28,
+      "colors": 6,
+      "seed": 14625,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 0,
+          "count": 12
+        },
+        {
+          "type": "score",
+          "count": 1292
+        }
+      ],
+      "tip": "Очистка жилы переключает соседние клетки.",
+      "layout": {
+        "crystal": [
+          {
+            "r": 2,
+            "c": 2
+          },
+          {
+            "r": 4,
+            "c": 4
+          }
+        ]
+      }
+    },
+    {
+      "id": 626,
+      "island": 14,
+      "name": "Жила 26",
+      "width": 8,
+      "height": 8,
+      "moves": 28,
+      "colors": 6,
+      "seed": 14626,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 1,
+          "count": 13
+        }
+      ],
+      "tip": "Очистка жилы переключает соседние клетки.",
+      "layout": {
+        "crystal": [
+          {
+            "r": 3,
+            "c": 2
+          },
+          {
+            "r": 4,
+            "c": 5
+          }
+        ]
+      }
+    },
+    {
+      "id": 627,
+      "island": 14,
+      "name": "Жила 27",
+      "width": 8,
+      "height": 8,
+      "moves": 28,
+      "colors": 6,
+      "seed": 14627,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 2,
+          "count": 13
+        }
+      ],
+      "tip": "Очистка жилы переключает соседние клетки.",
+      "layout": {
+        "crystal": [
+          {
+            "r": 4,
+            "c": 2
+          },
+          {
+            "r": 4,
+            "c": 4
+          }
+        ]
+      }
+    },
+    {
+      "id": 628,
+      "island": 14,
+      "name": "Жила 28",
+      "width": 8,
+      "height": 8,
+      "moves": 28,
+      "colors": 6,
+      "seed": 14628,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 3,
+          "count": 13
+        }
+      ],
+      "tip": "Очистка жилы переключает соседние клетки.",
+      "layout": {
+        "crystal": [
+          {
+            "r": 2,
+            "c": 2
+          },
+          {
+            "r": 4,
+            "c": 5
+          }
+        ]
+      }
+    },
+    {
+      "id": 629,
+      "island": 14,
+      "name": "Жила 29",
+      "width": 8,
+      "height": 8,
+      "moves": 28,
+      "colors": 6,
+      "seed": 14629,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 4,
+          "count": 13
+        },
+        {
+          "type": "score",
+          "count": 1324
+        }
+      ],
+      "tip": "Очистка жилы переключает соседние клетки.",
+      "layout": {
+        "crystal": [
+          {
+            "r": 3,
+            "c": 2
+          },
+          {
+            "r": 4,
+            "c": 4
+          }
+        ]
+      }
+    },
+    {
+      "id": 630,
+      "island": 14,
+      "name": "Жила 30",
+      "width": 8,
+      "height": 8,
+      "moves": 28,
+      "colors": 6,
+      "seed": 14630,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 5,
+          "count": 13
+        }
+      ],
+      "tip": "Очистка жилы переключает соседние клетки.",
+      "layout": {
+        "crystal": [
+          {
+            "r": 4,
+            "c": 2
+          },
+          {
+            "r": 4,
+            "c": 5
+          }
+        ]
+      }
+    },
+    {
+      "id": 631,
+      "island": 14,
+      "name": "Жила 31",
+      "width": 8,
+      "height": 8,
+      "moves": 28,
+      "colors": 6,
+      "seed": 14631,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 0,
+          "count": 13
+        }
+      ],
+      "tip": "Очистка жилы переключает соседние клетки.",
+      "layout": {
+        "crystal": [
+          {
+            "r": 2,
+            "c": 2
+          },
+          {
+            "r": 4,
+            "c": 4
+          }
+        ]
+      }
+    },
+    {
+      "id": 632,
+      "island": 14,
+      "name": "Жила 32",
+      "width": 8,
+      "height": 8,
+      "moves": 28,
+      "colors": 6,
+      "seed": 14632,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 1,
+          "count": 13
+        }
+      ],
+      "tip": "Очистка жилы переключает соседние клетки.",
+      "layout": {
+        "crystal": [
+          {
+            "r": 3,
+            "c": 2
+          },
+          {
+            "r": 4,
+            "c": 5
+          }
+        ]
+      }
+    },
+    {
+      "id": 633,
+      "island": 14,
+      "name": "Жила 33",
+      "width": 8,
+      "height": 8,
+      "moves": 28,
+      "colors": 6,
+      "seed": 14633,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 2,
+          "count": 13
+        },
+        {
+          "type": "score",
+          "count": 1356
+        }
+      ],
+      "tip": "Очистка жилы переключает соседние клетки.",
+      "layout": {
+        "crystal": [
+          {
+            "r": 4,
+            "c": 2
+          },
+          {
+            "r": 4,
+            "c": 4
+          }
+        ]
+      }
+    },
+    {
+      "id": 634,
+      "island": 14,
+      "name": "Жила 34",
+      "width": 8,
+      "height": 8,
+      "moves": 28,
+      "colors": 6,
+      "seed": 14634,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 3,
+          "count": 13
+        }
+      ],
+      "tip": "Очистка жилы переключает соседние клетки.",
+      "layout": {
+        "crystal": [
+          {
+            "r": 2,
+            "c": 2
+          },
+          {
+            "r": 4,
+            "c": 5
+          }
+        ]
+      }
+    },
+    {
+      "id": 635,
+      "island": 14,
+      "name": "Жила 35",
+      "width": 8,
+      "height": 8,
+      "moves": 28,
+      "colors": 6,
+      "seed": 14635,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 4,
+          "count": 13
+        }
+      ],
+      "tip": "Очистка жилы переключает соседние клетки.",
+      "layout": {
+        "crystal": [
+          {
+            "r": 3,
+            "c": 2
+          },
+          {
+            "r": 4,
+            "c": 4
+          }
+        ]
+      }
+    },
+    {
+      "id": 636,
+      "island": 14,
+      "name": "Жила 36",
+      "width": 8,
+      "height": 8,
+      "moves": 27,
+      "colors": 6,
+      "seed": 14636,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 5,
+          "count": 13
+        }
+      ],
+      "tip": "Очистка жилы переключает соседние клетки.",
+      "layout": {
+        "crystal": [
+          {
+            "r": 4,
+            "c": 2
+          },
+          {
+            "r": 4,
+            "c": 5
+          }
+        ]
+      }
+    },
+    {
+      "id": 637,
+      "island": 14,
+      "name": "Жила 37",
+      "width": 8,
+      "height": 8,
+      "moves": 27,
+      "colors": 6,
+      "seed": 14637,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 0,
+          "count": 13
+        },
+        {
+          "type": "score",
+          "count": 1388
+        }
+      ],
+      "tip": "Очистка жилы переключает соседние клетки.",
+      "layout": {
+        "crystal": [
+          {
+            "r": 2,
+            "c": 2
+          },
+          {
+            "r": 4,
+            "c": 4
+          }
+        ]
+      }
+    },
+    {
+      "id": 638,
+      "island": 14,
+      "name": "Жила 38",
+      "width": 8,
+      "height": 8,
+      "moves": 27,
+      "colors": 6,
+      "seed": 14638,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 1,
+          "count": 13
+        }
+      ],
+      "tip": "Очистка жилы переключает соседние клетки.",
+      "layout": {
+        "crystal": [
+          {
+            "r": 3,
+            "c": 2
+          },
+          {
+            "r": 4,
+            "c": 5
+          }
+        ]
+      }
+    },
+    {
+      "id": 639,
+      "island": 14,
+      "name": "Жила 39",
+      "width": 8,
+      "height": 8,
+      "moves": 27,
+      "colors": 6,
+      "seed": 14639,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 2,
+          "count": 13
+        }
+      ],
+      "tip": "Очистка жилы переключает соседние клетки.",
+      "layout": {
+        "crystal": [
+          {
+            "r": 4,
+            "c": 2
+          },
+          {
+            "r": 4,
+            "c": 4
+          }
+        ]
+      }
+    },
+    {
+      "id": 640,
+      "island": 14,
+      "name": "Жила 40",
+      "width": 8,
+      "height": 8,
+      "moves": 27,
+      "colors": 6,
+      "seed": 14640,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 3,
+          "count": 13
+        }
+      ],
+      "tip": "Очистка жилы переключает соседние клетки.",
+      "layout": {
+        "crystal": [
+          {
+            "r": 2,
+            "c": 2
+          },
+          {
+            "r": 4,
+            "c": 5
+          }
+        ]
+      }
+    },
+    {
+      "id": 641,
+      "island": 14,
+      "name": "Жила 41",
+      "width": 8,
+      "height": 8,
+      "moves": 27,
+      "colors": 6,
+      "seed": 14641,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 4,
+          "count": 13
+        },
+        {
+          "type": "score",
+          "count": 1420
+        }
+      ],
+      "tip": "Очистка жилы переключает соседние клетки.",
+      "layout": {
+        "crystal": [
+          {
+            "r": 3,
+            "c": 2
+          },
+          {
+            "r": 4,
+            "c": 4
+          }
+        ]
+      }
+    },
+    {
+      "id": 642,
+      "island": 14,
+      "name": "Жила 42",
+      "width": 8,
+      "height": 8,
+      "moves": 27,
+      "colors": 6,
+      "seed": 14642,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 5,
+          "count": 13
+        }
+      ],
+      "tip": "Очистка жилы переключает соседние клетки.",
+      "layout": {
+        "crystal": [
+          {
+            "r": 4,
+            "c": 2
+          },
+          {
+            "r": 4,
+            "c": 5
+          }
+        ]
+      }
+    },
+    {
+      "id": 643,
+      "island": 14,
+      "name": "Жила 43",
+      "width": 8,
+      "height": 8,
+      "moves": 27,
+      "colors": 6,
+      "seed": 14643,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 0,
+          "count": 13
+        }
+      ],
+      "tip": "Очистка жилы переключает соседние клетки.",
+      "layout": {
+        "crystal": [
+          {
+            "r": 2,
+            "c": 2
+          },
+          {
+            "r": 4,
+            "c": 4
+          }
+        ]
+      }
+    },
+    {
+      "id": 644,
+      "island": 14,
+      "name": "Жила 44",
+      "width": 8,
+      "height": 8,
+      "moves": 27,
+      "colors": 6,
+      "seed": 14644,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 1,
+          "count": 13
+        }
+      ],
+      "tip": "Очистка жилы переключает соседние клетки.",
+      "layout": {
+        "crystal": [
+          {
+            "r": 3,
+            "c": 2
+          },
+          {
+            "r": 4,
+            "c": 5
+          }
+        ]
+      }
+    },
+    {
+      "id": 645,
+      "island": 14,
+      "name": "Жила 45",
+      "width": 8,
+      "height": 8,
+      "moves": 27,
+      "colors": 6,
+      "seed": 14645,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 2,
+          "count": 13
+        },
+        {
+          "type": "score",
+          "count": 1452
+        }
+      ],
+      "tip": "Очистка жилы переключает соседние клетки.",
+      "layout": {
+        "crystal": [
+          {
+            "r": 4,
+            "c": 2
+          },
+          {
+            "r": 4,
+            "c": 4
+          }
+        ]
+      }
+    },
+    {
+      "id": 646,
+      "island": 14,
+      "name": "Жила 46",
+      "width": 8,
+      "height": 8,
+      "moves": 27,
+      "colors": 6,
+      "seed": 14646,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 3,
+          "count": 13
+        }
+      ],
+      "tip": "Очистка жилы переключает соседние клетки.",
+      "layout": {
+        "crystal": [
+          {
+            "r": 2,
+            "c": 2
+          },
+          {
+            "r": 4,
+            "c": 5
+          }
+        ]
+      }
+    },
+    {
+      "id": 647,
+      "island": 14,
+      "name": "Жила 47",
+      "width": 8,
+      "height": 8,
+      "moves": 27,
+      "colors": 6,
+      "seed": 14647,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 4,
+          "count": 13
+        }
+      ],
+      "tip": "Очистка жилы переключает соседние клетки.",
+      "layout": {
+        "crystal": [
+          {
+            "r": 3,
+            "c": 2
+          },
+          {
+            "r": 4,
+            "c": 4
+          }
+        ]
+      }
+    },
+    {
+      "id": 648,
+      "island": 14,
+      "name": "Жила 48",
+      "width": 8,
+      "height": 8,
+      "moves": 27,
+      "colors": 6,
+      "seed": 14648,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 5,
+          "count": 13
+        }
+      ],
+      "tip": "Очистка жилы переключает соседние клетки.",
+      "layout": {
+        "crystal": [
+          {
+            "r": 4,
+            "c": 2
+          },
+          {
+            "r": 4,
+            "c": 5
+          }
+        ]
+      }
+    },
+    {
+      "id": 649,
+      "island": 14,
+      "name": "Жила 49",
+      "width": 8,
+      "height": 8,
+      "moves": 27,
+      "colors": 6,
+      "seed": 14649,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 0,
+          "count": 13
+        },
+        {
+          "type": "score",
+          "count": 1484
+        }
+      ],
+      "tip": "Очистка жилы переключает соседние клетки.",
+      "layout": {
+        "crystal": [
+          {
+            "r": 2,
+            "c": 2
+          },
+          {
+            "r": 4,
+            "c": 4
+          }
+        ]
+      }
+    },
+    {
+      "id": 650,
+      "island": 14,
+      "name": "Жила 50",
+      "width": 8,
+      "height": 8,
+      "moves": 27,
+      "colors": 6,
+      "seed": 14650,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 1,
+          "count": 13
+        }
+      ],
+      "tip": "Очистка жилы переключает соседние клетки.",
+      "layout": {
+        "crystal": [
+          {
+            "r": 3,
+            "c": 2
+          },
+          {
+            "r": 4,
+            "c": 5
+          }
+        ]
+      }
+    },
+    {
+      "id": 651,
+      "island": 14,
+      "name": "Жила 51",
+      "width": 8,
+      "height": 8,
+      "moves": 27,
+      "colors": 6,
+      "seed": 14651,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 2,
+          "count": 14
+        }
+      ],
+      "tip": "Очистка жилы переключает соседние клетки.",
+      "layout": {
+        "crystal": [
+          {
+            "r": 4,
+            "c": 2
+          },
+          {
+            "r": 4,
+            "c": 4
+          }
+        ]
+      }
+    },
+    {
+      "id": 652,
+      "island": 14,
+      "name": "Жила 52",
+      "width": 8,
+      "height": 8,
+      "moves": 27,
+      "colors": 6,
+      "seed": 14652,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 3,
+          "count": 14
+        }
+      ],
+      "tip": "Очистка жилы переключает соседние клетки.",
+      "layout": {
+        "crystal": [
+          {
+            "r": 2,
+            "c": 2
+          },
+          {
+            "r": 4,
+            "c": 5
+          }
+        ]
+      }
+    },
+    {
+      "id": 653,
+      "island": 14,
+      "name": "Жила 53",
+      "width": 8,
+      "height": 8,
+      "moves": 27,
+      "colors": 6,
+      "seed": 14653,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 4,
+          "count": 14
+        },
+        {
+          "type": "score",
+          "count": 1516
+        }
+      ],
+      "tip": "Очистка жилы переключает соседние клетки.",
+      "layout": {
+        "crystal": [
+          {
+            "r": 3,
+            "c": 2
+          },
+          {
+            "r": 4,
+            "c": 4
+          }
+        ]
+      }
+    },
+    {
+      "id": 654,
+      "island": 14,
+      "name": "Жила 54",
+      "width": 8,
+      "height": 8,
+      "moves": 27,
+      "colors": 6,
+      "seed": 14654,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 5,
+          "count": 14
+        }
+      ],
+      "tip": "Очистка жилы переключает соседние клетки.",
+      "layout": {
+        "crystal": [
+          {
+            "r": 4,
+            "c": 2
+          },
+          {
+            "r": 4,
+            "c": 5
+          }
+        ]
+      }
+    },
+    {
+      "id": 655,
+      "island": 14,
+      "name": "Жила 55",
+      "width": 8,
+      "height": 8,
+      "moves": 27,
+      "colors": 6,
+      "seed": 14655,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 0,
+          "count": 14
+        }
+      ],
+      "tip": "Очистка жилы переключает соседние клетки.",
+      "layout": {
+        "crystal": [
+          {
+            "r": 2,
+            "c": 2
+          },
+          {
+            "r": 4,
+            "c": 4
+          }
+        ]
+      }
+    },
+    {
+      "id": 656,
+      "island": 14,
+      "name": "Жила 56",
+      "width": 8,
+      "height": 8,
+      "moves": 27,
+      "colors": 6,
+      "seed": 14656,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 1,
+          "count": 14
+        }
+      ],
+      "tip": "Очистка жилы переключает соседние клетки.",
+      "layout": {
+        "crystal": [
+          {
+            "r": 3,
+            "c": 2
+          },
+          {
+            "r": 4,
+            "c": 5
+          }
+        ]
+      }
+    },
+    {
+      "id": 657,
+      "island": 14,
+      "name": "Жила 57",
+      "width": 8,
+      "height": 8,
+      "moves": 27,
+      "colors": 6,
+      "seed": 14657,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 2,
+          "count": 14
+        },
+        {
+          "type": "score",
+          "count": 1548
+        }
+      ],
+      "tip": "Очистка жилы переключает соседние клетки.",
+      "layout": {
+        "crystal": [
+          {
+            "r": 4,
+            "c": 2
+          },
+          {
+            "r": 4,
+            "c": 4
+          }
+        ]
+      }
+    },
+    {
+      "id": 658,
+      "island": 14,
+      "name": "Жила 58",
+      "width": 8,
+      "height": 8,
+      "moves": 27,
+      "colors": 6,
+      "seed": 14658,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 3,
+          "count": 14
+        }
+      ],
+      "tip": "Очистка жилы переключает соседние клетки.",
+      "layout": {
+        "crystal": [
+          {
+            "r": 2,
+            "c": 2
+          },
+          {
+            "r": 4,
+            "c": 5
+          }
+        ]
+      }
+    },
+    {
+      "id": 659,
+      "island": 14,
+      "name": "Жила 59",
+      "width": 8,
+      "height": 8,
+      "moves": 27,
+      "colors": 6,
+      "seed": 14659,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 4,
+          "count": 14
+        }
+      ],
+      "tip": "Очистка жилы переключает соседние клетки.",
+      "layout": {
+        "crystal": [
+          {
+            "r": 3,
+            "c": 2
+          },
+          {
+            "r": 4,
+            "c": 4
+          }
+        ]
+      }
+    },
+    {
+      "id": 660,
+      "island": 14,
+      "name": "Жила 60",
+      "width": 8,
+      "height": 8,
+      "moves": 27,
+      "colors": 6,
+      "seed": 14660,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 5,
+          "count": 14
+        }
+      ],
+      "tip": "Очистка жилы переключает соседние клетки.",
+      "layout": {
+        "crystal": [
+          {
+            "r": 4,
+            "c": 2
+          },
+          {
+            "r": 4,
+            "c": 5
+          }
+        ]
+      }
+    },
+    {
+      "id": 661,
+      "island": 14,
+      "name": "Жила 61",
+      "width": 8,
+      "height": 8,
+      "moves": 27,
+      "colors": 6,
+      "seed": 14661,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 0,
+          "count": 14
+        },
+        {
+          "type": "score",
+          "count": 1580
+        }
+      ],
+      "tip": "Очистка жилы переключает соседние клетки.",
+      "layout": {
+        "crystal": [
+          {
+            "r": 2,
+            "c": 2
+          },
+          {
+            "r": 4,
+            "c": 4
+          }
+        ]
+      }
+    },
+    {
+      "id": 662,
+      "island": 14,
+      "name": "Жила 62",
+      "width": 8,
+      "height": 8,
+      "moves": 27,
+      "colors": 6,
+      "seed": 14662,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 1,
+          "count": 14
+        }
+      ],
+      "tip": "Очистка жилы переключает соседние клетки.",
+      "layout": {
+        "crystal": [
+          {
+            "r": 3,
+            "c": 2
+          },
+          {
+            "r": 4,
+            "c": 5
+          }
+        ]
+      }
+    },
+    {
+      "id": 663,
+      "island": 14,
+      "name": "Жила 63",
+      "width": 8,
+      "height": 8,
+      "moves": 27,
+      "colors": 6,
+      "seed": 14663,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 2,
+          "count": 14
+        }
+      ],
+      "tip": "Очистка жилы переключает соседние клетки.",
+      "layout": {
+        "crystal": [
+          {
+            "r": 4,
+            "c": 2
+          },
+          {
+            "r": 4,
+            "c": 4
+          }
+        ]
+      }
+    },
+    {
+      "id": 664,
+      "island": 14,
+      "name": "Жила 64",
+      "width": 8,
+      "height": 8,
+      "moves": 27,
+      "colors": 6,
+      "seed": 14664,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 3,
+          "count": 14
+        }
+      ],
+      "tip": "Очистка жилы переключает соседние клетки.",
+      "layout": {
+        "crystal": [
+          {
+            "r": 2,
+            "c": 2
+          },
+          {
+            "r": 4,
+            "c": 5
+          }
+        ]
+      }
+    },
+    {
+      "id": 665,
+      "island": 14,
+      "name": "Жила 65",
+      "width": 8,
+      "height": 8,
+      "moves": 27,
+      "colors": 6,
+      "seed": 14665,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 4,
+          "count": 14
+        },
+        {
+          "type": "score",
+          "count": 1612
+        }
+      ],
+      "tip": "Очистка жилы переключает соседние клетки.",
+      "layout": {
+        "crystal": [
+          {
+            "r": 3,
+            "c": 2
+          },
+          {
+            "r": 4,
+            "c": 4
+          }
+        ]
+      }
+    },
+    {
+      "id": 666,
+      "island": 14,
+      "name": "Жила 66",
+      "width": 8,
+      "height": 8,
+      "moves": 27,
+      "colors": 6,
+      "seed": 14666,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 5,
+          "count": 14
+        }
+      ],
+      "tip": "Очистка жилы переключает соседние клетки.",
+      "layout": {
+        "crystal": [
+          {
+            "r": 4,
+            "c": 2
+          },
+          {
+            "r": 4,
+            "c": 5
+          }
+        ]
+      }
+    },
+    {
+      "id": 667,
+      "island": 14,
+      "name": "Жила 67",
+      "width": 8,
+      "height": 8,
+      "moves": 27,
+      "colors": 6,
+      "seed": 14667,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 0,
+          "count": 14
+        }
+      ],
+      "tip": "Очистка жилы переключает соседние клетки.",
+      "layout": {
+        "crystal": [
+          {
+            "r": 2,
+            "c": 2
+          },
+          {
+            "r": 4,
+            "c": 4
+          }
+        ]
+      }
+    },
+    {
+      "id": 668,
+      "island": 14,
+      "name": "Жила 68",
+      "width": 8,
+      "height": 8,
+      "moves": 27,
+      "colors": 6,
+      "seed": 14668,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 1,
+          "count": 14
+        }
+      ],
+      "tip": "Очистка жилы переключает соседние клетки.",
+      "layout": {
+        "crystal": [
+          {
+            "r": 3,
+            "c": 2
+          },
+          {
+            "r": 4,
+            "c": 5
+          }
+        ]
+      }
+    },
+    {
+      "id": 669,
+      "island": 14,
+      "name": "Жила 69",
+      "width": 8,
+      "height": 8,
+      "moves": 27,
+      "colors": 6,
+      "seed": 14669,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 2,
+          "count": 14
+        },
+        {
+          "type": "score",
+          "count": 1644
+        }
+      ],
+      "tip": "Очистка жилы переключает соседние клетки.",
+      "layout": {
+        "crystal": [
+          {
+            "r": 4,
+            "c": 2
+          },
+          {
+            "r": 4,
+            "c": 4
+          }
+        ]
+      }
+    },
+    {
+      "id": 670,
+      "island": 14,
+      "name": "Жила 70",
+      "width": 8,
+      "height": 8,
+      "moves": 27,
+      "colors": 6,
+      "seed": 14670,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 3,
+          "count": 14
+        }
+      ],
+      "tip": "Очистка жилы переключает соседние клетки.",
+      "layout": {
+        "crystal": [
+          {
+            "r": 2,
+            "c": 2
+          },
+          {
+            "r": 4,
+            "c": 5
+          }
+        ]
+      }
+    },
+    {
+      "id": 671,
+      "island": 14,
+      "name": "Жила 71",
+      "width": 8,
+      "height": 8,
+      "moves": 26,
+      "colors": 6,
+      "seed": 14671,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 4,
+          "count": 14
+        }
+      ],
+      "tip": "Очистка жилы переключает соседние клетки.",
+      "layout": {
+        "crystal": [
+          {
+            "r": 3,
+            "c": 2
+          },
+          {
+            "r": 4,
+            "c": 4
+          }
+        ]
+      }
+    },
+    {
+      "id": 672,
+      "island": 14,
+      "name": "Жила 72",
+      "width": 8,
+      "height": 8,
+      "moves": 26,
+      "colors": 6,
+      "seed": 14672,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 5,
+          "count": 14
+        }
+      ],
+      "tip": "Очистка жилы переключает соседние клетки.",
+      "layout": {
+        "crystal": [
+          {
+            "r": 4,
+            "c": 2
+          },
+          {
+            "r": 4,
+            "c": 5
+          }
+        ]
+      }
+    },
+    {
+      "id": 673,
+      "island": 14,
+      "name": "Жила 73",
+      "width": 8,
+      "height": 8,
+      "moves": 26,
+      "colors": 6,
+      "seed": 14673,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 0,
+          "count": 14
+        },
+        {
+          "type": "score",
+          "count": 1676
+        }
+      ],
+      "tip": "Очистка жилы переключает соседние клетки.",
+      "layout": {
+        "crystal": [
+          {
+            "r": 2,
+            "c": 2
+          },
+          {
+            "r": 4,
+            "c": 4
+          }
+        ]
+      }
+    },
+    {
+      "id": 674,
+      "island": 14,
+      "name": "Жила 74",
+      "width": 8,
+      "height": 8,
+      "moves": 26,
+      "colors": 6,
+      "seed": 14674,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 1,
+          "count": 14
+        }
+      ],
+      "tip": "Очистка жилы переключает соседние клетки.",
+      "layout": {
+        "crystal": [
+          {
+            "r": 3,
+            "c": 2
+          },
+          {
+            "r": 4,
+            "c": 5
+          }
+        ]
+      }
+    },
+    {
+      "id": 675,
+      "island": 14,
+      "name": "Жила 75",
+      "width": 8,
+      "height": 8,
+      "moves": 26,
+      "colors": 6,
+      "seed": 14675,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 2,
+          "count": 14
+        }
+      ],
+      "tip": "Очистка жилы переключает соседние клетки.",
+      "layout": {
+        "crystal": [
+          {
+            "r": 4,
+            "c": 2
+          },
+          {
+            "r": 4,
+            "c": 4
+          }
+        ]
+      }
+    },
+    {
+      "id": 676,
+      "island": 14,
+      "name": "Жила 76",
+      "width": 8,
+      "height": 8,
+      "moves": 26,
+      "colors": 6,
+      "seed": 14676,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 3,
+          "count": 15
+        }
+      ],
+      "tip": "Очистка жилы переключает соседние клетки.",
+      "layout": {
+        "crystal": [
+          {
+            "r": 2,
+            "c": 2
+          },
+          {
+            "r": 4,
+            "c": 5
+          }
+        ]
+      }
+    },
+    {
+      "id": 677,
+      "island": 14,
+      "name": "Жила 77",
+      "width": 8,
+      "height": 8,
+      "moves": 26,
+      "colors": 6,
+      "seed": 14677,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 4,
+          "count": 15
+        },
+        {
+          "type": "score",
+          "count": 1708
+        }
+      ],
+      "tip": "Очистка жилы переключает соседние клетки.",
+      "layout": {
+        "crystal": [
+          {
+            "r": 3,
+            "c": 2
+          },
+          {
+            "r": 4,
+            "c": 4
+          }
+        ]
+      }
+    },
+    {
+      "id": 678,
+      "island": 14,
+      "name": "Жила 78",
+      "width": 8,
+      "height": 8,
+      "moves": 26,
+      "colors": 6,
+      "seed": 14678,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 5,
+          "count": 15
+        }
+      ],
+      "tip": "Очистка жилы переключает соседние клетки.",
+      "layout": {
+        "crystal": [
+          {
+            "r": 4,
+            "c": 2
+          },
+          {
+            "r": 4,
+            "c": 5
+          }
+        ]
+      }
+    },
+    {
+      "id": 679,
+      "island": 14,
+      "name": "Жила 79",
+      "width": 8,
+      "height": 8,
+      "moves": 26,
+      "colors": 6,
+      "seed": 14679,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 0,
+          "count": 15
+        }
+      ],
+      "tip": "Очистка жилы переключает соседние клетки.",
+      "layout": {
+        "crystal": [
+          {
+            "r": 2,
+            "c": 2
+          },
+          {
+            "r": 4,
+            "c": 4
+          }
+        ]
+      }
+    },
+    {
+      "id": 680,
+      "island": 14,
+      "name": "Жила 80",
+      "width": 8,
+      "height": 8,
+      "moves": 26,
+      "colors": 6,
+      "seed": 14680,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 1,
+          "count": 15
+        }
+      ],
+      "tip": "Очистка жилы переключает соседние клетки.",
+      "layout": {
+        "crystal": [
+          {
+            "r": 3,
+            "c": 2
+          },
+          {
+            "r": 4,
+            "c": 5
+          }
+        ]
+      }
+    },
+    {
+      "id": 681,
+      "island": 14,
+      "name": "Жила 81",
+      "width": 8,
+      "height": 8,
+      "moves": 26,
+      "colors": 6,
+      "seed": 14681,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 2,
+          "count": 15
+        },
+        {
+          "type": "score",
+          "count": 1740
+        }
+      ],
+      "tip": "Очистка жилы переключает соседние клетки.",
+      "layout": {
+        "crystal": [
+          {
+            "r": 4,
+            "c": 2
+          },
+          {
+            "r": 4,
+            "c": 4
+          }
+        ]
+      }
+    },
+    {
+      "id": 682,
+      "island": 14,
+      "name": "Жила 82",
+      "width": 8,
+      "height": 8,
+      "moves": 26,
+      "colors": 6,
+      "seed": 14682,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 3,
+          "count": 15
+        }
+      ],
+      "tip": "Очистка жилы переключает соседние клетки.",
+      "layout": {
+        "crystal": [
+          {
+            "r": 2,
+            "c": 2
+          },
+          {
+            "r": 4,
+            "c": 5
+          }
+        ]
+      }
+    },
+    {
+      "id": 683,
+      "island": 14,
+      "name": "Жила 83",
+      "width": 8,
+      "height": 8,
+      "moves": 26,
+      "colors": 6,
+      "seed": 14683,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 4,
+          "count": 15
+        }
+      ],
+      "tip": "Очистка жилы переключает соседние клетки.",
+      "layout": {
+        "crystal": [
+          {
+            "r": 3,
+            "c": 2
+          },
+          {
+            "r": 4,
+            "c": 4
+          }
+        ]
+      }
+    },
+    {
+      "id": 684,
+      "island": 14,
+      "name": "Жила 84",
+      "width": 8,
+      "height": 8,
+      "moves": 26,
+      "colors": 6,
+      "seed": 14684,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 5,
+          "count": 15
+        }
+      ],
+      "tip": "Очистка жилы переключает соседние клетки.",
+      "layout": {
+        "crystal": [
+          {
+            "r": 4,
+            "c": 2
+          },
+          {
+            "r": 4,
+            "c": 5
+          }
+        ]
+      }
+    },
+    {
+      "id": 685,
+      "island": 14,
+      "name": "Жила 85",
+      "width": 8,
+      "height": 8,
+      "moves": 26,
+      "colors": 6,
+      "seed": 14685,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 0,
+          "count": 15
+        },
+        {
+          "type": "score",
+          "count": 1772
+        }
+      ],
+      "tip": "Очистка жилы переключает соседние клетки.",
+      "layout": {
+        "crystal": [
+          {
+            "r": 2,
+            "c": 2
+          },
+          {
+            "r": 4,
+            "c": 4
+          }
+        ]
+      }
+    },
+    {
+      "id": 686,
+      "island": 14,
+      "name": "Жила 86",
+      "width": 8,
+      "height": 8,
+      "moves": 26,
+      "colors": 6,
+      "seed": 14686,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 1,
+          "count": 15
+        }
+      ],
+      "tip": "Очистка жилы переключает соседние клетки.",
+      "layout": {
+        "crystal": [
+          {
+            "r": 3,
+            "c": 2
+          },
+          {
+            "r": 4,
+            "c": 5
+          }
+        ]
+      }
+    },
+    {
+      "id": 687,
+      "island": 14,
+      "name": "Жила 87",
+      "width": 8,
+      "height": 8,
+      "moves": 26,
+      "colors": 6,
+      "seed": 14687,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 2,
+          "count": 15
+        }
+      ],
+      "tip": "Очистка жилы переключает соседние клетки.",
+      "layout": {
+        "crystal": [
+          {
+            "r": 4,
+            "c": 2
+          },
+          {
+            "r": 4,
+            "c": 4
+          }
+        ]
+      }
+    },
+    {
+      "id": 688,
+      "island": 14,
+      "name": "Жила 88",
+      "width": 8,
+      "height": 8,
+      "moves": 26,
+      "colors": 6,
+      "seed": 14688,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 3,
+          "count": 15
+        }
+      ],
+      "tip": "Очистка жилы переключает соседние клетки.",
+      "layout": {
+        "crystal": [
+          {
+            "r": 2,
+            "c": 2
+          },
+          {
+            "r": 4,
+            "c": 5
+          }
+        ]
+      }
+    },
+    {
+      "id": 689,
+      "island": 14,
+      "name": "Жила 89",
+      "width": 8,
+      "height": 8,
+      "moves": 26,
+      "colors": 6,
+      "seed": 14689,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 4,
+          "count": 15
+        },
+        {
+          "type": "score",
+          "count": 1804
+        }
+      ],
+      "tip": "Очистка жилы переключает соседние клетки.",
+      "layout": {
+        "crystal": [
+          {
+            "r": 3,
+            "c": 2
+          },
+          {
+            "r": 4,
+            "c": 4
+          }
+        ]
+      }
+    },
+    {
+      "id": 690,
+      "island": 14,
+      "name": "Жила 90",
+      "width": 8,
+      "height": 8,
+      "moves": 26,
+      "colors": 6,
+      "seed": 14690,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 5,
+          "count": 15
+        }
+      ],
+      "tip": "Очистка жилы переключает соседние клетки.",
+      "layout": {
+        "crystal": [
+          {
+            "r": 4,
+            "c": 2
+          },
+          {
+            "r": 4,
+            "c": 5
+          }
+        ]
+      }
+    },
+    {
+      "id": 691,
+      "island": 14,
+      "name": "Жила 91",
+      "width": 8,
+      "height": 8,
+      "moves": 26,
+      "colors": 6,
+      "seed": 14691,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 0,
+          "count": 15
+        }
+      ],
+      "tip": "Очистка жилы переключает соседние клетки.",
+      "layout": {
+        "crystal": [
+          {
+            "r": 2,
+            "c": 2
+          },
+          {
+            "r": 4,
+            "c": 4
+          }
+        ]
+      }
+    },
+    {
+      "id": 692,
+      "island": 14,
+      "name": "Жила 92",
+      "width": 8,
+      "height": 8,
+      "moves": 26,
+      "colors": 6,
+      "seed": 14692,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 1,
+          "count": 15
+        }
+      ],
+      "tip": "Очистка жилы переключает соседние клетки.",
+      "layout": {
+        "crystal": [
+          {
+            "r": 3,
+            "c": 2
+          },
+          {
+            "r": 4,
+            "c": 5
+          }
+        ]
+      }
+    },
+    {
+      "id": 693,
+      "island": 14,
+      "name": "Жила 93",
+      "width": 8,
+      "height": 8,
+      "moves": 26,
+      "colors": 6,
+      "seed": 14693,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 2,
+          "count": 15
+        },
+        {
+          "type": "score",
+          "count": 1836
+        }
+      ],
+      "tip": "Очистка жилы переключает соседние клетки.",
+      "layout": {
+        "crystal": [
+          {
+            "r": 4,
+            "c": 2
+          },
+          {
+            "r": 4,
+            "c": 4
+          }
+        ]
+      }
+    },
+    {
+      "id": 694,
+      "island": 14,
+      "name": "Жила 94",
+      "width": 8,
+      "height": 8,
+      "moves": 26,
+      "colors": 6,
+      "seed": 14694,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 3,
+          "count": 15
+        }
+      ],
+      "tip": "Очистка жилы переключает соседние клетки.",
+      "layout": {
+        "crystal": [
+          {
+            "r": 2,
+            "c": 2
+          },
+          {
+            "r": 4,
+            "c": 5
+          }
+        ]
+      }
+    },
+    {
+      "id": 695,
+      "island": 14,
+      "name": "Жила 95",
+      "width": 8,
+      "height": 8,
+      "moves": 26,
+      "colors": 6,
+      "seed": 14695,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 4,
+          "count": 15
+        }
+      ],
+      "tip": "Очистка жилы переключает соседние клетки.",
+      "layout": {
+        "crystal": [
+          {
+            "r": 3,
+            "c": 2
+          },
+          {
+            "r": 4,
+            "c": 4
+          }
+        ]
+      }
+    },
+    {
+      "id": 696,
+      "island": 14,
+      "name": "Жила 96",
+      "width": 8,
+      "height": 8,
+      "moves": 26,
+      "colors": 6,
+      "seed": 14696,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 5,
+          "count": 15
+        }
+      ],
+      "tip": "Очистка жилы переключает соседние клетки.",
+      "layout": {
+        "crystal": [
+          {
+            "r": 4,
+            "c": 2
+          },
+          {
+            "r": 4,
+            "c": 5
+          }
+        ]
+      }
+    },
+    {
+      "id": 697,
+      "island": 14,
+      "name": "Жила 97",
+      "width": 8,
+      "height": 8,
+      "moves": 26,
+      "colors": 6,
+      "seed": 14697,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 0,
+          "count": 15
+        },
+        {
+          "type": "score",
+          "count": 1868
+        }
+      ],
+      "tip": "Очистка жилы переключает соседние клетки.",
+      "layout": {
+        "crystal": [
+          {
+            "r": 2,
+            "c": 2
+          },
+          {
+            "r": 4,
+            "c": 4
+          }
+        ]
+      }
+    },
+    {
+      "id": 698,
+      "island": 14,
+      "name": "Жила 98",
+      "width": 8,
+      "height": 8,
+      "moves": 26,
+      "colors": 6,
+      "seed": 14698,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 1,
+          "count": 15
+        }
+      ],
+      "tip": "Очистка жилы переключает соседние клетки.",
+      "layout": {
+        "crystal": [
+          {
+            "r": 3,
+            "c": 2
+          },
+          {
+            "r": 4,
+            "c": 5
+          }
+        ]
+      }
+    },
+    {
+      "id": 699,
+      "island": 14,
+      "name": "Жила 99",
+      "width": 8,
+      "height": 8,
+      "moves": 26,
+      "colors": 6,
+      "seed": 14699,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 2,
+          "count": 15
+        }
+      ],
+      "tip": "Очистка жилы переключает соседние клетки.",
+      "layout": {
+        "crystal": [
+          {
+            "r": 4,
+            "c": 2
+          },
+          {
+            "r": 4,
+            "c": 4
+          }
+        ]
+      }
+    },
+    {
+      "id": 700,
+      "island": 14,
+      "name": "Жила 100",
+      "width": 8,
+      "height": 8,
+      "moves": 30,
+      "colors": 6,
+      "seed": 14700,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 3,
+          "count": 15
+        }
+      ],
+      "tip": "Очистка жилы переключает соседние клетки.",
+      "layout": {
+        "crystal": [
+          {
+            "r": 2,
+            "c": 2
+          },
+          {
+            "r": 4,
+            "c": 5
+          }
+        ]
+      }
+    },
+    {
+      "id": 701,
+      "island": 15,
+      "name": "Горн 1",
+      "width": 8,
+      "height": 8,
+      "moves": 28,
+      "colors": 6,
+      "seed": 14701,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 0,
+          "count": 12
+        },
+        {
+          "type": "score",
+          "count": 1100
+        }
+      ],
+      "tip": "Каскады заряжают кузнечные клетки.",
+      "layout": {
+        "forge": [
+          {
+            "r": 2,
+            "c": 2
+          },
+          {
+            "r": 5,
+            "c": 4
+          }
+        ],
+        "forgeThreshold": 3
+      },
+      "timeTrial": {
+        "seconds": 45,
+        "capSeconds": 60,
+        "timeBonuses": {
+          "triple": 1,
+          "rocket": 3,
+          "bomb": 4,
+          "helper": 3,
+          "sphere": 5,
+          "bundle": 5,
+          "cascade": [
+            2,
+            4
+          ]
+        }
+      }
+    },
+    {
+      "id": 702,
+      "island": 15,
+      "name": "Горн 2",
+      "width": 8,
+      "height": 8,
+      "moves": 28,
+      "colors": 6,
+      "seed": 14702,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 1,
+          "count": 12
+        }
+      ],
+      "tip": "Каскады заряжают кузнечные клетки.",
+      "layout": {
+        "forge": [
+          {
+            "r": 2,
+            "c": 3
+          },
+          {
+            "r": 5,
+            "c": 4
+          }
+        ],
+        "forgeThreshold": 4
+      },
+      "timeTrial": {
+        "seconds": 45,
+        "capSeconds": 60,
+        "timeBonuses": {
+          "triple": 1,
+          "rocket": 3,
+          "bomb": 4,
+          "helper": 3,
+          "sphere": 5,
+          "bundle": 5,
+          "cascade": [
+            2,
+            4
+          ]
+        }
+      }
+    },
+    {
+      "id": 703,
+      "island": 15,
+      "name": "Горн 3",
+      "width": 8,
+      "height": 8,
+      "moves": 28,
+      "colors": 6,
+      "seed": 14703,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 2,
+          "count": 12
+        }
+      ],
+      "tip": "Каскады заряжают кузнечные клетки.",
+      "layout": {
+        "forge": [
+          {
+            "r": 2,
+            "c": 4
+          },
+          {
+            "r": 5,
+            "c": 4
+          }
+        ],
+        "forgeThreshold": 5
+      },
+      "timeTrial": {
+        "seconds": 45,
+        "capSeconds": 60,
+        "timeBonuses": {
+          "triple": 1,
+          "rocket": 3,
+          "bomb": 4,
+          "helper": 3,
+          "sphere": 5,
+          "bundle": 5,
+          "cascade": [
+            2,
+            4
+          ]
+        }
+      }
+    },
+    {
+      "id": 704,
+      "island": 15,
+      "name": "Горн 4",
+      "width": 8,
+      "height": 8,
+      "moves": 28,
+      "colors": 6,
+      "seed": 14704,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 3,
+          "count": 12
+        }
+      ],
+      "tip": "Каскады заряжают кузнечные клетки.",
+      "layout": {
+        "forge": [
+          {
+            "r": 2,
+            "c": 2
+          },
+          {
+            "r": 5,
+            "c": 4
+          }
+        ],
+        "forgeThreshold": 3
+      },
+      "timeTrial": {
+        "seconds": 45,
+        "capSeconds": 60,
+        "timeBonuses": {
+          "triple": 1,
+          "rocket": 3,
+          "bomb": 4,
+          "helper": 3,
+          "sphere": 5,
+          "bundle": 5,
+          "cascade": [
+            2,
+            4
+          ]
+        }
+      }
+    },
+    {
+      "id": 705,
+      "island": 15,
+      "name": "Горн 5",
+      "width": 8,
+      "height": 8,
+      "moves": 28,
+      "colors": 6,
+      "seed": 14705,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 4,
+          "count": 12
+        },
+        {
+          "type": "score",
+          "count": 1132
+        }
+      ],
+      "tip": "Каскады заряжают кузнечные клетки.",
+      "layout": {
+        "forge": [
+          {
+            "r": 2,
+            "c": 3
+          },
+          {
+            "r": 5,
+            "c": 4
+          }
+        ],
+        "forgeThreshold": 4
+      },
+      "timeTrial": {
+        "seconds": 42,
+        "capSeconds": 60,
+        "timeBonuses": {
+          "triple": 1,
+          "rocket": 3,
+          "bomb": 4,
+          "helper": 3,
+          "sphere": 5,
+          "bundle": 5,
+          "cascade": [
+            2,
+            4
+          ]
+        }
+      }
+    },
+    {
+      "id": 706,
+      "island": 15,
+      "name": "Горн 6",
+      "width": 8,
+      "height": 8,
+      "moves": 28,
+      "colors": 6,
+      "seed": 14706,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 5,
+          "count": 12
+        }
+      ],
+      "tip": "Каскады заряжают кузнечные клетки.",
+      "layout": {
+        "forge": [
+          {
+            "r": 2,
+            "c": 4
+          },
+          {
+            "r": 5,
+            "c": 4
+          }
+        ],
+        "forgeThreshold": 5
+      },
+      "timeTrial": {
+        "seconds": 42,
+        "capSeconds": 60,
+        "timeBonuses": {
+          "triple": 1,
+          "rocket": 3,
+          "bomb": 4,
+          "helper": 3,
+          "sphere": 5,
+          "bundle": 5,
+          "cascade": [
+            2,
+            4
+          ]
+        }
+      }
+    },
+    {
+      "id": 707,
+      "island": 15,
+      "name": "Горн 7",
+      "width": 8,
+      "height": 8,
+      "moves": 28,
+      "colors": 6,
+      "seed": 14707,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 0,
+          "count": 12
+        }
+      ],
+      "tip": "Каскады заряжают кузнечные клетки.",
+      "layout": {
+        "forge": [
+          {
+            "r": 2,
+            "c": 2
+          },
+          {
+            "r": 5,
+            "c": 4
+          }
+        ],
+        "forgeThreshold": 3
+      },
+      "timeTrial": {
+        "seconds": 42,
+        "capSeconds": 60,
+        "timeBonuses": {
+          "triple": 1,
+          "rocket": 3,
+          "bomb": 4,
+          "helper": 3,
+          "sphere": 5,
+          "bundle": 5,
+          "cascade": [
+            2,
+            4
+          ]
+        }
+      }
+    },
+    {
+      "id": 708,
+      "island": 15,
+      "name": "Горн 8",
+      "width": 8,
+      "height": 8,
+      "moves": 28,
+      "colors": 6,
+      "seed": 14708,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 1,
+          "count": 12
+        }
+      ],
+      "tip": "Каскады заряжают кузнечные клетки.",
+      "layout": {
+        "forge": [
+          {
+            "r": 2,
+            "c": 3
+          },
+          {
+            "r": 5,
+            "c": 4
+          }
+        ],
+        "forgeThreshold": 4
+      },
+      "timeTrial": {
+        "seconds": 42,
+        "capSeconds": 60,
+        "timeBonuses": {
+          "triple": 1,
+          "rocket": 3,
+          "bomb": 4,
+          "helper": 3,
+          "sphere": 5,
+          "bundle": 5,
+          "cascade": [
+            2,
+            4
+          ]
+        }
+      }
+    },
+    {
+      "id": 709,
+      "island": 15,
+      "name": "Горн 9",
+      "width": 8,
+      "height": 8,
+      "moves": 28,
+      "colors": 6,
+      "seed": 14709,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 2,
+          "count": 12
+        },
+        {
+          "type": "score",
+          "count": 1164
+        }
+      ],
+      "tip": "Каскады заряжают кузнечные клетки.",
+      "layout": {
+        "forge": [
+          {
+            "r": 2,
+            "c": 4
+          },
+          {
+            "r": 5,
+            "c": 4
+          }
+        ],
+        "forgeThreshold": 5
+      },
+      "timeTrial": {
+        "seconds": 39,
+        "capSeconds": 60,
+        "timeBonuses": {
+          "triple": 1,
+          "rocket": 3,
+          "bomb": 4,
+          "helper": 3,
+          "sphere": 5,
+          "bundle": 5,
+          "cascade": [
+            2,
+            4
+          ]
+        }
+      }
+    },
+    {
+      "id": 710,
+      "island": 15,
+      "name": "Горн 10",
+      "width": 8,
+      "height": 8,
+      "moves": 28,
+      "colors": 6,
+      "seed": 14710,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 3,
+          "count": 12
+        }
+      ],
+      "tip": "Каскады заряжают кузнечные клетки.",
+      "layout": {
+        "forge": [
+          {
+            "r": 2,
+            "c": 2
+          },
+          {
+            "r": 5,
+            "c": 4
+          }
+        ],
+        "forgeThreshold": 3
+      },
+      "timeTrial": {
+        "seconds": 39,
+        "capSeconds": 60,
+        "timeBonuses": {
+          "triple": 1,
+          "rocket": 3,
+          "bomb": 4,
+          "helper": 3,
+          "sphere": 5,
+          "bundle": 5,
+          "cascade": [
+            2,
+            4
+          ]
+        }
+      }
+    },
+    {
+      "id": 711,
+      "island": 15,
+      "name": "Горн 11",
+      "width": 8,
+      "height": 8,
+      "moves": 28,
+      "colors": 6,
+      "seed": 14711,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 4,
+          "count": 12
+        }
+      ],
+      "tip": "Каскады заряжают кузнечные клетки.",
+      "layout": {
+        "forge": [
+          {
+            "r": 2,
+            "c": 3
+          },
+          {
+            "r": 5,
+            "c": 4
+          }
+        ],
+        "forgeThreshold": 4
+      }
+    },
+    {
+      "id": 712,
+      "island": 15,
+      "name": "Горн 12",
+      "width": 8,
+      "height": 8,
+      "moves": 28,
+      "colors": 6,
+      "seed": 14712,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 5,
+          "count": 12
+        }
+      ],
+      "tip": "Каскады заряжают кузнечные клетки.",
+      "layout": {
+        "forge": [
+          {
+            "r": 2,
+            "c": 4
+          },
+          {
+            "r": 5,
+            "c": 4
+          }
+        ],
+        "forgeThreshold": 5
+      }
+    },
+    {
+      "id": 713,
+      "island": 15,
+      "name": "Горн 13",
+      "width": 8,
+      "height": 8,
+      "moves": 28,
+      "colors": 6,
+      "seed": 14713,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 0,
+          "count": 12
+        },
+        {
+          "type": "score",
+          "count": 1196
+        }
+      ],
+      "tip": "Каскады заряжают кузнечные клетки.",
+      "layout": {
+        "forge": [
+          {
+            "r": 2,
+            "c": 2
+          },
+          {
+            "r": 5,
+            "c": 4
+          }
+        ],
+        "forgeThreshold": 3
+      }
+    },
+    {
+      "id": 714,
+      "island": 15,
+      "name": "Горн 14",
+      "width": 8,
+      "height": 8,
+      "moves": 28,
+      "colors": 6,
+      "seed": 14714,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 1,
+          "count": 12
+        }
+      ],
+      "tip": "Каскады заряжают кузнечные клетки.",
+      "layout": {
+        "forge": [
+          {
+            "r": 2,
+            "c": 3
+          },
+          {
+            "r": 5,
+            "c": 4
+          }
+        ],
+        "forgeThreshold": 4
+      }
+    },
+    {
+      "id": 715,
+      "island": 15,
+      "name": "Горн 15",
+      "width": 8,
+      "height": 8,
+      "moves": 28,
+      "colors": 6,
+      "seed": 14715,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 2,
+          "count": 12
+        }
+      ],
+      "tip": "Каскады заряжают кузнечные клетки.",
+      "layout": {
+        "forge": [
+          {
+            "r": 2,
+            "c": 4
+          },
+          {
+            "r": 5,
+            "c": 4
+          }
+        ],
+        "forgeThreshold": 5
+      }
+    },
+    {
+      "id": 716,
+      "island": 15,
+      "name": "Горн 16",
+      "width": 8,
+      "height": 8,
+      "moves": 28,
+      "colors": 6,
+      "seed": 14716,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 3,
+          "count": 12
+        }
+      ],
+      "tip": "Каскады заряжают кузнечные клетки.",
+      "layout": {
+        "forge": [
+          {
+            "r": 2,
+            "c": 2
+          },
+          {
+            "r": 5,
+            "c": 4
+          }
+        ],
+        "forgeThreshold": 3
+      }
+    },
+    {
+      "id": 717,
+      "island": 15,
+      "name": "Горн 17",
+      "width": 8,
+      "height": 8,
+      "moves": 28,
+      "colors": 6,
+      "seed": 14717,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 4,
+          "count": 12
+        },
+        {
+          "type": "score",
+          "count": 1228
+        }
+      ],
+      "tip": "Каскады заряжают кузнечные клетки.",
+      "layout": {
+        "forge": [
+          {
+            "r": 2,
+            "c": 3
+          },
+          {
+            "r": 5,
+            "c": 4
+          }
+        ],
+        "forgeThreshold": 4
+      }
+    },
+    {
+      "id": 718,
+      "island": 15,
+      "name": "Горн 18",
+      "width": 8,
+      "height": 8,
+      "moves": 28,
+      "colors": 6,
+      "seed": 14718,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 5,
+          "count": 12
+        }
+      ],
+      "tip": "Каскады заряжают кузнечные клетки.",
+      "layout": {
+        "forge": [
+          {
+            "r": 2,
+            "c": 4
+          },
+          {
+            "r": 5,
+            "c": 4
+          }
+        ],
+        "forgeThreshold": 5
+      }
+    },
+    {
+      "id": 719,
+      "island": 15,
+      "name": "Горн 19",
+      "width": 8,
+      "height": 8,
+      "moves": 28,
+      "colors": 6,
+      "seed": 14719,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 0,
+          "count": 12
+        }
+      ],
+      "tip": "Каскады заряжают кузнечные клетки.",
+      "layout": {
+        "forge": [
+          {
+            "r": 2,
+            "c": 2
+          },
+          {
+            "r": 5,
+            "c": 4
+          }
+        ],
+        "forgeThreshold": 3
+      }
+    },
+    {
+      "id": 720,
+      "island": 15,
+      "name": "Горн 20",
+      "width": 8,
+      "height": 8,
+      "moves": 28,
+      "colors": 6,
+      "seed": 14720,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 1,
+          "count": 12
+        }
+      ],
+      "tip": "Каскады заряжают кузнечные клетки.",
+      "layout": {
+        "forge": [
+          {
+            "r": 2,
+            "c": 3
+          },
+          {
+            "r": 5,
+            "c": 4
+          }
+        ],
+        "forgeThreshold": 4
+      }
+    },
+    {
+      "id": 721,
+      "island": 15,
+      "name": "Горн 21",
+      "width": 8,
+      "height": 8,
+      "moves": 28,
+      "colors": 6,
+      "seed": 14721,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 2,
+          "count": 12
+        },
+        {
+          "type": "score",
+          "count": 1260
+        }
+      ],
+      "tip": "Каскады заряжают кузнечные клетки.",
+      "layout": {
+        "forge": [
+          {
+            "r": 2,
+            "c": 4
+          },
+          {
+            "r": 5,
+            "c": 4
+          }
+        ],
+        "forgeThreshold": 5
+      }
+    },
+    {
+      "id": 722,
+      "island": 15,
+      "name": "Горн 22",
+      "width": 8,
+      "height": 8,
+      "moves": 28,
+      "colors": 6,
+      "seed": 14722,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 3,
+          "count": 12
+        }
+      ],
+      "tip": "Каскады заряжают кузнечные клетки.",
+      "layout": {
+        "forge": [
+          {
+            "r": 2,
+            "c": 2
+          },
+          {
+            "r": 5,
+            "c": 4
+          }
+        ],
+        "forgeThreshold": 3
+      }
+    },
+    {
+      "id": 723,
+      "island": 15,
+      "name": "Горн 23",
+      "width": 8,
+      "height": 8,
+      "moves": 28,
+      "colors": 6,
+      "seed": 14723,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 4,
+          "count": 12
+        }
+      ],
+      "tip": "Каскады заряжают кузнечные клетки.",
+      "layout": {
+        "forge": [
+          {
+            "r": 2,
+            "c": 3
+          },
+          {
+            "r": 5,
+            "c": 4
+          }
+        ],
+        "forgeThreshold": 4
+      }
+    },
+    {
+      "id": 724,
+      "island": 15,
+      "name": "Горн 24",
+      "width": 8,
+      "height": 8,
+      "moves": 28,
+      "colors": 6,
+      "seed": 14724,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 5,
+          "count": 12
+        }
+      ],
+      "tip": "Каскады заряжают кузнечные клетки.",
+      "layout": {
+        "forge": [
+          {
+            "r": 2,
+            "c": 4
+          },
+          {
+            "r": 5,
+            "c": 4
+          }
+        ],
+        "forgeThreshold": 5
+      }
+    },
+    {
+      "id": 725,
+      "island": 15,
+      "name": "Горн 25",
+      "width": 8,
+      "height": 8,
+      "moves": 28,
+      "colors": 6,
+      "seed": 14725,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 0,
+          "count": 12
+        },
+        {
+          "type": "score",
+          "count": 1292
+        }
+      ],
+      "tip": "Каскады заряжают кузнечные клетки.",
+      "layout": {
+        "forge": [
+          {
+            "r": 2,
+            "c": 2
+          },
+          {
+            "r": 5,
+            "c": 4
+          }
+        ],
+        "forgeThreshold": 3
+      }
+    },
+    {
+      "id": 726,
+      "island": 15,
+      "name": "Горн 26",
+      "width": 8,
+      "height": 8,
+      "moves": 28,
+      "colors": 6,
+      "seed": 14726,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 1,
+          "count": 13
+        }
+      ],
+      "tip": "Каскады заряжают кузнечные клетки.",
+      "layout": {
+        "forge": [
+          {
+            "r": 2,
+            "c": 3
+          },
+          {
+            "r": 5,
+            "c": 4
+          }
+        ],
+        "forgeThreshold": 4
+      }
+    },
+    {
+      "id": 727,
+      "island": 15,
+      "name": "Горн 27",
+      "width": 8,
+      "height": 8,
+      "moves": 28,
+      "colors": 6,
+      "seed": 14727,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 2,
+          "count": 13
+        }
+      ],
+      "tip": "Каскады заряжают кузнечные клетки.",
+      "layout": {
+        "forge": [
+          {
+            "r": 2,
+            "c": 4
+          },
+          {
+            "r": 5,
+            "c": 4
+          }
+        ],
+        "forgeThreshold": 5
+      }
+    },
+    {
+      "id": 728,
+      "island": 15,
+      "name": "Горн 28",
+      "width": 8,
+      "height": 8,
+      "moves": 28,
+      "colors": 6,
+      "seed": 14728,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 3,
+          "count": 13
+        }
+      ],
+      "tip": "Каскады заряжают кузнечные клетки.",
+      "layout": {
+        "forge": [
+          {
+            "r": 2,
+            "c": 2
+          },
+          {
+            "r": 5,
+            "c": 4
+          }
+        ],
+        "forgeThreshold": 3
+      }
+    },
+    {
+      "id": 729,
+      "island": 15,
+      "name": "Горн 29",
+      "width": 8,
+      "height": 8,
+      "moves": 28,
+      "colors": 6,
+      "seed": 14729,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 4,
+          "count": 13
+        },
+        {
+          "type": "score",
+          "count": 1324
+        }
+      ],
+      "tip": "Каскады заряжают кузнечные клетки.",
+      "layout": {
+        "forge": [
+          {
+            "r": 2,
+            "c": 3
+          },
+          {
+            "r": 5,
+            "c": 4
+          }
+        ],
+        "forgeThreshold": 4
+      }
+    },
+    {
+      "id": 730,
+      "island": 15,
+      "name": "Горн 30",
+      "width": 8,
+      "height": 8,
+      "moves": 28,
+      "colors": 6,
+      "seed": 14730,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 5,
+          "count": 13
+        }
+      ],
+      "tip": "Каскады заряжают кузнечные клетки.",
+      "layout": {
+        "forge": [
+          {
+            "r": 2,
+            "c": 4
+          },
+          {
+            "r": 5,
+            "c": 4
+          }
+        ],
+        "forgeThreshold": 5
+      }
+    },
+    {
+      "id": 731,
+      "island": 15,
+      "name": "Горн 31",
+      "width": 8,
+      "height": 8,
+      "moves": 28,
+      "colors": 6,
+      "seed": 14731,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 0,
+          "count": 13
+        }
+      ],
+      "tip": "Каскады заряжают кузнечные клетки.",
+      "layout": {
+        "forge": [
+          {
+            "r": 2,
+            "c": 2
+          },
+          {
+            "r": 5,
+            "c": 4
+          }
+        ],
+        "forgeThreshold": 3
+      }
+    },
+    {
+      "id": 732,
+      "island": 15,
+      "name": "Горн 32",
+      "width": 8,
+      "height": 8,
+      "moves": 28,
+      "colors": 6,
+      "seed": 14732,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 1,
+          "count": 13
+        }
+      ],
+      "tip": "Каскады заряжают кузнечные клетки.",
+      "layout": {
+        "forge": [
+          {
+            "r": 2,
+            "c": 3
+          },
+          {
+            "r": 5,
+            "c": 4
+          }
+        ],
+        "forgeThreshold": 4
+      }
+    },
+    {
+      "id": 733,
+      "island": 15,
+      "name": "Горн 33",
+      "width": 8,
+      "height": 8,
+      "moves": 28,
+      "colors": 6,
+      "seed": 14733,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 2,
+          "count": 13
+        },
+        {
+          "type": "score",
+          "count": 1356
+        }
+      ],
+      "tip": "Каскады заряжают кузнечные клетки.",
+      "layout": {
+        "forge": [
+          {
+            "r": 2,
+            "c": 4
+          },
+          {
+            "r": 5,
+            "c": 4
+          }
+        ],
+        "forgeThreshold": 5
+      }
+    },
+    {
+      "id": 734,
+      "island": 15,
+      "name": "Горн 34",
+      "width": 8,
+      "height": 8,
+      "moves": 28,
+      "colors": 6,
+      "seed": 14734,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 3,
+          "count": 13
+        }
+      ],
+      "tip": "Каскады заряжают кузнечные клетки.",
+      "layout": {
+        "forge": [
+          {
+            "r": 2,
+            "c": 2
+          },
+          {
+            "r": 5,
+            "c": 4
+          }
+        ],
+        "forgeThreshold": 3
+      }
+    },
+    {
+      "id": 735,
+      "island": 15,
+      "name": "Горн 35",
+      "width": 8,
+      "height": 8,
+      "moves": 28,
+      "colors": 6,
+      "seed": 14735,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 4,
+          "count": 13
+        }
+      ],
+      "tip": "Каскады заряжают кузнечные клетки.",
+      "layout": {
+        "forge": [
+          {
+            "r": 2,
+            "c": 3
+          },
+          {
+            "r": 5,
+            "c": 4
+          }
+        ],
+        "forgeThreshold": 4
+      }
+    },
+    {
+      "id": 736,
+      "island": 15,
+      "name": "Горн 36",
+      "width": 8,
+      "height": 8,
+      "moves": 27,
+      "colors": 6,
+      "seed": 14736,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 5,
+          "count": 13
+        }
+      ],
+      "tip": "Каскады заряжают кузнечные клетки.",
+      "layout": {
+        "forge": [
+          {
+            "r": 2,
+            "c": 4
+          },
+          {
+            "r": 5,
+            "c": 4
+          }
+        ],
+        "forgeThreshold": 5
+      }
+    },
+    {
+      "id": 737,
+      "island": 15,
+      "name": "Горн 37",
+      "width": 8,
+      "height": 8,
+      "moves": 27,
+      "colors": 6,
+      "seed": 14737,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 0,
+          "count": 13
+        },
+        {
+          "type": "score",
+          "count": 1388
+        }
+      ],
+      "tip": "Каскады заряжают кузнечные клетки.",
+      "layout": {
+        "forge": [
+          {
+            "r": 2,
+            "c": 2
+          },
+          {
+            "r": 5,
+            "c": 4
+          }
+        ],
+        "forgeThreshold": 3
+      }
+    },
+    {
+      "id": 738,
+      "island": 15,
+      "name": "Горн 38",
+      "width": 8,
+      "height": 8,
+      "moves": 27,
+      "colors": 6,
+      "seed": 14738,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 1,
+          "count": 13
+        }
+      ],
+      "tip": "Каскады заряжают кузнечные клетки.",
+      "layout": {
+        "forge": [
+          {
+            "r": 2,
+            "c": 3
+          },
+          {
+            "r": 5,
+            "c": 4
+          }
+        ],
+        "forgeThreshold": 4
+      }
+    },
+    {
+      "id": 739,
+      "island": 15,
+      "name": "Горн 39",
+      "width": 8,
+      "height": 8,
+      "moves": 27,
+      "colors": 6,
+      "seed": 14739,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 2,
+          "count": 13
+        }
+      ],
+      "tip": "Каскады заряжают кузнечные клетки.",
+      "layout": {
+        "forge": [
+          {
+            "r": 2,
+            "c": 4
+          },
+          {
+            "r": 5,
+            "c": 4
+          }
+        ],
+        "forgeThreshold": 5
+      }
+    },
+    {
+      "id": 740,
+      "island": 15,
+      "name": "Горн 40",
+      "width": 8,
+      "height": 8,
+      "moves": 27,
+      "colors": 6,
+      "seed": 14740,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 3,
+          "count": 13
+        }
+      ],
+      "tip": "Каскады заряжают кузнечные клетки.",
+      "layout": {
+        "forge": [
+          {
+            "r": 2,
+            "c": 2
+          },
+          {
+            "r": 5,
+            "c": 4
+          }
+        ],
+        "forgeThreshold": 3
+      }
+    },
+    {
+      "id": 741,
+      "island": 15,
+      "name": "Горн 41",
+      "width": 8,
+      "height": 8,
+      "moves": 27,
+      "colors": 6,
+      "seed": 14741,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 4,
+          "count": 13
+        },
+        {
+          "type": "score",
+          "count": 1420
+        }
+      ],
+      "tip": "Каскады заряжают кузнечные клетки.",
+      "layout": {
+        "forge": [
+          {
+            "r": 2,
+            "c": 3
+          },
+          {
+            "r": 5,
+            "c": 4
+          }
+        ],
+        "forgeThreshold": 4
+      }
+    },
+    {
+      "id": 742,
+      "island": 15,
+      "name": "Горн 42",
+      "width": 8,
+      "height": 8,
+      "moves": 27,
+      "colors": 6,
+      "seed": 14742,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 5,
+          "count": 13
+        }
+      ],
+      "tip": "Каскады заряжают кузнечные клетки.",
+      "layout": {
+        "forge": [
+          {
+            "r": 2,
+            "c": 4
+          },
+          {
+            "r": 5,
+            "c": 4
+          }
+        ],
+        "forgeThreshold": 5
+      }
+    },
+    {
+      "id": 743,
+      "island": 15,
+      "name": "Горн 43",
+      "width": 8,
+      "height": 8,
+      "moves": 27,
+      "colors": 6,
+      "seed": 14743,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 0,
+          "count": 13
+        }
+      ],
+      "tip": "Каскады заряжают кузнечные клетки.",
+      "layout": {
+        "forge": [
+          {
+            "r": 2,
+            "c": 2
+          },
+          {
+            "r": 5,
+            "c": 4
+          }
+        ],
+        "forgeThreshold": 3
+      }
+    },
+    {
+      "id": 744,
+      "island": 15,
+      "name": "Горн 44",
+      "width": 8,
+      "height": 8,
+      "moves": 27,
+      "colors": 6,
+      "seed": 14744,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 1,
+          "count": 13
+        }
+      ],
+      "tip": "Каскады заряжают кузнечные клетки.",
+      "layout": {
+        "forge": [
+          {
+            "r": 2,
+            "c": 3
+          },
+          {
+            "r": 5,
+            "c": 4
+          }
+        ],
+        "forgeThreshold": 4
+      }
+    },
+    {
+      "id": 745,
+      "island": 15,
+      "name": "Горн 45",
+      "width": 8,
+      "height": 8,
+      "moves": 27,
+      "colors": 6,
+      "seed": 14745,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 2,
+          "count": 13
+        },
+        {
+          "type": "score",
+          "count": 1452
+        }
+      ],
+      "tip": "Каскады заряжают кузнечные клетки.",
+      "layout": {
+        "forge": [
+          {
+            "r": 2,
+            "c": 4
+          },
+          {
+            "r": 5,
+            "c": 4
+          }
+        ],
+        "forgeThreshold": 5
+      }
+    },
+    {
+      "id": 746,
+      "island": 15,
+      "name": "Горн 46",
+      "width": 8,
+      "height": 8,
+      "moves": 27,
+      "colors": 6,
+      "seed": 14746,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 3,
+          "count": 13
+        }
+      ],
+      "tip": "Каскады заряжают кузнечные клетки.",
+      "layout": {
+        "forge": [
+          {
+            "r": 2,
+            "c": 2
+          },
+          {
+            "r": 5,
+            "c": 4
+          }
+        ],
+        "forgeThreshold": 3
+      }
+    },
+    {
+      "id": 747,
+      "island": 15,
+      "name": "Горн 47",
+      "width": 8,
+      "height": 8,
+      "moves": 27,
+      "colors": 6,
+      "seed": 14747,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 4,
+          "count": 13
+        }
+      ],
+      "tip": "Каскады заряжают кузнечные клетки.",
+      "layout": {
+        "forge": [
+          {
+            "r": 2,
+            "c": 3
+          },
+          {
+            "r": 5,
+            "c": 4
+          }
+        ],
+        "forgeThreshold": 4
+      }
+    },
+    {
+      "id": 748,
+      "island": 15,
+      "name": "Горн 48",
+      "width": 8,
+      "height": 8,
+      "moves": 27,
+      "colors": 6,
+      "seed": 14748,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 5,
+          "count": 13
+        }
+      ],
+      "tip": "Каскады заряжают кузнечные клетки.",
+      "layout": {
+        "forge": [
+          {
+            "r": 2,
+            "c": 4
+          },
+          {
+            "r": 5,
+            "c": 4
+          }
+        ],
+        "forgeThreshold": 5
+      }
+    },
+    {
+      "id": 749,
+      "island": 15,
+      "name": "Горн 49",
+      "width": 8,
+      "height": 8,
+      "moves": 27,
+      "colors": 6,
+      "seed": 14749,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 0,
+          "count": 13
+        },
+        {
+          "type": "score",
+          "count": 1484
+        }
+      ],
+      "tip": "Каскады заряжают кузнечные клетки.",
+      "layout": {
+        "forge": [
+          {
+            "r": 2,
+            "c": 2
+          },
+          {
+            "r": 5,
+            "c": 4
+          }
+        ],
+        "forgeThreshold": 3
+      }
+    },
+    {
+      "id": 750,
+      "island": 15,
+      "name": "Горн 50",
+      "width": 8,
+      "height": 8,
+      "moves": 27,
+      "colors": 6,
+      "seed": 14750,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 1,
+          "count": 13
+        }
+      ],
+      "tip": "Каскады заряжают кузнечные клетки.",
+      "layout": {
+        "forge": [
+          {
+            "r": 2,
+            "c": 3
+          },
+          {
+            "r": 5,
+            "c": 4
+          }
+        ],
+        "forgeThreshold": 4
+      }
+    },
+    {
+      "id": 751,
+      "island": 15,
+      "name": "Горн 51",
+      "width": 8,
+      "height": 8,
+      "moves": 27,
+      "colors": 6,
+      "seed": 14751,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 2,
+          "count": 14
+        }
+      ],
+      "tip": "Каскады заряжают кузнечные клетки.",
+      "layout": {
+        "forge": [
+          {
+            "r": 2,
+            "c": 4
+          },
+          {
+            "r": 5,
+            "c": 4
+          }
+        ],
+        "forgeThreshold": 5
+      }
+    },
+    {
+      "id": 752,
+      "island": 15,
+      "name": "Горн 52",
+      "width": 8,
+      "height": 8,
+      "moves": 27,
+      "colors": 6,
+      "seed": 14752,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 3,
+          "count": 14
+        }
+      ],
+      "tip": "Каскады заряжают кузнечные клетки.",
+      "layout": {
+        "forge": [
+          {
+            "r": 2,
+            "c": 2
+          },
+          {
+            "r": 5,
+            "c": 4
+          }
+        ],
+        "forgeThreshold": 3
+      }
+    },
+    {
+      "id": 753,
+      "island": 15,
+      "name": "Горн 53",
+      "width": 8,
+      "height": 8,
+      "moves": 27,
+      "colors": 6,
+      "seed": 14753,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 4,
+          "count": 14
+        },
+        {
+          "type": "score",
+          "count": 1516
+        }
+      ],
+      "tip": "Каскады заряжают кузнечные клетки.",
+      "layout": {
+        "forge": [
+          {
+            "r": 2,
+            "c": 3
+          },
+          {
+            "r": 5,
+            "c": 4
+          }
+        ],
+        "forgeThreshold": 4
+      }
+    },
+    {
+      "id": 754,
+      "island": 15,
+      "name": "Горн 54",
+      "width": 8,
+      "height": 8,
+      "moves": 27,
+      "colors": 6,
+      "seed": 14754,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 5,
+          "count": 14
+        }
+      ],
+      "tip": "Каскады заряжают кузнечные клетки.",
+      "layout": {
+        "forge": [
+          {
+            "r": 2,
+            "c": 4
+          },
+          {
+            "r": 5,
+            "c": 4
+          }
+        ],
+        "forgeThreshold": 5
+      }
+    },
+    {
+      "id": 755,
+      "island": 15,
+      "name": "Горн 55",
+      "width": 8,
+      "height": 8,
+      "moves": 27,
+      "colors": 6,
+      "seed": 14755,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 0,
+          "count": 14
+        }
+      ],
+      "tip": "Каскады заряжают кузнечные клетки.",
+      "layout": {
+        "forge": [
+          {
+            "r": 2,
+            "c": 2
+          },
+          {
+            "r": 5,
+            "c": 4
+          }
+        ],
+        "forgeThreshold": 3
+      }
+    },
+    {
+      "id": 756,
+      "island": 15,
+      "name": "Горн 56",
+      "width": 8,
+      "height": 8,
+      "moves": 27,
+      "colors": 6,
+      "seed": 14756,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 1,
+          "count": 14
+        }
+      ],
+      "tip": "Каскады заряжают кузнечные клетки.",
+      "layout": {
+        "forge": [
+          {
+            "r": 2,
+            "c": 3
+          },
+          {
+            "r": 5,
+            "c": 4
+          }
+        ],
+        "forgeThreshold": 4
+      }
+    },
+    {
+      "id": 757,
+      "island": 15,
+      "name": "Горн 57",
+      "width": 8,
+      "height": 8,
+      "moves": 27,
+      "colors": 6,
+      "seed": 14757,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 2,
+          "count": 14
+        },
+        {
+          "type": "score",
+          "count": 1548
+        }
+      ],
+      "tip": "Каскады заряжают кузнечные клетки.",
+      "layout": {
+        "forge": [
+          {
+            "r": 2,
+            "c": 4
+          },
+          {
+            "r": 5,
+            "c": 4
+          }
+        ],
+        "forgeThreshold": 5
+      }
+    },
+    {
+      "id": 758,
+      "island": 15,
+      "name": "Горн 58",
+      "width": 8,
+      "height": 8,
+      "moves": 27,
+      "colors": 6,
+      "seed": 14758,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 3,
+          "count": 14
+        }
+      ],
+      "tip": "Каскады заряжают кузнечные клетки.",
+      "layout": {
+        "forge": [
+          {
+            "r": 2,
+            "c": 2
+          },
+          {
+            "r": 5,
+            "c": 4
+          }
+        ],
+        "forgeThreshold": 3
+      }
+    },
+    {
+      "id": 759,
+      "island": 15,
+      "name": "Горн 59",
+      "width": 8,
+      "height": 8,
+      "moves": 27,
+      "colors": 6,
+      "seed": 14759,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 4,
+          "count": 14
+        }
+      ],
+      "tip": "Каскады заряжают кузнечные клетки.",
+      "layout": {
+        "forge": [
+          {
+            "r": 2,
+            "c": 3
+          },
+          {
+            "r": 5,
+            "c": 4
+          }
+        ],
+        "forgeThreshold": 4
+      }
+    },
+    {
+      "id": 760,
+      "island": 15,
+      "name": "Горн 60",
+      "width": 8,
+      "height": 8,
+      "moves": 27,
+      "colors": 6,
+      "seed": 14760,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 5,
+          "count": 14
+        }
+      ],
+      "tip": "Каскады заряжают кузнечные клетки.",
+      "layout": {
+        "forge": [
+          {
+            "r": 2,
+            "c": 4
+          },
+          {
+            "r": 5,
+            "c": 4
+          }
+        ],
+        "forgeThreshold": 5
+      }
+    },
+    {
+      "id": 761,
+      "island": 15,
+      "name": "Горн 61",
+      "width": 8,
+      "height": 8,
+      "moves": 27,
+      "colors": 6,
+      "seed": 14761,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 0,
+          "count": 14
+        },
+        {
+          "type": "score",
+          "count": 1580
+        }
+      ],
+      "tip": "Каскады заряжают кузнечные клетки.",
+      "layout": {
+        "forge": [
+          {
+            "r": 2,
+            "c": 2
+          },
+          {
+            "r": 5,
+            "c": 4
+          }
+        ],
+        "forgeThreshold": 3
+      }
+    },
+    {
+      "id": 762,
+      "island": 15,
+      "name": "Горн 62",
+      "width": 8,
+      "height": 8,
+      "moves": 27,
+      "colors": 6,
+      "seed": 14762,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 1,
+          "count": 14
+        }
+      ],
+      "tip": "Каскады заряжают кузнечные клетки.",
+      "layout": {
+        "forge": [
+          {
+            "r": 2,
+            "c": 3
+          },
+          {
+            "r": 5,
+            "c": 4
+          }
+        ],
+        "forgeThreshold": 4
+      }
+    },
+    {
+      "id": 763,
+      "island": 15,
+      "name": "Горн 63",
+      "width": 8,
+      "height": 8,
+      "moves": 27,
+      "colors": 6,
+      "seed": 14763,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 2,
+          "count": 14
+        }
+      ],
+      "tip": "Каскады заряжают кузнечные клетки.",
+      "layout": {
+        "forge": [
+          {
+            "r": 2,
+            "c": 4
+          },
+          {
+            "r": 5,
+            "c": 4
+          }
+        ],
+        "forgeThreshold": 5
+      }
+    },
+    {
+      "id": 764,
+      "island": 15,
+      "name": "Горн 64",
+      "width": 8,
+      "height": 8,
+      "moves": 27,
+      "colors": 6,
+      "seed": 14764,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 3,
+          "count": 14
+        }
+      ],
+      "tip": "Каскады заряжают кузнечные клетки.",
+      "layout": {
+        "forge": [
+          {
+            "r": 2,
+            "c": 2
+          },
+          {
+            "r": 5,
+            "c": 4
+          }
+        ],
+        "forgeThreshold": 3
+      }
+    },
+    {
+      "id": 765,
+      "island": 15,
+      "name": "Горн 65",
+      "width": 8,
+      "height": 8,
+      "moves": 27,
+      "colors": 6,
+      "seed": 14765,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 4,
+          "count": 14
+        },
+        {
+          "type": "score",
+          "count": 1612
+        }
+      ],
+      "tip": "Каскады заряжают кузнечные клетки.",
+      "layout": {
+        "forge": [
+          {
+            "r": 2,
+            "c": 3
+          },
+          {
+            "r": 5,
+            "c": 4
+          }
+        ],
+        "forgeThreshold": 4
+      }
+    },
+    {
+      "id": 766,
+      "island": 15,
+      "name": "Горн 66",
+      "width": 8,
+      "height": 8,
+      "moves": 27,
+      "colors": 6,
+      "seed": 14766,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 5,
+          "count": 14
+        }
+      ],
+      "tip": "Каскады заряжают кузнечные клетки.",
+      "layout": {
+        "forge": [
+          {
+            "r": 2,
+            "c": 4
+          },
+          {
+            "r": 5,
+            "c": 4
+          }
+        ],
+        "forgeThreshold": 5
+      }
+    },
+    {
+      "id": 767,
+      "island": 15,
+      "name": "Горн 67",
+      "width": 8,
+      "height": 8,
+      "moves": 27,
+      "colors": 6,
+      "seed": 14767,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 0,
+          "count": 14
+        }
+      ],
+      "tip": "Каскады заряжают кузнечные клетки.",
+      "layout": {
+        "forge": [
+          {
+            "r": 2,
+            "c": 2
+          },
+          {
+            "r": 5,
+            "c": 4
+          }
+        ],
+        "forgeThreshold": 3
+      }
+    },
+    {
+      "id": 768,
+      "island": 15,
+      "name": "Горн 68",
+      "width": 8,
+      "height": 8,
+      "moves": 27,
+      "colors": 6,
+      "seed": 14768,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 1,
+          "count": 14
+        }
+      ],
+      "tip": "Каскады заряжают кузнечные клетки.",
+      "layout": {
+        "forge": [
+          {
+            "r": 2,
+            "c": 3
+          },
+          {
+            "r": 5,
+            "c": 4
+          }
+        ],
+        "forgeThreshold": 4
+      }
+    },
+    {
+      "id": 769,
+      "island": 15,
+      "name": "Горн 69",
+      "width": 8,
+      "height": 8,
+      "moves": 27,
+      "colors": 6,
+      "seed": 14769,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 2,
+          "count": 14
+        },
+        {
+          "type": "score",
+          "count": 1644
+        }
+      ],
+      "tip": "Каскады заряжают кузнечные клетки.",
+      "layout": {
+        "forge": [
+          {
+            "r": 2,
+            "c": 4
+          },
+          {
+            "r": 5,
+            "c": 4
+          }
+        ],
+        "forgeThreshold": 5
+      }
+    },
+    {
+      "id": 770,
+      "island": 15,
+      "name": "Горн 70",
+      "width": 8,
+      "height": 8,
+      "moves": 27,
+      "colors": 6,
+      "seed": 14770,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 3,
+          "count": 14
+        }
+      ],
+      "tip": "Каскады заряжают кузнечные клетки.",
+      "layout": {
+        "forge": [
+          {
+            "r": 2,
+            "c": 2
+          },
+          {
+            "r": 5,
+            "c": 4
+          }
+        ],
+        "forgeThreshold": 3
+      }
+    },
+    {
+      "id": 771,
+      "island": 15,
+      "name": "Горн 71",
+      "width": 8,
+      "height": 8,
+      "moves": 26,
+      "colors": 6,
+      "seed": 14771,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 4,
+          "count": 14
+        }
+      ],
+      "tip": "Каскады заряжают кузнечные клетки.",
+      "layout": {
+        "forge": [
+          {
+            "r": 2,
+            "c": 3
+          },
+          {
+            "r": 5,
+            "c": 4
+          }
+        ],
+        "forgeThreshold": 4
+      }
+    },
+    {
+      "id": 772,
+      "island": 15,
+      "name": "Горн 72",
+      "width": 8,
+      "height": 8,
+      "moves": 26,
+      "colors": 6,
+      "seed": 14772,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 5,
+          "count": 14
+        }
+      ],
+      "tip": "Каскады заряжают кузнечные клетки.",
+      "layout": {
+        "forge": [
+          {
+            "r": 2,
+            "c": 4
+          },
+          {
+            "r": 5,
+            "c": 4
+          }
+        ],
+        "forgeThreshold": 5
+      }
+    },
+    {
+      "id": 773,
+      "island": 15,
+      "name": "Горн 73",
+      "width": 8,
+      "height": 8,
+      "moves": 26,
+      "colors": 6,
+      "seed": 14773,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 0,
+          "count": 14
+        },
+        {
+          "type": "score",
+          "count": 1676
+        }
+      ],
+      "tip": "Каскады заряжают кузнечные клетки.",
+      "layout": {
+        "forge": [
+          {
+            "r": 2,
+            "c": 2
+          },
+          {
+            "r": 5,
+            "c": 4
+          }
+        ],
+        "forgeThreshold": 3
+      }
+    },
+    {
+      "id": 774,
+      "island": 15,
+      "name": "Горн 74",
+      "width": 8,
+      "height": 8,
+      "moves": 26,
+      "colors": 6,
+      "seed": 14774,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 1,
+          "count": 14
+        }
+      ],
+      "tip": "Каскады заряжают кузнечные клетки.",
+      "layout": {
+        "forge": [
+          {
+            "r": 2,
+            "c": 3
+          },
+          {
+            "r": 5,
+            "c": 4
+          }
+        ],
+        "forgeThreshold": 4
+      }
+    },
+    {
+      "id": 775,
+      "island": 15,
+      "name": "Горн 75",
+      "width": 8,
+      "height": 8,
+      "moves": 26,
+      "colors": 6,
+      "seed": 14775,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 2,
+          "count": 14
+        }
+      ],
+      "tip": "Каскады заряжают кузнечные клетки.",
+      "layout": {
+        "forge": [
+          {
+            "r": 2,
+            "c": 4
+          },
+          {
+            "r": 5,
+            "c": 4
+          }
+        ],
+        "forgeThreshold": 5
+      }
+    },
+    {
+      "id": 776,
+      "island": 15,
+      "name": "Горн 76",
+      "width": 8,
+      "height": 8,
+      "moves": 26,
+      "colors": 6,
+      "seed": 14776,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 3,
+          "count": 15
+        }
+      ],
+      "tip": "Каскады заряжают кузнечные клетки.",
+      "layout": {
+        "forge": [
+          {
+            "r": 2,
+            "c": 2
+          },
+          {
+            "r": 5,
+            "c": 4
+          }
+        ],
+        "forgeThreshold": 3
+      }
+    },
+    {
+      "id": 777,
+      "island": 15,
+      "name": "Горн 77",
+      "width": 8,
+      "height": 8,
+      "moves": 26,
+      "colors": 6,
+      "seed": 14777,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 4,
+          "count": 15
+        },
+        {
+          "type": "score",
+          "count": 1708
+        }
+      ],
+      "tip": "Каскады заряжают кузнечные клетки.",
+      "layout": {
+        "forge": [
+          {
+            "r": 2,
+            "c": 3
+          },
+          {
+            "r": 5,
+            "c": 4
+          }
+        ],
+        "forgeThreshold": 4
+      }
+    },
+    {
+      "id": 778,
+      "island": 15,
+      "name": "Горн 78",
+      "width": 8,
+      "height": 8,
+      "moves": 26,
+      "colors": 6,
+      "seed": 14778,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 5,
+          "count": 15
+        }
+      ],
+      "tip": "Каскады заряжают кузнечные клетки.",
+      "layout": {
+        "forge": [
+          {
+            "r": 2,
+            "c": 4
+          },
+          {
+            "r": 5,
+            "c": 4
+          }
+        ],
+        "forgeThreshold": 5
+      }
+    },
+    {
+      "id": 779,
+      "island": 15,
+      "name": "Горн 79",
+      "width": 8,
+      "height": 8,
+      "moves": 26,
+      "colors": 6,
+      "seed": 14779,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 0,
+          "count": 15
+        }
+      ],
+      "tip": "Каскады заряжают кузнечные клетки.",
+      "layout": {
+        "forge": [
+          {
+            "r": 2,
+            "c": 2
+          },
+          {
+            "r": 5,
+            "c": 4
+          }
+        ],
+        "forgeThreshold": 3
+      }
+    },
+    {
+      "id": 780,
+      "island": 15,
+      "name": "Горн 80",
+      "width": 8,
+      "height": 8,
+      "moves": 26,
+      "colors": 6,
+      "seed": 14780,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 1,
+          "count": 15
+        }
+      ],
+      "tip": "Каскады заряжают кузнечные клетки.",
+      "layout": {
+        "forge": [
+          {
+            "r": 2,
+            "c": 3
+          },
+          {
+            "r": 5,
+            "c": 4
+          }
+        ],
+        "forgeThreshold": 4
+      }
+    },
+    {
+      "id": 781,
+      "island": 15,
+      "name": "Горн 81",
+      "width": 8,
+      "height": 8,
+      "moves": 26,
+      "colors": 6,
+      "seed": 14781,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 2,
+          "count": 15
+        },
+        {
+          "type": "score",
+          "count": 1740
+        }
+      ],
+      "tip": "Каскады заряжают кузнечные клетки.",
+      "layout": {
+        "forge": [
+          {
+            "r": 2,
+            "c": 4
+          },
+          {
+            "r": 5,
+            "c": 4
+          }
+        ],
+        "forgeThreshold": 5
+      }
+    },
+    {
+      "id": 782,
+      "island": 15,
+      "name": "Горн 82",
+      "width": 8,
+      "height": 8,
+      "moves": 26,
+      "colors": 6,
+      "seed": 14782,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 3,
+          "count": 15
+        }
+      ],
+      "tip": "Каскады заряжают кузнечные клетки.",
+      "layout": {
+        "forge": [
+          {
+            "r": 2,
+            "c": 2
+          },
+          {
+            "r": 5,
+            "c": 4
+          }
+        ],
+        "forgeThreshold": 3
+      }
+    },
+    {
+      "id": 783,
+      "island": 15,
+      "name": "Горн 83",
+      "width": 8,
+      "height": 8,
+      "moves": 26,
+      "colors": 6,
+      "seed": 14783,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 4,
+          "count": 15
+        }
+      ],
+      "tip": "Каскады заряжают кузнечные клетки.",
+      "layout": {
+        "forge": [
+          {
+            "r": 2,
+            "c": 3
+          },
+          {
+            "r": 5,
+            "c": 4
+          }
+        ],
+        "forgeThreshold": 4
+      }
+    },
+    {
+      "id": 784,
+      "island": 15,
+      "name": "Горн 84",
+      "width": 8,
+      "height": 8,
+      "moves": 26,
+      "colors": 6,
+      "seed": 14784,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 5,
+          "count": 15
+        }
+      ],
+      "tip": "Каскады заряжают кузнечные клетки.",
+      "layout": {
+        "forge": [
+          {
+            "r": 2,
+            "c": 4
+          },
+          {
+            "r": 5,
+            "c": 4
+          }
+        ],
+        "forgeThreshold": 5
+      }
+    },
+    {
+      "id": 785,
+      "island": 15,
+      "name": "Горн 85",
+      "width": 8,
+      "height": 8,
+      "moves": 26,
+      "colors": 6,
+      "seed": 14785,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 0,
+          "count": 15
+        },
+        {
+          "type": "score",
+          "count": 1772
+        }
+      ],
+      "tip": "Каскады заряжают кузнечные клетки.",
+      "layout": {
+        "forge": [
+          {
+            "r": 2,
+            "c": 2
+          },
+          {
+            "r": 5,
+            "c": 4
+          }
+        ],
+        "forgeThreshold": 3
+      }
+    },
+    {
+      "id": 786,
+      "island": 15,
+      "name": "Горн 86",
+      "width": 8,
+      "height": 8,
+      "moves": 26,
+      "colors": 6,
+      "seed": 14786,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 1,
+          "count": 15
+        }
+      ],
+      "tip": "Каскады заряжают кузнечные клетки.",
+      "layout": {
+        "forge": [
+          {
+            "r": 2,
+            "c": 3
+          },
+          {
+            "r": 5,
+            "c": 4
+          }
+        ],
+        "forgeThreshold": 4
+      }
+    },
+    {
+      "id": 787,
+      "island": 15,
+      "name": "Горн 87",
+      "width": 8,
+      "height": 8,
+      "moves": 26,
+      "colors": 6,
+      "seed": 14787,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 2,
+          "count": 15
+        }
+      ],
+      "tip": "Каскады заряжают кузнечные клетки.",
+      "layout": {
+        "forge": [
+          {
+            "r": 2,
+            "c": 4
+          },
+          {
+            "r": 5,
+            "c": 4
+          }
+        ],
+        "forgeThreshold": 5
+      }
+    },
+    {
+      "id": 788,
+      "island": 15,
+      "name": "Горн 88",
+      "width": 8,
+      "height": 8,
+      "moves": 26,
+      "colors": 6,
+      "seed": 14788,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 3,
+          "count": 15
+        }
+      ],
+      "tip": "Каскады заряжают кузнечные клетки.",
+      "layout": {
+        "forge": [
+          {
+            "r": 2,
+            "c": 2
+          },
+          {
+            "r": 5,
+            "c": 4
+          }
+        ],
+        "forgeThreshold": 3
+      }
+    },
+    {
+      "id": 789,
+      "island": 15,
+      "name": "Горн 89",
+      "width": 8,
+      "height": 8,
+      "moves": 26,
+      "colors": 6,
+      "seed": 14789,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 4,
+          "count": 15
+        },
+        {
+          "type": "score",
+          "count": 1804
+        }
+      ],
+      "tip": "Каскады заряжают кузнечные клетки.",
+      "layout": {
+        "forge": [
+          {
+            "r": 2,
+            "c": 3
+          },
+          {
+            "r": 5,
+            "c": 4
+          }
+        ],
+        "forgeThreshold": 4
+      }
+    },
+    {
+      "id": 790,
+      "island": 15,
+      "name": "Горн 90",
+      "width": 8,
+      "height": 8,
+      "moves": 26,
+      "colors": 6,
+      "seed": 14790,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 5,
+          "count": 15
+        }
+      ],
+      "tip": "Каскады заряжают кузнечные клетки.",
+      "layout": {
+        "forge": [
+          {
+            "r": 2,
+            "c": 4
+          },
+          {
+            "r": 5,
+            "c": 4
+          }
+        ],
+        "forgeThreshold": 5
+      }
+    },
+    {
+      "id": 791,
+      "island": 15,
+      "name": "Горн 91",
+      "width": 8,
+      "height": 8,
+      "moves": 26,
+      "colors": 6,
+      "seed": 14791,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 0,
+          "count": 15
+        }
+      ],
+      "tip": "Каскады заряжают кузнечные клетки.",
+      "layout": {
+        "forge": [
+          {
+            "r": 2,
+            "c": 2
+          },
+          {
+            "r": 5,
+            "c": 4
+          }
+        ],
+        "forgeThreshold": 3
+      }
+    },
+    {
+      "id": 792,
+      "island": 15,
+      "name": "Горн 92",
+      "width": 8,
+      "height": 8,
+      "moves": 26,
+      "colors": 6,
+      "seed": 14792,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 1,
+          "count": 15
+        }
+      ],
+      "tip": "Каскады заряжают кузнечные клетки.",
+      "layout": {
+        "forge": [
+          {
+            "r": 2,
+            "c": 3
+          },
+          {
+            "r": 5,
+            "c": 4
+          }
+        ],
+        "forgeThreshold": 4
+      }
+    },
+    {
+      "id": 793,
+      "island": 15,
+      "name": "Горн 93",
+      "width": 8,
+      "height": 8,
+      "moves": 26,
+      "colors": 6,
+      "seed": 14793,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 2,
+          "count": 15
+        },
+        {
+          "type": "score",
+          "count": 1836
+        }
+      ],
+      "tip": "Каскады заряжают кузнечные клетки.",
+      "layout": {
+        "forge": [
+          {
+            "r": 2,
+            "c": 4
+          },
+          {
+            "r": 5,
+            "c": 4
+          }
+        ],
+        "forgeThreshold": 5
+      }
+    },
+    {
+      "id": 794,
+      "island": 15,
+      "name": "Горн 94",
+      "width": 8,
+      "height": 8,
+      "moves": 26,
+      "colors": 6,
+      "seed": 14794,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 3,
+          "count": 15
+        }
+      ],
+      "tip": "Каскады заряжают кузнечные клетки.",
+      "layout": {
+        "forge": [
+          {
+            "r": 2,
+            "c": 2
+          },
+          {
+            "r": 5,
+            "c": 4
+          }
+        ],
+        "forgeThreshold": 3
+      }
+    },
+    {
+      "id": 795,
+      "island": 15,
+      "name": "Горн 95",
+      "width": 8,
+      "height": 8,
+      "moves": 26,
+      "colors": 6,
+      "seed": 14795,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 4,
+          "count": 15
+        }
+      ],
+      "tip": "Каскады заряжают кузнечные клетки.",
+      "layout": {
+        "forge": [
+          {
+            "r": 2,
+            "c": 3
+          },
+          {
+            "r": 5,
+            "c": 4
+          }
+        ],
+        "forgeThreshold": 4
+      }
+    },
+    {
+      "id": 796,
+      "island": 15,
+      "name": "Горн 96",
+      "width": 8,
+      "height": 8,
+      "moves": 26,
+      "colors": 6,
+      "seed": 14796,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 5,
+          "count": 15
+        }
+      ],
+      "tip": "Каскады заряжают кузнечные клетки.",
+      "layout": {
+        "forge": [
+          {
+            "r": 2,
+            "c": 4
+          },
+          {
+            "r": 5,
+            "c": 4
+          }
+        ],
+        "forgeThreshold": 5
+      }
+    },
+    {
+      "id": 797,
+      "island": 15,
+      "name": "Горн 97",
+      "width": 8,
+      "height": 8,
+      "moves": 26,
+      "colors": 6,
+      "seed": 14797,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 0,
+          "count": 15
+        },
+        {
+          "type": "score",
+          "count": 1868
+        }
+      ],
+      "tip": "Каскады заряжают кузнечные клетки.",
+      "layout": {
+        "forge": [
+          {
+            "r": 2,
+            "c": 2
+          },
+          {
+            "r": 5,
+            "c": 4
+          }
+        ],
+        "forgeThreshold": 3
+      }
+    },
+    {
+      "id": 798,
+      "island": 15,
+      "name": "Горн 98",
+      "width": 8,
+      "height": 8,
+      "moves": 26,
+      "colors": 6,
+      "seed": 14798,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 1,
+          "count": 15
+        }
+      ],
+      "tip": "Каскады заряжают кузнечные клетки.",
+      "layout": {
+        "forge": [
+          {
+            "r": 2,
+            "c": 3
+          },
+          {
+            "r": 5,
+            "c": 4
+          }
+        ],
+        "forgeThreshold": 4
+      }
+    },
+    {
+      "id": 799,
+      "island": 15,
+      "name": "Горн 99",
+      "width": 8,
+      "height": 8,
+      "moves": 26,
+      "colors": 6,
+      "seed": 14799,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 2,
+          "count": 15
+        }
+      ],
+      "tip": "Каскады заряжают кузнечные клетки.",
+      "layout": {
+        "forge": [
+          {
+            "r": 2,
+            "c": 4
+          },
+          {
+            "r": 5,
+            "c": 4
+          }
+        ],
+        "forgeThreshold": 5
+      }
+    },
+    {
+      "id": 800,
+      "island": 15,
+      "name": "Горн 100",
+      "width": 8,
+      "height": 8,
+      "moves": 30,
+      "colors": 6,
+      "seed": 14800,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 3,
+          "count": 15
+        }
+      ],
+      "tip": "Каскады заряжают кузнечные клетки.",
+      "layout": {
+        "forge": [
+          {
+            "r": 2,
+            "c": 2
+          },
+          {
+            "r": 5,
+            "c": 4
+          }
+        ],
+        "forgeThreshold": 3
+      }
+    },
+    {
+      "id": 801,
+      "island": 16,
+      "name": "Поворот времени 1",
+      "width": 8,
+      "height": 8,
+      "moves": 28,
+      "colors": 6,
+      "seed": 14801,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 0,
+          "count": 12
+        },
+        {
+          "type": "score",
+          "count": 1100
+        }
+      ],
+      "tip": "Следи за направлением временной гравитации.",
+      "layout": {
+        "gravity": "down"
+      },
+      "timeTrial": {
+        "seconds": 45,
+        "capSeconds": 60,
+        "timeBonuses": {
+          "triple": 1,
+          "rocket": 3,
+          "bomb": 4,
+          "helper": 3,
+          "sphere": 5,
+          "bundle": 5,
+          "cascade": [
+            2,
+            4
+          ]
+        }
+      }
+    },
+    {
+      "id": 802,
+      "island": 16,
+      "name": "Поворот времени 2",
+      "width": 8,
+      "height": 8,
+      "moves": 28,
+      "colors": 6,
+      "seed": 14802,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 1,
+          "count": 12
+        }
+      ],
+      "tip": "Следи за направлением временной гравитации.",
+      "timeTrial": {
+        "seconds": 45,
+        "capSeconds": 60,
+        "timeBonuses": {
+          "triple": 1,
+          "rocket": 3,
+          "bomb": 4,
+          "helper": 3,
+          "sphere": 5,
+          "bundle": 5,
+          "cascade": [
+            2,
+            4
+          ]
+        }
+      }
+    },
+    {
+      "id": 803,
+      "island": 16,
+      "name": "Поворот времени 3",
+      "width": 8,
+      "height": 8,
+      "moves": 28,
+      "colors": 6,
+      "seed": 14803,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 2,
+          "count": 12
+        }
+      ],
+      "tip": "Следи за направлением временной гравитации.",
+      "layout": {
+        "gravity": "right"
+      },
+      "timeTrial": {
+        "seconds": 45,
+        "capSeconds": 60,
+        "timeBonuses": {
+          "triple": 1,
+          "rocket": 3,
+          "bomb": 4,
+          "helper": 3,
+          "sphere": 5,
+          "bundle": 5,
+          "cascade": [
+            2,
+            4
+          ]
+        }
+      }
+    },
+    {
+      "id": 804,
+      "island": 16,
+      "name": "Поворот времени 4",
+      "width": 8,
+      "height": 8,
+      "moves": 28,
+      "colors": 6,
+      "seed": 14804,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 3,
+          "count": 12
+        }
+      ],
+      "tip": "Следи за направлением временной гравитации.",
+      "timeTrial": {
+        "seconds": 45,
+        "capSeconds": 60,
+        "timeBonuses": {
+          "triple": 1,
+          "rocket": 3,
+          "bomb": 4,
+          "helper": 3,
+          "sphere": 5,
+          "bundle": 5,
+          "cascade": [
+            2,
+            4
+          ]
+        }
+      }
+    },
+    {
+      "id": 805,
+      "island": 16,
+      "name": "Поворот времени 5",
+      "width": 8,
+      "height": 8,
+      "moves": 28,
+      "colors": 6,
+      "seed": 14805,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 4,
+          "count": 12
+        },
+        {
+          "type": "score",
+          "count": 1132
+        }
+      ],
+      "tip": "Следи за направлением временной гравитации.",
+      "layout": {
+        "gravity": "down"
+      },
+      "timeTrial": {
+        "seconds": 42,
+        "capSeconds": 60,
+        "timeBonuses": {
+          "triple": 1,
+          "rocket": 3,
+          "bomb": 4,
+          "helper": 3,
+          "sphere": 5,
+          "bundle": 5,
+          "cascade": [
+            2,
+            4
+          ]
+        }
+      }
+    },
+    {
+      "id": 806,
+      "island": 16,
+      "name": "Поворот времени 6",
+      "width": 8,
+      "height": 8,
+      "moves": 28,
+      "colors": 6,
+      "seed": 14806,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 5,
+          "count": 12
+        }
+      ],
+      "tip": "Следи за направлением временной гравитации.",
+      "timeTrial": {
+        "seconds": 42,
+        "capSeconds": 60,
+        "timeBonuses": {
+          "triple": 1,
+          "rocket": 3,
+          "bomb": 4,
+          "helper": 3,
+          "sphere": 5,
+          "bundle": 5,
+          "cascade": [
+            2,
+            4
+          ]
+        }
+      }
+    },
+    {
+      "id": 807,
+      "island": 16,
+      "name": "Поворот времени 7",
+      "width": 8,
+      "height": 8,
+      "moves": 28,
+      "colors": 6,
+      "seed": 14807,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 0,
+          "count": 12
+        }
+      ],
+      "tip": "Следи за направлением временной гравитации.",
+      "layout": {
+        "gravity": "right"
+      },
+      "timeTrial": {
+        "seconds": 42,
+        "capSeconds": 60,
+        "timeBonuses": {
+          "triple": 1,
+          "rocket": 3,
+          "bomb": 4,
+          "helper": 3,
+          "sphere": 5,
+          "bundle": 5,
+          "cascade": [
+            2,
+            4
+          ]
+        }
+      }
+    },
+    {
+      "id": 808,
+      "island": 16,
+      "name": "Поворот времени 8",
+      "width": 8,
+      "height": 8,
+      "moves": 28,
+      "colors": 6,
+      "seed": 14808,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 1,
+          "count": 12
+        }
+      ],
+      "tip": "Следи за направлением временной гравитации.",
+      "timeTrial": {
+        "seconds": 42,
+        "capSeconds": 60,
+        "timeBonuses": {
+          "triple": 1,
+          "rocket": 3,
+          "bomb": 4,
+          "helper": 3,
+          "sphere": 5,
+          "bundle": 5,
+          "cascade": [
+            2,
+            4
+          ]
+        }
+      }
+    },
+    {
+      "id": 809,
+      "island": 16,
+      "name": "Поворот времени 9",
+      "width": 8,
+      "height": 8,
+      "moves": 28,
+      "colors": 6,
+      "seed": 14809,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 2,
+          "count": 12
+        },
+        {
+          "type": "score",
+          "count": 1164
+        }
+      ],
+      "tip": "Следи за направлением временной гравитации.",
+      "layout": {
+        "gravity": "down"
+      },
+      "timeTrial": {
+        "seconds": 39,
+        "capSeconds": 60,
+        "timeBonuses": {
+          "triple": 1,
+          "rocket": 3,
+          "bomb": 4,
+          "helper": 3,
+          "sphere": 5,
+          "bundle": 5,
+          "cascade": [
+            2,
+            4
+          ]
+        }
+      }
+    },
+    {
+      "id": 810,
+      "island": 16,
+      "name": "Поворот времени 10",
+      "width": 8,
+      "height": 8,
+      "moves": 28,
+      "colors": 6,
+      "seed": 14810,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 3,
+          "count": 12
+        }
+      ],
+      "tip": "Следи за направлением временной гравитации.",
+      "timeTrial": {
+        "seconds": 39,
+        "capSeconds": 60,
+        "timeBonuses": {
+          "triple": 1,
+          "rocket": 3,
+          "bomb": 4,
+          "helper": 3,
+          "sphere": 5,
+          "bundle": 5,
+          "cascade": [
+            2,
+            4
+          ]
+        }
+      }
+    },
+    {
+      "id": 811,
+      "island": 16,
+      "name": "Поворот времени 11",
+      "width": 8,
+      "height": 8,
+      "moves": 28,
+      "colors": 6,
+      "seed": 14811,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 4,
+          "count": 12
+        }
+      ],
+      "tip": "Следи за направлением временной гравитации.",
+      "layout": {
+        "gravity": "right"
+      }
+    },
+    {
+      "id": 812,
+      "island": 16,
+      "name": "Поворот времени 12",
+      "width": 8,
+      "height": 8,
+      "moves": 28,
+      "colors": 6,
+      "seed": 14812,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 5,
+          "count": 12
+        }
+      ],
+      "tip": "Следи за направлением временной гравитации."
+    },
+    {
+      "id": 813,
+      "island": 16,
+      "name": "Поворот времени 13",
+      "width": 8,
+      "height": 8,
+      "moves": 28,
+      "colors": 6,
+      "seed": 14813,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 0,
+          "count": 12
+        },
+        {
+          "type": "score",
+          "count": 1196
+        }
+      ],
+      "tip": "Следи за направлением временной гравитации.",
+      "layout": {
+        "gravity": "down"
+      }
+    },
+    {
+      "id": 814,
+      "island": 16,
+      "name": "Поворот времени 14",
+      "width": 8,
+      "height": 8,
+      "moves": 28,
+      "colors": 6,
+      "seed": 14814,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 1,
+          "count": 12
+        }
+      ],
+      "tip": "Следи за направлением временной гравитации."
+    },
+    {
+      "id": 815,
+      "island": 16,
+      "name": "Поворот времени 15",
+      "width": 8,
+      "height": 8,
+      "moves": 28,
+      "colors": 6,
+      "seed": 14815,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 2,
+          "count": 12
+        }
+      ],
+      "tip": "Следи за направлением временной гравитации.",
+      "layout": {
+        "gravity": "right"
+      }
+    },
+    {
+      "id": 816,
+      "island": 16,
+      "name": "Поворот времени 16",
+      "width": 8,
+      "height": 8,
+      "moves": 28,
+      "colors": 6,
+      "seed": 14816,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 3,
+          "count": 12
+        }
+      ],
+      "tip": "Следи за направлением временной гравитации."
+    },
+    {
+      "id": 817,
+      "island": 16,
+      "name": "Поворот времени 17",
+      "width": 8,
+      "height": 8,
+      "moves": 28,
+      "colors": 6,
+      "seed": 14817,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 4,
+          "count": 12
+        },
+        {
+          "type": "score",
+          "count": 1228
+        }
+      ],
+      "tip": "Следи за направлением временной гравитации.",
+      "layout": {
+        "gravity": "down"
+      }
+    },
+    {
+      "id": 818,
+      "island": 16,
+      "name": "Поворот времени 18",
+      "width": 8,
+      "height": 8,
+      "moves": 28,
+      "colors": 6,
+      "seed": 14818,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 5,
+          "count": 12
+        }
+      ],
+      "tip": "Следи за направлением временной гравитации."
+    },
+    {
+      "id": 819,
+      "island": 16,
+      "name": "Поворот времени 19",
+      "width": 8,
+      "height": 8,
+      "moves": 28,
+      "colors": 6,
+      "seed": 14819,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 0,
+          "count": 12
+        }
+      ],
+      "tip": "Следи за направлением временной гравитации.",
+      "layout": {
+        "gravity": "right"
+      }
+    },
+    {
+      "id": 820,
+      "island": 16,
+      "name": "Поворот времени 20",
+      "width": 8,
+      "height": 8,
+      "moves": 28,
+      "colors": 6,
+      "seed": 14820,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 1,
+          "count": 12
+        }
+      ],
+      "tip": "Следи за направлением временной гравитации."
+    },
+    {
+      "id": 821,
+      "island": 16,
+      "name": "Поворот времени 21",
+      "width": 8,
+      "height": 8,
+      "moves": 28,
+      "colors": 6,
+      "seed": 14821,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 2,
+          "count": 12
+        },
+        {
+          "type": "score",
+          "count": 1260
+        }
+      ],
+      "tip": "Следи за направлением временной гравитации.",
+      "layout": {
+        "gravity": "down"
+      }
+    },
+    {
+      "id": 822,
+      "island": 16,
+      "name": "Поворот времени 22",
+      "width": 8,
+      "height": 8,
+      "moves": 28,
+      "colors": 6,
+      "seed": 14822,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 3,
+          "count": 12
+        }
+      ],
+      "tip": "Следи за направлением временной гравитации."
+    },
+    {
+      "id": 823,
+      "island": 16,
+      "name": "Поворот времени 23",
+      "width": 8,
+      "height": 8,
+      "moves": 28,
+      "colors": 6,
+      "seed": 14823,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 4,
+          "count": 12
+        }
+      ],
+      "tip": "Следи за направлением временной гравитации.",
+      "layout": {
+        "gravity": "right"
+      }
+    },
+    {
+      "id": 824,
+      "island": 16,
+      "name": "Поворот времени 24",
+      "width": 8,
+      "height": 8,
+      "moves": 28,
+      "colors": 6,
+      "seed": 14824,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 5,
+          "count": 12
+        }
+      ],
+      "tip": "Следи за направлением временной гравитации."
+    },
+    {
+      "id": 825,
+      "island": 16,
+      "name": "Поворот времени 25",
+      "width": 8,
+      "height": 8,
+      "moves": 28,
+      "colors": 6,
+      "seed": 14825,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 0,
+          "count": 12
+        },
+        {
+          "type": "score",
+          "count": 1292
+        }
+      ],
+      "tip": "Следи за направлением временной гравитации.",
+      "layout": {
+        "gravity": "down"
+      }
+    },
+    {
+      "id": 826,
+      "island": 16,
+      "name": "Поворот времени 26",
+      "width": 8,
+      "height": 8,
+      "moves": 28,
+      "colors": 6,
+      "seed": 14826,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 1,
+          "count": 13
+        }
+      ],
+      "tip": "Следи за направлением временной гравитации."
+    },
+    {
+      "id": 827,
+      "island": 16,
+      "name": "Поворот времени 27",
+      "width": 8,
+      "height": 8,
+      "moves": 28,
+      "colors": 6,
+      "seed": 14827,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 2,
+          "count": 13
+        }
+      ],
+      "tip": "Следи за направлением временной гравитации.",
+      "layout": {
+        "gravity": "right"
+      }
+    },
+    {
+      "id": 828,
+      "island": 16,
+      "name": "Поворот времени 28",
+      "width": 8,
+      "height": 8,
+      "moves": 28,
+      "colors": 6,
+      "seed": 14828,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 3,
+          "count": 13
+        }
+      ],
+      "tip": "Следи за направлением временной гравитации."
+    },
+    {
+      "id": 829,
+      "island": 16,
+      "name": "Поворот времени 29",
+      "width": 8,
+      "height": 8,
+      "moves": 28,
+      "colors": 6,
+      "seed": 14829,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 4,
+          "count": 13
+        },
+        {
+          "type": "score",
+          "count": 1324
+        }
+      ],
+      "tip": "Следи за направлением временной гравитации.",
+      "layout": {
+        "gravity": "down"
+      }
+    },
+    {
+      "id": 830,
+      "island": 16,
+      "name": "Поворот времени 30",
+      "width": 8,
+      "height": 8,
+      "moves": 28,
+      "colors": 6,
+      "seed": 14830,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 5,
+          "count": 13
+        }
+      ],
+      "tip": "Следи за направлением временной гравитации."
+    },
+    {
+      "id": 831,
+      "island": 16,
+      "name": "Поворот времени 31",
+      "width": 8,
+      "height": 8,
+      "moves": 28,
+      "colors": 6,
+      "seed": 14831,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 0,
+          "count": 13
+        }
+      ],
+      "tip": "Следи за направлением временной гравитации.",
+      "layout": {
+        "gravity": "right"
+      }
+    },
+    {
+      "id": 832,
+      "island": 16,
+      "name": "Поворот времени 32",
+      "width": 8,
+      "height": 8,
+      "moves": 28,
+      "colors": 6,
+      "seed": 14832,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 1,
+          "count": 13
+        }
+      ],
+      "tip": "Следи за направлением временной гравитации."
+    },
+    {
+      "id": 833,
+      "island": 16,
+      "name": "Поворот времени 33",
+      "width": 8,
+      "height": 8,
+      "moves": 28,
+      "colors": 6,
+      "seed": 14833,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 2,
+          "count": 13
+        },
+        {
+          "type": "score",
+          "count": 1356
+        }
+      ],
+      "tip": "Следи за направлением временной гравитации.",
+      "layout": {
+        "gravity": "down"
+      }
+    },
+    {
+      "id": 834,
+      "island": 16,
+      "name": "Поворот времени 34",
+      "width": 8,
+      "height": 8,
+      "moves": 28,
+      "colors": 6,
+      "seed": 14834,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 3,
+          "count": 13
+        }
+      ],
+      "tip": "Следи за направлением временной гравитации."
+    },
+    {
+      "id": 835,
+      "island": 16,
+      "name": "Поворот времени 35",
+      "width": 8,
+      "height": 8,
+      "moves": 28,
+      "colors": 6,
+      "seed": 14835,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 4,
+          "count": 13
+        }
+      ],
+      "tip": "Следи за направлением временной гравитации.",
+      "layout": {
+        "gravity": "right"
+      }
+    },
+    {
+      "id": 836,
+      "island": 16,
+      "name": "Поворот времени 36",
+      "width": 8,
+      "height": 8,
+      "moves": 27,
+      "colors": 6,
+      "seed": 14836,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 5,
+          "count": 13
+        }
+      ],
+      "tip": "Следи за направлением временной гравитации."
+    },
+    {
+      "id": 837,
+      "island": 16,
+      "name": "Поворот времени 37",
+      "width": 8,
+      "height": 8,
+      "moves": 27,
+      "colors": 6,
+      "seed": 14837,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 0,
+          "count": 13
+        },
+        {
+          "type": "score",
+          "count": 1388
+        }
+      ],
+      "tip": "Следи за направлением временной гравитации.",
+      "layout": {
+        "gravity": "down"
+      }
+    },
+    {
+      "id": 838,
+      "island": 16,
+      "name": "Поворот времени 38",
+      "width": 8,
+      "height": 8,
+      "moves": 27,
+      "colors": 6,
+      "seed": 14838,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 1,
+          "count": 13
+        }
+      ],
+      "tip": "Следи за направлением временной гравитации."
+    },
+    {
+      "id": 839,
+      "island": 16,
+      "name": "Поворот времени 39",
+      "width": 8,
+      "height": 8,
+      "moves": 27,
+      "colors": 6,
+      "seed": 14839,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 2,
+          "count": 13
+        }
+      ],
+      "tip": "Следи за направлением временной гравитации.",
+      "layout": {
+        "gravity": "right"
+      }
+    },
+    {
+      "id": 840,
+      "island": 16,
+      "name": "Поворот времени 40",
+      "width": 8,
+      "height": 8,
+      "moves": 27,
+      "colors": 6,
+      "seed": 14840,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 3,
+          "count": 13
+        }
+      ],
+      "tip": "Следи за направлением временной гравитации."
+    },
+    {
+      "id": 841,
+      "island": 16,
+      "name": "Поворот времени 41",
+      "width": 8,
+      "height": 8,
+      "moves": 27,
+      "colors": 6,
+      "seed": 14841,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 4,
+          "count": 13
+        },
+        {
+          "type": "score",
+          "count": 1420
+        }
+      ],
+      "tip": "Следи за направлением временной гравитации.",
+      "layout": {
+        "gravity": "down"
+      }
+    },
+    {
+      "id": 842,
+      "island": 16,
+      "name": "Поворот времени 42",
+      "width": 8,
+      "height": 8,
+      "moves": 27,
+      "colors": 6,
+      "seed": 14842,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 5,
+          "count": 13
+        }
+      ],
+      "tip": "Следи за направлением временной гравитации."
+    },
+    {
+      "id": 843,
+      "island": 16,
+      "name": "Поворот времени 43",
+      "width": 8,
+      "height": 8,
+      "moves": 27,
+      "colors": 6,
+      "seed": 14843,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 0,
+          "count": 13
+        }
+      ],
+      "tip": "Следи за направлением временной гравитации.",
+      "layout": {
+        "gravity": "right"
+      }
+    },
+    {
+      "id": 844,
+      "island": 16,
+      "name": "Поворот времени 44",
+      "width": 8,
+      "height": 8,
+      "moves": 27,
+      "colors": 6,
+      "seed": 14844,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 1,
+          "count": 13
+        }
+      ],
+      "tip": "Следи за направлением временной гравитации."
+    },
+    {
+      "id": 845,
+      "island": 16,
+      "name": "Поворот времени 45",
+      "width": 8,
+      "height": 8,
+      "moves": 27,
+      "colors": 6,
+      "seed": 14845,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 2,
+          "count": 13
+        },
+        {
+          "type": "score",
+          "count": 1452
+        }
+      ],
+      "tip": "Следи за направлением временной гравитации.",
+      "layout": {
+        "gravity": "down"
+      }
+    },
+    {
+      "id": 846,
+      "island": 16,
+      "name": "Поворот времени 46",
+      "width": 8,
+      "height": 8,
+      "moves": 27,
+      "colors": 6,
+      "seed": 14846,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 3,
+          "count": 13
+        }
+      ],
+      "tip": "Следи за направлением временной гравитации."
+    },
+    {
+      "id": 847,
+      "island": 16,
+      "name": "Поворот времени 47",
+      "width": 8,
+      "height": 8,
+      "moves": 27,
+      "colors": 6,
+      "seed": 14847,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 4,
+          "count": 13
+        }
+      ],
+      "tip": "Следи за направлением временной гравитации.",
+      "layout": {
+        "gravity": "right"
+      }
+    },
+    {
+      "id": 848,
+      "island": 16,
+      "name": "Поворот времени 48",
+      "width": 8,
+      "height": 8,
+      "moves": 27,
+      "colors": 6,
+      "seed": 14848,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 5,
+          "count": 13
+        }
+      ],
+      "tip": "Следи за направлением временной гравитации."
+    },
+    {
+      "id": 849,
+      "island": 16,
+      "name": "Поворот времени 49",
+      "width": 8,
+      "height": 8,
+      "moves": 27,
+      "colors": 6,
+      "seed": 14849,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 0,
+          "count": 13
+        },
+        {
+          "type": "score",
+          "count": 1484
+        }
+      ],
+      "tip": "Следи за направлением временной гравитации.",
+      "layout": {
+        "gravity": "down"
+      }
+    },
+    {
+      "id": 850,
+      "island": 16,
+      "name": "Поворот времени 50",
+      "width": 8,
+      "height": 8,
+      "moves": 27,
+      "colors": 6,
+      "seed": 14850,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 1,
+          "count": 13
+        }
+      ],
+      "tip": "Следи за направлением временной гравитации."
+    },
+    {
+      "id": 851,
+      "island": 16,
+      "name": "Поворот времени 51",
+      "width": 8,
+      "height": 8,
+      "moves": 27,
+      "colors": 6,
+      "seed": 14851,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 2,
+          "count": 14
+        }
+      ],
+      "tip": "Следи за направлением временной гравитации.",
+      "layout": {
+        "gravity": "right"
+      }
+    },
+    {
+      "id": 852,
+      "island": 16,
+      "name": "Поворот времени 52",
+      "width": 8,
+      "height": 8,
+      "moves": 27,
+      "colors": 6,
+      "seed": 14852,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 3,
+          "count": 14
+        }
+      ],
+      "tip": "Следи за направлением временной гравитации."
+    },
+    {
+      "id": 853,
+      "island": 16,
+      "name": "Поворот времени 53",
+      "width": 8,
+      "height": 8,
+      "moves": 27,
+      "colors": 6,
+      "seed": 14853,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 4,
+          "count": 14
+        },
+        {
+          "type": "score",
+          "count": 1516
+        }
+      ],
+      "tip": "Следи за направлением временной гравитации.",
+      "layout": {
+        "gravity": "down"
+      }
+    },
+    {
+      "id": 854,
+      "island": 16,
+      "name": "Поворот времени 54",
+      "width": 8,
+      "height": 8,
+      "moves": 27,
+      "colors": 6,
+      "seed": 14854,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 5,
+          "count": 14
+        }
+      ],
+      "tip": "Следи за направлением временной гравитации."
+    },
+    {
+      "id": 855,
+      "island": 16,
+      "name": "Поворот времени 55",
+      "width": 8,
+      "height": 8,
+      "moves": 27,
+      "colors": 6,
+      "seed": 14855,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 0,
+          "count": 14
+        }
+      ],
+      "tip": "Следи за направлением временной гравитации.",
+      "layout": {
+        "gravity": "right"
+      }
+    },
+    {
+      "id": 856,
+      "island": 16,
+      "name": "Поворот времени 56",
+      "width": 8,
+      "height": 8,
+      "moves": 27,
+      "colors": 6,
+      "seed": 14856,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 1,
+          "count": 14
+        }
+      ],
+      "tip": "Следи за направлением временной гравитации."
+    },
+    {
+      "id": 857,
+      "island": 16,
+      "name": "Поворот времени 57",
+      "width": 8,
+      "height": 8,
+      "moves": 27,
+      "colors": 6,
+      "seed": 14857,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 2,
+          "count": 14
+        },
+        {
+          "type": "score",
+          "count": 1548
+        }
+      ],
+      "tip": "Следи за направлением временной гравитации.",
+      "layout": {
+        "gravity": "down"
+      }
+    },
+    {
+      "id": 858,
+      "island": 16,
+      "name": "Поворот времени 58",
+      "width": 8,
+      "height": 8,
+      "moves": 27,
+      "colors": 6,
+      "seed": 14858,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 3,
+          "count": 14
+        }
+      ],
+      "tip": "Следи за направлением временной гравитации."
+    },
+    {
+      "id": 859,
+      "island": 16,
+      "name": "Поворот времени 59",
+      "width": 8,
+      "height": 8,
+      "moves": 27,
+      "colors": 6,
+      "seed": 14859,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 4,
+          "count": 14
+        }
+      ],
+      "tip": "Следи за направлением временной гравитации.",
+      "layout": {
+        "gravity": "right"
+      }
+    },
+    {
+      "id": 860,
+      "island": 16,
+      "name": "Поворот времени 60",
+      "width": 8,
+      "height": 8,
+      "moves": 27,
+      "colors": 6,
+      "seed": 14860,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 5,
+          "count": 14
+        }
+      ],
+      "tip": "Следи за направлением временной гравитации."
+    },
+    {
+      "id": 861,
+      "island": 16,
+      "name": "Поворот времени 61",
+      "width": 8,
+      "height": 8,
+      "moves": 27,
+      "colors": 6,
+      "seed": 14861,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 0,
+          "count": 14
+        },
+        {
+          "type": "score",
+          "count": 1580
+        }
+      ],
+      "tip": "Следи за направлением временной гравитации.",
+      "layout": {
+        "gravity": "down"
+      }
+    },
+    {
+      "id": 862,
+      "island": 16,
+      "name": "Поворот времени 62",
+      "width": 8,
+      "height": 8,
+      "moves": 27,
+      "colors": 6,
+      "seed": 14862,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 1,
+          "count": 14
+        }
+      ],
+      "tip": "Следи за направлением временной гравитации."
+    },
+    {
+      "id": 863,
+      "island": 16,
+      "name": "Поворот времени 63",
+      "width": 8,
+      "height": 8,
+      "moves": 27,
+      "colors": 6,
+      "seed": 14863,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 2,
+          "count": 14
+        }
+      ],
+      "tip": "Следи за направлением временной гравитации.",
+      "layout": {
+        "gravity": "right"
+      }
+    },
+    {
+      "id": 864,
+      "island": 16,
+      "name": "Поворот времени 64",
+      "width": 8,
+      "height": 8,
+      "moves": 27,
+      "colors": 6,
+      "seed": 14864,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 3,
+          "count": 14
+        }
+      ],
+      "tip": "Следи за направлением временной гравитации."
+    },
+    {
+      "id": 865,
+      "island": 16,
+      "name": "Поворот времени 65",
+      "width": 8,
+      "height": 8,
+      "moves": 27,
+      "colors": 6,
+      "seed": 14865,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 4,
+          "count": 14
+        },
+        {
+          "type": "score",
+          "count": 1612
+        }
+      ],
+      "tip": "Следи за направлением временной гравитации.",
+      "layout": {
+        "gravity": "down"
+      }
+    },
+    {
+      "id": 866,
+      "island": 16,
+      "name": "Поворот времени 66",
+      "width": 8,
+      "height": 8,
+      "moves": 27,
+      "colors": 6,
+      "seed": 14866,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 5,
+          "count": 14
+        }
+      ],
+      "tip": "Следи за направлением временной гравитации."
+    },
+    {
+      "id": 867,
+      "island": 16,
+      "name": "Поворот времени 67",
+      "width": 8,
+      "height": 8,
+      "moves": 27,
+      "colors": 6,
+      "seed": 14867,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 0,
+          "count": 14
+        }
+      ],
+      "tip": "Следи за направлением временной гравитации.",
+      "layout": {
+        "gravity": "right"
+      }
+    },
+    {
+      "id": 868,
+      "island": 16,
+      "name": "Поворот времени 68",
+      "width": 8,
+      "height": 8,
+      "moves": 27,
+      "colors": 6,
+      "seed": 14868,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 1,
+          "count": 14
+        }
+      ],
+      "tip": "Следи за направлением временной гравитации."
+    },
+    {
+      "id": 869,
+      "island": 16,
+      "name": "Поворот времени 69",
+      "width": 8,
+      "height": 8,
+      "moves": 27,
+      "colors": 6,
+      "seed": 14869,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 2,
+          "count": 14
+        },
+        {
+          "type": "score",
+          "count": 1644
+        }
+      ],
+      "tip": "Следи за направлением временной гравитации.",
+      "layout": {
+        "gravity": "down"
+      }
+    },
+    {
+      "id": 870,
+      "island": 16,
+      "name": "Поворот времени 70",
+      "width": 8,
+      "height": 8,
+      "moves": 27,
+      "colors": 6,
+      "seed": 14870,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 3,
+          "count": 14
+        }
+      ],
+      "tip": "Следи за направлением временной гравитации."
+    },
+    {
+      "id": 871,
+      "island": 16,
+      "name": "Поворот времени 71",
+      "width": 8,
+      "height": 8,
+      "moves": 26,
+      "colors": 6,
+      "seed": 14871,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 4,
+          "count": 14
+        }
+      ],
+      "tip": "Следи за направлением временной гравитации.",
+      "layout": {
+        "gravity": "right"
+      }
+    },
+    {
+      "id": 872,
+      "island": 16,
+      "name": "Поворот времени 72",
+      "width": 8,
+      "height": 8,
+      "moves": 26,
+      "colors": 6,
+      "seed": 14872,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 5,
+          "count": 14
+        }
+      ],
+      "tip": "Следи за направлением временной гравитации."
+    },
+    {
+      "id": 873,
+      "island": 16,
+      "name": "Поворот времени 73",
+      "width": 8,
+      "height": 8,
+      "moves": 26,
+      "colors": 6,
+      "seed": 14873,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 0,
+          "count": 14
+        },
+        {
+          "type": "score",
+          "count": 1676
+        }
+      ],
+      "tip": "Следи за направлением временной гравитации.",
+      "layout": {
+        "gravity": "down"
+      }
+    },
+    {
+      "id": 874,
+      "island": 16,
+      "name": "Поворот времени 74",
+      "width": 8,
+      "height": 8,
+      "moves": 26,
+      "colors": 6,
+      "seed": 14874,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 1,
+          "count": 14
+        }
+      ],
+      "tip": "Следи за направлением временной гравитации."
+    },
+    {
+      "id": 875,
+      "island": 16,
+      "name": "Поворот времени 75",
+      "width": 8,
+      "height": 8,
+      "moves": 26,
+      "colors": 6,
+      "seed": 14875,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 2,
+          "count": 14
+        }
+      ],
+      "tip": "Следи за направлением временной гравитации.",
+      "layout": {
+        "gravity": "right"
+      }
+    },
+    {
+      "id": 876,
+      "island": 16,
+      "name": "Поворот времени 76",
+      "width": 8,
+      "height": 8,
+      "moves": 26,
+      "colors": 6,
+      "seed": 14876,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 3,
+          "count": 15
+        }
+      ],
+      "tip": "Следи за направлением временной гравитации."
+    },
+    {
+      "id": 877,
+      "island": 16,
+      "name": "Поворот времени 77",
+      "width": 8,
+      "height": 8,
+      "moves": 26,
+      "colors": 6,
+      "seed": 14877,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 4,
+          "count": 15
+        },
+        {
+          "type": "score",
+          "count": 1708
+        }
+      ],
+      "tip": "Следи за направлением временной гравитации.",
+      "layout": {
+        "gravity": "down"
+      }
+    },
+    {
+      "id": 878,
+      "island": 16,
+      "name": "Поворот времени 78",
+      "width": 8,
+      "height": 8,
+      "moves": 26,
+      "colors": 6,
+      "seed": 14878,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 5,
+          "count": 15
+        }
+      ],
+      "tip": "Следи за направлением временной гравитации."
+    },
+    {
+      "id": 879,
+      "island": 16,
+      "name": "Поворот времени 79",
+      "width": 8,
+      "height": 8,
+      "moves": 26,
+      "colors": 6,
+      "seed": 14879,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 0,
+          "count": 15
+        }
+      ],
+      "tip": "Следи за направлением временной гравитации.",
+      "layout": {
+        "gravity": "right"
+      }
+    },
+    {
+      "id": 880,
+      "island": 16,
+      "name": "Поворот времени 80",
+      "width": 8,
+      "height": 8,
+      "moves": 26,
+      "colors": 6,
+      "seed": 14880,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 1,
+          "count": 15
+        }
+      ],
+      "tip": "Следи за направлением временной гравитации."
+    },
+    {
+      "id": 881,
+      "island": 16,
+      "name": "Поворот времени 81",
+      "width": 8,
+      "height": 8,
+      "moves": 26,
+      "colors": 6,
+      "seed": 14881,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 2,
+          "count": 15
+        },
+        {
+          "type": "score",
+          "count": 1740
+        }
+      ],
+      "tip": "Следи за направлением временной гравитации.",
+      "layout": {
+        "gravity": "down"
+      }
+    },
+    {
+      "id": 882,
+      "island": 16,
+      "name": "Поворот времени 82",
+      "width": 8,
+      "height": 8,
+      "moves": 26,
+      "colors": 6,
+      "seed": 14882,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 3,
+          "count": 15
+        }
+      ],
+      "tip": "Следи за направлением временной гравитации."
+    },
+    {
+      "id": 883,
+      "island": 16,
+      "name": "Поворот времени 83",
+      "width": 8,
+      "height": 8,
+      "moves": 26,
+      "colors": 6,
+      "seed": 14883,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 4,
+          "count": 15
+        }
+      ],
+      "tip": "Следи за направлением временной гравитации.",
+      "layout": {
+        "gravity": "right"
+      }
+    },
+    {
+      "id": 884,
+      "island": 16,
+      "name": "Поворот времени 84",
+      "width": 8,
+      "height": 8,
+      "moves": 26,
+      "colors": 6,
+      "seed": 14884,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 5,
+          "count": 15
+        }
+      ],
+      "tip": "Следи за направлением временной гравитации."
+    },
+    {
+      "id": 885,
+      "island": 16,
+      "name": "Поворот времени 85",
+      "width": 8,
+      "height": 8,
+      "moves": 26,
+      "colors": 6,
+      "seed": 14885,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 0,
+          "count": 15
+        },
+        {
+          "type": "score",
+          "count": 1772
+        }
+      ],
+      "tip": "Следи за направлением временной гравитации.",
+      "layout": {
+        "gravity": "down"
+      }
+    },
+    {
+      "id": 886,
+      "island": 16,
+      "name": "Поворот времени 86",
+      "width": 8,
+      "height": 8,
+      "moves": 26,
+      "colors": 6,
+      "seed": 14886,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 1,
+          "count": 15
+        }
+      ],
+      "tip": "Следи за направлением временной гравитации."
+    },
+    {
+      "id": 887,
+      "island": 16,
+      "name": "Поворот времени 87",
+      "width": 8,
+      "height": 8,
+      "moves": 26,
+      "colors": 6,
+      "seed": 14887,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 2,
+          "count": 15
+        }
+      ],
+      "tip": "Следи за направлением временной гравитации.",
+      "layout": {
+        "gravity": "right"
+      }
+    },
+    {
+      "id": 888,
+      "island": 16,
+      "name": "Поворот времени 88",
+      "width": 8,
+      "height": 8,
+      "moves": 26,
+      "colors": 6,
+      "seed": 14888,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 3,
+          "count": 15
+        }
+      ],
+      "tip": "Следи за направлением временной гравитации."
+    },
+    {
+      "id": 889,
+      "island": 16,
+      "name": "Поворот времени 89",
+      "width": 8,
+      "height": 8,
+      "moves": 26,
+      "colors": 6,
+      "seed": 14889,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 4,
+          "count": 15
+        },
+        {
+          "type": "score",
+          "count": 1804
+        }
+      ],
+      "tip": "Следи за направлением временной гравитации.",
+      "layout": {
+        "gravity": "down"
+      }
+    },
+    {
+      "id": 890,
+      "island": 16,
+      "name": "Поворот времени 90",
+      "width": 8,
+      "height": 8,
+      "moves": 26,
+      "colors": 6,
+      "seed": 14890,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 5,
+          "count": 15
+        }
+      ],
+      "tip": "Следи за направлением временной гравитации."
+    },
+    {
+      "id": 891,
+      "island": 16,
+      "name": "Поворот времени 91",
+      "width": 8,
+      "height": 8,
+      "moves": 26,
+      "colors": 6,
+      "seed": 14891,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 0,
+          "count": 15
+        }
+      ],
+      "tip": "Следи за направлением временной гравитации.",
+      "layout": {
+        "gravity": "right"
+      }
+    },
+    {
+      "id": 892,
+      "island": 16,
+      "name": "Поворот времени 92",
+      "width": 8,
+      "height": 8,
+      "moves": 26,
+      "colors": 6,
+      "seed": 14892,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 1,
+          "count": 15
+        }
+      ],
+      "tip": "Следи за направлением временной гравитации."
+    },
+    {
+      "id": 893,
+      "island": 16,
+      "name": "Поворот времени 93",
+      "width": 8,
+      "height": 8,
+      "moves": 26,
+      "colors": 6,
+      "seed": 14893,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 2,
+          "count": 15
+        },
+        {
+          "type": "score",
+          "count": 1836
+        }
+      ],
+      "tip": "Следи за направлением временной гравитации.",
+      "layout": {
+        "gravity": "down"
+      }
+    },
+    {
+      "id": 894,
+      "island": 16,
+      "name": "Поворот времени 94",
+      "width": 8,
+      "height": 8,
+      "moves": 26,
+      "colors": 6,
+      "seed": 14894,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 3,
+          "count": 15
+        }
+      ],
+      "tip": "Следи за направлением временной гравитации."
+    },
+    {
+      "id": 895,
+      "island": 16,
+      "name": "Поворот времени 95",
+      "width": 8,
+      "height": 8,
+      "moves": 26,
+      "colors": 6,
+      "seed": 14895,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 4,
+          "count": 15
+        }
+      ],
+      "tip": "Следи за направлением временной гравитации.",
+      "layout": {
+        "gravity": "right"
+      }
+    },
+    {
+      "id": 896,
+      "island": 16,
+      "name": "Поворот времени 96",
+      "width": 8,
+      "height": 8,
+      "moves": 26,
+      "colors": 6,
+      "seed": 14896,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 5,
+          "count": 15
+        }
+      ],
+      "tip": "Следи за направлением временной гравитации."
+    },
+    {
+      "id": 897,
+      "island": 16,
+      "name": "Поворот времени 97",
+      "width": 8,
+      "height": 8,
+      "moves": 26,
+      "colors": 6,
+      "seed": 14897,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 0,
+          "count": 15
+        },
+        {
+          "type": "score",
+          "count": 1868
+        }
+      ],
+      "tip": "Следи за направлением временной гравитации.",
+      "layout": {
+        "gravity": "down"
+      }
+    },
+    {
+      "id": 898,
+      "island": 16,
+      "name": "Поворот времени 98",
+      "width": 8,
+      "height": 8,
+      "moves": 26,
+      "colors": 6,
+      "seed": 14898,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 1,
+          "count": 15
+        }
+      ],
+      "tip": "Следи за направлением временной гравитации."
+    },
+    {
+      "id": 899,
+      "island": 16,
+      "name": "Поворот времени 99",
+      "width": 8,
+      "height": 8,
+      "moves": 26,
+      "colors": 6,
+      "seed": 14899,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 2,
+          "count": 15
+        }
+      ],
+      "tip": "Следи за направлением временной гравитации.",
+      "layout": {
+        "gravity": "right"
+      }
+    },
+    {
+      "id": 900,
+      "island": 16,
+      "name": "Поворот времени 100",
+      "width": 8,
+      "height": 8,
+      "moves": 30,
+      "colors": 6,
+      "seed": 14900,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 3,
+          "count": 15
+        }
+      ],
+      "tip": "Следи за направлением временной гравитации."
+    }
+  ]
+}

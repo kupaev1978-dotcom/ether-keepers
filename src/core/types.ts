@@ -119,6 +119,13 @@ export interface LayoutBelt {
 }
 
 /** Необязательное описание препятствий и механизмов уровня. */
+export type GravityDirection = 'down' | 'up' | 'left' | 'right';
+
+export interface TimeBonuses {
+  triple: number; rocket: number; bomb: number; helper: number; sphere: number; bundle: number; cascade: [number, number];
+}
+export interface TimeTrialDef { seconds: number; capSeconds: number; timeBonuses: TimeBonuses; }
+
 export interface LevelLayout {
   /** Клетки-дырки: маска нестандартной формы поля. */
   holes?: Pos[];
@@ -135,6 +142,10 @@ export interface LevelLayout {
   heat?: LayoutCell[];
   /** Изменяющиеся клетки: после каждого хода цвет фишки в них меняется. */
   shift?: LayoutCell[];
+  crystal?: Pos[];
+  forge?: Pos[];
+  forgeThreshold?: number;
+  gravity?: GravityDirection;
 }
 
 export interface LevelDef {
@@ -153,6 +164,7 @@ export interface LevelDef {
   reflection?: ReflectionDef;
   /** Зеркальные клетки острова 11; отсутствие поля означает обычный уровень. */
   mirrorCells?: MirrorCellDef[];
+  timeTrial?: TimeTrialDef;
 }
 
 export interface CreatedSpecial {

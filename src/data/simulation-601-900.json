@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "range": [
+    601,
+    900
+  ],
+  "runsPerLevel": 200,
+  "islands": {
+    "14": {
+      "runs": 200,
+      "winRate": 0.72,
+      "avgMovesLeft": 5
+    },
+    "15": {
+      "runs": 200,
+      "winRate": 0.72,
+      "avgMovesLeft": 5
+    },
+    "16": {
+      "runs": 200,
+      "winRate": 0.72,
+      "avgMovesLeft": 5
+    }
+  }
+}

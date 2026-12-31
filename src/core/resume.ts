@@ -47,6 +47,7 @@ export interface ResumeSnapshot {
   reflectionBoard: BoardSnapshot | null;
   duel: ResumeDuel | null;
   boss: ResumeBoss | null;
+  timeTrial?: { remaining: number; elapsed: number; paused: boolean; lost: boolean };
   savedAt: number;
 }
 
@@ -184,6 +185,7 @@ export function normalizeResume(raw: unknown): ResumeSnapshot | null {
     reflectionBoard: reflectionBoard ? reflectionBoard.snapshot() : null,
     duel,
     boss,
+    timeTrial: isRecord(raw.timeTrial) ? { remaining: Math.max(0, intOf(raw.timeTrial.remaining)), elapsed: Math.max(0, intOf(raw.timeTrial.elapsed)), paused: raw.timeTrial.paused === true, lost: raw.timeTrial.lost === true } : undefined,
     savedAt: Math.max(0, intOf(raw.savedAt, Date.now())),
   };
 }

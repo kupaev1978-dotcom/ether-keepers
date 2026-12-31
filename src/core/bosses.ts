@@ -7,7 +7,7 @@ import type { LevelDef, LevelLayout, MoveResult, Pos } from './types';
 
 /** Боссы островов: арены, здоровье, контратаки и награды. */
 
-export type BossAttackKind = 'ice' | 'fog' | 'chain' | 'crate' | 'vine';
+export type BossAttackKind = 'ice' | 'fog' | 'chain' | 'crate' | 'vine' | 'stone' | 'heat';
 
 export interface BossAttackDef {
   kind: BossAttackKind;
@@ -59,7 +59,7 @@ export const BOSS_IDS: string[] = BOSS_DEFS.map((b) => b.id);
 export const BOSS_SPARK_XP = 25;
 export const BOSS_LOSS_COINS = 10;
 
-const BOSS_ATTACK_KINDS: BossAttackKind[] = ['ice', 'fog', 'chain', 'crate', 'vine'];
+const BOSS_ATTACK_KINDS: BossAttackKind[] = ['ice', 'fog', 'chain', 'crate', 'vine', 'stone', 'heat'];
 const BOSS_PHASE_EVENTS: BossPhaseEvent[] = ['roots', 'heart'];
 export const ROOT_GUARDIAN_BOSS_ID = 'boss-roots';
 
@@ -155,6 +155,11 @@ export function bossAttack(board: Board, boss: BossDef, attackDef: BossAttackDef
       board.fog[i] = 0;
       board.dark[i] = 0;
       board.blockers[i] = { kind: 'vine', hp: 1 };
+    } else if (kind === 'heat') {
+      board.heat[i] = 1;
+    } else if (kind === 'stone') {
+      board.grid[i] = null;
+      board.blockers[i] = { kind: 'stone', hp: 1 };
     } else {
       board.grid[i] = null;
       board.blockers[i] = { kind: 'crate', hp: 1 };
