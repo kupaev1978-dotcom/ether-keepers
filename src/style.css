@@ -2369,8 +2369,11 @@ html[data-shake='0'] .boss-bar.hit { animation: none; }
   .cape-fox-frame, .cape-guardian-frame, .cape-spark-frame,
   .cape-guardian-welcome, .cape-guardian-heart-glow, .cape-guardian-leaf { animation: none !important; }
   .cape-fox-hearts { display: none; }
-  .cape-fox.is-petted .cape-character-image { filter: none; }
+  .cape-fox.is-petted .cape-character-image { filter: drop-shadow(0 0 8px rgba(255, 197, 104, 0.8)) brightness(1.05); transition: none; }
   .cape-guardian-welcome, .cape-guardian-heart-glow, .cape-guardian-leaf { opacity: 0; }
+  .cape-guardian.is-greeted .cape-guardian-welcome { opacity: 0.35; }
+  .cape-guardian.is-greeted .cape-guardian-heart-glow,
+  .cape-guardian.is-greeted .cape-guardian-leaf { opacity: 0.8; }
 }
 html[data-reduce-motion='1'] .cape-fox-walk,
 html[data-reduce-motion='1'] .cape-guardian-walk,
@@ -2378,10 +2381,13 @@ html[data-reduce-motion='1'] .cape-fox-frame,
 html[data-reduce-motion='1'] .cape-guardian-frame,
 html[data-reduce-motion='1'] .cape-spark-frame { animation: none !important; }
 html[data-reduce-motion='1'] .cape-fox-hearts { display: none; }
-html[data-reduce-motion='1'] .cape-fox.is-petted .cape-character-image { filter: none; }
+html[data-reduce-motion='1'] .cape-fox.is-petted .cape-character-image { filter: drop-shadow(0 0 8px rgba(255, 197, 104, 0.8)) brightness(1.05); transition: none; }
 html[data-reduce-motion='1'] .cape-guardian-welcome,
 html[data-reduce-motion='1'] .cape-guardian-heart-glow,
 html[data-reduce-motion='1'] .cape-guardian-leaf { animation: none !important; opacity: 0; }
+html[data-reduce-motion='1'] .cape-guardian.is-greeted .cape-guardian-welcome { opacity: 0.35; }
+html[data-reduce-motion='1'] .cape-guardian.is-greeted .cape-guardian-heart-glow,
+html[data-reduce-motion='1'] .cape-guardian.is-greeted .cape-guardian-leaf { opacity: 0.8; }
 
 @media (max-height: 640px) {
   .rules-art { height: 128px; }

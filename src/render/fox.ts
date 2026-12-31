@@ -226,7 +226,7 @@ export function foxPhotoPlaceholderSvg(): string {
   );
 }
 
-/** Лисёнок на траве Изумрудного мыса: гуляет, отзывается на поглаживание и открывает альбом. */
+/** Лисёнок на траве Изумрудного мыса: гуляет и радуется поглаживанию. */
 export function foxCapeMarkup(prefix: string, x = 96, y = 540, scale = 1.12): string {
   void prefix;
   return (
