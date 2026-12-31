@@ -27,6 +27,8 @@ describe('Emerald Cape SVG scene', () => {
   it('keeps six raster buildings locked at the start and restored at the end', () => {
     paintCape(0, -1, false, false, 0);
     expect(menuMarkup.match(/class="cape-building is-locked"/g)).toHaveLength(6);
+    expect(menuMarkup.match(/data-state="next"/g)).toHaveLength(1);
+    expect(menuMarkup.match(/role="button" tabindex="0" aria-label="/g)).toHaveLength(6);
     expect(menuMarkup).toContain('class="cape-diorama-background"');
     expect(menuMarkup).toContain('class="cape-ambient"');
     expect(menuMarkup).toContain('class="cape-cloud ');
@@ -36,6 +38,7 @@ describe('Emerald Cape SVG scene', () => {
 
     paintCape(6, -1, false, false, 0);
     expect(menuMarkup.match(/class="cape-building is-built"/g)).toHaveLength(6);
+    expect(menuMarkup.match(/data-state="restored"/g)).toHaveLength(6);
     expect(menuMarkup).toContain('data-building="5"');
     expect(menuMarkup.match(/class="cape-site-shadow"/g)).toHaveLength(6);
     expect(menuMarkup).not.toContain('cape-site-blend');

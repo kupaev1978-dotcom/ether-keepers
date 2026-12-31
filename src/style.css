@@ -2607,3 +2607,20 @@ html[data-reduce-motion='1'] .cape-guardian.is-greeted .cape-guardian-leaf { opa
 @media (prefers-reduced-motion: reduce) {
   .keeper-card-portrait .keeper-portrait-svg, .keeper-detail-portrait .keeper-portrait-svg, .keeper-portrait-talk { animation: none; }
 }
+
+/* ---------------- 0.19.2: ВОССТАНОВЛЕНИЕ ПРЯМО НА ОСТРОВЕ ---------------- */
+.menu-art .cape-building { pointer-events: auto; cursor: pointer; outline: none; transition: filter .18s ease, opacity .18s ease; }
+.menu-art .cape-building:hover,
+.menu-art .cape-building:focus-visible,
+.menu-art .cape-building[data-state="next"]:hover { filter: brightness(1.16) saturate(1.08) drop-shadow(0 0 8px rgba(255,224,130,.42)); }
+.menu-art .cape-building.is-locked { cursor: not-allowed; }
+.menu-art .cape-building.is-locked:hover { filter: brightness(.92); }
+.restore-item { cursor: pointer; transition: border-color .16s ease, background .16s ease, transform .16s ease; }
+.restore-item:hover, .restore-item:focus-visible { border-color: rgba(255,224,130,.62); background: rgba(255,224,130,.12); outline: none; transform: translateY(-1px); }
+.restore-item.selected { border-color: #ffe082; box-shadow: 0 0 0 2px rgba(255,224,130,.2), 0 6px 16px rgba(255,190,70,.12); }
+.restore-item.done.selected { border-color: #86f0c3; box-shadow: 0 0 0 2px rgba(134,240,195,.18); }
+.restore-preview-wrap.focused { border-color: rgba(255,224,130,.7); box-shadow: 0 12px 28px rgba(0,0,0,.4), 0 0 0 2px rgba(255,224,130,.12), inset 0 1px 0 rgba(255,255,255,.18); }
+.restore-preview-caption { position: absolute; z-index: 3; left: 10px; right: 10px; bottom: 10px; padding: 7px 10px; border-radius: 11px; background: rgba(7,10,32,.72); color: #fff4c7; font-size: 12px; font-weight: 800; text-align: center; text-shadow: 0 1px 3px rgba(0,0,0,.5); backdrop-filter: blur(5px); }
+@media (prefers-reduced-motion: reduce) {
+  .menu-art .cape-building, .restore-item { transition: none; }
+}

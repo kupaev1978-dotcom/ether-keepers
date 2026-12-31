@@ -339,6 +339,7 @@ let wheelRotation = 0;
 let wheelBusy = false;
 let mapIslandId = 1;
 let restoreIsland = 1;
+let restoreSelection = 0;
 let sparkTimer: number | null = null;
 let pendingLevel: { kind: 'level'; id: number } | { kind: 'boss'; id: string } | null = null;
 let bufferedMove: { a: Pos; b: Pos; session: Session } | null = null;
@@ -799,8 +800,9 @@ function renderMapBoss(islandId: number): void {
 
 // ------------------------------------------------------------------ island restoration
 
-function openRestore(islandId: number): void {
+function openRestore(islandId: number, selectedIndex = restoredCount(save, islandId)): void {
   restoreIsland = islandId;
+  restoreSelection = Math.max(0, selectedIndex);
   renderRestoreModal();
   openOverlay('modal-restore');
   const sheet = $('modal-restore').querySelector<HTMLElement>('.sheet');
@@ -820,9 +822,17 @@ function renderRestoreModal(fresh = -1): void {
     `<span class="restore-total">Заработано звёзд: ${total} · потрачено: ${total - available}</span>`;
   const previewWrap = $('restore-preview-wrap');
   const preview = $<HTMLElement>('restore-preview');
+  const selected = Math.min(Math.max(restoreSelection, 0), Math.max(0, buildings.length - 1));
+  restoreSelection = selected;
+  const selectedBuilding = buildings[selected];
+  $('restore-preview-caption').textContent = selectedBuilding
+    ? `${selectedBuilding.name} · ${selected < restored ? 'после восстановления' : selected === restored ? 'до восстановления' : 'откроется позже'}`
+    : '';
   if (restoreIsland === 1) {
     previewWrap.hidden = false;
     previewWrap.classList.toggle('fresh', fresh >= 0);
+    previewWrap.classList.toggle('focused', selected === restored || selected < restored);
+    previewWrap.dataset.building = String(selected);
     previewWrap.querySelector('.restore-before')?.remove();
     paintIslandPreview(preview, restored, fresh);
     preview.setAttribute('aria-label', `Изумрудный мыс: восстановлено ${restored} из ${buildings.length}`);
@@ -836,7 +846,10 @@ function renderRestoreModal(fresh = -1): void {
     const isDone = index < restored;
     const isNext = index === restored;
     const row = document.createElement('div');
-    row.className = `restore-item${isDone ? ' done' : isNext ? ' next' : ' locked'}`;
+    row.className = `restore-item${isDone ? ' done' : isNext ? ' next' : ' locked'}${selected === index ? ' selected' : ''}`;
+    row.tabIndex = 0;
+    row.setAttribute('role', 'button');
+    row.setAttribute('aria-current', selected === index ? 'true' : 'false');
     const desc = isDone ? 'Восстановлено' : `Награда: ${rewardText(building.reward)}`;
     row.innerHTML =
       `<div class="restore-icon" aria-hidden="true">${building.icon}</div>` +
@@ -852,7 +865,10 @@ function renderRestoreModal(fresh = -1): void {
       btn.disabled = available < building.cost;
       btn.textContent = available >= building.cost ? `⭐ ${building.cost}` : `⭐ ${building.cost} (−${building.cost - available})`;
       btn.setAttribute('aria-label', `Восстановить «${building.name}» за ${building.cost} звёзд`);
-      btn.addEventListener('click', () => doRestore());
+      btn.addEventListener('click', (event) => {
+        event.stopPropagation();
+        doRestore();
+      });
       row.appendChild(btn);
     } else {
       const lock = document.createElement('span');
@@ -860,6 +876,16 @@ function renderRestoreModal(fresh = -1): void {
       lock.textContent = `🔒 ⭐ ${building.cost}`;
       row.appendChild(lock);
     }
+    const choose = (): void => {
+      restoreSelection = index;
+      renderRestoreModal();
+    };
+    row.addEventListener('click', choose);
+    row.addEventListener('keydown', (event) => {
+      if (event.key !== 'Enter' && event.key !== ' ') return;
+      event.preventDefault();
+      choose();
+    });
     list.appendChild(row);
   });
 }
@@ -4444,15 +4470,30 @@ function bindButtons(): void {
         showScreen('spark');
       }
     };
+    const handleBuilding = (buildingEl: Element): void => {
+      const index = Number((buildingEl as SVGElement).dataset.building);
+      if (!Number.isInteger(index) || index < 0 || index >= buildingsOf(1).length) return;
+      audio.unlock();
+      audio.playUi();
+      openRestore(1, index);
+    };
     menuArt.addEventListener('click', (e) => {
       const target = e.target as Element | null;
       const heroEl = target?.closest('.cape-hero');
       if (heroEl) handleMenuHero(heroEl);
+      const buildingEl = target?.closest('.cape-building');
+      if (buildingEl && !heroEl) handleBuilding(buildingEl);
     });
     menuArt.addEventListener('keydown', (e) => {
       if (e.key !== 'Enter' && e.key !== ' ') return;
       const target = e.target as Element | null;
       const heroEl = target?.closest('.cape-hero');
+      const buildingEl = target?.closest('.cape-building');
+      if (buildingEl && !heroEl) {
+        e.preventDefault();
+        handleBuilding(buildingEl);
+        return;
+      }
       if (!heroEl) return;
       e.preventDefault();
       handleMenuHero(heroEl);

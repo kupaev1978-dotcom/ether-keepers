@@ -170,7 +170,8 @@ function buildingsLayer(p: string, restored: number, fresh: number): string {
     const built = i < restored;
     const isFresh = built && i === fresh;
     const cls = isFresh ? 'cape-building is-built is-fresh' : built ? 'cape-building is-built' : 'cape-building is-locked';
-    html += `<g class="${cls}" data-building="${i}" data-name="${b.name}">
+    const state = built ? 'restored' : i === restored ? 'next' : 'locked';
+    html += `<g class="${cls}" data-building="${i}" data-name="${b.name}" data-state="${state}" role="button" tabindex="0" aria-label="${b.name}: ${built ? 'восстановлено' : i === restored ? 'выбрать для восстановления' : 'закрыто'}">
       <ellipse class="cape-site-shadow" cx="${b.x}" cy="${num(b.y - b.h * 0.05)}" rx="${num(b.w * 0.5)}" ry="${num(Math.max(5, b.h * 0.13))}" fill="url(#${p}-contactShadow)" pointer-events="none" opacity="${built ? 0.8 : 0.5}"/>
       <g class="cape-place" transform="translate(${b.x} ${b.y})">
         <g class="b-ruined"><image href="${b.ruined}" x="${num(-b.w / 2)}" y="${-b.h}" width="${b.w}" height="${b.h}" preserveAspectRatio="xMidYMax meet"/></g>
