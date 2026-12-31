@@ -39,6 +39,21 @@ const EPISODE_BEATS = [
   ['Эхо встречает хранителя у Сердца Эфира.', 'Все старые конфликты сходятся в одном расколотом ритме.', 'Острова отвечают друг другу через общий свет.', 'Первый хранитель передаёт Сердце новому поколению.', 'Последний артефакт — это запись голоса самого Эфира.'],
 ] as const;
 
+const ISLAND_11_JOURNAL_BOSS: BossDef = {
+  id: 'boss-mirror-tide',
+  island: 11,
+  name: 'Нерешённый Прилив',
+  title: 'Босс Зеркальных отмелей',
+  icon: '🪞',
+  intro: 'Отражённая вода возвращает каждый незавершённый ход.',
+  hp: 1,
+  moves: 1,
+  attackEvery: 1,
+  attack: { kind: 'fog', count: 1, text: 'Прилив скрывает отражение.' },
+  reward: { coins: 1 },
+  arena: { width: 8, height: 8, colors: 6, seed: 11330 },
+};
+
 export const ISLAND_EPISODES: IslandEpisode[] = ISLANDS.map((island, index) => {
   const [name, title, emoji, personality] = LOCAL_CHARACTERS[index] ?? LOCAL_CHARACTERS[0]!;
   const beats = EPISODE_BEATS[index] ?? EPISODE_BEATS[0]!;
@@ -59,6 +74,7 @@ export function episodeForIsland(islandId: number): IslandEpisode | undefined {
 }
 
 export function bossForEpisode(islandId: number): BossDef | undefined {
+  if (islandId === 11) return ISLAND_11_JOURNAL_BOSS;
   return BOSS_DEFS.find((boss) => boss.island === islandId);
 }
 

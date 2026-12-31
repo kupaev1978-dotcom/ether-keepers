@@ -1,6 +1,8 @@
 import levelsRaw from '../data/levels.json';
 import islandsRaw from '../data/islands.json';
+import island11Raw from '../data/island11.json';
 import { OBSTACLE_KINDS } from './goals';
+import { ISLAND_11 } from './island11';
 import { BLOCKER_KINDS, type LevelDef, type Pos } from './types';
 
 export interface IslandDef {
@@ -24,8 +26,8 @@ export interface IslandCampaign {
 
 export type LevelArchetype = 'normal' | 'limited-moves' | 'obstacles' | 'artifacts' | 'boss';
 
-export const LEVELS: LevelDef[] = levelsRaw.levels as unknown as LevelDef[];
-export const ISLANDS: IslandDef[] = islandsRaw.islands as unknown as IslandDef[];
+export const LEVELS: LevelDef[] = [...(levelsRaw.levels as unknown as LevelDef[]), ...(island11Raw.levels as unknown as LevelDef[])];
+export const ISLANDS: IslandDef[] = [...(islandsRaw.islands as unknown as IslandDef[]), ISLAND_11];
 
 /** Уровней на острове (остров открывается целиком после предыдущего). */
 export const LEVELS_PER_ISLAND = 30;
@@ -79,7 +81,7 @@ export function levelArchetypes(level: LevelDef): LevelArchetype[] {
 
 export function validateIsland(island: IslandDef): string[] {
   const errors: string[] = [];
-  if (!Number.isInteger(island.id) || island.id < 1 || island.id > 10) errors.push('id');
+  if (!Number.isInteger(island.id) || island.id < 1 || island.id > 11) errors.push('id');
   if (!island.name.trim()) errors.push('name');
   const campaign = island.campaign;
   if (!campaign || !campaign.opening.trim() || !campaign.problem.trim() || !campaign.conflict.trim()) errors.push('story');
@@ -152,6 +154,15 @@ export function validateLevel(level: LevelDef): string[] {
       if (!Array.isArray(b.cells) || b.cells.length < 3 || b.cells.some((c) => !inside(c)) || (b.dir !== 1 && b.dir !== -1)) {
         errors.push('layout.belt');
       }
+    }
+  }
+  const mirrorKeys = new Set<number>();
+  for (const cell of level.mirrorCells ?? []) {
+    if (!inside(cell) || !Number.isInteger(cell.charge) || cell.charge < 1 || cell.charge > 8) errors.push('mirror.cell');
+    else {
+      const key = cell.r * level.width + cell.c;
+      if (mirrorKeys.has(key)) errors.push('mirror.cell');
+      mirrorKeys.add(key);
     }
   }
   const reflection = level.reflection;

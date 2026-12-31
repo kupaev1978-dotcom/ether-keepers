@@ -266,8 +266,8 @@ describe('Save schema and migrations', () => {
       collections: { crystals: ['crystal-emerald', 'crystal-emerald', 'fake'], artifacts: ['artifact-beacon', 42] },
     });
     expect(junk.spark).toEqual({ xp: 0, skin: 'emerald' });
-    expect(junk.islands.restored).toEqual({ '1': 6, '7': 4 });
-    expect(junk.islands.legacyRestored).toEqual({ '1': 6, '7': 4 });
+    expect(junk.islands.restored).toEqual({ '1': 6, '7': 4, '11': 6 });
+    expect(junk.islands.legacyRestored).toEqual({ '1': 6, '7': 4, '11': 6 });
     expect(junk.collections.crystals).toEqual(['crystal-emerald']);
     expect(junk.collections.artifacts).toEqual(['artifact-beacon']);
     const good = migrateSave({

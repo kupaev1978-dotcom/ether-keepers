@@ -615,9 +615,9 @@ describe('Gravity, cascades and shuffle', () => {
 });
 
 describe('Level data', () => {
-  it('has 300 unique valid levels', () => {
-    expect(LEVELS).toHaveLength(300);
-    expect(new Set(LEVELS.map((l) => l.id)).size).toBe(300);
+  it('has 330 unique valid levels', () => {
+    expect(LEVELS).toHaveLength(330);
+    expect(new Set(LEVELS.map((l) => l.id)).size).toBe(330);
     for (const level of LEVELS) expect(validateLevel(level)).toEqual([]);
   });
 
@@ -631,5 +631,41 @@ describe('Level data', () => {
 
   it('starting boards have no free matches', () => {
     for (const level of LEVELS) expect(Board.fromLevel(level).findMatches()).toHaveLength(0);
+  });
+});
+
+describe('Mirror cells', () => {
+  it('charges a mirror only after a successful swap and persists it in snapshots', () => {
+    const b = B([
+      [0, 0, 2, 0, 1],
+      [1, 2, 0, 1, 2],
+      [2, 0, 1, 2, 0],
+      [0, 1, 2, 0, 1],
+      [1, 2, 0, 1, 2],
+    ]);
+    b.setMirrorCells([{ r: 0, c: 2, charge: 2 }]);
+    expect(b.mirrorChargeAt(0, 2)).toBe(0);
+    expect(b.applySwap({ r: 0, c: 0 }, { r: 0, c: 1 })).toBeNull();
+    expect(b.mirrorChargeAt(0, 2)).toBe(0);
+    const result = b.applySwap({ r: 0, c: 2 }, { r: 0, c: 3 });
+    expect(result).not.toBeNull();
+    expect(b.mirrorChargeAt(0, 2)).toBe(1);
+    const restored = Board.fromSnapshot(b.snapshot());
+    expect(restored?.mirrorChargeAt(0, 2)).toBe(1);
+  });
+
+  it('executes a charged reflected swap as a separate step', () => {
+    const b = B([
+      [0, 0, 2, 0, 1],
+      [1, 2, 0, 1, 2],
+      [2, 0, 1, 2, 0],
+      [0, 1, 2, 0, 1],
+      [1, 2, 0, 1, 2],
+    ]);
+    b.setMirrorCells([{ r: 0, c: 2, charge: 1 }]);
+    const result = b.applySwap({ r: 0, c: 2 }, { r: 0, c: 3 });
+    expect(result?.mirrored).toBe(1);
+    expect(result?.steps.some((step) => step.kind === 'mirror')).toBe(true);
+    expect(b.mirrorChargeAt(0, 2)).toBe(0);
   });
 });

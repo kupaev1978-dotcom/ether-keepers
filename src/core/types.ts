@@ -57,6 +57,12 @@ export interface Pos {
   c: number;
 }
 
+/** Контентное описание зеркальной клетки острова 11. */
+export interface MirrorCellDef extends Pos {
+  /** Сколько успешных ходов по клетке нужно до отражения. */
+  charge: number;
+}
+
 /**
  * Отражение Эфира: второй слой поля. Игрок переходит туда на несколько
  * ходов, зажигает руны, освещает путь света и освобождает существо.
@@ -145,6 +151,8 @@ export interface LevelDef {
   layout?: LevelLayout;
   /** Слой Отражения Эфира (уровни 11–20). */
   reflection?: ReflectionDef;
+  /** Зеркальные клетки острова 11; отсутствие поля означает обычный уровень. */
+  mirrorCells?: MirrorCellDef[];
 }
 
 export interface CreatedSpecial {
@@ -211,6 +219,7 @@ export interface ObstacleHit {
 
 export type Step =
   | { kind: 'swap'; a: Pos; b: Pos }
+  | { kind: 'mirror'; a: Pos; b: Pos; charge: number }
   | { kind: 'swapBack'; a: Pos; b: Pos }
   | { kind: 'clear'; cells: Pos[]; created: CreatedSpecial[]; combo: string | null; hits: ObstacleHit[] }
   | {
@@ -233,6 +242,8 @@ export interface MoveResult {
   dropped: number;
   /** Сколько комбо случилось за ход: связки двух бонусов и каскады от 2. */
   combos: number;
+  /** Число успешно выполненных отражённых обменов за ход. */
+  mirrored?: number;
   shuffled: boolean;
 }
 

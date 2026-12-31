@@ -14,6 +14,7 @@ import type {
   LevelDef,
   LevelLayout,
   MatchGroup,
+  MirrorCellDef,
   MoveResult,
   ObstacleCounts,
   ObstacleHit,
@@ -53,6 +54,7 @@ interface MoveAcc {
   cascades: number;
   dropped: number;
   combos: number;
+  mirrored: number;
 }
 
 const keyOf = (p: Pos, width: number): number => p.r * width + p.c;
@@ -104,6 +106,9 @@ export interface BoardSnapshot {
   heat: number[];
   hole: boolean[];
   shiftCell: boolean[];
+  mirrorLimit?: number[];
+  mirrorCharge?: number[];
+  lastSwap?: [Pos, Pos] | null;
   belts: BeltRing[];
   goalColors: number[];
   goalNeeds: [number, number][];
@@ -133,6 +138,9 @@ export class Board {
   heat: number[];
   hole: boolean[];
   shiftCell: boolean[];
+  mirrorLimit: number[];
+  mirrorCharge: number[];
+  lastSwap: [Pos, Pos] | null;
   belts: BeltRing[] = [];
   nextId = 1;
   nextArtifactId = 1;
@@ -154,6 +162,9 @@ export class Board {
     this.heat = new Array<number>(n).fill(0);
     this.hole = new Array<boolean>(n).fill(false);
     this.shiftCell = new Array<boolean>(n).fill(false);
+    this.mirrorLimit = new Array<number>(n).fill(0);
+    this.mirrorCharge = new Array<number>(n).fill(0);
+    this.lastSwap = null;
     this.fillInitial();
     let guard = 0;
     while (!this.hasValidMove() && guard++ < 50) this.shuffleLayout();
@@ -168,6 +179,7 @@ export class Board {
     }
     board.setGoalNeeds(needs);
     board.applyLayout(level.layout);
+    board.setMirrorCells(level.mirrorCells);
     let guard = 0;
     while ((board.findMatches().length > 0 || !board.hasValidMove()) && guard++ < 30) board.shuffleLayout();
     return board;
@@ -206,6 +218,9 @@ export class Board {
       heat: [...this.heat],
       hole: [...this.hole],
       shiftCell: [...this.shiftCell],
+      mirrorLimit: [...this.mirrorLimit],
+      mirrorCharge: [...this.mirrorCharge],
+      lastSwap: this.lastSwap ? [{ ...this.lastSwap[0] }, { ...this.lastSwap[1] }] : null,
       belts: this.belts.map((belt) => ({ cells: belt.cells.map((cell) => ({ ...cell })), dir: belt.dir })),
       goalColors: [...this.goalColors],
       goalNeeds: [...this.goalNeeds.entries()],
@@ -232,6 +247,11 @@ export class Board {
     if (!Array.isArray(raw.artifacts) || raw.artifacts.length !== n) return null;
     if (!isLayer(raw.ice) || !isLayer(raw.fog) || !isLayer(raw.dark) || !isLayer(raw.portal) || !isLayer(raw.heat)) return null;
     if (!isBoolArray(raw.hole) || !isBoolArray(raw.shiftCell)) return null;
+    const mirrorLimit = raw.mirrorLimit ?? new Array<number>(n).fill(0);
+    const mirrorCharge = raw.mirrorCharge ?? new Array<number>(n).fill(0);
+    if (!isLayer(mirrorLimit) || !isLayer(mirrorCharge) || mirrorCharge.some((value, i) => value > mirrorLimit[i]!)) return null;
+    const lastSwap = raw.lastSwap ?? null;
+    if (lastSwap && (!Array.isArray(lastSwap) || lastSwap.length !== 2 || lastSwap.some((p) => !p || !Number.isInteger(p.r) || !Number.isInteger(p.c) || p.r < 0 || p.r >= height || p.c < 0 || p.c >= width))) return null;
     const grid: Cell[] = [];
     const tileIds = new Set<number>();
     let maxTileId = 0;
@@ -304,6 +324,9 @@ export class Board {
     board.heat = [...raw.heat];
     board.hole = [...raw.hole];
     board.shiftCell = [...raw.shiftCell];
+    board.mirrorLimit = [...mirrorLimit];
+    board.mirrorCharge = [...mirrorCharge];
+    board.lastSwap = lastSwap ? [{ ...lastSwap[0]! }, { ...lastSwap[1]! }] : null;
     board.belts = belts;
     board.setGoalColors([...raw.goalColors]);
     board.setGoalNeeds(new Map(raw.goalNeeds.map(([c, need]) => [c, need] as [number, number])));
@@ -316,6 +339,26 @@ export class Board {
   setGoalColors(colors: number[]): void {
     this.goalColors.clear();
     for (const c of colors) this.goalColors.add(c);
+  }
+
+  /** Настраивает пороги заряда зеркальных клеток из контента уровня. */
+  setMirrorCells(cells: readonly MirrorCellDef[] | undefined): void {
+    this.mirrorLimit.fill(0);
+    this.mirrorCharge.fill(0);
+    for (const cell of cells ?? []) {
+      if (!this.inBounds(cell.r, cell.c)) continue;
+      const i = keyOf(cell, this.width);
+      if (this.hole[i] || this.blockers[i] || !this.grid[i]) continue;
+      this.mirrorLimit[i] = Math.max(1, Math.min(8, Math.round(cell.charge)));
+    }
+  }
+
+  mirrorChargeAt(r: number, c: number): number {
+    return this.inBounds(r, c) ? this.mirrorCharge[keyOf({ r, c }, this.width)]! : 0;
+  }
+
+  mirrorLimitAt(r: number, c: number): number {
+    return this.inBounds(r, c) ? this.mirrorLimit[keyOf({ r, c }, this.width)]! : 0;
   }
 
   /** Обновляет остаток целей сбора; сфера выбирает цвет по невыполненной цели. */
@@ -775,6 +818,7 @@ export class Board {
       cascades: 0,
       dropped: 0,
       combos: 0,
+      mirrored: 0,
     };
   }
 
@@ -787,6 +831,7 @@ export class Board {
       breaks: acc.breaks,
       dropped: acc.dropped,
       combos: acc.combos,
+      mirrored: acc.mirrored,
       shuffled,
     };
   }
@@ -800,33 +845,63 @@ export class Board {
    * фишкой допустим, бонус срабатывает из новой клетки; обмен двух бонусов
    * даёт комбо.
    */
-  applySwap(a: Pos, b: Pos): MoveResult | null {
-    if (!this.inBounds(a.r, a.c) || !this.inBounds(b.r, b.c)) return null;
-    if (Math.abs(a.r - b.r) + Math.abs(a.c - b.c) !== 1) return null;
-    if (this.isLockedTile(a.r, a.c) || this.isLockedTile(b.r, b.c)) return null;
+  private swapIntoAcc(a: Pos, b: Pos, acc: MoveAcc, mirror = false): boolean {
+    if (!this.inBounds(a.r, a.c) || !this.inBounds(b.r, b.c)) return false;
+    if (Math.abs(a.r - b.r) + Math.abs(a.c - b.c) !== 1) return false;
+    if (this.isLockedTile(a.r, a.c) || this.isLockedTile(b.r, b.c)) return false;
     const ta = this.get(a.r, a.c);
     const tb = this.get(b.r, b.c);
-    if (!ta || !tb) return null;
+    if (!ta || !tb) return false;
 
     const taBonus = ta.special !== 'none';
     const tbBonus = tb.special !== 'none';
     this.set(a.r, a.c, tb);
     this.set(b.r, b.c, ta);
-
     let firstGroups: MatchGroup[] | null = null;
-    if (!taBonus && !tbBonus) {
+    if (!taBonus && !tbBonus && !mirror) {
       firstGroups = this.findMatches([b, a]);
       if (firstGroups.length === 0) {
         this.set(a.r, a.c, ta);
         this.set(b.r, b.c, tb);
-        return null;
+        return false;
       }
     }
 
-    const acc = this.newAcc([{ kind: 'swap', a, b }]);
+    acc.steps.push(mirror ? { kind: 'mirror', a, b, charge: this.mirrorLimitAt(a.r, a.c) } : { kind: 'swap', a, b });
     const comboSource = taBonus && tbBonus ? { pa: b, pb: a, ta, tb } : null;
     const specialSource: Pos | null = taBonus !== tbBonus ? (taBonus ? b : a) : null;
     this.runCascades(acc, { comboSource, specialSource, firstGroups });
+    return true;
+  }
+
+  /** Повторяет направление последнего успешного обмена из заряженной клетки. */
+  private applyMirrorSwaps(a: Pos, b: Pos, acc: MoveAcc): void {
+    this.lastSwap = [{ ...a }, { ...b }];
+    const touched = [keyOf(a, this.width), keyOf(b, this.width)];
+    const unique = [...new Set(touched)];
+    const dr = b.r - a.r;
+    const dc = b.c - a.c;
+    for (const index of unique) {
+      const limit = this.mirrorLimit[index]!;
+      if (limit <= 0) continue;
+      this.mirrorCharge[index] = Math.min(limit, this.mirrorCharge[index]! + 1);
+      if (this.mirrorCharge[index]! < limit) continue;
+      const origin = { r: Math.floor(index / this.width), c: index % this.width };
+      const candidates = [{ r: origin.r + dr, c: origin.c + dc }, { r: origin.r - dr, c: origin.c - dc }];
+      const reflected = candidates.find((target) => this.inBounds(target.r, target.c) && this.get(target.r, target.c));
+      if (!reflected || !this.swapIntoAcc(origin, reflected, acc, true)) continue;
+      this.mirrorCharge[index] = 0;
+      acc.mirrored++;
+    }
+  }
+
+  applySwap(a: Pos, b: Pos): MoveResult | null {
+    if (!this.inBounds(a.r, a.c) || !this.inBounds(b.r, b.c)) return null;
+    if (Math.abs(a.r - b.r) + Math.abs(a.c - b.c) !== 1) return null;
+    if (this.isLockedTile(a.r, a.c) || this.isLockedTile(b.r, b.c)) return null;
+    const acc = this.newAcc();
+    if (!this.swapIntoAcc(a, b, acc)) return null;
+    this.applyMirrorSwaps(a, b, acc);
 
     let shuffled = false;
     if (!this.hasValidMove()) {
@@ -1035,6 +1110,7 @@ export class Board {
       cascades: 1,
       dropped: 0,
       combos: 0,
+      mirrored: 0,
     };
 
     if (id === 'aether-whirl') {

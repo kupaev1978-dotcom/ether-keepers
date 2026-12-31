@@ -11,7 +11,8 @@
     "preview": "vite preview --host",
     "test": "vitest run",
     "simulate": "vite-node tools/simulate.ts",
-    "generate-levels": "vite-node tools/generate-levels.ts"
+    "generate-levels": "vite-node tools/generate-levels.ts",
+    "generate-island11": "vite-node tools/generate-island11.ts"
   },
   "dependencies": {
     "pixi.js": "^8.6.6"

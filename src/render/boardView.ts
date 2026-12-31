@@ -1026,6 +1026,12 @@ export class BoardView {
     let cascade = 0;
     for (const step of result.steps) {
       if (step.kind === 'swap' || step.kind === 'swapBack') continue;
+      if (step.kind === 'mirror') {
+        await this.animateSwap(step.a, step.b, true);
+        this.sparkle(this.sx(step.a.c), this.sy(step.a.r));
+        audio.playUi();
+        continue;
+      }
       if (step.kind === 'clear') {
         if (step.cells.length === 0 && step.created.length === 0 && step.hits.length === 0) continue;
         if (step.cells.length > 0) cascade++;

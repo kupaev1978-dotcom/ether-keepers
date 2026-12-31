@@ -57,20 +57,21 @@ function expectManualLevelPublished(plan: (typeof CAMPAIGN)[number]): void {
 }
 
 describe('Campaign plan', () => {
-  it('has 300 levels: 30 per island on ten islands', () => {
+  it('keeps 300 campaign plans and exposes 330 playable levels on eleven islands', () => {
     expect(CAMPAIGN).toHaveLength(300);
-    expect(LEVELS).toHaveLength(300);
+    expect(LEVELS).toHaveLength(330);
     for (const island of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]) expect(levelsOfIsland(island)).toHaveLength(LEVELS_PER_ISLAND);
-    expect(new Set(LEVELS.map((l) => l.id)).size).toBe(300);
-    expect(new Set(LEVELS.map((l) => l.island))).toEqual(new Set([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]));
-    expect(new Set(LEVELS.map((l) => l.name)).size).toBe(300);
+    expect(levelsOfIsland(11)).toHaveLength(LEVELS_PER_ISLAND);
+    expect(new Set(LEVELS.map((l) => l.id)).size).toBe(330);
+    expect(new Set(LEVELS.map((l) => l.island))).toEqual(new Set([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]));
+    expect(new Set(LEVELS.map((l) => l.name)).size).toBe(330);
     for (const level of LEVELS) expect(validateLevel(level), `уровень ${level.id}`).toEqual([]);
   });
 
   it('gives every island a complete, unique campaign identity', () => {
-    expect(ISLANDS).toHaveLength(10);
-    expect(new Set(ISLANDS.map((island) => island.campaign.mechanic.id)).size).toBe(10);
-    expect(new Set(ISLANDS.map((island) => island.campaign.finalBoss)).size).toBe(10);
+    expect(ISLANDS).toHaveLength(11);
+    expect(new Set(ISLANDS.map((island) => island.campaign.mechanic.id)).size).toBe(11);
+    expect(new Set(ISLANDS.map((island) => island.campaign.finalBoss)).size).toBe(11);
     for (const island of ISLANDS) {
       expect(validateIsland(island), `остров ${island.id}`).toEqual([]);
       expect(island.campaign.restorationReward.icon).toBeTruthy();

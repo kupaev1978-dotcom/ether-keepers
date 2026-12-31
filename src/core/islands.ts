@@ -113,6 +113,14 @@ const ISLAND_PLACES: Record<number, { icon: string; name: string }[]> = {
     { icon: '👁️', name: 'Око Эфира' },
     { icon: '💖', name: 'Сердце Эфира' },
   ],
+  11: [
+    { icon: '🪞', name: 'Зеркальная пристань' },
+    { icon: '🌊', name: 'Часовня прилива' },
+    { icon: '🔆', name: 'Маячная линза' },
+    { icon: '🫧', name: 'Сад пузырьков' },
+    { icon: '🧭', name: 'Комната хранителя' },
+    { icon: '💠', name: 'Маяк Отражённого света' },
+  ],
 };
 
 export const ISLAND_BUILDINGS: Record<number, BuildingDef[]> = Object.fromEntries(
@@ -131,7 +139,7 @@ export const ISLAND_BUILDINGS: Record<number, BuildingDef[]> = Object.fromEntrie
   }),
 );
 
-export const ISLAND_IDS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+export const ISLAND_IDS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
 
 export function buildingsOf(islandId: number): BuildingDef[] {
   return ISLAND_BUILDINGS[islandId] ?? [];

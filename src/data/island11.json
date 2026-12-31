@@ -1,0 +1,1832 @@
+{
+  "version": 1,
+  "island": {
+    "id": 11,
+    "name": "Зеркальные отмели",
+    "bg": [
+      "#102c46",
+      "#397a88"
+    ],
+    "accent": "#b9f3e7",
+    "root": 11,
+    "tempo": 0.92,
+    "campaign": {
+      "opening": "Вода отражает незавершённые ходы, и команда видит на отмелях следы пропавшего хранителя света.",
+      "problem": "Зеркальные отмели запоминают движение фишек и возвращают его волной, сбивая привычные комбинации.",
+      "mechanic": {
+        "id": "mirror-cell",
+        "name": "Зеркальные клетки",
+        "description": "Клетка накапливает заряд от хода и повторяет последний незавершённый сдвиг после заполнения заряда."
+      },
+      "conflict": "Чтобы добраться до хранителя, нужно научиться завершать отражённые ходы, не расходуя последние движения.",
+      "finalBoss": "Нерешённый Прилив",
+      "restorationReward": {
+        "name": "Маяк Отражённого света",
+        "description": "Возвращает острову спокойную воду и открывает путь к следующему архипелагу.",
+        "icon": "mirror-lighthouse"
+      }
+    }
+  },
+  "levels": [
+    {
+      "id": 301,
+      "island": 11,
+      "name": "След на воде",
+      "width": 8,
+      "height": 8,
+      "moves": 28,
+      "colors": 6,
+      "seed": 11301,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 0,
+          "count": 8
+        }
+      ],
+      "tip": "Осмотрись: зеркальные клетки появятся после вступления.",
+      "chapter": "chapter-11",
+      "mechanic": "mirror-cell",
+      "mirrorCells": [],
+      "stage": "intro"
+    },
+    {
+      "id": 302,
+      "island": 11,
+      "name": "Тихая отмель",
+      "width": 8,
+      "height": 8,
+      "moves": 28,
+      "colors": 6,
+      "seed": 11302,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 1,
+          "count": 8
+        }
+      ],
+      "tip": "Осмотрись: зеркальные клетки появятся после вступления.",
+      "chapter": "chapter-11",
+      "mechanic": "mirror-cell",
+      "mirrorCells": [],
+      "stage": "intro"
+    },
+    {
+      "id": 303,
+      "island": 11,
+      "name": "Первое отражение",
+      "width": 8,
+      "height": 8,
+      "moves": 28,
+      "colors": 6,
+      "seed": 11303,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 2,
+          "count": 8
+        }
+      ],
+      "tip": "Осмотрись: зеркальные клетки появятся после вступления.",
+      "chapter": "chapter-11",
+      "mechanic": "mirror-cell",
+      "mirrorCells": [],
+      "stage": "intro"
+    },
+    {
+      "id": 304,
+      "island": 11,
+      "name": "Рябь памяти",
+      "width": 8,
+      "height": 8,
+      "moves": 28,
+      "colors": 6,
+      "seed": 11304,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 3,
+          "count": 8
+        }
+      ],
+      "tip": "Осмотрись: зеркальные клетки появятся после вступления.",
+      "chapter": "chapter-11",
+      "mechanic": "mirror-cell",
+      "mirrorCells": [],
+      "stage": "intro"
+    },
+    {
+      "id": 305,
+      "island": 11,
+      "name": "Кромка зеркала",
+      "width": 8,
+      "height": 8,
+      "moves": 28,
+      "colors": 6,
+      "seed": 11305,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 4,
+          "count": 8
+        }
+      ],
+      "tip": "Заверши ход рядом с зеркальной клеткой, пока она не набрала заряд.",
+      "chapter": "chapter-11",
+      "mechanic": "mirror-cell",
+      "mirrorCells": [
+        {
+          "r": 5,
+          "c": 5,
+          "charge": 3
+        },
+        {
+          "r": 7,
+          "c": 0,
+          "charge": 4
+        }
+      ],
+      "stage": "first-mirror"
+    },
+    {
+      "id": 306,
+      "island": 11,
+      "name": "Двойной шаг",
+      "width": 8,
+      "height": 8,
+      "moves": 27,
+      "colors": 6,
+      "seed": 11306,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 5,
+          "count": 8
+        }
+      ],
+      "tip": "Заверши ход рядом с зеркальной клеткой, пока она не набрала заряд.",
+      "chapter": "chapter-11",
+      "mechanic": "mirror-cell",
+      "mirrorCells": [
+        {
+          "r": 0,
+          "c": 2,
+          "charge": 4
+        },
+        {
+          "r": 2,
+          "c": 5,
+          "charge": 2
+        }
+      ],
+      "stage": "first-mirror"
+    },
+    {
+      "id": 307,
+      "island": 11,
+      "name": "Зов прилива",
+      "width": 8,
+      "height": 8,
+      "moves": 27,
+      "colors": 6,
+      "seed": 11307,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 0,
+          "count": 8
+        }
+      ],
+      "tip": "Заверши ход рядом с зеркальной клеткой, пока она не набрала заряд.",
+      "chapter": "chapter-11",
+      "mechanic": "mirror-cell",
+      "mirrorCells": [
+        {
+          "r": 3,
+          "c": 7,
+          "charge": 2
+        },
+        {
+          "r": 5,
+          "c": 2,
+          "charge": 3
+        }
+      ],
+      "stage": "first-mirror"
+    },
+    {
+      "id": 308,
+      "island": 11,
+      "name": "Отражённый берег",
+      "width": 8,
+      "height": 8,
+      "moves": 27,
+      "colors": 6,
+      "seed": 11308,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 1,
+          "count": 8
+        }
+      ],
+      "tip": "Заверши ход рядом с зеркальной клеткой, пока она не набрала заряд.",
+      "chapter": "chapter-11",
+      "mechanic": "mirror-cell",
+      "mirrorCells": [
+        {
+          "r": 6,
+          "c": 4,
+          "charge": 3
+        },
+        {
+          "r": 0,
+          "c": 7,
+          "charge": 4
+        }
+      ],
+      "stage": "first-mirror"
+    },
+    {
+      "id": 309,
+      "island": 11,
+      "name": "Линия горизонта",
+      "width": 8,
+      "height": 8,
+      "moves": 27,
+      "colors": 6,
+      "seed": 11309,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 2,
+          "count": 9
+        }
+      ],
+      "tip": "Заверши ход рядом с зеркальной клеткой, пока она не набрала заряд.",
+      "chapter": "chapter-11",
+      "mechanic": "mirror-cell",
+      "mirrorCells": [
+        {
+          "r": 1,
+          "c": 1,
+          "charge": 4
+        },
+        {
+          "r": 3,
+          "c": 4,
+          "charge": 2
+        }
+      ],
+      "stage": "first-mirror"
+    },
+    {
+      "id": 310,
+      "island": 11,
+      "name": "Две цели",
+      "width": 8,
+      "height": 8,
+      "moves": 27,
+      "colors": 6,
+      "seed": 11310,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 3,
+          "count": 9
+        },
+        {
+          "type": "score",
+          "count": 1215
+        }
+      ],
+      "tip": "Заверши ход рядом с зеркальной клеткой, пока она не набрала заряд.",
+      "layout": {
+        "fog": [
+          {
+            "r": 2,
+            "c": 4
+          },
+          {
+            "r": 5,
+            "c": 0
+          }
+        ]
+      },
+      "chapter": "chapter-11",
+      "mechanic": "mirror-cell",
+      "mirrorCells": [
+        {
+          "r": 4,
+          "c": 6,
+          "charge": 2
+        },
+        {
+          "r": 6,
+          "c": 1,
+          "charge": 3
+        },
+        {
+          "r": 0,
+          "c": 4,
+          "charge": 4
+        }
+      ],
+      "stage": "mirrored-goals"
+    },
+    {
+      "id": 311,
+      "island": 11,
+      "name": "Свет наоборот",
+      "width": 8,
+      "height": 8,
+      "moves": 26,
+      "colors": 6,
+      "seed": 11311,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 4,
+          "count": 9
+        },
+        {
+          "type": "score",
+          "count": 1250
+        }
+      ],
+      "tip": "Заверши ход рядом с зеркальной клеткой, пока она не набрала заряд.",
+      "layout": {
+        "fog": [
+          {
+            "r": 3,
+            "c": 6
+          },
+          {
+            "r": 6,
+            "c": 3
+          }
+        ]
+      },
+      "chapter": "chapter-11",
+      "mechanic": "mirror-cell",
+      "mirrorCells": [
+        {
+          "r": 7,
+          "c": 3,
+          "charge": 3
+        },
+        {
+          "r": 1,
+          "c": 6,
+          "charge": 4
+        },
+        {
+          "r": 3,
+          "c": 1,
+          "charge": 2
+        }
+      ],
+      "stage": "mirrored-goals"
+    },
+    {
+      "id": 312,
+      "island": 11,
+      "name": "Перекрёсток волн",
+      "width": 8,
+      "height": 8,
+      "moves": 26,
+      "colors": 6,
+      "seed": 11312,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 5,
+          "count": 9
+        },
+        {
+          "type": "score",
+          "count": 1285
+        }
+      ],
+      "tip": "Заверши ход рядом с зеркальной клеткой, пока она не набрала заряд.",
+      "layout": {
+        "fog": [
+          {
+            "r": 4,
+            "c": 0
+          },
+          {
+            "r": 7,
+            "c": 6
+          }
+        ]
+      },
+      "chapter": "chapter-11",
+      "mechanic": "mirror-cell",
+      "mirrorCells": [
+        {
+          "r": 2,
+          "c": 0,
+          "charge": 4
+        },
+        {
+          "r": 4,
+          "c": 3,
+          "charge": 2
+        },
+        {
+          "r": 6,
+          "c": 6,
+          "charge": 3
+        }
+      ],
+      "stage": "mirrored-goals"
+    },
+    {
+      "id": 313,
+      "island": 11,
+      "name": "Неполный узор",
+      "width": 8,
+      "height": 8,
+      "moves": 26,
+      "colors": 6,
+      "seed": 11313,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 0,
+          "count": 9
+        },
+        {
+          "type": "score",
+          "count": 1320
+        }
+      ],
+      "tip": "Заверши ход рядом с зеркальной клеткой, пока она не набрала заряд.",
+      "layout": {
+        "fog": [
+          {
+            "r": 5,
+            "c": 2
+          },
+          {
+            "r": 0,
+            "c": 1
+          }
+        ]
+      },
+      "chapter": "chapter-11",
+      "mechanic": "mirror-cell",
+      "mirrorCells": [
+        {
+          "r": 5,
+          "c": 5,
+          "charge": 2
+        },
+        {
+          "r": 7,
+          "c": 0,
+          "charge": 3
+        },
+        {
+          "r": 1,
+          "c": 3,
+          "charge": 4
+        }
+      ],
+      "stage": "mirrored-goals"
+    },
+    {
+      "id": 314,
+      "island": 11,
+      "name": "Чаша прилива",
+      "width": 8,
+      "height": 8,
+      "moves": 26,
+      "colors": 6,
+      "seed": 11314,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 1,
+          "count": 9
+        },
+        {
+          "type": "score",
+          "count": 1355
+        }
+      ],
+      "tip": "Заверши ход рядом с зеркальной клеткой, пока она не набрала заряд.",
+      "layout": {
+        "fog": [
+          {
+            "r": 6,
+            "c": 4
+          },
+          {
+            "r": 1,
+            "c": 4
+          }
+        ]
+      },
+      "chapter": "chapter-11",
+      "mechanic": "mirror-cell",
+      "mirrorCells": [
+        {
+          "r": 0,
+          "c": 2,
+          "charge": 3
+        },
+        {
+          "r": 2,
+          "c": 5,
+          "charge": 4
+        },
+        {
+          "r": 4,
+          "c": 0,
+          "charge": 2
+        }
+      ],
+      "stage": "mirrored-goals"
+    },
+    {
+      "id": 315,
+      "island": 11,
+      "name": "Лёд в отражении",
+      "width": 8,
+      "height": 8,
+      "moves": 26,
+      "colors": 6,
+      "seed": 11315,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 2,
+          "count": 9
+        },
+        {
+          "type": "break",
+          "obstacle": "ice",
+          "count": 1
+        }
+      ],
+      "tip": "Заверши ход рядом с зеркальной клеткой, пока она не набрала заряд.",
+      "layout": {
+        "ice": [
+          {
+            "r": 0,
+            "c": 3
+          }
+        ],
+        "blockers": [
+          {
+            "r": 3,
+            "c": 0,
+            "kind": "stone",
+            "hp": 1
+          }
+        ]
+      },
+      "chapter": "chapter-11",
+      "mechanic": "mirror-cell",
+      "mirrorCells": [
+        {
+          "r": 3,
+          "c": 7,
+          "charge": 4
+        },
+        {
+          "r": 5,
+          "c": 2,
+          "charge": 2
+        },
+        {
+          "r": 7,
+          "c": 5,
+          "charge": 3
+        },
+        {
+          "r": 1,
+          "c": 0,
+          "charge": 4
+        }
+      ],
+      "stage": "mirrored-obstacles"
+    },
+    {
+      "id": 316,
+      "island": 11,
+      "name": "Камни под водой",
+      "width": 8,
+      "height": 8,
+      "moves": 25,
+      "colors": 6,
+      "seed": 11316,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 3,
+          "count": 9
+        },
+        {
+          "type": "break",
+          "obstacle": "vine",
+          "count": 1
+        }
+      ],
+      "tip": "Заверши ход рядом с зеркальной клеткой, пока она не набрала заряд.",
+      "layout": {
+        "ice": [
+          {
+            "r": 1,
+            "c": 6
+          }
+        ],
+        "blockers": [
+          {
+            "r": 4,
+            "c": 2,
+            "kind": "vine",
+            "hp": 1
+          }
+        ]
+      },
+      "chapter": "chapter-11",
+      "mechanic": "mirror-cell",
+      "mirrorCells": [
+        {
+          "r": 6,
+          "c": 4,
+          "charge": 2
+        },
+        {
+          "r": 0,
+          "c": 7,
+          "charge": 3
+        },
+        {
+          "r": 2,
+          "c": 2,
+          "charge": 4
+        },
+        {
+          "r": 4,
+          "c": 5,
+          "charge": 2
+        }
+      ],
+      "stage": "mirrored-obstacles"
+    },
+    {
+      "id": 317,
+      "island": 11,
+      "name": "Запертая рябь",
+      "width": 8,
+      "height": 8,
+      "moves": 25,
+      "colors": 6,
+      "seed": 11317,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 4,
+          "count": 10
+        },
+        {
+          "type": "break",
+          "obstacle": "ice",
+          "count": 1
+        }
+      ],
+      "tip": "Заверши ход рядом с зеркальной клеткой, пока она не набрала заряд.",
+      "layout": {
+        "ice": [
+          {
+            "r": 2,
+            "c": 1
+          }
+        ],
+        "blockers": [
+          {
+            "r": 5,
+            "c": 4,
+            "kind": "stone",
+            "hp": 1
+          }
+        ]
+      },
+      "chapter": "chapter-11",
+      "mechanic": "mirror-cell",
+      "mirrorCells": [
+        {
+          "r": 1,
+          "c": 1,
+          "charge": 3
+        },
+        {
+          "r": 3,
+          "c": 4,
+          "charge": 4
+        },
+        {
+          "r": 5,
+          "c": 7,
+          "charge": 2
+        },
+        {
+          "r": 7,
+          "c": 2,
+          "charge": 3
+        }
+      ],
+      "stage": "mirrored-obstacles"
+    },
+    {
+      "id": 318,
+      "island": 11,
+      "name": "Водоросли-двойники",
+      "width": 8,
+      "height": 8,
+      "moves": 25,
+      "colors": 6,
+      "seed": 11318,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 5,
+          "count": 10
+        },
+        {
+          "type": "break",
+          "obstacle": "vine",
+          "count": 1
+        }
+      ],
+      "tip": "Заверши ход рядом с зеркальной клеткой, пока она не набрала заряд.",
+      "layout": {
+        "ice": [
+          {
+            "r": 3,
+            "c": 4
+          }
+        ],
+        "blockers": [
+          {
+            "r": 6,
+            "c": 6,
+            "kind": "vine",
+            "hp": 1
+          }
+        ]
+      },
+      "chapter": "chapter-11",
+      "mechanic": "mirror-cell",
+      "mirrorCells": [
+        {
+          "r": 4,
+          "c": 6,
+          "charge": 4
+        },
+        {
+          "r": 6,
+          "c": 1,
+          "charge": 2
+        },
+        {
+          "r": 0,
+          "c": 4,
+          "charge": 3
+        },
+        {
+          "r": 2,
+          "c": 7,
+          "charge": 4
+        }
+      ],
+      "stage": "mirrored-obstacles"
+    },
+    {
+      "id": 319,
+      "island": 11,
+      "name": "Тяжёлое эхо",
+      "width": 8,
+      "height": 8,
+      "moves": 25,
+      "colors": 6,
+      "seed": 11319,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 0,
+          "count": 10
+        },
+        {
+          "type": "break",
+          "obstacle": "ice",
+          "count": 1
+        }
+      ],
+      "tip": "Заверши ход рядом с зеркальной клеткой, пока она не набрала заряд.",
+      "layout": {
+        "ice": [
+          {
+            "r": 4,
+            "c": 7
+          }
+        ],
+        "blockers": [
+          {
+            "r": 7,
+            "c": 0,
+            "kind": "stone",
+            "hp": 1
+          }
+        ]
+      },
+      "chapter": "chapter-11",
+      "mechanic": "mirror-cell",
+      "mirrorCells": [
+        {
+          "r": 7,
+          "c": 3,
+          "charge": 2
+        },
+        {
+          "r": 1,
+          "c": 6,
+          "charge": 3
+        },
+        {
+          "r": 3,
+          "c": 1,
+          "charge": 4
+        },
+        {
+          "r": 5,
+          "c": 4,
+          "charge": 2
+        }
+      ],
+      "stage": "mirrored-obstacles"
+    },
+    {
+      "id": 320,
+      "island": 11,
+      "name": "Сдвоенный пролив",
+      "width": 8,
+      "height": 8,
+      "moves": 25,
+      "colors": 6,
+      "seed": 11320,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 1,
+          "count": 10
+        },
+        {
+          "type": "score",
+          "count": 1565
+        },
+        {
+          "type": "break",
+          "obstacle": "vine",
+          "count": 1
+        }
+      ],
+      "tip": "Заверши ход рядом с зеркальной клеткой, пока она не набрала заряд.",
+      "layout": {
+        "fog": [
+          {
+            "r": 4,
+            "c": 0
+          },
+          {
+            "r": 7,
+            "c": 6
+          }
+        ],
+        "ice": [
+          {
+            "r": 5,
+            "c": 2
+          }
+        ],
+        "blockers": [
+          {
+            "r": 0,
+            "c": 2,
+            "kind": "vine",
+            "hp": 1
+          }
+        ]
+      },
+      "chapter": "chapter-11",
+      "mechanic": "mirror-cell",
+      "mirrorCells": [
+        {
+          "r": 2,
+          "c": 0,
+          "charge": 3
+        },
+        {
+          "r": 4,
+          "c": 3,
+          "charge": 4
+        },
+        {
+          "r": 6,
+          "c": 6,
+          "charge": 2
+        },
+        {
+          "r": 0,
+          "c": 1,
+          "charge": 3
+        },
+        {
+          "r": 2,
+          "c": 4,
+          "charge": 4
+        }
+      ],
+      "stage": "combined"
+    },
+    {
+      "id": 321,
+      "island": 11,
+      "name": "Течение вспять",
+      "width": 8,
+      "height": 8,
+      "moves": 24,
+      "colors": 6,
+      "seed": 11321,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 2,
+          "count": 10
+        },
+        {
+          "type": "score",
+          "count": 1600
+        },
+        {
+          "type": "break",
+          "obstacle": "ice",
+          "count": 1
+        }
+      ],
+      "tip": "Заверши ход рядом с зеркальной клеткой, пока она не набрала заряд.",
+      "layout": {
+        "fog": [
+          {
+            "r": 5,
+            "c": 2
+          },
+          {
+            "r": 0,
+            "c": 1
+          }
+        ],
+        "ice": [
+          {
+            "r": 6,
+            "c": 5
+          }
+        ],
+        "blockers": [
+          {
+            "r": 1,
+            "c": 4,
+            "kind": "stone",
+            "hp": 1
+          }
+        ]
+      },
+      "chapter": "chapter-11",
+      "mechanic": "mirror-cell",
+      "mirrorCells": [
+        {
+          "r": 5,
+          "c": 5,
+          "charge": 4
+        },
+        {
+          "r": 7,
+          "c": 0,
+          "charge": 2
+        },
+        {
+          "r": 1,
+          "c": 3,
+          "charge": 3
+        },
+        {
+          "r": 3,
+          "c": 6,
+          "charge": 4
+        },
+        {
+          "r": 5,
+          "c": 1,
+          "charge": 2
+        }
+      ],
+      "stage": "combined"
+    },
+    {
+      "id": 322,
+      "island": 11,
+      "name": "Зеркальная заводь",
+      "width": 8,
+      "height": 8,
+      "moves": 24,
+      "colors": 6,
+      "seed": 11322,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 3,
+          "count": 10
+        },
+        {
+          "type": "score",
+          "count": 1635
+        },
+        {
+          "type": "break",
+          "obstacle": "vine",
+          "count": 1
+        }
+      ],
+      "tip": "Заверши ход рядом с зеркальной клеткой, пока она не набрала заряд.",
+      "layout": {
+        "fog": [
+          {
+            "r": 6,
+            "c": 4
+          },
+          {
+            "r": 1,
+            "c": 4
+          }
+        ],
+        "ice": [
+          {
+            "r": 7,
+            "c": 0
+          }
+        ],
+        "blockers": [
+          {
+            "r": 2,
+            "c": 6,
+            "kind": "vine",
+            "hp": 1
+          }
+        ]
+      },
+      "chapter": "chapter-11",
+      "mechanic": "mirror-cell",
+      "mirrorCells": [
+        {
+          "r": 0,
+          "c": 2,
+          "charge": 2
+        },
+        {
+          "r": 2,
+          "c": 5,
+          "charge": 3
+        },
+        {
+          "r": 4,
+          "c": 0,
+          "charge": 4
+        },
+        {
+          "r": 6,
+          "c": 3,
+          "charge": 2
+        },
+        {
+          "r": 0,
+          "c": 6,
+          "charge": 3
+        }
+      ],
+      "stage": "combined"
+    },
+    {
+      "id": 323,
+      "island": 11,
+      "name": "Шесть бликов",
+      "width": 8,
+      "height": 8,
+      "moves": 24,
+      "colors": 6,
+      "seed": 11323,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 4,
+          "count": 10
+        },
+        {
+          "type": "score",
+          "count": 1670
+        },
+        {
+          "type": "break",
+          "obstacle": "ice",
+          "count": 1
+        }
+      ],
+      "tip": "Заверши ход рядом с зеркальной клеткой, пока она не набрала заряд.",
+      "layout": {
+        "fog": [
+          {
+            "r": 7,
+            "c": 6
+          },
+          {
+            "r": 2,
+            "c": 7
+          }
+        ],
+        "ice": [
+          {
+            "r": 0,
+            "c": 3
+          }
+        ],
+        "blockers": [
+          {
+            "r": 3,
+            "c": 0,
+            "kind": "stone",
+            "hp": 1
+          }
+        ]
+      },
+      "chapter": "chapter-11",
+      "mechanic": "mirror-cell",
+      "mirrorCells": [
+        {
+          "r": 3,
+          "c": 7,
+          "charge": 3
+        },
+        {
+          "r": 5,
+          "c": 2,
+          "charge": 4
+        },
+        {
+          "r": 7,
+          "c": 5,
+          "charge": 2
+        },
+        {
+          "r": 1,
+          "c": 0,
+          "charge": 3
+        },
+        {
+          "r": 3,
+          "c": 3,
+          "charge": 4
+        }
+      ],
+      "stage": "combined"
+    },
+    {
+      "id": 324,
+      "island": 11,
+      "name": "Порог волн",
+      "width": 8,
+      "height": 8,
+      "moves": 24,
+      "colors": 6,
+      "seed": 11324,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 5,
+          "count": 10
+        },
+        {
+          "type": "score",
+          "count": 1705
+        },
+        {
+          "type": "break",
+          "obstacle": "vine",
+          "count": 1
+        }
+      ],
+      "tip": "Заверши ход рядом с зеркальной клеткой, пока она не набрала заряд.",
+      "layout": {
+        "fog": [
+          {
+            "r": 0,
+            "c": 0
+          },
+          {
+            "r": 3,
+            "c": 2
+          }
+        ],
+        "ice": [
+          {
+            "r": 1,
+            "c": 6
+          }
+        ],
+        "blockers": [
+          {
+            "r": 4,
+            "c": 2,
+            "kind": "vine",
+            "hp": 1
+          }
+        ]
+      },
+      "chapter": "chapter-11",
+      "mechanic": "mirror-cell",
+      "mirrorCells": [
+        {
+          "r": 6,
+          "c": 4,
+          "charge": 4
+        },
+        {
+          "r": 0,
+          "c": 7,
+          "charge": 2
+        },
+        {
+          "r": 2,
+          "c": 2,
+          "charge": 3
+        },
+        {
+          "r": 4,
+          "c": 5,
+          "charge": 4
+        },
+        {
+          "r": 6,
+          "c": 0,
+          "charge": 2
+        }
+      ],
+      "stage": "combined"
+    },
+    {
+      "id": 325,
+      "island": 11,
+      "name": "Последний ритуал",
+      "width": 8,
+      "height": 8,
+      "moves": 24,
+      "colors": 6,
+      "seed": 11325,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 0,
+          "count": 11
+        },
+        {
+          "type": "score",
+          "count": 1740
+        },
+        {
+          "type": "break",
+          "obstacle": "ice",
+          "count": 1
+        }
+      ],
+      "tip": "Заверши ход рядом с зеркальной клеткой, пока она не набрала заряд.",
+      "layout": {
+        "fog": [
+          {
+            "r": 1,
+            "c": 2
+          },
+          {
+            "r": 4,
+            "c": 5
+          }
+        ],
+        "ice": [
+          {
+            "r": 2,
+            "c": 1
+          }
+        ],
+        "blockers": [
+          {
+            "r": 5,
+            "c": 4,
+            "kind": "stone",
+            "hp": 1
+          }
+        ]
+      },
+      "chapter": "chapter-11",
+      "mechanic": "mirror-cell",
+      "mirrorCells": [
+        {
+          "r": 1,
+          "c": 1,
+          "charge": 2
+        },
+        {
+          "r": 3,
+          "c": 4,
+          "charge": 3
+        },
+        {
+          "r": 5,
+          "c": 7,
+          "charge": 4
+        },
+        {
+          "r": 7,
+          "c": 2,
+          "charge": 2
+        },
+        {
+          "r": 1,
+          "c": 5,
+          "charge": 3
+        },
+        {
+          "r": 3,
+          "c": 0,
+          "charge": 4
+        }
+      ],
+      "stage": "final-preparation"
+    },
+    {
+      "id": 326,
+      "island": 11,
+      "name": "Осколки маяка",
+      "width": 8,
+      "height": 8,
+      "moves": 23,
+      "colors": 6,
+      "seed": 11326,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 1,
+          "count": 11
+        },
+        {
+          "type": "score",
+          "count": 1775
+        },
+        {
+          "type": "break",
+          "obstacle": "vine",
+          "count": 1
+        }
+      ],
+      "tip": "Заверши ход рядом с зеркальной клеткой, пока она не набрала заряд.",
+      "layout": {
+        "fog": [
+          {
+            "r": 2,
+            "c": 4
+          },
+          {
+            "r": 5,
+            "c": 0
+          }
+        ],
+        "ice": [
+          {
+            "r": 3,
+            "c": 4
+          }
+        ],
+        "blockers": [
+          {
+            "r": 6,
+            "c": 6,
+            "kind": "vine",
+            "hp": 1
+          }
+        ]
+      },
+      "chapter": "chapter-11",
+      "mechanic": "mirror-cell",
+      "mirrorCells": [
+        {
+          "r": 4,
+          "c": 6,
+          "charge": 3
+        },
+        {
+          "r": 6,
+          "c": 1,
+          "charge": 4
+        },
+        {
+          "r": 0,
+          "c": 4,
+          "charge": 2
+        },
+        {
+          "r": 2,
+          "c": 7,
+          "charge": 3
+        },
+        {
+          "r": 4,
+          "c": 2,
+          "charge": 4
+        },
+        {
+          "r": 6,
+          "c": 5,
+          "charge": 2
+        }
+      ],
+      "stage": "final-preparation"
+    },
+    {
+      "id": 327,
+      "island": 11,
+      "name": "Сердце отмели",
+      "width": 8,
+      "height": 8,
+      "moves": 23,
+      "colors": 6,
+      "seed": 11327,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 2,
+          "count": 11
+        },
+        {
+          "type": "score",
+          "count": 1810
+        },
+        {
+          "type": "break",
+          "obstacle": "ice",
+          "count": 1
+        }
+      ],
+      "tip": "Заверши ход рядом с зеркальной клеткой, пока она не набрала заряд.",
+      "layout": {
+        "fog": [
+          {
+            "r": 3,
+            "c": 6
+          },
+          {
+            "r": 6,
+            "c": 3
+          }
+        ],
+        "ice": [
+          {
+            "r": 4,
+            "c": 7
+          }
+        ],
+        "blockers": [
+          {
+            "r": 7,
+            "c": 0,
+            "kind": "stone",
+            "hp": 1
+          }
+        ]
+      },
+      "chapter": "chapter-11",
+      "mechanic": "mirror-cell",
+      "mirrorCells": [
+        {
+          "r": 7,
+          "c": 3,
+          "charge": 4
+        },
+        {
+          "r": 1,
+          "c": 6,
+          "charge": 2
+        },
+        {
+          "r": 3,
+          "c": 1,
+          "charge": 3
+        },
+        {
+          "r": 5,
+          "c": 4,
+          "charge": 4
+        },
+        {
+          "r": 7,
+          "c": 7,
+          "charge": 2
+        },
+        {
+          "r": 1,
+          "c": 2,
+          "charge": 3
+        }
+      ],
+      "stage": "final-preparation"
+    },
+    {
+      "id": 328,
+      "island": 11,
+      "name": "Врата хранителя",
+      "width": 8,
+      "height": 8,
+      "moves": 23,
+      "colors": 6,
+      "seed": 11328,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 3,
+          "count": 11
+        },
+        {
+          "type": "score",
+          "count": 1845
+        },
+        {
+          "type": "break",
+          "obstacle": "vine",
+          "count": 1
+        }
+      ],
+      "tip": "Заверши ход рядом с зеркальной клеткой, пока она не набрала заряд.",
+      "layout": {
+        "fog": [
+          {
+            "r": 4,
+            "c": 0
+          },
+          {
+            "r": 7,
+            "c": 6
+          }
+        ],
+        "ice": [
+          {
+            "r": 5,
+            "c": 2
+          }
+        ],
+        "blockers": [
+          {
+            "r": 0,
+            "c": 2,
+            "kind": "vine",
+            "hp": 1
+          }
+        ]
+      },
+      "chapter": "chapter-11",
+      "mechanic": "mirror-cell",
+      "mirrorCells": [
+        {
+          "r": 2,
+          "c": 0,
+          "charge": 2
+        },
+        {
+          "r": 4,
+          "c": 3,
+          "charge": 3
+        },
+        {
+          "r": 6,
+          "c": 6,
+          "charge": 4
+        },
+        {
+          "r": 0,
+          "c": 1,
+          "charge": 2
+        },
+        {
+          "r": 2,
+          "c": 4,
+          "charge": 3
+        },
+        {
+          "r": 4,
+          "c": 7,
+          "charge": 4
+        }
+      ],
+      "stage": "final-preparation"
+    },
+    {
+      "id": 329,
+      "island": 11,
+      "name": "Перед бурей",
+      "width": 8,
+      "height": 8,
+      "moves": 23,
+      "colors": 6,
+      "seed": 11329,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 4,
+          "count": 11
+        },
+        {
+          "type": "score",
+          "count": 1880
+        },
+        {
+          "type": "break",
+          "obstacle": "ice",
+          "count": 1
+        }
+      ],
+      "tip": "Заверши ход рядом с зеркальной клеткой, пока она не набрала заряд.",
+      "layout": {
+        "fog": [
+          {
+            "r": 5,
+            "c": 2
+          },
+          {
+            "r": 0,
+            "c": 1
+          }
+        ],
+        "ice": [
+          {
+            "r": 6,
+            "c": 5
+          }
+        ],
+        "blockers": [
+          {
+            "r": 1,
+            "c": 4,
+            "kind": "stone",
+            "hp": 1
+          }
+        ]
+      },
+      "chapter": "chapter-11",
+      "mechanic": "mirror-cell",
+      "mirrorCells": [
+        {
+          "r": 5,
+          "c": 5,
+          "charge": 3
+        },
+        {
+          "r": 7,
+          "c": 0,
+          "charge": 4
+        },
+        {
+          "r": 1,
+          "c": 3,
+          "charge": 2
+        },
+        {
+          "r": 3,
+          "c": 6,
+          "charge": 3
+        },
+        {
+          "r": 5,
+          "c": 1,
+          "charge": 4
+        },
+        {
+          "r": 7,
+          "c": 4,
+          "charge": 2
+        }
+      ],
+      "stage": "final-preparation"
+    },
+    {
+      "id": 330,
+      "island": 11,
+      "name": "Маяк отражённого света",
+      "width": 8,
+      "height": 8,
+      "moves": 23,
+      "colors": 6,
+      "seed": 11330,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 5,
+          "count": 11
+        },
+        {
+          "type": "score",
+          "count": 1915
+        },
+        {
+          "type": "break",
+          "obstacle": "vine",
+          "count": 1
+        },
+        {
+          "type": "drop",
+          "count": 2
+        }
+      ],
+      "tip": "Заверши ход рядом с зеркальной клеткой, пока она не набрала заряд.",
+      "layout": {
+        "fog": [
+          {
+            "r": 6,
+            "c": 4
+          },
+          {
+            "r": 1,
+            "c": 4
+          }
+        ],
+        "ice": [
+          {
+            "r": 7,
+            "c": 0
+          }
+        ],
+        "blockers": [
+          {
+            "r": 2,
+            "c": 6,
+            "kind": "vine",
+            "hp": 1
+          }
+        ],
+        "artifacts": [
+          {
+            "r": 1,
+            "c": 1
+          },
+          {
+            "r": 1,
+            "c": 6
+          }
+        ]
+      },
+      "chapter": "chapter-11",
+      "mechanic": "mirror-cell",
+      "mirrorCells": [
+        {
+          "r": 0,
+          "c": 2,
+          "charge": 4
+        },
+        {
+          "r": 2,
+          "c": 5,
+          "charge": 2
+        },
+        {
+          "r": 4,
+          "c": 0,
+          "charge": 3
+        },
+        {
+          "r": 6,
+          "c": 3,
+          "charge": 4
+        },
+        {
+          "r": 0,
+          "c": 6,
+          "charge": 2
+        },
+        {
+          "r": 2,
+          "c": 1,
+          "charge": 3
+        }
+      ],
+      "stage": "finale"
+    }
+  ]
+}

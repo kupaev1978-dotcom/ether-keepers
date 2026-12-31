@@ -2592,6 +2592,7 @@ async function handleActivateBonus(pos: Pos): Promise<void> {
 /** Общая часть хода после анимации: расход хода, цели, энергия, дуэли и босс. */
 async function resolvePlayerAction(s: Session, result: MoveResult): Promise<void> {
   ensureGoalFlights(s, result);
+  if ((result.mirrored ?? 0) > 0) toast(`Отражённый ход ×${result.mirrored}`);
   sparkReact(result.cascades >= 2 ? 'cheer' : 'move');
 
   s.movesLeft = Math.max(0, s.movesLeft - 1);
