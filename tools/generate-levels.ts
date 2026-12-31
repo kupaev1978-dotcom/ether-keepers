@@ -1,4 +1,4 @@
-import { writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { CAMPAIGN, manualLevelDef, type LevelPlan, type Tier } from '../src/core/campaign';
@@ -313,6 +313,13 @@ interface BalanceRow {
   minimumMoves: number | null;
 }
 
+interface BalanceFile {
+  version: number;
+  updated: string;
+  runsPerLevel: number;
+  levels: BalanceRow[];
+}
+
 /** Minimum budget that clears the tier's win-rate floor in the fixed-seed bot sample. */
 function minimumWinningMoves(level: LevelDef, minMoves: number, maxMoves: number, winFloor: number): number | null {
   if (simulateLevel({ ...level, moves: maxMoves }, CAL_RUNS).winRate < winFloor) return null;
@@ -437,6 +444,14 @@ for (const plan of CAMPAIGN) {
       `запас ${row.avgMovesLeft.toFixed(1).padStart(4, ' ')}`,
   );
 }
+
+// The campaign generator owns levels 1–300. Preserve balance rows belonging
+// to separately generated islands so CI calibration cannot delete them.
+const existingBalance = JSON.parse(readFileSync(join(ROOT, 'src/data/balance.json'), 'utf8')) as BalanceFile;
+const generatedIds = new Set(balance.map((row) => row.id));
+const preservedBalance = existingBalance.levels.filter((row) => !generatedIds.has(row.id));
+balance.push(...preservedBalance);
+balance.sort((a, b) => a.id - b.id);
 
 writeFileSync(join(ROOT, 'src/data/levels.json'), `${JSON.stringify({ version: 2, levels }, null, 2)}\n`, 'utf8');
 writeFileSync(

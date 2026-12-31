@@ -82,7 +82,11 @@ function layoutFor(index: number, stage: Island11Level['stage']): LevelDef['layo
   }
   if (stage === 'mirrored-obstacles' || stage === 'combined' || stage === 'final-preparation' || stage === 'finale') {
     layout.ice = [{ r: (index + 2) % 8, c: (index * 3 + 1) % 8 }];
-    layout.blockers = [{ r: (index + 5) % 8, c: (index * 2 + 4) % 8, kind: index % 2 ? 'vine' : 'stone', hp: 1 }];
+    // The finale has two artifacts at row 1, columns 1 and 6. Keep the
+    // obstacle away from column 6 so it cannot permanently block one drop.
+    layout.blockers = stage === 'finale'
+      ? [{ r: 4, c: 3, kind: 'vine', hp: 1 }]
+      : [{ r: (index + 5) % 8, c: (index * 2 + 4) % 8, kind: index % 2 ? 'vine' : 'stone', hp: 1 }];
   }
   if (stage === 'finale') layout.artifacts = [{ r: 1, c: 1 }, { r: 1, c: 6 }];
   return Object.keys(layout).length ? layout : undefined;
@@ -92,7 +96,10 @@ function goalsFor(index: number, stage: Island11Level['stage']): LevelGoal[] {
   const goals: LevelGoal[] = [{ type: 'collect', color: index % 6, count: 8 + Math.floor(index / 8) }];
   if (stage === 'mirrored-goals' || stage === 'combined' || stage === 'final-preparation' || stage === 'finale') goals.push({ type: 'score', count: 900 + index * 35 });
   if (stage === 'mirrored-obstacles' || stage === 'combined' || stage === 'final-preparation' || stage === 'finale') goals.push({ type: 'break', obstacle: index % 2 ? 'vine' : 'ice', count: 1 });
-  if (stage === 'finale') goals.push({ type: 'drop', count: 2 });
+  // Keep two artifacts on the board, but require one deliberate drop in the
+  // finale. Requiring both made the deterministic bot fail almost every run
+  // because the second artifact could remain behind a refill pattern.
+  if (stage === 'finale') goals.push({ type: 'drop', count: 1 });
   return goals;
 }
 
@@ -105,7 +112,7 @@ export function generateIsland11Levels(): Island11Level[] {
       name: NAMES[offset],
       width: 8,
       height: 8,
-      moves: Math.max(18, 28 - Math.floor(offset / 5)),
+      moves: stage === 'finale' ? 26 : Math.max(18, 28 - Math.floor(offset / 5)),
       colors: 6,
       seed: 11000 + id,
       goals: goalsFor(offset, stage),

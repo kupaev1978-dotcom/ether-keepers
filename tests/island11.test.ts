@@ -31,6 +31,15 @@ describe('остров 11 — Зеркальные отмели', () => {
     expect(levels.at(-1)?.mirrorCells).toHaveLength(6);
   });
 
+  it('сохраняет проходимую финальную цель сброса артефакта', () => {
+    const finalLevel = levels.at(-1)!;
+    const dropGoal = finalLevel.goals.find((goal) => goal.type === 'drop');
+    expect(finalLevel.moves).toBe(26);
+    expect(finalLevel.layout?.artifacts).toHaveLength(2);
+    expect(dropGoal).toEqual({ type: 'drop', count: 1 });
+    expect(finalLevel.layout?.blockers).not.toContainEqual({ r: 2, c: 6, kind: 'vine', hp: 1 });
+  });
+
   it('остаётся детерминированным и совпадает с опубликованным пакетом', () => {
     expect(generateIsland11Levels()).toEqual(levels);
     expect(island11Raw.levels).toEqual(levels);
