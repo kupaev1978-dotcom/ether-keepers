@@ -4114,6 +4114,26 @@ function renderWorldJournal(): void {
   summary.innerHTML = `<h3>Состояние мира</h3><p class="reward-sub">Открыто хранителей: ${unlocked.length}/${KEEPERS.length} · артефактов: ${save.collections.artifacts.length}/${ARTIFACTS.length} · прочитано эпизодов: ${save.journal.readEpisodes.length}/${ISLAND_EPISODES.length}</p>`;
   body.appendChild(summary);
 
+  const artifactsCard = document.createElement('section');
+  artifactsCard.className = 'reward-card journal-card journal-artifacts-card';
+  const collectedArtifacts = new Set(save.collections.artifacts);
+  artifactsCard.innerHTML =
+    `<div class="journal-section-head"><div><h3>Артефакты Эфира</h3><p class="reward-sub">Собранные реликвии остаются в журнале и доступны offline.</p></div><strong>${collectedArtifacts.size}/${ARTIFACTS.length}</strong></div>` +
+    `<div class="journal-artifact-grid">${ARTIFACTS.map((artifact) => {
+      const collected = collectedArtifacts.has(artifact.id);
+      return `<article class="journal-artifact-card${collected ? ' collected' : ' missing'}" aria-label="${escapeHtml(artifact.name)}">
+        <span class="journal-artifact-icon" aria-hidden="true">${collected ? artifact.icon : '▧'}</span>
+        <div class="journal-artifact-main"><b>${escapeHtml(collected ? artifact.name : 'Неизвестный артефакт')}</b><small>${escapeHtml(collected ? 'Запись добавлена в коллекцию' : artifact.hint)}</small></div>
+        <span class="journal-artifact-state" aria-label="${collected ? 'собран' : 'не собран'}">${collected ? '✓' : '·'}</span>
+      </article>`;
+    }).join('')}</div>`;
+  body.appendChild(artifactsCard);
+
+  const historyIntro = document.createElement('section');
+  historyIntro.className = 'reward-card journal-card journal-history-intro';
+  historyIntro.innerHTML = `<div class="journal-section-head"><div><h3>История островов</h3><p class="reward-sub">Пять глав каждой истории открываются по мере исследования: вступление, встреча, конфликт, восстановление и финальная сцена.</p></div><span class="journal-history-mark" aria-hidden="true">✦</span></div>`;
+  body.appendChild(historyIntro);
+
   for (const episode of ISLAND_EPISODES) {
     const island = getIsland(episode.island);
     const state = journalIslandState(save, island);
@@ -4126,6 +4146,8 @@ function renderWorldJournal(): void {
     } else {
       card.innerHTML =
         `<div class="journal-episode-head"><span>Остров ${episode.island}</span><b>${escapeHtml(island.name)}</b><i>${state === 'complete' ? 'восстановлен' : state === 'restored' ? 'исследован' : 'найден'}</i></div>` +
+        `<div class="journal-island-summary"><span>${escapeHtml(island.campaign.mechanic.name)}</span><span>${escapeHtml(island.campaign.restorationReward.icon)} ${escapeHtml(island.campaign.restorationReward.name)}</span></div>` +
+        `<p class="journal-island-problem"><b>Проблема острова:</b> ${escapeHtml(island.campaign.problem)}</p>` +
         `<div class="journal-character"><span>${episode.localCharacter.emoji}</span><div><b>${escapeHtml(episode.localCharacter.name)}</b><small>${escapeHtml(episode.localCharacter.title)}</small></div></div>` +
         `<p class="journal-character-note">${escapeHtml(episode.localCharacter.personality)}</p>` +
         `<div class="journal-beats">` +

@@ -2475,6 +2475,28 @@ html[data-reduce-motion='1'] .cape-guardian.is-greeted .cape-guardian-leaf { opa
 .journal-read:disabled { opacity: .65; }
 .result-reaction { margin: 7px 0 0; padding: 8px 10px; border-radius: 12px; background: rgba(134,240,195,.1); border: 1px solid rgba(134,240,195,.24); color: #dffff0; font-size: 12px; line-height: 1.35; font-weight: 700; }
 .result-reaction.loss { background: rgba(190,150,255,.1); border-color: rgba(190,150,255,.24); color: #eee2ff; }
+.journal-section-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.journal-section-head .reward-sub { margin: 4px 0 0; }
+.journal-section-head > strong { flex: 0 0 auto; color: #ffe082; font-size: 16px; white-space: nowrap; }
+.journal-artifact-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; margin-top: 10px; }
+.journal-artifact-card { min-width: 0; display: flex; align-items: center; gap: 8px; padding: 8px; border-radius: 13px; background: rgba(10,6,35,.4); border: 1px solid rgba(255,255,255,.12); }
+.journal-artifact-card.collected { background: rgba(255,212,101,.1); border-color: rgba(255,212,101,.36); }
+.journal-artifact-card.missing { opacity: .72; }
+.journal-artifact-icon { flex: 0 0 32px; width: 32px; height: 32px; display: grid; place-items: center; border-radius: 10px; background: rgba(255,255,255,.09); font-size: 20px; }
+.journal-artifact-card.missing .journal-artifact-icon { color: var(--muted); font-size: 17px; }
+.journal-artifact-main { min-width: 0; flex: 1; }
+.journal-artifact-main b, .journal-artifact-main small { display: block; overflow: hidden; text-overflow: ellipsis; }
+.journal-artifact-main b { font-size: 11.5px; white-space: nowrap; }
+.journal-artifact-main small { margin-top: 2px; color: var(--muted); font-size: 9.5px; line-height: 1.25; }
+.journal-artifact-state { flex: 0 0 auto; color: #ffe082; font-size: 16px; font-weight: 900; }
+.journal-artifact-card.missing .journal-artifact-state { color: var(--muted); }
+.journal-history-intro { border-color: rgba(103,217,255,.3); background: linear-gradient(135deg, rgba(103,217,255,.1), rgba(10,6,35,.35)); }
+.journal-history-mark { flex: 0 0 auto; color: #67d9ff; font-size: 25px; line-height: 1; }
+.journal-island-summary { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; }
+.journal-island-summary span { padding: 4px 7px; border-radius: 999px; background: rgba(103,217,255,.1); border: 1px solid rgba(103,217,255,.2); color: #bdefff; font-size: 10px; font-weight: 800; }
+.journal-island-problem { margin: 8px 0 0; color: var(--muted); font-size: 11.5px; line-height: 1.35; }
+.journal-island-problem b { color: #f1eaff; }
 @media (max-width: 500px) {
   .menu-nav { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .journal-artifact-grid { grid-template-columns: 1fr; }
 }
