@@ -144,6 +144,11 @@ function foxHabitatBackdrop(p: string): string {
   );
 }
 
+function albumFoxSprite(x: number, y: number, width: number, height: number, variant = 0): string {
+  const rotation = variant === 1 ? -2.5 : variant === 2 ? 2.5 : 0;
+  return `<image class="album-fox-real" href="${foxSpriteUrl}" x="${x}" y="${y}" width="${width}" height="${height}" preserveAspectRatio="xMidYMax meet" transform="rotate(${rotation} ${x + width / 2} ${y + height})"/>`;
+}
+
 /** Сцена жизни лисёнка в альбоме: используется для поглаживания. */
 export function foxHabitatSvg(): string {
   const p = nextPrefix('fxh');
@@ -151,7 +156,8 @@ export function foxHabitatSvg(): string {
     `<svg class="album-fox-svg" viewBox="0 0 320 190" preserveAspectRatio="xMidYMid slice" aria-hidden="true">` +
     foxDefs(p) +
     foxHabitatBackdrop(p) +
-    `<g transform="translate(168 166) scale(1.35)">${foxCubMarkup(p, 0, false)}</g>` +
+    `<ellipse class="album-fox-aura" cx="166" cy="158" rx="67" ry="16"/>` +
+    albumFoxSprite(112, 25, 112, 143) +
     `</svg>`
   );
 }
@@ -173,7 +179,7 @@ export function foxPhotoSvg(variant: number): string {
       `<ellipse cx="150" cy="182" rx="96" ry="16" fill="#1c6177" opacity=".8"/>` +
       `<path d="M92 178 q16-10 32 0M188 186 q14-9 28 0" fill="none" stroke="rgba(255,255,255,.4)" stroke-width="1.8" stroke-linecap="round"/>` +
       `<g fill="#fff2a4"><circle cx="76" cy="126" r="2.4"/><circle cx="204" cy="140" r="2"/><circle cx="268" cy="152" r="2.2"/><circle cx="120" cy="112" r="1.6"/></g>`;
-    fox = `<g transform="translate(146 196) scale(1.55)">${foxCubMarkup(p, 0, false)}</g>`;
+    fox = `<ellipse class="album-fox-aura" cx="146" cy="201" rx="64" ry="13"/>${albumFoxSprite(92, 54, 112, 151, 0)}`;
   } else if (v === 1) {
     scene =
       `<rect width="320" height="220" fill="url(#${p}-night)"/>` +
@@ -186,7 +192,7 @@ export function foxPhotoSvg(variant: number): string {
       `</g>` +
       `<g fill="rgba(255,255,255,.55)"><circle cx="62" cy="118" r="2"/><circle cx="286" cy="132" r="2.2"/><circle cx="118" cy="102" r="1.6"/></g>` +
       `<g fill="none" stroke="#dfe9ff" stroke-width="2" stroke-linecap="round" opacity=".8"><path d="M214 116 q8-8 16 0M236 104 q8-8 16 0"/></g>`;
-    fox = `<g transform="translate(148 156) scale(1.42)">${foxCubMarkup(p, 1, false)}</g>`;
+    fox = `<ellipse class="album-fox-aura" cx="148" cy="178" rx="58" ry="12"/>${albumFoxSprite(100, 26, 98, 151, 1)}`;
   } else {
     scene =
       `<rect width="320" height="220" fill="url(#${p}-dawn)"/>` +
@@ -197,7 +203,7 @@ export function foxPhotoSvg(variant: number): string {
       `<path d="M0 184 Q96 162 196 178 T320 172 V220 H0Z" fill="#0d3d45"/>` +
       `<g fill="#e6ff9e" opacity=".8"><circle cx="62" cy="182" r="2"/><circle cx="244" cy="192" r="2"/><circle cx="286" cy="176" r="1.8"/></g>` +
       `<g fill="#bff2ff"><circle cx="184" cy="96" r="2.4"/><circle cx="224" cy="118" r="1.8"/><circle cx="134" cy="112" r="2"/></g>`;
-    fox = `<g transform="translate(164 194) scale(1.5)">${foxCubMarkup(p, 2, false)}</g>`;
+    fox = `<ellipse class="album-fox-aura" cx="164" cy="201" rx="67" ry="13"/>${albumFoxSprite(98, 50, 118, 154, 2)}`;
   }
   return (
     `<svg class="album-photo-svg" viewBox="0 0 320 220" preserveAspectRatio="xMidYMid slice" aria-hidden="true">` +

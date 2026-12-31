@@ -692,6 +692,9 @@ button:active { transform: scale(0.97); }
 .album-fox { cursor: pointer; touch-action: manipulation; user-select: none; -webkit-user-select: none; outline: none; }
 .album-fox-svg, .album-photo-svg { display: block; width: 100%; height: auto; }
 .album-fox:focus-visible { box-shadow: inset 0 0 0 3px rgba(255, 224, 130, 0.75); }
+.album-fox-real { transform-box: fill-box; transform-origin: center bottom; filter: drop-shadow(0 5px 5px rgba(5, 18, 30, .42)); transition: filter 180ms ease, transform 180ms ease; }
+.album-fox-aura { fill: rgba(202, 224, 255, .25); filter: blur(3px); }
+.album-fox.fox-happy .album-fox-real { filter: drop-shadow(0 0 8px rgba(255, 197, 104, .85)) brightness(1.08); transform: translateY(-4px) scale(1.035); }
 .album-mood { padding: 6px 12px 8px; font-size: 12px; font-weight: 800; color: #fff3d0; text-align: center; background: rgba(8, 18, 36, 0.6); }
 .album-name-field {
   display: flex;
@@ -2541,4 +2544,45 @@ html[data-reduce-motion='1'] .cape-guardian.is-greeted .cape-guardian-leaf { opa
   .journal-artifact-grid { grid-template-columns: 1fr; }
   .arsenal-grid { grid-template-columns: 1fr; }
   .trust-level { font-size: 9px; }
+}
+
+/* ---------------- JOURNAL CODEX TABS / QUESTS / BESTIARY ---------------- */
+.journal-tabs { position: sticky; top: 0; z-index: 3; display: flex; gap: 5px; overflow-x: auto; padding: 3px 0 8px; background: linear-gradient(180deg, rgba(33,24,77,.98), rgba(33,24,77,.84), transparent); scrollbar-width: none; }
+.journal-tabs::-webkit-scrollbar { display: none; }
+.journal-tab { flex: 0 0 auto; min-height: 34px; padding: 6px 9px; border-radius: 999px; border: 1px solid rgba(255,255,255,.14); background: rgba(10,6,35,.55); color: #ded7f9; font-size: 10.5px; font-weight: 900; white-space: nowrap; }
+.journal-tab span { margin-right: 4px; }
+.journal-tab b { display: inline-grid; place-items: center; min-width: 16px; height: 16px; margin-left: 4px; border-radius: 999px; background: #ffe082; color: #312258; font-size: 9px; }
+.journal-tab.active { border-color: #ffe082; background: rgba(255,212,101,.18); color: #fff5c5; }
+.journal-card[hidden] { display: none; }
+.journal-task { display: grid; gap: 2px; margin-top: 8px; padding: 8px 9px; border-radius: 11px; background: rgba(255,224,130,.08); border: 1px solid rgba(255,224,130,.24); }
+.journal-task b { color: #ffe082; font-size: 10px; text-transform: uppercase; letter-spacing: .4px; }
+.journal-task span { color: #fff5c5; font-size: 11px; font-weight: 900; }
+.journal-task small { color: var(--muted); font-size: 10px; line-height: 1.3; }
+.bestiary-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; margin-top: 10px; }
+.bestiary-entry { min-width: 0; padding: 8px; border-radius: 13px; background: rgba(10,6,35,.4); border: 1px solid rgba(255,255,255,.1); }
+.bestiary-entry.defeated { border-color: rgba(134,240,195,.34); background: rgba(134,240,195,.07); }
+.bestiary-entry.locked { opacity: .62; }
+.bestiary-head { display: flex; align-items: center; gap: 7px; }
+.bestiary-head > span { flex: 0 0 28px; font-size: 21px; text-align: center; }
+.bestiary-head > div { min-width: 0; flex: 1; }
+.bestiary-head b, .bestiary-head small { display: block; }
+.bestiary-head b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11.5px; }
+.bestiary-head small { margin-top: 2px; color: var(--muted); font-size: 9.5px; }
+.bestiary-head i { flex: 0 0 auto; color: #ffe082; font-size: 8px; font-style: normal; font-weight: 900; }
+.bestiary-entry p { margin: 6px 0 0; color: #eeeaff; font-size: 10.5px; line-height: 1.3; }
+.bestiary-consequence { display: block; margin-top: 5px; color: #9cf3cd; font-size: 9.5px; line-height: 1.3; }
+.journal-timeline { position: relative; display: grid; gap: 0; margin: 12px 0 0; padding: 0; list-style: none; }
+.journal-timeline::before { content: ''; position: absolute; top: 10px; bottom: 10px; left: 7px; width: 2px; background: rgba(103,217,255,.22); }
+.journal-timeline-item { position: relative; display: flex; align-items: flex-start; gap: 10px; min-height: 39px; padding: 0 0 8px; }
+.journal-timeline-dot { z-index: 1; flex: 0 0 16px; width: 16px; height: 16px; margin-top: 1px; border-radius: 50%; background: #21184d; border: 2px solid rgba(255,255,255,.28); }
+.journal-timeline-item.discovered .journal-timeline-dot { border-color: #67d9ff; background: #67d9ff; box-shadow: 0 0 8px rgba(103,217,255,.45); }
+.journal-timeline-item.restored .journal-timeline-dot { border-color: #86f0c3; background: #86f0c3; }
+.journal-timeline-item.complete .journal-timeline-dot { border-color: #ffe082; background: #ffe082; box-shadow: 0 0 8px rgba(255,224,130,.45); }
+.journal-timeline-item b, .journal-timeline-item small { display: block; }
+.journal-timeline-item b { font-size: 11.5px; line-height: 1.2; }
+.journal-timeline-item small { margin-top: 2px; color: var(--muted); font-size: 10px; }
+@media (max-width: 500px) {
+  .bestiary-grid { grid-template-columns: 1fr; }
+  .journal-tab { padding-inline: 8px; font-size: 10px; }
+  .album-fox-real { filter: drop-shadow(0 4px 4px rgba(5, 18, 30, .38)); }
 }

@@ -157,7 +157,7 @@ describe('Inhabitant album: the cloud fox cub', () => {
     expect(normalizeAlbum(null)).toEqual(emptyAlbum());
   });
 
-  it('draws local procedural art for the cape, habitat and photos', () => {
+  it('draws local art for the cape, habitat and photos', () => {
     const habitat = foxHabitatSvg();
     expect(habitat).toContain('<svg');
     expect(habitat).not.toMatch(/https?:\/\//);
@@ -165,7 +165,7 @@ describe('Inhabitant album: the cloud fox cub', () => {
     const photos = [0, 1, 2].map((v) => foxPhotoSvg(v));
     for (const svg of photos) {
       expect(svg).toContain('<svg');
-      expect(svg).toContain('fox-cub');
+      expect(svg).toContain('album-fox-real');
       expect(svg).not.toMatch(/https?:\/\//);
     }
     expect(new Set(photos).size).toBe(3);

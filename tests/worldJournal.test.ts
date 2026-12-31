@@ -5,6 +5,7 @@ import { bossForEpisode, episodeForIsland, ISLAND_EPISODES, journalIslandState, 
 import { ARSENAL_ENTRIES } from '../src/core/arsenal';
 import { eventsForIsland, ISLAND_EVENTS } from '../src/core/livingIslands';
 import { KEEPER_STORIES, keeperStoriesFor, keeperTrustLevel } from '../src/core/keeperStories';
+import { BOSS_CONSEQUENCES, consequenceForBoss, ISLAND_TASKS, taskForIsland } from '../src/core/journalCodex';
 
 describe('World journal', () => {
   it('contains one complete five-beat episode for every island', () => {
@@ -54,5 +55,23 @@ describe('World journal', () => {
     expect(ARSENAL_ENTRIES.filter((entry) => entry.category === 'booster')).toHaveLength(4);
     expect(ARSENAL_ENTRIES.filter((entry) => entry.category === 'special')).toHaveLength(5);
     expect(ARSENAL_ENTRIES.every((entry) => entry.name && entry.description && entry.hint)).toBe(true);
+  });
+
+  it('provides one repeatable task and one boss consequence for every island', () => {
+    expect(ISLAND_TASKS).toHaveLength(ISLANDS.length);
+    expect(BOSS_CONSEQUENCES).toHaveLength(BOSS_DEFS.length);
+    for (const island of ISLANDS) {
+      const task = taskForIsland(island.id);
+      expect(task?.id).toBe(`island-task-${island.id}`);
+      expect(task?.target).toBeGreaterThan(0);
+      expect(task?.rewardLabel).toBeTruthy();
+    }
+    for (const boss of BOSS_DEFS) {
+      const consequence = consequenceForBoss(boss.id);
+      expect(consequence?.island).toBe(boss.island);
+      expect(consequence?.text).toBeTruthy();
+    }
+    expect(taskForIsland(999)).toBeUndefined();
+    expect(consequenceForBoss('missing-boss')).toBeUndefined();
   });
 });

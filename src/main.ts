@@ -239,6 +239,7 @@ import { ISLAND_EPISODES, bossForEpisode, journalIslandState } from './core/worl
 import { ARSENAL_ENTRIES } from './core/arsenal';
 import { eventsForIsland, ISLAND_EVENTS } from './core/livingIslands';
 import { keeperStoriesFor, keeperTrustLevel } from './core/keeperStories';
+import { consequenceForBoss, taskForIsland } from './core/journalCodex';
 
 import { TOKEN_PALETTE, tokenImage } from './render/textures';
 
@@ -349,6 +350,8 @@ let fusionCastBtn: HTMLButtonElement | null = null;
 let storyTimer: number | null = null;
 let storyRun: { scene: StorySceneDef; slide: number; onDone: () => void } | null = null;
 let albumFilter: MemoryFilter = 'all';
+type JournalTab = 'new' | 'islands' | 'artifacts' | 'keepers' | 'arsenal' | 'bestiary';
+let journalTab: JournalTab = 'new';
 let albumPetIndex = 0;
 let albumPetTimer: number | null = null;
 let pendingImport: SaveData | null = null;
@@ -4083,9 +4086,35 @@ function renderWorldJournal(): void {
   const active = keeperById(save.journal.keeper) ?? KEEPERS[0]!;
   $('journal-pill').textContent = `${save.journal.readEpisodes.length}/${ISLAND_EPISODES.length}`;
   body.innerHTML = '';
+  const unreadKeeperStories = keeperStoriesFor(active.id).filter((scene) => !save.journal.readKeeperStories.includes(scene.id) && (scene.order === 1 || (scene.order === 2 && save.journal.readEpisodes.length >= 1) || (scene.order === 3 && save.journal.readEpisodes.length >= 3))).length;
+  const newCount = ISLAND_EVENTS.filter((event) => save.progress.unlocked >= event.unlockLevel && !save.journal.readEvents.includes(event.id)).length + unreadKeeperStories;
+  const tabs: { id: JournalTab; label: string; icon: string }[] = [
+    { id: 'new', label: 'Что нового', icon: '✦' },
+    { id: 'islands', label: 'Острова', icon: '🗺️' },
+    { id: 'artifacts', label: 'Артефакты', icon: '🏺' },
+    { id: 'keepers', label: 'Хранители', icon: '🧭' },
+    { id: 'arsenal', label: 'Арсенал', icon: '⚔' },
+    { id: 'bestiary', label: 'Бестиарий', icon: '👁️' },
+  ];
+  const nav = document.createElement('nav');
+  nav.className = 'journal-tabs';
+  nav.setAttribute('aria-label', 'Разделы журнала мира');
+  nav.innerHTML = tabs.map((tab) => `<button class="journal-tab${journalTab === tab.id ? ' active' : ''}" type="button" data-journal-tab="${tab.id}"><span>${tab.icon}</span>${tab.label}${tab.id === 'new' && newCount > 0 ? `<b>${newCount}</b>` : ''}</button>`).join('');
+  for (const button of nav.querySelectorAll<HTMLButtonElement>('[data-journal-tab]')) {
+    button.addEventListener('click', () => {
+      journalTab = (button.dataset.journalTab as JournalTab) ?? 'new';
+      audio.unlock();
+      audio.playUi();
+      renderWorldJournal();
+    });
+  }
+  body.appendChild(nav);
 
   const keepersCard = document.createElement('section');
   keepersCard.className = 'reward-card journal-card';
+  keepersCard.dataset.journalSection = 'keepers';
+  const trustPreview = Number(save.journal.keeperTrust[active.id] ?? 1);
+  const abilityText = trustPreview >= 3 ? `${active.ability.description} На доверии 3 способность получает усиленный эффект.` : active.ability.description;
   keepersCard.innerHTML =
     `<h3>Хранители Эфира</h3>` +
     `<p class="reward-sub">У каждого хранителя свой взгляд на острова. Выбор меняет голос подсказок и не ограничивает прохождение уровней.</p>` +
@@ -4099,7 +4128,7 @@ function renderWorldJournal(): void {
     `<div class="keeper-detail" style="--keeper-color:${active.color}">` +
       `<div class="keeper-detail-head"><span class="keeper-detail-emoji">${active.emoji}</span><div><h4>${escapeHtml(active.name)} · ${escapeHtml(active.title)}</h4><span>${escapeHtml(active.role)}</span></div></div>` +
       `<p>${escapeHtml(active.personality)}</p>` +
-      `<p class="keeper-ability"><b>${active.ability.icon} ${escapeHtml(active.ability.name)}</b> · ${escapeHtml(active.ability.description)}</p>` +
+      `<p class="keeper-ability"><b>${active.ability.icon} ${escapeHtml(active.ability.name)}${trustPreview >= 3 ? ' · усилена' : ''}</b> · ${escapeHtml(abilityText)}</p>` +
       `<p class="keeper-quote">«${escapeHtml(keeperReaction(active, 'greet', save.journal.openedKeepers.length))}»</p>` +
     `</div>`;
   for (const button of keepersCard.querySelectorAll<HTMLButtonElement>('[data-keeper]')) {
@@ -4122,6 +4151,7 @@ function renderWorldJournal(): void {
   }
   const keeperStoryCard = document.createElement('section');
   keeperStoryCard.className = 'reward-card journal-card keeper-story-card';
+  keeperStoryCard.dataset.journalSection = 'keepers';
   const keeperScenes = keeperStoriesFor(active.id);
   const trustDots = Array.from({ length: 4 }, (_, index) => `<span class="trust-dot${index < trust ? ' filled' : ''}" aria-hidden="true"></span>`).join('');
   keeperStoryCard.innerHTML =
@@ -4154,6 +4184,7 @@ function renderWorldJournal(): void {
 
   const artifactsCard = document.createElement('section');
   artifactsCard.className = 'reward-card journal-card journal-artifacts-card';
+  artifactsCard.dataset.journalSection = 'artifacts';
   const collectedArtifacts = new Set(save.collections.artifacts);
   artifactsCard.innerHTML =
     `<div class="journal-section-head"><div><h3>Артефакты Эфира</h3><p class="reward-sub">Собранные реликвии остаются в журнале и доступны offline.</p></div><strong>${collectedArtifacts.size}/${ARTIFACTS.length}</strong></div>` +
@@ -4169,11 +4200,27 @@ function renderWorldJournal(): void {
 
   const historyIntro = document.createElement('section');
   historyIntro.className = 'reward-card journal-card journal-history-intro';
+  historyIntro.dataset.journalSection = 'islands';
   historyIntro.innerHTML = `<div class="journal-section-head"><div><h3>История островов</h3><p class="reward-sub">Пять глав каждой истории открываются по мере исследования: вступление, встреча, конфликт, восстановление и финальная сцена.</p></div><span class="journal-history-mark" aria-hidden="true">✦</span></div>`;
   body.appendChild(historyIntro);
 
+  const timelineCard = document.createElement('section');
+  timelineCard.className = 'reward-card journal-card journal-timeline-card';
+  timelineCard.dataset.journalSection = 'islands';
+  timelineCard.innerHTML = `<div class="journal-section-head"><div><h3>Временная шкала путешествия</h3><p class="reward-sub">Главы отмечаются по мере открытия островов и восстановления мира.</p></div><span class="journal-history-mark" aria-hidden="true">⌁</span></div>` +
+    `<ol class="journal-timeline">${ISLAND_EPISODES.map((episode) => {
+      const island = getIsland(episode.island);
+      const state = journalIslandState(save, island);
+      const open = state !== 'locked';
+      const unlockLevel = (island.id - 1) * LEVELS_PER_ISLAND + 1;
+      const milestone = state === 'complete' ? 'Остров восстановлен' : state === 'restored' ? 'Восстановление начато' : open ? 'Остров найден' : `Откроется на уровне ${unlockLevel}`;
+      return `<li class="journal-timeline-item ${state}"><span class="journal-timeline-dot" aria-hidden="true"></span><div><b>Остров ${episode.island}: ${escapeHtml(island.name)}</b><small>${milestone}</small></div></li>`;
+    }).join('')}</ol>`;
+  body.appendChild(timelineCard);
+
   const eventsCard = document.createElement('section');
   eventsCard.className = 'reward-card journal-card journal-events-card';
+  eventsCard.dataset.journalSection = 'islands';
   const unreadEvents = ISLAND_EVENTS.filter((event) => save.progress.unlocked >= event.unlockLevel && !save.journal.readEvents.includes(event.id)).length;
   eventsCard.innerHTML = `<div class="journal-section-head"><div><h3>События путешествия</h3><p class="reward-sub">Промежуточные встречи появляются прямо по ходу кампании.</p></div><strong class="journal-new-count" ${unreadEvents ? '' : 'hidden'}>${unreadEvents} новых</strong></div>` +
     `<div class="journal-event-list">${ISLAND_EVENTS.map((event) => {
@@ -4197,10 +4244,24 @@ function renderWorldJournal(): void {
 
   const arsenalCard = document.createElement('section');
   arsenalCard.className = 'reward-card journal-card journal-arsenal-card';
+  arsenalCard.dataset.journalSection = 'arsenal';
   const boosterCount = (kind: string): number => Number(save.wallet[kind as keyof typeof save.wallet] ?? 0);
   arsenalCard.innerHTML = `<div class="journal-section-head"><div><h3>Арсенал</h3><p class="reward-sub">Все бонусы и специальные фишки собраны в одной offline-справке.</p></div><span class="journal-history-mark" aria-hidden="true">⚔</span></div>` +
     `<div class="arsenal-grid">${ARSENAL_ENTRIES.map((entry) => `<article class="arsenal-entry"><span class="arsenal-icon" aria-hidden="true">${entry.icon}</span><div><b>${escapeHtml(entry.name)}</b><small>${escapeHtml(entry.description)}</small><p>${escapeHtml(entry.hint)}</p></div>${entry.boosterKind ? `<strong class="arsenal-stock">×${boosterCount(entry.boosterKind)}</strong>` : ''}</article>`).join('')}</div>`;
   body.appendChild(arsenalCard);
+
+  const bestiaryCard = document.createElement('section');
+  bestiaryCard.className = 'reward-card journal-card journal-bestiary-card';
+  bestiaryCard.dataset.journalSection = 'bestiary';
+  bestiaryCard.innerHTML = `<div class="journal-section-head"><div><h3>Бестиарий стражей</h3><p class="reward-sub">Особенности боссов и последствия победы сохраняются в журнале.</p></div><span class="journal-history-mark" aria-hidden="true">👁️</span></div>` +
+    `<div class="bestiary-grid">${ISLAND_EPISODES.map((episode) => {
+      const boss = bossForEpisode(episode.island);
+      if (!boss) return '';
+      const defeated = save.bosses.defeated.includes(boss.id);
+      const consequence = consequenceForBoss(boss.id);
+      return `<article class="bestiary-entry${defeated ? ' defeated' : ' locked'}"><div class="bestiary-head"><span>${boss.icon}</span><div><b>${escapeHtml(boss.name)}</b><small>${escapeHtml(boss.title)} · остров ${boss.island}</small></div>${defeated ? '<i>ПОВЕРЖЕН</i>' : '<i>СКРЫТ</i>'}</div><p>${escapeHtml(defeated ? boss.intro : 'Сведения откроются после первой победы над этим боссом.')}</p>${defeated && consequence ? `<small class="bestiary-consequence">${escapeHtml(consequence.text)}</small>` : ''}</article>`;
+    }).join('')}</div>`;
+  body.appendChild(bestiaryCard);
 
   for (const episode of ISLAND_EPISODES) {
     const island = getIsland(episode.island);
@@ -4209,6 +4270,8 @@ function renderWorldJournal(): void {
     const read = save.journal.readEpisodes.includes(`island-episode-${episode.island}`);
     const card = document.createElement('article');
     card.className = `reward-card journal-episode ${state}`;
+    card.dataset.journalSection = 'islands';
+    if (!read && state !== 'locked') card.dataset.journalNew = 'true';
     if (state === 'locked') {
       card.innerHTML = `<div class="journal-episode-head"><span>Остров ${episode.island}</span><b>🔒 ${escapeHtml(island.name)}</b></div><p class="reward-sub">Эпизод откроется по мере прохождения кампании.</p>`;
     } else {
@@ -4226,7 +4289,8 @@ function renderWorldJournal(): void {
           `<p><b>Финальная сцена</b>${escapeHtml(episode.finale)}</p>` +
         `</div>` +
         `<p class="journal-artifact">🏺 ${escapeHtml(episode.artifactHint)}</p>` +
-        `<p class="journal-boss">${boss?.icon ?? '👁️'} <b>${escapeHtml(boss?.name ?? 'Страж острова')}</b> · ${boss && save.bosses.defeated.includes(boss.id) ? 'повержен' : 'сведения откроются после встречи'}</p>` +
+        `<p class="journal-boss">${boss?.icon ?? '👁️'} <b>${escapeHtml(boss?.name ?? 'Страж острова')}</b> · ${boss && save.bosses.defeated.includes(boss.id) ? 'повержен · остров получил новый защитный маршрут' : 'сведения откроются после встречи'}</p>` +
+        `${(() => { const task = taskForIsland(episode.island); const progress = Math.min(task?.target ?? 6, Number(save.progress.stars[String(episode.island * 30)] ?? 0) + Number(save.islands.restored[String(episode.island)] ?? 0)); return task ? `<div class="journal-task"><b>Задание острова</b><span>${escapeHtml(task.title)} · ${progress}/${task.target}</span><small>${escapeHtml(task.description)} Награда: ${escapeHtml(task.rewardLabel)}</small></div>` : ''; })()}` +
         `<button class="btn btn-ghost journal-read" type="button">${read ? 'Эпизод прочитан' : 'Отметить эпизод прочитанным'}</button>`;
       const readButton = card.querySelector<HTMLButtonElement>('.journal-read')!;
       readButton.disabled = read;
@@ -4237,6 +4301,12 @@ function renderWorldJournal(): void {
       });
     }
     body.appendChild(card);
+  }
+  const cards = [...body.querySelectorAll<HTMLElement>('[data-journal-section]')];
+  for (const card of cards) {
+    const section = card.dataset.journalSection as JournalTab;
+    const isNew = card.dataset.journalNew === 'true' || card.querySelector('.journal-event:not(.read):not(.locked), .keeper-story-scene:not(.read):not(.locked)') !== null;
+    card.hidden = journalTab === 'new' ? !isNew : section !== journalTab;
   }
 }
 
