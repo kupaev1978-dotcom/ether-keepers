@@ -4,8 +4,8 @@ import type { LevelDef, LevelGoal, MirrorCellDef, Pos } from './types';
 
 export const ISLAND_11_ID = 11;
 export const ISLAND_11_LEVEL_START = 301;
-export const ISLAND_11_LEVEL_END = 330;
-export const ISLAND_11_LEVEL_COUNT = 30;
+export const ISLAND_11_LEVEL_END = 400;
+export const ISLAND_11_LEVEL_COUNT = 100;
 
 export type MirrorCell = MirrorCellDef;
 
@@ -49,6 +49,8 @@ const STAGES: Island11Level['stage'][] = [
   'combined', 'combined', 'combined', 'combined', 'combined',
   'final-preparation', 'final-preparation', 'final-preparation', 'final-preparation', 'final-preparation',
   'finale',
+  ...Array.from({ length: 69 }, () => 'final-preparation' as const),
+  'finale',
 ];
 
 const NAMES = [
@@ -65,11 +67,20 @@ function stageMirrorCount(stage: Island11Level['stage']): number {
   return stage === 'intro' ? 0 : stage === 'first-mirror' ? 2 : stage === 'mirrored-goals' ? 3 : stage === 'mirrored-obstacles' ? 4 : stage === 'combined' ? 5 : 6;
 }
 
-function mirrorCells(index: number, count: number): MirrorCell[] {
+function mirrorCells(index: number, count: number, layout: LevelDef['layout']): MirrorCell[] {
   const cells: MirrorCell[] = [];
-  for (let i = 0; i < count; i++) {
+  const blocked = new Set(
+    (layout?.holes ?? [])
+      .concat((layout?.blockers ?? []).map(({ r, c }) => ({ r, c })))
+      .map(({ r, c }) => `${r}:${c}`),
+  );
+  const used = new Set<string>();
+  for (let i = 0, attempts = 0; cells.length < count && attempts < 64; i++, attempts++) {
     const r = (index * 3 + i * 2 + 1) % 8;
     const c = (index * 5 + i * 3 + 1) % 8;
+    const key = `${r}:${c}`;
+    if (blocked.has(key) || used.has(key)) continue;
+    used.add(key);
     cells.push({ r, c, charge: 2 + ((index + i) % 3) });
   }
   return cells;
@@ -106,21 +117,24 @@ function goalsFor(index: number, stage: Island11Level['stage']): LevelGoal[] {
 export function generateIsland11Levels(): Island11Level[] {
   return STAGES.map((stage, offset) => {
     const id = ISLAND_11_LEVEL_START + offset;
+    const layout = layoutFor(offset, stage);
     return {
       id,
       island: ISLAND_11_ID,
-      name: NAMES[offset],
+      name: NAMES[offset] ?? `Зеркальная отмель ${offset + 1}`,
       width: 8,
       height: 8,
-      moves: stage === 'finale' ? 26 : Math.max(18, 28 - Math.floor(offset / 5)),
+      // The 100-level extension adds layered score/obstacle goals; keep a
+      // playable reserve instead of compressing late preparation stages to 18 moves.
+      moves: stage === 'finale' ? 26 : Math.max(22, 28 - Math.floor(offset / 5)),
       colors: 6,
       seed: 11000 + id,
       goals: goalsFor(offset, stage),
       tip: offset < 4 ? 'Осмотрись: зеркальные клетки появятся после вступления.' : 'Заверши ход рядом с зеркальной клеткой, пока она не набрала заряд.',
-      layout: layoutFor(offset, stage),
+      layout,
       chapter: 'chapter-11',
       mechanic: 'mirror-cell',
-      mirrorCells: mirrorCells(offset, stageMirrorCount(stage)),
+      mirrorCells: mirrorCells(offset, stageMirrorCount(stage), layout),
       stage,
     };
   });

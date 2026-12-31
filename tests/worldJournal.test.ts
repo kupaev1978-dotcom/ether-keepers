@@ -9,7 +9,7 @@ import { BOSS_CONSEQUENCES, consequenceForBoss, ISLAND_TASKS, taskForIsland } fr
 
 describe('World journal', () => {
   it('contains one complete five-beat episode for every island', () => {
-    expect(ISLAND_EPISODES).toHaveLength(11);
+    expect(ISLAND_EPISODES).toHaveLength(13);
     for (const episode of ISLAND_EPISODES) {
       expect([episode.opening, episode.meeting, episode.conflict, episode.recovery, episode.finale].every(Boolean)).toBe(true);
       expect(episode.localCharacter.name).toBeTruthy();
@@ -34,7 +34,7 @@ describe('World journal', () => {
   });
 
   it('contains four progressive living-island events for every island', () => {
-    expect(ISLAND_EVENTS).toHaveLength(44);
+    expect(ISLAND_EVENTS).toHaveLength(52);
     for (const island of ISLANDS) {
       expect(eventsForIsland(island.id)).toHaveLength(4);
       expect(eventsForIsland(island.id).map((event) => event.order)).toEqual([1, 2, 3, 4]);

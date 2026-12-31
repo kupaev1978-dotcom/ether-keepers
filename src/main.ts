@@ -146,7 +146,9 @@ import {
   getLevel,
   ISLANDS,
   islandLabel,
+  islandEndLevel,
   islandOfLevel,
+  islandStartLevel,
   LEVELS,
   LEVELS_PER_ISLAND,
   levelIslandLabel,
@@ -682,7 +684,7 @@ function islandHasLevels(islandId: number): boolean {
 }
 
 function islandUnlocked(islandId: number): boolean {
-  return save.progress.unlocked >= (islandId - 1) * LEVELS_PER_ISLAND + 1;
+  return save.progress.unlocked >= islandStartLevel(islandId);
 }
 
 function renderMap(): void {
@@ -782,7 +784,7 @@ function renderMapBoss(islandId: number): void {
   $('map-boss-icon').textContent = boss.icon;
   $('map-boss-name').textContent = `${boss.name} · ${boss.title}`;
   $('map-boss-desc').textContent = !unlocked
-    ? `Победи уровень ${boss.island * LEVELS_PER_ISLAND} — и босс острова выйдет на бой.`
+    ? `Победи уровень ${islandEndLevel(boss.island)} — и босс острова выйдет на бой.`
     : defeated
       ? boss.id === ROOT_GUARDIAN_BOSS_ID
         ? 'Корнестраж освобождён и снова охраняет мыс. Можно сразиться снова.'
@@ -2128,7 +2130,7 @@ function startBoss(bossId: string): void {
   const boss = bossById(bossId);
   if (!boss) return;
   if (!bossUnlocked(save, boss)) {
-    toast(`Сначала победи уровень ${boss.island * LEVELS_PER_ISLAND}`);
+    toast(`Сначала победи уровень ${islandEndLevel(boss.island)}`);
     return;
   }
   closeOverlay('modal-result');
@@ -4240,7 +4242,7 @@ function renderWorldJournal(): void {
       const island = getIsland(episode.island);
       const state = journalIslandState(save, island);
       const open = state !== 'locked';
-      const unlockLevel = (island.id - 1) * LEVELS_PER_ISLAND + 1;
+      const unlockLevel = islandStartLevel(island.id);
       const milestone = state === 'complete' ? 'Остров восстановлен' : state === 'restored' ? 'Восстановление начато' : open ? 'Остров найден' : `Откроется на уровне ${unlockLevel}`;
       return `<li class="journal-timeline-item ${state}"><span class="journal-timeline-dot" aria-hidden="true"></span><div><b>Остров ${episode.island}: ${escapeHtml(island.name)}</b><small>${milestone}</small></div></li>`;
     }).join('')}</ol>`;

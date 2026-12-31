@@ -1827,6 +1827,6180 @@
         }
       ],
       "stage": "finale"
+    },
+    {
+      "id": 331,
+      "island": 11,
+      "name": "Зеркальная отмель 31",
+      "width": 8,
+      "height": 8,
+      "moves": 22,
+      "colors": 6,
+      "seed": 11331,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 0,
+          "count": 11
+        },
+        {
+          "type": "score",
+          "count": 1950
+        },
+        {
+          "type": "break",
+          "obstacle": "ice",
+          "count": 1
+        }
+      ],
+      "tip": "Заверши ход рядом с зеркальной клеткой, пока она не набрала заряд.",
+      "layout": {
+        "fog": [
+          {
+            "r": 7,
+            "c": 6
+          },
+          {
+            "r": 2,
+            "c": 7
+          }
+        ],
+        "ice": [
+          {
+            "r": 0,
+            "c": 3
+          }
+        ],
+        "blockers": [
+          {
+            "r": 3,
+            "c": 0,
+            "kind": "stone",
+            "hp": 1
+          }
+        ]
+      },
+      "chapter": "chapter-11",
+      "mechanic": "mirror-cell",
+      "mirrorCells": [
+        {
+          "r": 3,
+          "c": 7,
+          "charge": 2
+        },
+        {
+          "r": 5,
+          "c": 2,
+          "charge": 3
+        },
+        {
+          "r": 7,
+          "c": 5,
+          "charge": 4
+        },
+        {
+          "r": 1,
+          "c": 0,
+          "charge": 2
+        },
+        {
+          "r": 3,
+          "c": 3,
+          "charge": 3
+        },
+        {
+          "r": 5,
+          "c": 6,
+          "charge": 4
+        }
+      ],
+      "stage": "final-preparation"
+    },
+    {
+      "id": 332,
+      "island": 11,
+      "name": "Зеркальная отмель 32",
+      "width": 8,
+      "height": 8,
+      "moves": 22,
+      "colors": 6,
+      "seed": 11332,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 1,
+          "count": 11
+        },
+        {
+          "type": "score",
+          "count": 1985
+        },
+        {
+          "type": "break",
+          "obstacle": "vine",
+          "count": 1
+        }
+      ],
+      "tip": "Заверши ход рядом с зеркальной клеткой, пока она не набрала заряд.",
+      "layout": {
+        "fog": [
+          {
+            "r": 0,
+            "c": 0
+          },
+          {
+            "r": 3,
+            "c": 2
+          }
+        ],
+        "ice": [
+          {
+            "r": 1,
+            "c": 6
+          }
+        ],
+        "blockers": [
+          {
+            "r": 4,
+            "c": 2,
+            "kind": "vine",
+            "hp": 1
+          }
+        ]
+      },
+      "chapter": "chapter-11",
+      "mechanic": "mirror-cell",
+      "mirrorCells": [
+        {
+          "r": 6,
+          "c": 4,
+          "charge": 3
+        },
+        {
+          "r": 0,
+          "c": 7,
+          "charge": 4
+        },
+        {
+          "r": 2,
+          "c": 2,
+          "charge": 2
+        },
+        {
+          "r": 4,
+          "c": 5,
+          "charge": 3
+        },
+        {
+          "r": 6,
+          "c": 0,
+          "charge": 4
+        },
+        {
+          "r": 0,
+          "c": 3,
+          "charge": 2
+        }
+      ],
+      "stage": "final-preparation"
+    },
+    {
+      "id": 333,
+      "island": 11,
+      "name": "Зеркальная отмель 33",
+      "width": 8,
+      "height": 8,
+      "moves": 22,
+      "colors": 6,
+      "seed": 11333,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 2,
+          "count": 12
+        },
+        {
+          "type": "score",
+          "count": 2020
+        },
+        {
+          "type": "break",
+          "obstacle": "ice",
+          "count": 1
+        }
+      ],
+      "tip": "Заверши ход рядом с зеркальной клеткой, пока она не набрала заряд.",
+      "layout": {
+        "fog": [
+          {
+            "r": 1,
+            "c": 2
+          },
+          {
+            "r": 4,
+            "c": 5
+          }
+        ],
+        "ice": [
+          {
+            "r": 2,
+            "c": 1
+          }
+        ],
+        "blockers": [
+          {
+            "r": 5,
+            "c": 4,
+            "kind": "stone",
+            "hp": 1
+          }
+        ]
+      },
+      "chapter": "chapter-11",
+      "mechanic": "mirror-cell",
+      "mirrorCells": [
+        {
+          "r": 1,
+          "c": 1,
+          "charge": 4
+        },
+        {
+          "r": 3,
+          "c": 4,
+          "charge": 2
+        },
+        {
+          "r": 5,
+          "c": 7,
+          "charge": 3
+        },
+        {
+          "r": 7,
+          "c": 2,
+          "charge": 4
+        },
+        {
+          "r": 1,
+          "c": 5,
+          "charge": 2
+        },
+        {
+          "r": 3,
+          "c": 0,
+          "charge": 3
+        }
+      ],
+      "stage": "final-preparation"
+    },
+    {
+      "id": 334,
+      "island": 11,
+      "name": "Зеркальная отмель 34",
+      "width": 8,
+      "height": 8,
+      "moves": 22,
+      "colors": 6,
+      "seed": 11334,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 3,
+          "count": 12
+        },
+        {
+          "type": "score",
+          "count": 2055
+        },
+        {
+          "type": "break",
+          "obstacle": "vine",
+          "count": 1
+        }
+      ],
+      "tip": "Заверши ход рядом с зеркальной клеткой, пока она не набрала заряд.",
+      "layout": {
+        "fog": [
+          {
+            "r": 2,
+            "c": 4
+          },
+          {
+            "r": 5,
+            "c": 0
+          }
+        ],
+        "ice": [
+          {
+            "r": 3,
+            "c": 4
+          }
+        ],
+        "blockers": [
+          {
+            "r": 6,
+            "c": 6,
+            "kind": "vine",
+            "hp": 1
+          }
+        ]
+      },
+      "chapter": "chapter-11",
+      "mechanic": "mirror-cell",
+      "mirrorCells": [
+        {
+          "r": 4,
+          "c": 6,
+          "charge": 2
+        },
+        {
+          "r": 6,
+          "c": 1,
+          "charge": 3
+        },
+        {
+          "r": 0,
+          "c": 4,
+          "charge": 4
+        },
+        {
+          "r": 2,
+          "c": 7,
+          "charge": 2
+        },
+        {
+          "r": 4,
+          "c": 2,
+          "charge": 3
+        },
+        {
+          "r": 6,
+          "c": 5,
+          "charge": 4
+        }
+      ],
+      "stage": "final-preparation"
+    },
+    {
+      "id": 335,
+      "island": 11,
+      "name": "Зеркальная отмель 35",
+      "width": 8,
+      "height": 8,
+      "moves": 22,
+      "colors": 6,
+      "seed": 11335,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 4,
+          "count": 12
+        },
+        {
+          "type": "score",
+          "count": 2090
+        },
+        {
+          "type": "break",
+          "obstacle": "ice",
+          "count": 1
+        }
+      ],
+      "tip": "Заверши ход рядом с зеркальной клеткой, пока она не набрала заряд.",
+      "layout": {
+        "fog": [
+          {
+            "r": 3,
+            "c": 6
+          },
+          {
+            "r": 6,
+            "c": 3
+          }
+        ],
+        "ice": [
+          {
+            "r": 4,
+            "c": 7
+          }
+        ],
+        "blockers": [
+          {
+            "r": 7,
+            "c": 0,
+            "kind": "stone",
+            "hp": 1
+          }
+        ]
+      },
+      "chapter": "chapter-11",
+      "mechanic": "mirror-cell",
+      "mirrorCells": [
+        {
+          "r": 7,
+          "c": 3,
+          "charge": 3
+        },
+        {
+          "r": 1,
+          "c": 6,
+          "charge": 4
+        },
+        {
+          "r": 3,
+          "c": 1,
+          "charge": 2
+        },
+        {
+          "r": 5,
+          "c": 4,
+          "charge": 3
+        },
+        {
+          "r": 7,
+          "c": 7,
+          "charge": 4
+        },
+        {
+          "r": 1,
+          "c": 2,
+          "charge": 2
+        }
+      ],
+      "stage": "final-preparation"
+    },
+    {
+      "id": 336,
+      "island": 11,
+      "name": "Зеркальная отмель 36",
+      "width": 8,
+      "height": 8,
+      "moves": 22,
+      "colors": 6,
+      "seed": 11336,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 5,
+          "count": 12
+        },
+        {
+          "type": "score",
+          "count": 2125
+        },
+        {
+          "type": "break",
+          "obstacle": "vine",
+          "count": 1
+        }
+      ],
+      "tip": "Заверши ход рядом с зеркальной клеткой, пока она не набрала заряд.",
+      "layout": {
+        "fog": [
+          {
+            "r": 4,
+            "c": 0
+          },
+          {
+            "r": 7,
+            "c": 6
+          }
+        ],
+        "ice": [
+          {
+            "r": 5,
+            "c": 2
+          }
+        ],
+        "blockers": [
+          {
+            "r": 0,
+            "c": 2,
+            "kind": "vine",
+            "hp": 1
+          }
+        ]
+      },
+      "chapter": "chapter-11",
+      "mechanic": "mirror-cell",
+      "mirrorCells": [
+        {
+          "r": 2,
+          "c": 0,
+          "charge": 4
+        },
+        {
+          "r": 4,
+          "c": 3,
+          "charge": 2
+        },
+        {
+          "r": 6,
+          "c": 6,
+          "charge": 3
+        },
+        {
+          "r": 0,
+          "c": 1,
+          "charge": 4
+        },
+        {
+          "r": 2,
+          "c": 4,
+          "charge": 2
+        },
+        {
+          "r": 4,
+          "c": 7,
+          "charge": 3
+        }
+      ],
+      "stage": "final-preparation"
+    },
+    {
+      "id": 337,
+      "island": 11,
+      "name": "Зеркальная отмель 37",
+      "width": 8,
+      "height": 8,
+      "moves": 22,
+      "colors": 6,
+      "seed": 11337,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 0,
+          "count": 12
+        },
+        {
+          "type": "score",
+          "count": 2160
+        },
+        {
+          "type": "break",
+          "obstacle": "ice",
+          "count": 1
+        }
+      ],
+      "tip": "Заверши ход рядом с зеркальной клеткой, пока она не набрала заряд.",
+      "layout": {
+        "fog": [
+          {
+            "r": 5,
+            "c": 2
+          },
+          {
+            "r": 0,
+            "c": 1
+          }
+        ],
+        "ice": [
+          {
+            "r": 6,
+            "c": 5
+          }
+        ],
+        "blockers": [
+          {
+            "r": 1,
+            "c": 4,
+            "kind": "stone",
+            "hp": 1
+          }
+        ]
+      },
+      "chapter": "chapter-11",
+      "mechanic": "mirror-cell",
+      "mirrorCells": [
+        {
+          "r": 5,
+          "c": 5,
+          "charge": 2
+        },
+        {
+          "r": 7,
+          "c": 0,
+          "charge": 3
+        },
+        {
+          "r": 1,
+          "c": 3,
+          "charge": 4
+        },
+        {
+          "r": 3,
+          "c": 6,
+          "charge": 2
+        },
+        {
+          "r": 5,
+          "c": 1,
+          "charge": 3
+        },
+        {
+          "r": 7,
+          "c": 4,
+          "charge": 4
+        }
+      ],
+      "stage": "final-preparation"
+    },
+    {
+      "id": 338,
+      "island": 11,
+      "name": "Зеркальная отмель 38",
+      "width": 8,
+      "height": 8,
+      "moves": 22,
+      "colors": 6,
+      "seed": 11338,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 1,
+          "count": 12
+        },
+        {
+          "type": "score",
+          "count": 2195
+        },
+        {
+          "type": "break",
+          "obstacle": "vine",
+          "count": 1
+        }
+      ],
+      "tip": "Заверши ход рядом с зеркальной клеткой, пока она не набрала заряд.",
+      "layout": {
+        "fog": [
+          {
+            "r": 6,
+            "c": 4
+          },
+          {
+            "r": 1,
+            "c": 4
+          }
+        ],
+        "ice": [
+          {
+            "r": 7,
+            "c": 0
+          }
+        ],
+        "blockers": [
+          {
+            "r": 2,
+            "c": 6,
+            "kind": "vine",
+            "hp": 1
+          }
+        ]
+      },
+      "chapter": "chapter-11",
+      "mechanic": "mirror-cell",
+      "mirrorCells": [
+        {
+          "r": 0,
+          "c": 2,
+          "charge": 3
+        },
+        {
+          "r": 2,
+          "c": 5,
+          "charge": 4
+        },
+        {
+          "r": 4,
+          "c": 0,
+          "charge": 2
+        },
+        {
+          "r": 6,
+          "c": 3,
+          "charge": 3
+        },
+        {
+          "r": 0,
+          "c": 6,
+          "charge": 4
+        },
+        {
+          "r": 2,
+          "c": 1,
+          "charge": 2
+        }
+      ],
+      "stage": "final-preparation"
+    },
+    {
+      "id": 339,
+      "island": 11,
+      "name": "Зеркальная отмель 39",
+      "width": 8,
+      "height": 8,
+      "moves": 22,
+      "colors": 6,
+      "seed": 11339,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 2,
+          "count": 12
+        },
+        {
+          "type": "score",
+          "count": 2230
+        },
+        {
+          "type": "break",
+          "obstacle": "ice",
+          "count": 1
+        }
+      ],
+      "tip": "Заверши ход рядом с зеркальной клеткой, пока она не набрала заряд.",
+      "layout": {
+        "fog": [
+          {
+            "r": 7,
+            "c": 6
+          },
+          {
+            "r": 2,
+            "c": 7
+          }
+        ],
+        "ice": [
+          {
+            "r": 0,
+            "c": 3
+          }
+        ],
+        "blockers": [
+          {
+            "r": 3,
+            "c": 0,
+            "kind": "stone",
+            "hp": 1
+          }
+        ]
+      },
+      "chapter": "chapter-11",
+      "mechanic": "mirror-cell",
+      "mirrorCells": [
+        {
+          "r": 3,
+          "c": 7,
+          "charge": 4
+        },
+        {
+          "r": 5,
+          "c": 2,
+          "charge": 2
+        },
+        {
+          "r": 7,
+          "c": 5,
+          "charge": 3
+        },
+        {
+          "r": 1,
+          "c": 0,
+          "charge": 4
+        },
+        {
+          "r": 3,
+          "c": 3,
+          "charge": 2
+        },
+        {
+          "r": 5,
+          "c": 6,
+          "charge": 3
+        }
+      ],
+      "stage": "final-preparation"
+    },
+    {
+      "id": 340,
+      "island": 11,
+      "name": "Зеркальная отмель 40",
+      "width": 8,
+      "height": 8,
+      "moves": 22,
+      "colors": 6,
+      "seed": 11340,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 3,
+          "count": 12
+        },
+        {
+          "type": "score",
+          "count": 2265
+        },
+        {
+          "type": "break",
+          "obstacle": "vine",
+          "count": 1
+        }
+      ],
+      "tip": "Заверши ход рядом с зеркальной клеткой, пока она не набрала заряд.",
+      "layout": {
+        "fog": [
+          {
+            "r": 0,
+            "c": 0
+          },
+          {
+            "r": 3,
+            "c": 2
+          }
+        ],
+        "ice": [
+          {
+            "r": 1,
+            "c": 6
+          }
+        ],
+        "blockers": [
+          {
+            "r": 4,
+            "c": 2,
+            "kind": "vine",
+            "hp": 1
+          }
+        ]
+      },
+      "chapter": "chapter-11",
+      "mechanic": "mirror-cell",
+      "mirrorCells": [
+        {
+          "r": 6,
+          "c": 4,
+          "charge": 2
+        },
+        {
+          "r": 0,
+          "c": 7,
+          "charge": 3
+        },
+        {
+          "r": 2,
+          "c": 2,
+          "charge": 4
+        },
+        {
+          "r": 4,
+          "c": 5,
+          "charge": 2
+        },
+        {
+          "r": 6,
+          "c": 0,
+          "charge": 3
+        },
+        {
+          "r": 0,
+          "c": 3,
+          "charge": 4
+        }
+      ],
+      "stage": "final-preparation"
+    },
+    {
+      "id": 341,
+      "island": 11,
+      "name": "Зеркальная отмель 41",
+      "width": 8,
+      "height": 8,
+      "moves": 22,
+      "colors": 6,
+      "seed": 11341,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 4,
+          "count": 13
+        },
+        {
+          "type": "score",
+          "count": 2300
+        },
+        {
+          "type": "break",
+          "obstacle": "ice",
+          "count": 1
+        }
+      ],
+      "tip": "Заверши ход рядом с зеркальной клеткой, пока она не набрала заряд.",
+      "layout": {
+        "fog": [
+          {
+            "r": 1,
+            "c": 2
+          },
+          {
+            "r": 4,
+            "c": 5
+          }
+        ],
+        "ice": [
+          {
+            "r": 2,
+            "c": 1
+          }
+        ],
+        "blockers": [
+          {
+            "r": 5,
+            "c": 4,
+            "kind": "stone",
+            "hp": 1
+          }
+        ]
+      },
+      "chapter": "chapter-11",
+      "mechanic": "mirror-cell",
+      "mirrorCells": [
+        {
+          "r": 1,
+          "c": 1,
+          "charge": 3
+        },
+        {
+          "r": 3,
+          "c": 4,
+          "charge": 4
+        },
+        {
+          "r": 5,
+          "c": 7,
+          "charge": 2
+        },
+        {
+          "r": 7,
+          "c": 2,
+          "charge": 3
+        },
+        {
+          "r": 1,
+          "c": 5,
+          "charge": 4
+        },
+        {
+          "r": 3,
+          "c": 0,
+          "charge": 2
+        }
+      ],
+      "stage": "final-preparation"
+    },
+    {
+      "id": 342,
+      "island": 11,
+      "name": "Зеркальная отмель 42",
+      "width": 8,
+      "height": 8,
+      "moves": 22,
+      "colors": 6,
+      "seed": 11342,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 5,
+          "count": 13
+        },
+        {
+          "type": "score",
+          "count": 2335
+        },
+        {
+          "type": "break",
+          "obstacle": "vine",
+          "count": 1
+        }
+      ],
+      "tip": "Заверши ход рядом с зеркальной клеткой, пока она не набрала заряд.",
+      "layout": {
+        "fog": [
+          {
+            "r": 2,
+            "c": 4
+          },
+          {
+            "r": 5,
+            "c": 0
+          }
+        ],
+        "ice": [
+          {
+            "r": 3,
+            "c": 4
+          }
+        ],
+        "blockers": [
+          {
+            "r": 6,
+            "c": 6,
+            "kind": "vine",
+            "hp": 1
+          }
+        ]
+      },
+      "chapter": "chapter-11",
+      "mechanic": "mirror-cell",
+      "mirrorCells": [
+        {
+          "r": 4,
+          "c": 6,
+          "charge": 4
+        },
+        {
+          "r": 6,
+          "c": 1,
+          "charge": 2
+        },
+        {
+          "r": 0,
+          "c": 4,
+          "charge": 3
+        },
+        {
+          "r": 2,
+          "c": 7,
+          "charge": 4
+        },
+        {
+          "r": 4,
+          "c": 2,
+          "charge": 2
+        },
+        {
+          "r": 6,
+          "c": 5,
+          "charge": 3
+        }
+      ],
+      "stage": "final-preparation"
+    },
+    {
+      "id": 343,
+      "island": 11,
+      "name": "Зеркальная отмель 43",
+      "width": 8,
+      "height": 8,
+      "moves": 22,
+      "colors": 6,
+      "seed": 11343,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 0,
+          "count": 13
+        },
+        {
+          "type": "score",
+          "count": 2370
+        },
+        {
+          "type": "break",
+          "obstacle": "ice",
+          "count": 1
+        }
+      ],
+      "tip": "Заверши ход рядом с зеркальной клеткой, пока она не набрала заряд.",
+      "layout": {
+        "fog": [
+          {
+            "r": 3,
+            "c": 6
+          },
+          {
+            "r": 6,
+            "c": 3
+          }
+        ],
+        "ice": [
+          {
+            "r": 4,
+            "c": 7
+          }
+        ],
+        "blockers": [
+          {
+            "r": 7,
+            "c": 0,
+            "kind": "stone",
+            "hp": 1
+          }
+        ]
+      },
+      "chapter": "chapter-11",
+      "mechanic": "mirror-cell",
+      "mirrorCells": [
+        {
+          "r": 7,
+          "c": 3,
+          "charge": 2
+        },
+        {
+          "r": 1,
+          "c": 6,
+          "charge": 3
+        },
+        {
+          "r": 3,
+          "c": 1,
+          "charge": 4
+        },
+        {
+          "r": 5,
+          "c": 4,
+          "charge": 2
+        },
+        {
+          "r": 7,
+          "c": 7,
+          "charge": 3
+        },
+        {
+          "r": 1,
+          "c": 2,
+          "charge": 4
+        }
+      ],
+      "stage": "final-preparation"
+    },
+    {
+      "id": 344,
+      "island": 11,
+      "name": "Зеркальная отмель 44",
+      "width": 8,
+      "height": 8,
+      "moves": 22,
+      "colors": 6,
+      "seed": 11344,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 1,
+          "count": 13
+        },
+        {
+          "type": "score",
+          "count": 2405
+        },
+        {
+          "type": "break",
+          "obstacle": "vine",
+          "count": 1
+        }
+      ],
+      "tip": "Заверши ход рядом с зеркальной клеткой, пока она не набрала заряд.",
+      "layout": {
+        "fog": [
+          {
+            "r": 4,
+            "c": 0
+          },
+          {
+            "r": 7,
+            "c": 6
+          }
+        ],
+        "ice": [
+          {
+            "r": 5,
+            "c": 2
+          }
+        ],
+        "blockers": [
+          {
+            "r": 0,
+            "c": 2,
+            "kind": "vine",
+            "hp": 1
+          }
+        ]
+      },
+      "chapter": "chapter-11",
+      "mechanic": "mirror-cell",
+      "mirrorCells": [
+        {
+          "r": 2,
+          "c": 0,
+          "charge": 3
+        },
+        {
+          "r": 4,
+          "c": 3,
+          "charge": 4
+        },
+        {
+          "r": 6,
+          "c": 6,
+          "charge": 2
+        },
+        {
+          "r": 0,
+          "c": 1,
+          "charge": 3
+        },
+        {
+          "r": 2,
+          "c": 4,
+          "charge": 4
+        },
+        {
+          "r": 4,
+          "c": 7,
+          "charge": 2
+        }
+      ],
+      "stage": "final-preparation"
+    },
+    {
+      "id": 345,
+      "island": 11,
+      "name": "Зеркальная отмель 45",
+      "width": 8,
+      "height": 8,
+      "moves": 22,
+      "colors": 6,
+      "seed": 11345,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 2,
+          "count": 13
+        },
+        {
+          "type": "score",
+          "count": 2440
+        },
+        {
+          "type": "break",
+          "obstacle": "ice",
+          "count": 1
+        }
+      ],
+      "tip": "Заверши ход рядом с зеркальной клеткой, пока она не набрала заряд.",
+      "layout": {
+        "fog": [
+          {
+            "r": 5,
+            "c": 2
+          },
+          {
+            "r": 0,
+            "c": 1
+          }
+        ],
+        "ice": [
+          {
+            "r": 6,
+            "c": 5
+          }
+        ],
+        "blockers": [
+          {
+            "r": 1,
+            "c": 4,
+            "kind": "stone",
+            "hp": 1
+          }
+        ]
+      },
+      "chapter": "chapter-11",
+      "mechanic": "mirror-cell",
+      "mirrorCells": [
+        {
+          "r": 5,
+          "c": 5,
+          "charge": 4
+        },
+        {
+          "r": 7,
+          "c": 0,
+          "charge": 2
+        },
+        {
+          "r": 1,
+          "c": 3,
+          "charge": 3
+        },
+        {
+          "r": 3,
+          "c": 6,
+          "charge": 4
+        },
+        {
+          "r": 5,
+          "c": 1,
+          "charge": 2
+        },
+        {
+          "r": 7,
+          "c": 4,
+          "charge": 3
+        }
+      ],
+      "stage": "final-preparation"
+    },
+    {
+      "id": 346,
+      "island": 11,
+      "name": "Зеркальная отмель 46",
+      "width": 8,
+      "height": 8,
+      "moves": 22,
+      "colors": 6,
+      "seed": 11346,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 3,
+          "count": 13
+        },
+        {
+          "type": "score",
+          "count": 2475
+        },
+        {
+          "type": "break",
+          "obstacle": "vine",
+          "count": 1
+        }
+      ],
+      "tip": "Заверши ход рядом с зеркальной клеткой, пока она не набрала заряд.",
+      "layout": {
+        "fog": [
+          {
+            "r": 6,
+            "c": 4
+          },
+          {
+            "r": 1,
+            "c": 4
+          }
+        ],
+        "ice": [
+          {
+            "r": 7,
+            "c": 0
+          }
+        ],
+        "blockers": [
+          {
+            "r": 2,
+            "c": 6,
+            "kind": "vine",
+            "hp": 1
+          }
+        ]
+      },
+      "chapter": "chapter-11",
+      "mechanic": "mirror-cell",
+      "mirrorCells": [
+        {
+          "r": 0,
+          "c": 2,
+          "charge": 2
+        },
+        {
+          "r": 2,
+          "c": 5,
+          "charge": 3
+        },
+        {
+          "r": 4,
+          "c": 0,
+          "charge": 4
+        },
+        {
+          "r": 6,
+          "c": 3,
+          "charge": 2
+        },
+        {
+          "r": 0,
+          "c": 6,
+          "charge": 3
+        },
+        {
+          "r": 2,
+          "c": 1,
+          "charge": 4
+        }
+      ],
+      "stage": "final-preparation"
+    },
+    {
+      "id": 347,
+      "island": 11,
+      "name": "Зеркальная отмель 47",
+      "width": 8,
+      "height": 8,
+      "moves": 22,
+      "colors": 6,
+      "seed": 11347,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 4,
+          "count": 13
+        },
+        {
+          "type": "score",
+          "count": 2510
+        },
+        {
+          "type": "break",
+          "obstacle": "ice",
+          "count": 1
+        }
+      ],
+      "tip": "Заверши ход рядом с зеркальной клеткой, пока она не набрала заряд.",
+      "layout": {
+        "fog": [
+          {
+            "r": 7,
+            "c": 6
+          },
+          {
+            "r": 2,
+            "c": 7
+          }
+        ],
+        "ice": [
+          {
+            "r": 0,
+            "c": 3
+          }
+        ],
+        "blockers": [
+          {
+            "r": 3,
+            "c": 0,
+            "kind": "stone",
+            "hp": 1
+          }
+        ]
+      },
+      "chapter": "chapter-11",
+      "mechanic": "mirror-cell",
+      "mirrorCells": [
+        {
+          "r": 3,
+          "c": 7,
+          "charge": 3
+        },
+        {
+          "r": 5,
+          "c": 2,
+          "charge": 4
+        },
+        {
+          "r": 7,
+          "c": 5,
+          "charge": 2
+        },
+        {
+          "r": 1,
+          "c": 0,
+          "charge": 3
+        },
+        {
+          "r": 3,
+          "c": 3,
+          "charge": 4
+        },
+        {
+          "r": 5,
+          "c": 6,
+          "charge": 2
+        }
+      ],
+      "stage": "final-preparation"
+    },
+    {
+      "id": 348,
+      "island": 11,
+      "name": "Зеркальная отмель 48",
+      "width": 8,
+      "height": 8,
+      "moves": 22,
+      "colors": 6,
+      "seed": 11348,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 5,
+          "count": 13
+        },
+        {
+          "type": "score",
+          "count": 2545
+        },
+        {
+          "type": "break",
+          "obstacle": "vine",
+          "count": 1
+        }
+      ],
+      "tip": "Заверши ход рядом с зеркальной клеткой, пока она не набрала заряд.",
+      "layout": {
+        "fog": [
+          {
+            "r": 0,
+            "c": 0
+          },
+          {
+            "r": 3,
+            "c": 2
+          }
+        ],
+        "ice": [
+          {
+            "r": 1,
+            "c": 6
+          }
+        ],
+        "blockers": [
+          {
+            "r": 4,
+            "c": 2,
+            "kind": "vine",
+            "hp": 1
+          }
+        ]
+      },
+      "chapter": "chapter-11",
+      "mechanic": "mirror-cell",
+      "mirrorCells": [
+        {
+          "r": 6,
+          "c": 4,
+          "charge": 4
+        },
+        {
+          "r": 0,
+          "c": 7,
+          "charge": 2
+        },
+        {
+          "r": 2,
+          "c": 2,
+          "charge": 3
+        },
+        {
+          "r": 4,
+          "c": 5,
+          "charge": 4
+        },
+        {
+          "r": 6,
+          "c": 0,
+          "charge": 2
+        },
+        {
+          "r": 0,
+          "c": 3,
+          "charge": 3
+        }
+      ],
+      "stage": "final-preparation"
+    },
+    {
+      "id": 349,
+      "island": 11,
+      "name": "Зеркальная отмель 49",
+      "width": 8,
+      "height": 8,
+      "moves": 22,
+      "colors": 6,
+      "seed": 11349,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 0,
+          "count": 14
+        },
+        {
+          "type": "score",
+          "count": 2580
+        },
+        {
+          "type": "break",
+          "obstacle": "ice",
+          "count": 1
+        }
+      ],
+      "tip": "Заверши ход рядом с зеркальной клеткой, пока она не набрала заряд.",
+      "layout": {
+        "fog": [
+          {
+            "r": 1,
+            "c": 2
+          },
+          {
+            "r": 4,
+            "c": 5
+          }
+        ],
+        "ice": [
+          {
+            "r": 2,
+            "c": 1
+          }
+        ],
+        "blockers": [
+          {
+            "r": 5,
+            "c": 4,
+            "kind": "stone",
+            "hp": 1
+          }
+        ]
+      },
+      "chapter": "chapter-11",
+      "mechanic": "mirror-cell",
+      "mirrorCells": [
+        {
+          "r": 1,
+          "c": 1,
+          "charge": 2
+        },
+        {
+          "r": 3,
+          "c": 4,
+          "charge": 3
+        },
+        {
+          "r": 5,
+          "c": 7,
+          "charge": 4
+        },
+        {
+          "r": 7,
+          "c": 2,
+          "charge": 2
+        },
+        {
+          "r": 1,
+          "c": 5,
+          "charge": 3
+        },
+        {
+          "r": 3,
+          "c": 0,
+          "charge": 4
+        }
+      ],
+      "stage": "final-preparation"
+    },
+    {
+      "id": 350,
+      "island": 11,
+      "name": "Зеркальная отмель 50",
+      "width": 8,
+      "height": 8,
+      "moves": 22,
+      "colors": 6,
+      "seed": 11350,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 1,
+          "count": 14
+        },
+        {
+          "type": "score",
+          "count": 2615
+        },
+        {
+          "type": "break",
+          "obstacle": "vine",
+          "count": 1
+        }
+      ],
+      "tip": "Заверши ход рядом с зеркальной клеткой, пока она не набрала заряд.",
+      "layout": {
+        "fog": [
+          {
+            "r": 2,
+            "c": 4
+          },
+          {
+            "r": 5,
+            "c": 0
+          }
+        ],
+        "ice": [
+          {
+            "r": 3,
+            "c": 4
+          }
+        ],
+        "blockers": [
+          {
+            "r": 6,
+            "c": 6,
+            "kind": "vine",
+            "hp": 1
+          }
+        ]
+      },
+      "chapter": "chapter-11",
+      "mechanic": "mirror-cell",
+      "mirrorCells": [
+        {
+          "r": 4,
+          "c": 6,
+          "charge": 3
+        },
+        {
+          "r": 6,
+          "c": 1,
+          "charge": 4
+        },
+        {
+          "r": 0,
+          "c": 4,
+          "charge": 2
+        },
+        {
+          "r": 2,
+          "c": 7,
+          "charge": 3
+        },
+        {
+          "r": 4,
+          "c": 2,
+          "charge": 4
+        },
+        {
+          "r": 6,
+          "c": 5,
+          "charge": 2
+        }
+      ],
+      "stage": "final-preparation"
+    },
+    {
+      "id": 351,
+      "island": 11,
+      "name": "Зеркальная отмель 51",
+      "width": 8,
+      "height": 8,
+      "moves": 22,
+      "colors": 6,
+      "seed": 11351,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 2,
+          "count": 14
+        },
+        {
+          "type": "score",
+          "count": 2650
+        },
+        {
+          "type": "break",
+          "obstacle": "ice",
+          "count": 1
+        }
+      ],
+      "tip": "Заверши ход рядом с зеркальной клеткой, пока она не набрала заряд.",
+      "layout": {
+        "fog": [
+          {
+            "r": 3,
+            "c": 6
+          },
+          {
+            "r": 6,
+            "c": 3
+          }
+        ],
+        "ice": [
+          {
+            "r": 4,
+            "c": 7
+          }
+        ],
+        "blockers": [
+          {
+            "r": 7,
+            "c": 0,
+            "kind": "stone",
+            "hp": 1
+          }
+        ]
+      },
+      "chapter": "chapter-11",
+      "mechanic": "mirror-cell",
+      "mirrorCells": [
+        {
+          "r": 7,
+          "c": 3,
+          "charge": 4
+        },
+        {
+          "r": 1,
+          "c": 6,
+          "charge": 2
+        },
+        {
+          "r": 3,
+          "c": 1,
+          "charge": 3
+        },
+        {
+          "r": 5,
+          "c": 4,
+          "charge": 4
+        },
+        {
+          "r": 7,
+          "c": 7,
+          "charge": 2
+        },
+        {
+          "r": 1,
+          "c": 2,
+          "charge": 3
+        }
+      ],
+      "stage": "final-preparation"
+    },
+    {
+      "id": 352,
+      "island": 11,
+      "name": "Зеркальная отмель 52",
+      "width": 8,
+      "height": 8,
+      "moves": 22,
+      "colors": 6,
+      "seed": 11352,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 3,
+          "count": 14
+        },
+        {
+          "type": "score",
+          "count": 2685
+        },
+        {
+          "type": "break",
+          "obstacle": "vine",
+          "count": 1
+        }
+      ],
+      "tip": "Заверши ход рядом с зеркальной клеткой, пока она не набрала заряд.",
+      "layout": {
+        "fog": [
+          {
+            "r": 4,
+            "c": 0
+          },
+          {
+            "r": 7,
+            "c": 6
+          }
+        ],
+        "ice": [
+          {
+            "r": 5,
+            "c": 2
+          }
+        ],
+        "blockers": [
+          {
+            "r": 0,
+            "c": 2,
+            "kind": "vine",
+            "hp": 1
+          }
+        ]
+      },
+      "chapter": "chapter-11",
+      "mechanic": "mirror-cell",
+      "mirrorCells": [
+        {
+          "r": 2,
+          "c": 0,
+          "charge": 2
+        },
+        {
+          "r": 4,
+          "c": 3,
+          "charge": 3
+        },
+        {
+          "r": 6,
+          "c": 6,
+          "charge": 4
+        },
+        {
+          "r": 0,
+          "c": 1,
+          "charge": 2
+        },
+        {
+          "r": 2,
+          "c": 4,
+          "charge": 3
+        },
+        {
+          "r": 4,
+          "c": 7,
+          "charge": 4
+        }
+      ],
+      "stage": "final-preparation"
+    },
+    {
+      "id": 353,
+      "island": 11,
+      "name": "Зеркальная отмель 53",
+      "width": 8,
+      "height": 8,
+      "moves": 22,
+      "colors": 6,
+      "seed": 11353,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 4,
+          "count": 14
+        },
+        {
+          "type": "score",
+          "count": 2720
+        },
+        {
+          "type": "break",
+          "obstacle": "ice",
+          "count": 1
+        }
+      ],
+      "tip": "Заверши ход рядом с зеркальной клеткой, пока она не набрала заряд.",
+      "layout": {
+        "fog": [
+          {
+            "r": 5,
+            "c": 2
+          },
+          {
+            "r": 0,
+            "c": 1
+          }
+        ],
+        "ice": [
+          {
+            "r": 6,
+            "c": 5
+          }
+        ],
+        "blockers": [
+          {
+            "r": 1,
+            "c": 4,
+            "kind": "stone",
+            "hp": 1
+          }
+        ]
+      },
+      "chapter": "chapter-11",
+      "mechanic": "mirror-cell",
+      "mirrorCells": [
+        {
+          "r": 5,
+          "c": 5,
+          "charge": 3
+        },
+        {
+          "r": 7,
+          "c": 0,
+          "charge": 4
+        },
+        {
+          "r": 1,
+          "c": 3,
+          "charge": 2
+        },
+        {
+          "r": 3,
+          "c": 6,
+          "charge": 3
+        },
+        {
+          "r": 5,
+          "c": 1,
+          "charge": 4
+        },
+        {
+          "r": 7,
+          "c": 4,
+          "charge": 2
+        }
+      ],
+      "stage": "final-preparation"
+    },
+    {
+      "id": 354,
+      "island": 11,
+      "name": "Зеркальная отмель 54",
+      "width": 8,
+      "height": 8,
+      "moves": 22,
+      "colors": 6,
+      "seed": 11354,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 5,
+          "count": 14
+        },
+        {
+          "type": "score",
+          "count": 2755
+        },
+        {
+          "type": "break",
+          "obstacle": "vine",
+          "count": 1
+        }
+      ],
+      "tip": "Заверши ход рядом с зеркальной клеткой, пока она не набрала заряд.",
+      "layout": {
+        "fog": [
+          {
+            "r": 6,
+            "c": 4
+          },
+          {
+            "r": 1,
+            "c": 4
+          }
+        ],
+        "ice": [
+          {
+            "r": 7,
+            "c": 0
+          }
+        ],
+        "blockers": [
+          {
+            "r": 2,
+            "c": 6,
+            "kind": "vine",
+            "hp": 1
+          }
+        ]
+      },
+      "chapter": "chapter-11",
+      "mechanic": "mirror-cell",
+      "mirrorCells": [
+        {
+          "r": 0,
+          "c": 2,
+          "charge": 4
+        },
+        {
+          "r": 2,
+          "c": 5,
+          "charge": 2
+        },
+        {
+          "r": 4,
+          "c": 0,
+          "charge": 3
+        },
+        {
+          "r": 6,
+          "c": 3,
+          "charge": 4
+        },
+        {
+          "r": 0,
+          "c": 6,
+          "charge": 2
+        },
+        {
+          "r": 2,
+          "c": 1,
+          "charge": 3
+        }
+      ],
+      "stage": "final-preparation"
+    },
+    {
+      "id": 355,
+      "island": 11,
+      "name": "Зеркальная отмель 55",
+      "width": 8,
+      "height": 8,
+      "moves": 22,
+      "colors": 6,
+      "seed": 11355,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 0,
+          "count": 14
+        },
+        {
+          "type": "score",
+          "count": 2790
+        },
+        {
+          "type": "break",
+          "obstacle": "ice",
+          "count": 1
+        }
+      ],
+      "tip": "Заверши ход рядом с зеркальной клеткой, пока она не набрала заряд.",
+      "layout": {
+        "fog": [
+          {
+            "r": 7,
+            "c": 6
+          },
+          {
+            "r": 2,
+            "c": 7
+          }
+        ],
+        "ice": [
+          {
+            "r": 0,
+            "c": 3
+          }
+        ],
+        "blockers": [
+          {
+            "r": 3,
+            "c": 0,
+            "kind": "stone",
+            "hp": 1
+          }
+        ]
+      },
+      "chapter": "chapter-11",
+      "mechanic": "mirror-cell",
+      "mirrorCells": [
+        {
+          "r": 3,
+          "c": 7,
+          "charge": 2
+        },
+        {
+          "r": 5,
+          "c": 2,
+          "charge": 3
+        },
+        {
+          "r": 7,
+          "c": 5,
+          "charge": 4
+        },
+        {
+          "r": 1,
+          "c": 0,
+          "charge": 2
+        },
+        {
+          "r": 3,
+          "c": 3,
+          "charge": 3
+        },
+        {
+          "r": 5,
+          "c": 6,
+          "charge": 4
+        }
+      ],
+      "stage": "final-preparation"
+    },
+    {
+      "id": 356,
+      "island": 11,
+      "name": "Зеркальная отмель 56",
+      "width": 8,
+      "height": 8,
+      "moves": 22,
+      "colors": 6,
+      "seed": 11356,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 1,
+          "count": 14
+        },
+        {
+          "type": "score",
+          "count": 2825
+        },
+        {
+          "type": "break",
+          "obstacle": "vine",
+          "count": 1
+        }
+      ],
+      "tip": "Заверши ход рядом с зеркальной клеткой, пока она не набрала заряд.",
+      "layout": {
+        "fog": [
+          {
+            "r": 0,
+            "c": 0
+          },
+          {
+            "r": 3,
+            "c": 2
+          }
+        ],
+        "ice": [
+          {
+            "r": 1,
+            "c": 6
+          }
+        ],
+        "blockers": [
+          {
+            "r": 4,
+            "c": 2,
+            "kind": "vine",
+            "hp": 1
+          }
+        ]
+      },
+      "chapter": "chapter-11",
+      "mechanic": "mirror-cell",
+      "mirrorCells": [
+        {
+          "r": 6,
+          "c": 4,
+          "charge": 3
+        },
+        {
+          "r": 0,
+          "c": 7,
+          "charge": 4
+        },
+        {
+          "r": 2,
+          "c": 2,
+          "charge": 2
+        },
+        {
+          "r": 4,
+          "c": 5,
+          "charge": 3
+        },
+        {
+          "r": 6,
+          "c": 0,
+          "charge": 4
+        },
+        {
+          "r": 0,
+          "c": 3,
+          "charge": 2
+        }
+      ],
+      "stage": "final-preparation"
+    },
+    {
+      "id": 357,
+      "island": 11,
+      "name": "Зеркальная отмель 57",
+      "width": 8,
+      "height": 8,
+      "moves": 22,
+      "colors": 6,
+      "seed": 11357,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 2,
+          "count": 15
+        },
+        {
+          "type": "score",
+          "count": 2860
+        },
+        {
+          "type": "break",
+          "obstacle": "ice",
+          "count": 1
+        }
+      ],
+      "tip": "Заверши ход рядом с зеркальной клеткой, пока она не набрала заряд.",
+      "layout": {
+        "fog": [
+          {
+            "r": 1,
+            "c": 2
+          },
+          {
+            "r": 4,
+            "c": 5
+          }
+        ],
+        "ice": [
+          {
+            "r": 2,
+            "c": 1
+          }
+        ],
+        "blockers": [
+          {
+            "r": 5,
+            "c": 4,
+            "kind": "stone",
+            "hp": 1
+          }
+        ]
+      },
+      "chapter": "chapter-11",
+      "mechanic": "mirror-cell",
+      "mirrorCells": [
+        {
+          "r": 1,
+          "c": 1,
+          "charge": 4
+        },
+        {
+          "r": 3,
+          "c": 4,
+          "charge": 2
+        },
+        {
+          "r": 5,
+          "c": 7,
+          "charge": 3
+        },
+        {
+          "r": 7,
+          "c": 2,
+          "charge": 4
+        },
+        {
+          "r": 1,
+          "c": 5,
+          "charge": 2
+        },
+        {
+          "r": 3,
+          "c": 0,
+          "charge": 3
+        }
+      ],
+      "stage": "final-preparation"
+    },
+    {
+      "id": 358,
+      "island": 11,
+      "name": "Зеркальная отмель 58",
+      "width": 8,
+      "height": 8,
+      "moves": 22,
+      "colors": 6,
+      "seed": 11358,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 3,
+          "count": 15
+        },
+        {
+          "type": "score",
+          "count": 2895
+        },
+        {
+          "type": "break",
+          "obstacle": "vine",
+          "count": 1
+        }
+      ],
+      "tip": "Заверши ход рядом с зеркальной клеткой, пока она не набрала заряд.",
+      "layout": {
+        "fog": [
+          {
+            "r": 2,
+            "c": 4
+          },
+          {
+            "r": 5,
+            "c": 0
+          }
+        ],
+        "ice": [
+          {
+            "r": 3,
+            "c": 4
+          }
+        ],
+        "blockers": [
+          {
+            "r": 6,
+            "c": 6,
+            "kind": "vine",
+            "hp": 1
+          }
+        ]
+      },
+      "chapter": "chapter-11",
+      "mechanic": "mirror-cell",
+      "mirrorCells": [
+        {
+          "r": 4,
+          "c": 6,
+          "charge": 2
+        },
+        {
+          "r": 6,
+          "c": 1,
+          "charge": 3
+        },
+        {
+          "r": 0,
+          "c": 4,
+          "charge": 4
+        },
+        {
+          "r": 2,
+          "c": 7,
+          "charge": 2
+        },
+        {
+          "r": 4,
+          "c": 2,
+          "charge": 3
+        },
+        {
+          "r": 6,
+          "c": 5,
+          "charge": 4
+        }
+      ],
+      "stage": "final-preparation"
+    },
+    {
+      "id": 359,
+      "island": 11,
+      "name": "Зеркальная отмель 59",
+      "width": 8,
+      "height": 8,
+      "moves": 22,
+      "colors": 6,
+      "seed": 11359,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 4,
+          "count": 15
+        },
+        {
+          "type": "score",
+          "count": 2930
+        },
+        {
+          "type": "break",
+          "obstacle": "ice",
+          "count": 1
+        }
+      ],
+      "tip": "Заверши ход рядом с зеркальной клеткой, пока она не набрала заряд.",
+      "layout": {
+        "fog": [
+          {
+            "r": 3,
+            "c": 6
+          },
+          {
+            "r": 6,
+            "c": 3
+          }
+        ],
+        "ice": [
+          {
+            "r": 4,
+            "c": 7
+          }
+        ],
+        "blockers": [
+          {
+            "r": 7,
+            "c": 0,
+            "kind": "stone",
+            "hp": 1
+          }
+        ]
+      },
+      "chapter": "chapter-11",
+      "mechanic": "mirror-cell",
+      "mirrorCells": [
+        {
+          "r": 7,
+          "c": 3,
+          "charge": 3
+        },
+        {
+          "r": 1,
+          "c": 6,
+          "charge": 4
+        },
+        {
+          "r": 3,
+          "c": 1,
+          "charge": 2
+        },
+        {
+          "r": 5,
+          "c": 4,
+          "charge": 3
+        },
+        {
+          "r": 7,
+          "c": 7,
+          "charge": 4
+        },
+        {
+          "r": 1,
+          "c": 2,
+          "charge": 2
+        }
+      ],
+      "stage": "final-preparation"
+    },
+    {
+      "id": 360,
+      "island": 11,
+      "name": "Зеркальная отмель 60",
+      "width": 8,
+      "height": 8,
+      "moves": 22,
+      "colors": 6,
+      "seed": 11360,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 5,
+          "count": 15
+        },
+        {
+          "type": "score",
+          "count": 2965
+        },
+        {
+          "type": "break",
+          "obstacle": "vine",
+          "count": 1
+        }
+      ],
+      "tip": "Заверши ход рядом с зеркальной клеткой, пока она не набрала заряд.",
+      "layout": {
+        "fog": [
+          {
+            "r": 4,
+            "c": 0
+          },
+          {
+            "r": 7,
+            "c": 6
+          }
+        ],
+        "ice": [
+          {
+            "r": 5,
+            "c": 2
+          }
+        ],
+        "blockers": [
+          {
+            "r": 0,
+            "c": 2,
+            "kind": "vine",
+            "hp": 1
+          }
+        ]
+      },
+      "chapter": "chapter-11",
+      "mechanic": "mirror-cell",
+      "mirrorCells": [
+        {
+          "r": 2,
+          "c": 0,
+          "charge": 4
+        },
+        {
+          "r": 4,
+          "c": 3,
+          "charge": 2
+        },
+        {
+          "r": 6,
+          "c": 6,
+          "charge": 3
+        },
+        {
+          "r": 0,
+          "c": 1,
+          "charge": 4
+        },
+        {
+          "r": 2,
+          "c": 4,
+          "charge": 2
+        },
+        {
+          "r": 4,
+          "c": 7,
+          "charge": 3
+        }
+      ],
+      "stage": "final-preparation"
+    },
+    {
+      "id": 361,
+      "island": 11,
+      "name": "Зеркальная отмель 61",
+      "width": 8,
+      "height": 8,
+      "moves": 22,
+      "colors": 6,
+      "seed": 11361,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 0,
+          "count": 15
+        },
+        {
+          "type": "score",
+          "count": 3000
+        },
+        {
+          "type": "break",
+          "obstacle": "ice",
+          "count": 1
+        }
+      ],
+      "tip": "Заверши ход рядом с зеркальной клеткой, пока она не набрала заряд.",
+      "layout": {
+        "fog": [
+          {
+            "r": 5,
+            "c": 2
+          },
+          {
+            "r": 0,
+            "c": 1
+          }
+        ],
+        "ice": [
+          {
+            "r": 6,
+            "c": 5
+          }
+        ],
+        "blockers": [
+          {
+            "r": 1,
+            "c": 4,
+            "kind": "stone",
+            "hp": 1
+          }
+        ]
+      },
+      "chapter": "chapter-11",
+      "mechanic": "mirror-cell",
+      "mirrorCells": [
+        {
+          "r": 5,
+          "c": 5,
+          "charge": 2
+        },
+        {
+          "r": 7,
+          "c": 0,
+          "charge": 3
+        },
+        {
+          "r": 1,
+          "c": 3,
+          "charge": 4
+        },
+        {
+          "r": 3,
+          "c": 6,
+          "charge": 2
+        },
+        {
+          "r": 5,
+          "c": 1,
+          "charge": 3
+        },
+        {
+          "r": 7,
+          "c": 4,
+          "charge": 4
+        }
+      ],
+      "stage": "final-preparation"
+    },
+    {
+      "id": 362,
+      "island": 11,
+      "name": "Зеркальная отмель 62",
+      "width": 8,
+      "height": 8,
+      "moves": 22,
+      "colors": 6,
+      "seed": 11362,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 1,
+          "count": 15
+        },
+        {
+          "type": "score",
+          "count": 3035
+        },
+        {
+          "type": "break",
+          "obstacle": "vine",
+          "count": 1
+        }
+      ],
+      "tip": "Заверши ход рядом с зеркальной клеткой, пока она не набрала заряд.",
+      "layout": {
+        "fog": [
+          {
+            "r": 6,
+            "c": 4
+          },
+          {
+            "r": 1,
+            "c": 4
+          }
+        ],
+        "ice": [
+          {
+            "r": 7,
+            "c": 0
+          }
+        ],
+        "blockers": [
+          {
+            "r": 2,
+            "c": 6,
+            "kind": "vine",
+            "hp": 1
+          }
+        ]
+      },
+      "chapter": "chapter-11",
+      "mechanic": "mirror-cell",
+      "mirrorCells": [
+        {
+          "r": 0,
+          "c": 2,
+          "charge": 3
+        },
+        {
+          "r": 2,
+          "c": 5,
+          "charge": 4
+        },
+        {
+          "r": 4,
+          "c": 0,
+          "charge": 2
+        },
+        {
+          "r": 6,
+          "c": 3,
+          "charge": 3
+        },
+        {
+          "r": 0,
+          "c": 6,
+          "charge": 4
+        },
+        {
+          "r": 2,
+          "c": 1,
+          "charge": 2
+        }
+      ],
+      "stage": "final-preparation"
+    },
+    {
+      "id": 363,
+      "island": 11,
+      "name": "Зеркальная отмель 63",
+      "width": 8,
+      "height": 8,
+      "moves": 22,
+      "colors": 6,
+      "seed": 11363,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 2,
+          "count": 15
+        },
+        {
+          "type": "score",
+          "count": 3070
+        },
+        {
+          "type": "break",
+          "obstacle": "ice",
+          "count": 1
+        }
+      ],
+      "tip": "Заверши ход рядом с зеркальной клеткой, пока она не набрала заряд.",
+      "layout": {
+        "fog": [
+          {
+            "r": 7,
+            "c": 6
+          },
+          {
+            "r": 2,
+            "c": 7
+          }
+        ],
+        "ice": [
+          {
+            "r": 0,
+            "c": 3
+          }
+        ],
+        "blockers": [
+          {
+            "r": 3,
+            "c": 0,
+            "kind": "stone",
+            "hp": 1
+          }
+        ]
+      },
+      "chapter": "chapter-11",
+      "mechanic": "mirror-cell",
+      "mirrorCells": [
+        {
+          "r": 3,
+          "c": 7,
+          "charge": 4
+        },
+        {
+          "r": 5,
+          "c": 2,
+          "charge": 2
+        },
+        {
+          "r": 7,
+          "c": 5,
+          "charge": 3
+        },
+        {
+          "r": 1,
+          "c": 0,
+          "charge": 4
+        },
+        {
+          "r": 3,
+          "c": 3,
+          "charge": 2
+        },
+        {
+          "r": 5,
+          "c": 6,
+          "charge": 3
+        }
+      ],
+      "stage": "final-preparation"
+    },
+    {
+      "id": 364,
+      "island": 11,
+      "name": "Зеркальная отмель 64",
+      "width": 8,
+      "height": 8,
+      "moves": 22,
+      "colors": 6,
+      "seed": 11364,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 3,
+          "count": 15
+        },
+        {
+          "type": "score",
+          "count": 3105
+        },
+        {
+          "type": "break",
+          "obstacle": "vine",
+          "count": 1
+        }
+      ],
+      "tip": "Заверши ход рядом с зеркальной клеткой, пока она не набрала заряд.",
+      "layout": {
+        "fog": [
+          {
+            "r": 0,
+            "c": 0
+          },
+          {
+            "r": 3,
+            "c": 2
+          }
+        ],
+        "ice": [
+          {
+            "r": 1,
+            "c": 6
+          }
+        ],
+        "blockers": [
+          {
+            "r": 4,
+            "c": 2,
+            "kind": "vine",
+            "hp": 1
+          }
+        ]
+      },
+      "chapter": "chapter-11",
+      "mechanic": "mirror-cell",
+      "mirrorCells": [
+        {
+          "r": 6,
+          "c": 4,
+          "charge": 2
+        },
+        {
+          "r": 0,
+          "c": 7,
+          "charge": 3
+        },
+        {
+          "r": 2,
+          "c": 2,
+          "charge": 4
+        },
+        {
+          "r": 4,
+          "c": 5,
+          "charge": 2
+        },
+        {
+          "r": 6,
+          "c": 0,
+          "charge": 3
+        },
+        {
+          "r": 0,
+          "c": 3,
+          "charge": 4
+        }
+      ],
+      "stage": "final-preparation"
+    },
+    {
+      "id": 365,
+      "island": 11,
+      "name": "Зеркальная отмель 65",
+      "width": 8,
+      "height": 8,
+      "moves": 22,
+      "colors": 6,
+      "seed": 11365,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 4,
+          "count": 16
+        },
+        {
+          "type": "score",
+          "count": 3140
+        },
+        {
+          "type": "break",
+          "obstacle": "ice",
+          "count": 1
+        }
+      ],
+      "tip": "Заверши ход рядом с зеркальной клеткой, пока она не набрала заряд.",
+      "layout": {
+        "fog": [
+          {
+            "r": 1,
+            "c": 2
+          },
+          {
+            "r": 4,
+            "c": 5
+          }
+        ],
+        "ice": [
+          {
+            "r": 2,
+            "c": 1
+          }
+        ],
+        "blockers": [
+          {
+            "r": 5,
+            "c": 4,
+            "kind": "stone",
+            "hp": 1
+          }
+        ]
+      },
+      "chapter": "chapter-11",
+      "mechanic": "mirror-cell",
+      "mirrorCells": [
+        {
+          "r": 1,
+          "c": 1,
+          "charge": 3
+        },
+        {
+          "r": 3,
+          "c": 4,
+          "charge": 4
+        },
+        {
+          "r": 5,
+          "c": 7,
+          "charge": 2
+        },
+        {
+          "r": 7,
+          "c": 2,
+          "charge": 3
+        },
+        {
+          "r": 1,
+          "c": 5,
+          "charge": 4
+        },
+        {
+          "r": 3,
+          "c": 0,
+          "charge": 2
+        }
+      ],
+      "stage": "final-preparation"
+    },
+    {
+      "id": 366,
+      "island": 11,
+      "name": "Зеркальная отмель 66",
+      "width": 8,
+      "height": 8,
+      "moves": 22,
+      "colors": 6,
+      "seed": 11366,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 5,
+          "count": 16
+        },
+        {
+          "type": "score",
+          "count": 3175
+        },
+        {
+          "type": "break",
+          "obstacle": "vine",
+          "count": 1
+        }
+      ],
+      "tip": "Заверши ход рядом с зеркальной клеткой, пока она не набрала заряд.",
+      "layout": {
+        "fog": [
+          {
+            "r": 2,
+            "c": 4
+          },
+          {
+            "r": 5,
+            "c": 0
+          }
+        ],
+        "ice": [
+          {
+            "r": 3,
+            "c": 4
+          }
+        ],
+        "blockers": [
+          {
+            "r": 6,
+            "c": 6,
+            "kind": "vine",
+            "hp": 1
+          }
+        ]
+      },
+      "chapter": "chapter-11",
+      "mechanic": "mirror-cell",
+      "mirrorCells": [
+        {
+          "r": 4,
+          "c": 6,
+          "charge": 4
+        },
+        {
+          "r": 6,
+          "c": 1,
+          "charge": 2
+        },
+        {
+          "r": 0,
+          "c": 4,
+          "charge": 3
+        },
+        {
+          "r": 2,
+          "c": 7,
+          "charge": 4
+        },
+        {
+          "r": 4,
+          "c": 2,
+          "charge": 2
+        },
+        {
+          "r": 6,
+          "c": 5,
+          "charge": 3
+        }
+      ],
+      "stage": "final-preparation"
+    },
+    {
+      "id": 367,
+      "island": 11,
+      "name": "Зеркальная отмель 67",
+      "width": 8,
+      "height": 8,
+      "moves": 22,
+      "colors": 6,
+      "seed": 11367,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 0,
+          "count": 16
+        },
+        {
+          "type": "score",
+          "count": 3210
+        },
+        {
+          "type": "break",
+          "obstacle": "ice",
+          "count": 1
+        }
+      ],
+      "tip": "Заверши ход рядом с зеркальной клеткой, пока она не набрала заряд.",
+      "layout": {
+        "fog": [
+          {
+            "r": 3,
+            "c": 6
+          },
+          {
+            "r": 6,
+            "c": 3
+          }
+        ],
+        "ice": [
+          {
+            "r": 4,
+            "c": 7
+          }
+        ],
+        "blockers": [
+          {
+            "r": 7,
+            "c": 0,
+            "kind": "stone",
+            "hp": 1
+          }
+        ]
+      },
+      "chapter": "chapter-11",
+      "mechanic": "mirror-cell",
+      "mirrorCells": [
+        {
+          "r": 7,
+          "c": 3,
+          "charge": 2
+        },
+        {
+          "r": 1,
+          "c": 6,
+          "charge": 3
+        },
+        {
+          "r": 3,
+          "c": 1,
+          "charge": 4
+        },
+        {
+          "r": 5,
+          "c": 4,
+          "charge": 2
+        },
+        {
+          "r": 7,
+          "c": 7,
+          "charge": 3
+        },
+        {
+          "r": 1,
+          "c": 2,
+          "charge": 4
+        }
+      ],
+      "stage": "final-preparation"
+    },
+    {
+      "id": 368,
+      "island": 11,
+      "name": "Зеркальная отмель 68",
+      "width": 8,
+      "height": 8,
+      "moves": 22,
+      "colors": 6,
+      "seed": 11368,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 1,
+          "count": 16
+        },
+        {
+          "type": "score",
+          "count": 3245
+        },
+        {
+          "type": "break",
+          "obstacle": "vine",
+          "count": 1
+        }
+      ],
+      "tip": "Заверши ход рядом с зеркальной клеткой, пока она не набрала заряд.",
+      "layout": {
+        "fog": [
+          {
+            "r": 4,
+            "c": 0
+          },
+          {
+            "r": 7,
+            "c": 6
+          }
+        ],
+        "ice": [
+          {
+            "r": 5,
+            "c": 2
+          }
+        ],
+        "blockers": [
+          {
+            "r": 0,
+            "c": 2,
+            "kind": "vine",
+            "hp": 1
+          }
+        ]
+      },
+      "chapter": "chapter-11",
+      "mechanic": "mirror-cell",
+      "mirrorCells": [
+        {
+          "r": 2,
+          "c": 0,
+          "charge": 3
+        },
+        {
+          "r": 4,
+          "c": 3,
+          "charge": 4
+        },
+        {
+          "r": 6,
+          "c": 6,
+          "charge": 2
+        },
+        {
+          "r": 0,
+          "c": 1,
+          "charge": 3
+        },
+        {
+          "r": 2,
+          "c": 4,
+          "charge": 4
+        },
+        {
+          "r": 4,
+          "c": 7,
+          "charge": 2
+        }
+      ],
+      "stage": "final-preparation"
+    },
+    {
+      "id": 369,
+      "island": 11,
+      "name": "Зеркальная отмель 69",
+      "width": 8,
+      "height": 8,
+      "moves": 22,
+      "colors": 6,
+      "seed": 11369,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 2,
+          "count": 16
+        },
+        {
+          "type": "score",
+          "count": 3280
+        },
+        {
+          "type": "break",
+          "obstacle": "ice",
+          "count": 1
+        }
+      ],
+      "tip": "Заверши ход рядом с зеркальной клеткой, пока она не набрала заряд.",
+      "layout": {
+        "fog": [
+          {
+            "r": 5,
+            "c": 2
+          },
+          {
+            "r": 0,
+            "c": 1
+          }
+        ],
+        "ice": [
+          {
+            "r": 6,
+            "c": 5
+          }
+        ],
+        "blockers": [
+          {
+            "r": 1,
+            "c": 4,
+            "kind": "stone",
+            "hp": 1
+          }
+        ]
+      },
+      "chapter": "chapter-11",
+      "mechanic": "mirror-cell",
+      "mirrorCells": [
+        {
+          "r": 5,
+          "c": 5,
+          "charge": 4
+        },
+        {
+          "r": 7,
+          "c": 0,
+          "charge": 2
+        },
+        {
+          "r": 1,
+          "c": 3,
+          "charge": 3
+        },
+        {
+          "r": 3,
+          "c": 6,
+          "charge": 4
+        },
+        {
+          "r": 5,
+          "c": 1,
+          "charge": 2
+        },
+        {
+          "r": 7,
+          "c": 4,
+          "charge": 3
+        }
+      ],
+      "stage": "final-preparation"
+    },
+    {
+      "id": 370,
+      "island": 11,
+      "name": "Зеркальная отмель 70",
+      "width": 8,
+      "height": 8,
+      "moves": 22,
+      "colors": 6,
+      "seed": 11370,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 3,
+          "count": 16
+        },
+        {
+          "type": "score",
+          "count": 3315
+        },
+        {
+          "type": "break",
+          "obstacle": "vine",
+          "count": 1
+        }
+      ],
+      "tip": "Заверши ход рядом с зеркальной клеткой, пока она не набрала заряд.",
+      "layout": {
+        "fog": [
+          {
+            "r": 6,
+            "c": 4
+          },
+          {
+            "r": 1,
+            "c": 4
+          }
+        ],
+        "ice": [
+          {
+            "r": 7,
+            "c": 0
+          }
+        ],
+        "blockers": [
+          {
+            "r": 2,
+            "c": 6,
+            "kind": "vine",
+            "hp": 1
+          }
+        ]
+      },
+      "chapter": "chapter-11",
+      "mechanic": "mirror-cell",
+      "mirrorCells": [
+        {
+          "r": 0,
+          "c": 2,
+          "charge": 2
+        },
+        {
+          "r": 2,
+          "c": 5,
+          "charge": 3
+        },
+        {
+          "r": 4,
+          "c": 0,
+          "charge": 4
+        },
+        {
+          "r": 6,
+          "c": 3,
+          "charge": 2
+        },
+        {
+          "r": 0,
+          "c": 6,
+          "charge": 3
+        },
+        {
+          "r": 2,
+          "c": 1,
+          "charge": 4
+        }
+      ],
+      "stage": "final-preparation"
+    },
+    {
+      "id": 371,
+      "island": 11,
+      "name": "Зеркальная отмель 71",
+      "width": 8,
+      "height": 8,
+      "moves": 22,
+      "colors": 6,
+      "seed": 11371,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 4,
+          "count": 16
+        },
+        {
+          "type": "score",
+          "count": 3350
+        },
+        {
+          "type": "break",
+          "obstacle": "ice",
+          "count": 1
+        }
+      ],
+      "tip": "Заверши ход рядом с зеркальной клеткой, пока она не набрала заряд.",
+      "layout": {
+        "fog": [
+          {
+            "r": 7,
+            "c": 6
+          },
+          {
+            "r": 2,
+            "c": 7
+          }
+        ],
+        "ice": [
+          {
+            "r": 0,
+            "c": 3
+          }
+        ],
+        "blockers": [
+          {
+            "r": 3,
+            "c": 0,
+            "kind": "stone",
+            "hp": 1
+          }
+        ]
+      },
+      "chapter": "chapter-11",
+      "mechanic": "mirror-cell",
+      "mirrorCells": [
+        {
+          "r": 3,
+          "c": 7,
+          "charge": 3
+        },
+        {
+          "r": 5,
+          "c": 2,
+          "charge": 4
+        },
+        {
+          "r": 7,
+          "c": 5,
+          "charge": 2
+        },
+        {
+          "r": 1,
+          "c": 0,
+          "charge": 3
+        },
+        {
+          "r": 3,
+          "c": 3,
+          "charge": 4
+        },
+        {
+          "r": 5,
+          "c": 6,
+          "charge": 2
+        }
+      ],
+      "stage": "final-preparation"
+    },
+    {
+      "id": 372,
+      "island": 11,
+      "name": "Зеркальная отмель 72",
+      "width": 8,
+      "height": 8,
+      "moves": 22,
+      "colors": 6,
+      "seed": 11372,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 5,
+          "count": 16
+        },
+        {
+          "type": "score",
+          "count": 3385
+        },
+        {
+          "type": "break",
+          "obstacle": "vine",
+          "count": 1
+        }
+      ],
+      "tip": "Заверши ход рядом с зеркальной клеткой, пока она не набрала заряд.",
+      "layout": {
+        "fog": [
+          {
+            "r": 0,
+            "c": 0
+          },
+          {
+            "r": 3,
+            "c": 2
+          }
+        ],
+        "ice": [
+          {
+            "r": 1,
+            "c": 6
+          }
+        ],
+        "blockers": [
+          {
+            "r": 4,
+            "c": 2,
+            "kind": "vine",
+            "hp": 1
+          }
+        ]
+      },
+      "chapter": "chapter-11",
+      "mechanic": "mirror-cell",
+      "mirrorCells": [
+        {
+          "r": 6,
+          "c": 4,
+          "charge": 4
+        },
+        {
+          "r": 0,
+          "c": 7,
+          "charge": 2
+        },
+        {
+          "r": 2,
+          "c": 2,
+          "charge": 3
+        },
+        {
+          "r": 4,
+          "c": 5,
+          "charge": 4
+        },
+        {
+          "r": 6,
+          "c": 0,
+          "charge": 2
+        },
+        {
+          "r": 0,
+          "c": 3,
+          "charge": 3
+        }
+      ],
+      "stage": "final-preparation"
+    },
+    {
+      "id": 373,
+      "island": 11,
+      "name": "Зеркальная отмель 73",
+      "width": 8,
+      "height": 8,
+      "moves": 22,
+      "colors": 6,
+      "seed": 11373,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 0,
+          "count": 17
+        },
+        {
+          "type": "score",
+          "count": 3420
+        },
+        {
+          "type": "break",
+          "obstacle": "ice",
+          "count": 1
+        }
+      ],
+      "tip": "Заверши ход рядом с зеркальной клеткой, пока она не набрала заряд.",
+      "layout": {
+        "fog": [
+          {
+            "r": 1,
+            "c": 2
+          },
+          {
+            "r": 4,
+            "c": 5
+          }
+        ],
+        "ice": [
+          {
+            "r": 2,
+            "c": 1
+          }
+        ],
+        "blockers": [
+          {
+            "r": 5,
+            "c": 4,
+            "kind": "stone",
+            "hp": 1
+          }
+        ]
+      },
+      "chapter": "chapter-11",
+      "mechanic": "mirror-cell",
+      "mirrorCells": [
+        {
+          "r": 1,
+          "c": 1,
+          "charge": 2
+        },
+        {
+          "r": 3,
+          "c": 4,
+          "charge": 3
+        },
+        {
+          "r": 5,
+          "c": 7,
+          "charge": 4
+        },
+        {
+          "r": 7,
+          "c": 2,
+          "charge": 2
+        },
+        {
+          "r": 1,
+          "c": 5,
+          "charge": 3
+        },
+        {
+          "r": 3,
+          "c": 0,
+          "charge": 4
+        }
+      ],
+      "stage": "final-preparation"
+    },
+    {
+      "id": 374,
+      "island": 11,
+      "name": "Зеркальная отмель 74",
+      "width": 8,
+      "height": 8,
+      "moves": 22,
+      "colors": 6,
+      "seed": 11374,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 1,
+          "count": 17
+        },
+        {
+          "type": "score",
+          "count": 3455
+        },
+        {
+          "type": "break",
+          "obstacle": "vine",
+          "count": 1
+        }
+      ],
+      "tip": "Заверши ход рядом с зеркальной клеткой, пока она не набрала заряд.",
+      "layout": {
+        "fog": [
+          {
+            "r": 2,
+            "c": 4
+          },
+          {
+            "r": 5,
+            "c": 0
+          }
+        ],
+        "ice": [
+          {
+            "r": 3,
+            "c": 4
+          }
+        ],
+        "blockers": [
+          {
+            "r": 6,
+            "c": 6,
+            "kind": "vine",
+            "hp": 1
+          }
+        ]
+      },
+      "chapter": "chapter-11",
+      "mechanic": "mirror-cell",
+      "mirrorCells": [
+        {
+          "r": 4,
+          "c": 6,
+          "charge": 3
+        },
+        {
+          "r": 6,
+          "c": 1,
+          "charge": 4
+        },
+        {
+          "r": 0,
+          "c": 4,
+          "charge": 2
+        },
+        {
+          "r": 2,
+          "c": 7,
+          "charge": 3
+        },
+        {
+          "r": 4,
+          "c": 2,
+          "charge": 4
+        },
+        {
+          "r": 6,
+          "c": 5,
+          "charge": 2
+        }
+      ],
+      "stage": "final-preparation"
+    },
+    {
+      "id": 375,
+      "island": 11,
+      "name": "Зеркальная отмель 75",
+      "width": 8,
+      "height": 8,
+      "moves": 22,
+      "colors": 6,
+      "seed": 11375,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 2,
+          "count": 17
+        },
+        {
+          "type": "score",
+          "count": 3490
+        },
+        {
+          "type": "break",
+          "obstacle": "ice",
+          "count": 1
+        }
+      ],
+      "tip": "Заверши ход рядом с зеркальной клеткой, пока она не набрала заряд.",
+      "layout": {
+        "fog": [
+          {
+            "r": 3,
+            "c": 6
+          },
+          {
+            "r": 6,
+            "c": 3
+          }
+        ],
+        "ice": [
+          {
+            "r": 4,
+            "c": 7
+          }
+        ],
+        "blockers": [
+          {
+            "r": 7,
+            "c": 0,
+            "kind": "stone",
+            "hp": 1
+          }
+        ]
+      },
+      "chapter": "chapter-11",
+      "mechanic": "mirror-cell",
+      "mirrorCells": [
+        {
+          "r": 7,
+          "c": 3,
+          "charge": 4
+        },
+        {
+          "r": 1,
+          "c": 6,
+          "charge": 2
+        },
+        {
+          "r": 3,
+          "c": 1,
+          "charge": 3
+        },
+        {
+          "r": 5,
+          "c": 4,
+          "charge": 4
+        },
+        {
+          "r": 7,
+          "c": 7,
+          "charge": 2
+        },
+        {
+          "r": 1,
+          "c": 2,
+          "charge": 3
+        }
+      ],
+      "stage": "final-preparation"
+    },
+    {
+      "id": 376,
+      "island": 11,
+      "name": "Зеркальная отмель 76",
+      "width": 8,
+      "height": 8,
+      "moves": 22,
+      "colors": 6,
+      "seed": 11376,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 3,
+          "count": 17
+        },
+        {
+          "type": "score",
+          "count": 3525
+        },
+        {
+          "type": "break",
+          "obstacle": "vine",
+          "count": 1
+        }
+      ],
+      "tip": "Заверши ход рядом с зеркальной клеткой, пока она не набрала заряд.",
+      "layout": {
+        "fog": [
+          {
+            "r": 4,
+            "c": 0
+          },
+          {
+            "r": 7,
+            "c": 6
+          }
+        ],
+        "ice": [
+          {
+            "r": 5,
+            "c": 2
+          }
+        ],
+        "blockers": [
+          {
+            "r": 0,
+            "c": 2,
+            "kind": "vine",
+            "hp": 1
+          }
+        ]
+      },
+      "chapter": "chapter-11",
+      "mechanic": "mirror-cell",
+      "mirrorCells": [
+        {
+          "r": 2,
+          "c": 0,
+          "charge": 2
+        },
+        {
+          "r": 4,
+          "c": 3,
+          "charge": 3
+        },
+        {
+          "r": 6,
+          "c": 6,
+          "charge": 4
+        },
+        {
+          "r": 0,
+          "c": 1,
+          "charge": 2
+        },
+        {
+          "r": 2,
+          "c": 4,
+          "charge": 3
+        },
+        {
+          "r": 4,
+          "c": 7,
+          "charge": 4
+        }
+      ],
+      "stage": "final-preparation"
+    },
+    {
+      "id": 377,
+      "island": 11,
+      "name": "Зеркальная отмель 77",
+      "width": 8,
+      "height": 8,
+      "moves": 22,
+      "colors": 6,
+      "seed": 11377,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 4,
+          "count": 17
+        },
+        {
+          "type": "score",
+          "count": 3560
+        },
+        {
+          "type": "break",
+          "obstacle": "ice",
+          "count": 1
+        }
+      ],
+      "tip": "Заверши ход рядом с зеркальной клеткой, пока она не набрала заряд.",
+      "layout": {
+        "fog": [
+          {
+            "r": 5,
+            "c": 2
+          },
+          {
+            "r": 0,
+            "c": 1
+          }
+        ],
+        "ice": [
+          {
+            "r": 6,
+            "c": 5
+          }
+        ],
+        "blockers": [
+          {
+            "r": 1,
+            "c": 4,
+            "kind": "stone",
+            "hp": 1
+          }
+        ]
+      },
+      "chapter": "chapter-11",
+      "mechanic": "mirror-cell",
+      "mirrorCells": [
+        {
+          "r": 5,
+          "c": 5,
+          "charge": 3
+        },
+        {
+          "r": 7,
+          "c": 0,
+          "charge": 4
+        },
+        {
+          "r": 1,
+          "c": 3,
+          "charge": 2
+        },
+        {
+          "r": 3,
+          "c": 6,
+          "charge": 3
+        },
+        {
+          "r": 5,
+          "c": 1,
+          "charge": 4
+        },
+        {
+          "r": 7,
+          "c": 4,
+          "charge": 2
+        }
+      ],
+      "stage": "final-preparation"
+    },
+    {
+      "id": 378,
+      "island": 11,
+      "name": "Зеркальная отмель 78",
+      "width": 8,
+      "height": 8,
+      "moves": 22,
+      "colors": 6,
+      "seed": 11378,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 5,
+          "count": 17
+        },
+        {
+          "type": "score",
+          "count": 3595
+        },
+        {
+          "type": "break",
+          "obstacle": "vine",
+          "count": 1
+        }
+      ],
+      "tip": "Заверши ход рядом с зеркальной клеткой, пока она не набрала заряд.",
+      "layout": {
+        "fog": [
+          {
+            "r": 6,
+            "c": 4
+          },
+          {
+            "r": 1,
+            "c": 4
+          }
+        ],
+        "ice": [
+          {
+            "r": 7,
+            "c": 0
+          }
+        ],
+        "blockers": [
+          {
+            "r": 2,
+            "c": 6,
+            "kind": "vine",
+            "hp": 1
+          }
+        ]
+      },
+      "chapter": "chapter-11",
+      "mechanic": "mirror-cell",
+      "mirrorCells": [
+        {
+          "r": 0,
+          "c": 2,
+          "charge": 4
+        },
+        {
+          "r": 2,
+          "c": 5,
+          "charge": 2
+        },
+        {
+          "r": 4,
+          "c": 0,
+          "charge": 3
+        },
+        {
+          "r": 6,
+          "c": 3,
+          "charge": 4
+        },
+        {
+          "r": 0,
+          "c": 6,
+          "charge": 2
+        },
+        {
+          "r": 2,
+          "c": 1,
+          "charge": 3
+        }
+      ],
+      "stage": "final-preparation"
+    },
+    {
+      "id": 379,
+      "island": 11,
+      "name": "Зеркальная отмель 79",
+      "width": 8,
+      "height": 8,
+      "moves": 22,
+      "colors": 6,
+      "seed": 11379,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 0,
+          "count": 17
+        },
+        {
+          "type": "score",
+          "count": 3630
+        },
+        {
+          "type": "break",
+          "obstacle": "ice",
+          "count": 1
+        }
+      ],
+      "tip": "Заверши ход рядом с зеркальной клеткой, пока она не набрала заряд.",
+      "layout": {
+        "fog": [
+          {
+            "r": 7,
+            "c": 6
+          },
+          {
+            "r": 2,
+            "c": 7
+          }
+        ],
+        "ice": [
+          {
+            "r": 0,
+            "c": 3
+          }
+        ],
+        "blockers": [
+          {
+            "r": 3,
+            "c": 0,
+            "kind": "stone",
+            "hp": 1
+          }
+        ]
+      },
+      "chapter": "chapter-11",
+      "mechanic": "mirror-cell",
+      "mirrorCells": [
+        {
+          "r": 3,
+          "c": 7,
+          "charge": 2
+        },
+        {
+          "r": 5,
+          "c": 2,
+          "charge": 3
+        },
+        {
+          "r": 7,
+          "c": 5,
+          "charge": 4
+        },
+        {
+          "r": 1,
+          "c": 0,
+          "charge": 2
+        },
+        {
+          "r": 3,
+          "c": 3,
+          "charge": 3
+        },
+        {
+          "r": 5,
+          "c": 6,
+          "charge": 4
+        }
+      ],
+      "stage": "final-preparation"
+    },
+    {
+      "id": 380,
+      "island": 11,
+      "name": "Зеркальная отмель 80",
+      "width": 8,
+      "height": 8,
+      "moves": 22,
+      "colors": 6,
+      "seed": 11380,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 1,
+          "count": 17
+        },
+        {
+          "type": "score",
+          "count": 3665
+        },
+        {
+          "type": "break",
+          "obstacle": "vine",
+          "count": 1
+        }
+      ],
+      "tip": "Заверши ход рядом с зеркальной клеткой, пока она не набрала заряд.",
+      "layout": {
+        "fog": [
+          {
+            "r": 0,
+            "c": 0
+          },
+          {
+            "r": 3,
+            "c": 2
+          }
+        ],
+        "ice": [
+          {
+            "r": 1,
+            "c": 6
+          }
+        ],
+        "blockers": [
+          {
+            "r": 4,
+            "c": 2,
+            "kind": "vine",
+            "hp": 1
+          }
+        ]
+      },
+      "chapter": "chapter-11",
+      "mechanic": "mirror-cell",
+      "mirrorCells": [
+        {
+          "r": 6,
+          "c": 4,
+          "charge": 3
+        },
+        {
+          "r": 0,
+          "c": 7,
+          "charge": 4
+        },
+        {
+          "r": 2,
+          "c": 2,
+          "charge": 2
+        },
+        {
+          "r": 4,
+          "c": 5,
+          "charge": 3
+        },
+        {
+          "r": 6,
+          "c": 0,
+          "charge": 4
+        },
+        {
+          "r": 0,
+          "c": 3,
+          "charge": 2
+        }
+      ],
+      "stage": "final-preparation"
+    },
+    {
+      "id": 381,
+      "island": 11,
+      "name": "Зеркальная отмель 81",
+      "width": 8,
+      "height": 8,
+      "moves": 22,
+      "colors": 6,
+      "seed": 11381,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 2,
+          "count": 18
+        },
+        {
+          "type": "score",
+          "count": 3700
+        },
+        {
+          "type": "break",
+          "obstacle": "ice",
+          "count": 1
+        }
+      ],
+      "tip": "Заверши ход рядом с зеркальной клеткой, пока она не набрала заряд.",
+      "layout": {
+        "fog": [
+          {
+            "r": 1,
+            "c": 2
+          },
+          {
+            "r": 4,
+            "c": 5
+          }
+        ],
+        "ice": [
+          {
+            "r": 2,
+            "c": 1
+          }
+        ],
+        "blockers": [
+          {
+            "r": 5,
+            "c": 4,
+            "kind": "stone",
+            "hp": 1
+          }
+        ]
+      },
+      "chapter": "chapter-11",
+      "mechanic": "mirror-cell",
+      "mirrorCells": [
+        {
+          "r": 1,
+          "c": 1,
+          "charge": 4
+        },
+        {
+          "r": 3,
+          "c": 4,
+          "charge": 2
+        },
+        {
+          "r": 5,
+          "c": 7,
+          "charge": 3
+        },
+        {
+          "r": 7,
+          "c": 2,
+          "charge": 4
+        },
+        {
+          "r": 1,
+          "c": 5,
+          "charge": 2
+        },
+        {
+          "r": 3,
+          "c": 0,
+          "charge": 3
+        }
+      ],
+      "stage": "final-preparation"
+    },
+    {
+      "id": 382,
+      "island": 11,
+      "name": "Зеркальная отмель 82",
+      "width": 8,
+      "height": 8,
+      "moves": 22,
+      "colors": 6,
+      "seed": 11382,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 3,
+          "count": 18
+        },
+        {
+          "type": "score",
+          "count": 3735
+        },
+        {
+          "type": "break",
+          "obstacle": "vine",
+          "count": 1
+        }
+      ],
+      "tip": "Заверши ход рядом с зеркальной клеткой, пока она не набрала заряд.",
+      "layout": {
+        "fog": [
+          {
+            "r": 2,
+            "c": 4
+          },
+          {
+            "r": 5,
+            "c": 0
+          }
+        ],
+        "ice": [
+          {
+            "r": 3,
+            "c": 4
+          }
+        ],
+        "blockers": [
+          {
+            "r": 6,
+            "c": 6,
+            "kind": "vine",
+            "hp": 1
+          }
+        ]
+      },
+      "chapter": "chapter-11",
+      "mechanic": "mirror-cell",
+      "mirrorCells": [
+        {
+          "r": 4,
+          "c": 6,
+          "charge": 2
+        },
+        {
+          "r": 6,
+          "c": 1,
+          "charge": 3
+        },
+        {
+          "r": 0,
+          "c": 4,
+          "charge": 4
+        },
+        {
+          "r": 2,
+          "c": 7,
+          "charge": 2
+        },
+        {
+          "r": 4,
+          "c": 2,
+          "charge": 3
+        },
+        {
+          "r": 6,
+          "c": 5,
+          "charge": 4
+        }
+      ],
+      "stage": "final-preparation"
+    },
+    {
+      "id": 383,
+      "island": 11,
+      "name": "Зеркальная отмель 83",
+      "width": 8,
+      "height": 8,
+      "moves": 22,
+      "colors": 6,
+      "seed": 11383,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 4,
+          "count": 18
+        },
+        {
+          "type": "score",
+          "count": 3770
+        },
+        {
+          "type": "break",
+          "obstacle": "ice",
+          "count": 1
+        }
+      ],
+      "tip": "Заверши ход рядом с зеркальной клеткой, пока она не набрала заряд.",
+      "layout": {
+        "fog": [
+          {
+            "r": 3,
+            "c": 6
+          },
+          {
+            "r": 6,
+            "c": 3
+          }
+        ],
+        "ice": [
+          {
+            "r": 4,
+            "c": 7
+          }
+        ],
+        "blockers": [
+          {
+            "r": 7,
+            "c": 0,
+            "kind": "stone",
+            "hp": 1
+          }
+        ]
+      },
+      "chapter": "chapter-11",
+      "mechanic": "mirror-cell",
+      "mirrorCells": [
+        {
+          "r": 7,
+          "c": 3,
+          "charge": 3
+        },
+        {
+          "r": 1,
+          "c": 6,
+          "charge": 4
+        },
+        {
+          "r": 3,
+          "c": 1,
+          "charge": 2
+        },
+        {
+          "r": 5,
+          "c": 4,
+          "charge": 3
+        },
+        {
+          "r": 7,
+          "c": 7,
+          "charge": 4
+        },
+        {
+          "r": 1,
+          "c": 2,
+          "charge": 2
+        }
+      ],
+      "stage": "final-preparation"
+    },
+    {
+      "id": 384,
+      "island": 11,
+      "name": "Зеркальная отмель 84",
+      "width": 8,
+      "height": 8,
+      "moves": 22,
+      "colors": 6,
+      "seed": 11384,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 5,
+          "count": 18
+        },
+        {
+          "type": "score",
+          "count": 3805
+        },
+        {
+          "type": "break",
+          "obstacle": "vine",
+          "count": 1
+        }
+      ],
+      "tip": "Заверши ход рядом с зеркальной клеткой, пока она не набрала заряд.",
+      "layout": {
+        "fog": [
+          {
+            "r": 4,
+            "c": 0
+          },
+          {
+            "r": 7,
+            "c": 6
+          }
+        ],
+        "ice": [
+          {
+            "r": 5,
+            "c": 2
+          }
+        ],
+        "blockers": [
+          {
+            "r": 0,
+            "c": 2,
+            "kind": "vine",
+            "hp": 1
+          }
+        ]
+      },
+      "chapter": "chapter-11",
+      "mechanic": "mirror-cell",
+      "mirrorCells": [
+        {
+          "r": 2,
+          "c": 0,
+          "charge": 4
+        },
+        {
+          "r": 4,
+          "c": 3,
+          "charge": 2
+        },
+        {
+          "r": 6,
+          "c": 6,
+          "charge": 3
+        },
+        {
+          "r": 0,
+          "c": 1,
+          "charge": 4
+        },
+        {
+          "r": 2,
+          "c": 4,
+          "charge": 2
+        },
+        {
+          "r": 4,
+          "c": 7,
+          "charge": 3
+        }
+      ],
+      "stage": "final-preparation"
+    },
+    {
+      "id": 385,
+      "island": 11,
+      "name": "Зеркальная отмель 85",
+      "width": 8,
+      "height": 8,
+      "moves": 22,
+      "colors": 6,
+      "seed": 11385,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 0,
+          "count": 18
+        },
+        {
+          "type": "score",
+          "count": 3840
+        },
+        {
+          "type": "break",
+          "obstacle": "ice",
+          "count": 1
+        }
+      ],
+      "tip": "Заверши ход рядом с зеркальной клеткой, пока она не набрала заряд.",
+      "layout": {
+        "fog": [
+          {
+            "r": 5,
+            "c": 2
+          },
+          {
+            "r": 0,
+            "c": 1
+          }
+        ],
+        "ice": [
+          {
+            "r": 6,
+            "c": 5
+          }
+        ],
+        "blockers": [
+          {
+            "r": 1,
+            "c": 4,
+            "kind": "stone",
+            "hp": 1
+          }
+        ]
+      },
+      "chapter": "chapter-11",
+      "mechanic": "mirror-cell",
+      "mirrorCells": [
+        {
+          "r": 5,
+          "c": 5,
+          "charge": 2
+        },
+        {
+          "r": 7,
+          "c": 0,
+          "charge": 3
+        },
+        {
+          "r": 1,
+          "c": 3,
+          "charge": 4
+        },
+        {
+          "r": 3,
+          "c": 6,
+          "charge": 2
+        },
+        {
+          "r": 5,
+          "c": 1,
+          "charge": 3
+        },
+        {
+          "r": 7,
+          "c": 4,
+          "charge": 4
+        }
+      ],
+      "stage": "final-preparation"
+    },
+    {
+      "id": 386,
+      "island": 11,
+      "name": "Зеркальная отмель 86",
+      "width": 8,
+      "height": 8,
+      "moves": 22,
+      "colors": 6,
+      "seed": 11386,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 1,
+          "count": 18
+        },
+        {
+          "type": "score",
+          "count": 3875
+        },
+        {
+          "type": "break",
+          "obstacle": "vine",
+          "count": 1
+        }
+      ],
+      "tip": "Заверши ход рядом с зеркальной клеткой, пока она не набрала заряд.",
+      "layout": {
+        "fog": [
+          {
+            "r": 6,
+            "c": 4
+          },
+          {
+            "r": 1,
+            "c": 4
+          }
+        ],
+        "ice": [
+          {
+            "r": 7,
+            "c": 0
+          }
+        ],
+        "blockers": [
+          {
+            "r": 2,
+            "c": 6,
+            "kind": "vine",
+            "hp": 1
+          }
+        ]
+      },
+      "chapter": "chapter-11",
+      "mechanic": "mirror-cell",
+      "mirrorCells": [
+        {
+          "r": 0,
+          "c": 2,
+          "charge": 3
+        },
+        {
+          "r": 2,
+          "c": 5,
+          "charge": 4
+        },
+        {
+          "r": 4,
+          "c": 0,
+          "charge": 2
+        },
+        {
+          "r": 6,
+          "c": 3,
+          "charge": 3
+        },
+        {
+          "r": 0,
+          "c": 6,
+          "charge": 4
+        },
+        {
+          "r": 2,
+          "c": 1,
+          "charge": 2
+        }
+      ],
+      "stage": "final-preparation"
+    },
+    {
+      "id": 387,
+      "island": 11,
+      "name": "Зеркальная отмель 87",
+      "width": 8,
+      "height": 8,
+      "moves": 22,
+      "colors": 6,
+      "seed": 11387,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 2,
+          "count": 18
+        },
+        {
+          "type": "score",
+          "count": 3910
+        },
+        {
+          "type": "break",
+          "obstacle": "ice",
+          "count": 1
+        }
+      ],
+      "tip": "Заверши ход рядом с зеркальной клеткой, пока она не набрала заряд.",
+      "layout": {
+        "fog": [
+          {
+            "r": 7,
+            "c": 6
+          },
+          {
+            "r": 2,
+            "c": 7
+          }
+        ],
+        "ice": [
+          {
+            "r": 0,
+            "c": 3
+          }
+        ],
+        "blockers": [
+          {
+            "r": 3,
+            "c": 0,
+            "kind": "stone",
+            "hp": 1
+          }
+        ]
+      },
+      "chapter": "chapter-11",
+      "mechanic": "mirror-cell",
+      "mirrorCells": [
+        {
+          "r": 3,
+          "c": 7,
+          "charge": 4
+        },
+        {
+          "r": 5,
+          "c": 2,
+          "charge": 2
+        },
+        {
+          "r": 7,
+          "c": 5,
+          "charge": 3
+        },
+        {
+          "r": 1,
+          "c": 0,
+          "charge": 4
+        },
+        {
+          "r": 3,
+          "c": 3,
+          "charge": 2
+        },
+        {
+          "r": 5,
+          "c": 6,
+          "charge": 3
+        }
+      ],
+      "stage": "final-preparation"
+    },
+    {
+      "id": 388,
+      "island": 11,
+      "name": "Зеркальная отмель 88",
+      "width": 8,
+      "height": 8,
+      "moves": 22,
+      "colors": 6,
+      "seed": 11388,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 3,
+          "count": 18
+        },
+        {
+          "type": "score",
+          "count": 3945
+        },
+        {
+          "type": "break",
+          "obstacle": "vine",
+          "count": 1
+        }
+      ],
+      "tip": "Заверши ход рядом с зеркальной клеткой, пока она не набрала заряд.",
+      "layout": {
+        "fog": [
+          {
+            "r": 0,
+            "c": 0
+          },
+          {
+            "r": 3,
+            "c": 2
+          }
+        ],
+        "ice": [
+          {
+            "r": 1,
+            "c": 6
+          }
+        ],
+        "blockers": [
+          {
+            "r": 4,
+            "c": 2,
+            "kind": "vine",
+            "hp": 1
+          }
+        ]
+      },
+      "chapter": "chapter-11",
+      "mechanic": "mirror-cell",
+      "mirrorCells": [
+        {
+          "r": 6,
+          "c": 4,
+          "charge": 2
+        },
+        {
+          "r": 0,
+          "c": 7,
+          "charge": 3
+        },
+        {
+          "r": 2,
+          "c": 2,
+          "charge": 4
+        },
+        {
+          "r": 4,
+          "c": 5,
+          "charge": 2
+        },
+        {
+          "r": 6,
+          "c": 0,
+          "charge": 3
+        },
+        {
+          "r": 0,
+          "c": 3,
+          "charge": 4
+        }
+      ],
+      "stage": "final-preparation"
+    },
+    {
+      "id": 389,
+      "island": 11,
+      "name": "Зеркальная отмель 89",
+      "width": 8,
+      "height": 8,
+      "moves": 22,
+      "colors": 6,
+      "seed": 11389,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 4,
+          "count": 19
+        },
+        {
+          "type": "score",
+          "count": 3980
+        },
+        {
+          "type": "break",
+          "obstacle": "ice",
+          "count": 1
+        }
+      ],
+      "tip": "Заверши ход рядом с зеркальной клеткой, пока она не набрала заряд.",
+      "layout": {
+        "fog": [
+          {
+            "r": 1,
+            "c": 2
+          },
+          {
+            "r": 4,
+            "c": 5
+          }
+        ],
+        "ice": [
+          {
+            "r": 2,
+            "c": 1
+          }
+        ],
+        "blockers": [
+          {
+            "r": 5,
+            "c": 4,
+            "kind": "stone",
+            "hp": 1
+          }
+        ]
+      },
+      "chapter": "chapter-11",
+      "mechanic": "mirror-cell",
+      "mirrorCells": [
+        {
+          "r": 1,
+          "c": 1,
+          "charge": 3
+        },
+        {
+          "r": 3,
+          "c": 4,
+          "charge": 4
+        },
+        {
+          "r": 5,
+          "c": 7,
+          "charge": 2
+        },
+        {
+          "r": 7,
+          "c": 2,
+          "charge": 3
+        },
+        {
+          "r": 1,
+          "c": 5,
+          "charge": 4
+        },
+        {
+          "r": 3,
+          "c": 0,
+          "charge": 2
+        }
+      ],
+      "stage": "final-preparation"
+    },
+    {
+      "id": 390,
+      "island": 11,
+      "name": "Зеркальная отмель 90",
+      "width": 8,
+      "height": 8,
+      "moves": 22,
+      "colors": 6,
+      "seed": 11390,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 5,
+          "count": 19
+        },
+        {
+          "type": "score",
+          "count": 4015
+        },
+        {
+          "type": "break",
+          "obstacle": "vine",
+          "count": 1
+        }
+      ],
+      "tip": "Заверши ход рядом с зеркальной клеткой, пока она не набрала заряд.",
+      "layout": {
+        "fog": [
+          {
+            "r": 2,
+            "c": 4
+          },
+          {
+            "r": 5,
+            "c": 0
+          }
+        ],
+        "ice": [
+          {
+            "r": 3,
+            "c": 4
+          }
+        ],
+        "blockers": [
+          {
+            "r": 6,
+            "c": 6,
+            "kind": "vine",
+            "hp": 1
+          }
+        ]
+      },
+      "chapter": "chapter-11",
+      "mechanic": "mirror-cell",
+      "mirrorCells": [
+        {
+          "r": 4,
+          "c": 6,
+          "charge": 4
+        },
+        {
+          "r": 6,
+          "c": 1,
+          "charge": 2
+        },
+        {
+          "r": 0,
+          "c": 4,
+          "charge": 3
+        },
+        {
+          "r": 2,
+          "c": 7,
+          "charge": 4
+        },
+        {
+          "r": 4,
+          "c": 2,
+          "charge": 2
+        },
+        {
+          "r": 6,
+          "c": 5,
+          "charge": 3
+        }
+      ],
+      "stage": "final-preparation"
+    },
+    {
+      "id": 391,
+      "island": 11,
+      "name": "Зеркальная отмель 91",
+      "width": 8,
+      "height": 8,
+      "moves": 22,
+      "colors": 6,
+      "seed": 11391,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 0,
+          "count": 19
+        },
+        {
+          "type": "score",
+          "count": 4050
+        },
+        {
+          "type": "break",
+          "obstacle": "ice",
+          "count": 1
+        }
+      ],
+      "tip": "Заверши ход рядом с зеркальной клеткой, пока она не набрала заряд.",
+      "layout": {
+        "fog": [
+          {
+            "r": 3,
+            "c": 6
+          },
+          {
+            "r": 6,
+            "c": 3
+          }
+        ],
+        "ice": [
+          {
+            "r": 4,
+            "c": 7
+          }
+        ],
+        "blockers": [
+          {
+            "r": 7,
+            "c": 0,
+            "kind": "stone",
+            "hp": 1
+          }
+        ]
+      },
+      "chapter": "chapter-11",
+      "mechanic": "mirror-cell",
+      "mirrorCells": [
+        {
+          "r": 7,
+          "c": 3,
+          "charge": 2
+        },
+        {
+          "r": 1,
+          "c": 6,
+          "charge": 3
+        },
+        {
+          "r": 3,
+          "c": 1,
+          "charge": 4
+        },
+        {
+          "r": 5,
+          "c": 4,
+          "charge": 2
+        },
+        {
+          "r": 7,
+          "c": 7,
+          "charge": 3
+        },
+        {
+          "r": 1,
+          "c": 2,
+          "charge": 4
+        }
+      ],
+      "stage": "final-preparation"
+    },
+    {
+      "id": 392,
+      "island": 11,
+      "name": "Зеркальная отмель 92",
+      "width": 8,
+      "height": 8,
+      "moves": 22,
+      "colors": 6,
+      "seed": 11392,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 1,
+          "count": 19
+        },
+        {
+          "type": "score",
+          "count": 4085
+        },
+        {
+          "type": "break",
+          "obstacle": "vine",
+          "count": 1
+        }
+      ],
+      "tip": "Заверши ход рядом с зеркальной клеткой, пока она не набрала заряд.",
+      "layout": {
+        "fog": [
+          {
+            "r": 4,
+            "c": 0
+          },
+          {
+            "r": 7,
+            "c": 6
+          }
+        ],
+        "ice": [
+          {
+            "r": 5,
+            "c": 2
+          }
+        ],
+        "blockers": [
+          {
+            "r": 0,
+            "c": 2,
+            "kind": "vine",
+            "hp": 1
+          }
+        ]
+      },
+      "chapter": "chapter-11",
+      "mechanic": "mirror-cell",
+      "mirrorCells": [
+        {
+          "r": 2,
+          "c": 0,
+          "charge": 3
+        },
+        {
+          "r": 4,
+          "c": 3,
+          "charge": 4
+        },
+        {
+          "r": 6,
+          "c": 6,
+          "charge": 2
+        },
+        {
+          "r": 0,
+          "c": 1,
+          "charge": 3
+        },
+        {
+          "r": 2,
+          "c": 4,
+          "charge": 4
+        },
+        {
+          "r": 4,
+          "c": 7,
+          "charge": 2
+        }
+      ],
+      "stage": "final-preparation"
+    },
+    {
+      "id": 393,
+      "island": 11,
+      "name": "Зеркальная отмель 93",
+      "width": 8,
+      "height": 8,
+      "moves": 22,
+      "colors": 6,
+      "seed": 11393,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 2,
+          "count": 19
+        },
+        {
+          "type": "score",
+          "count": 4120
+        },
+        {
+          "type": "break",
+          "obstacle": "ice",
+          "count": 1
+        }
+      ],
+      "tip": "Заверши ход рядом с зеркальной клеткой, пока она не набрала заряд.",
+      "layout": {
+        "fog": [
+          {
+            "r": 5,
+            "c": 2
+          },
+          {
+            "r": 0,
+            "c": 1
+          }
+        ],
+        "ice": [
+          {
+            "r": 6,
+            "c": 5
+          }
+        ],
+        "blockers": [
+          {
+            "r": 1,
+            "c": 4,
+            "kind": "stone",
+            "hp": 1
+          }
+        ]
+      },
+      "chapter": "chapter-11",
+      "mechanic": "mirror-cell",
+      "mirrorCells": [
+        {
+          "r": 5,
+          "c": 5,
+          "charge": 4
+        },
+        {
+          "r": 7,
+          "c": 0,
+          "charge": 2
+        },
+        {
+          "r": 1,
+          "c": 3,
+          "charge": 3
+        },
+        {
+          "r": 3,
+          "c": 6,
+          "charge": 4
+        },
+        {
+          "r": 5,
+          "c": 1,
+          "charge": 2
+        },
+        {
+          "r": 7,
+          "c": 4,
+          "charge": 3
+        }
+      ],
+      "stage": "final-preparation"
+    },
+    {
+      "id": 394,
+      "island": 11,
+      "name": "Зеркальная отмель 94",
+      "width": 8,
+      "height": 8,
+      "moves": 22,
+      "colors": 6,
+      "seed": 11394,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 3,
+          "count": 19
+        },
+        {
+          "type": "score",
+          "count": 4155
+        },
+        {
+          "type": "break",
+          "obstacle": "vine",
+          "count": 1
+        }
+      ],
+      "tip": "Заверши ход рядом с зеркальной клеткой, пока она не набрала заряд.",
+      "layout": {
+        "fog": [
+          {
+            "r": 6,
+            "c": 4
+          },
+          {
+            "r": 1,
+            "c": 4
+          }
+        ],
+        "ice": [
+          {
+            "r": 7,
+            "c": 0
+          }
+        ],
+        "blockers": [
+          {
+            "r": 2,
+            "c": 6,
+            "kind": "vine",
+            "hp": 1
+          }
+        ]
+      },
+      "chapter": "chapter-11",
+      "mechanic": "mirror-cell",
+      "mirrorCells": [
+        {
+          "r": 0,
+          "c": 2,
+          "charge": 2
+        },
+        {
+          "r": 2,
+          "c": 5,
+          "charge": 3
+        },
+        {
+          "r": 4,
+          "c": 0,
+          "charge": 4
+        },
+        {
+          "r": 6,
+          "c": 3,
+          "charge": 2
+        },
+        {
+          "r": 0,
+          "c": 6,
+          "charge": 3
+        },
+        {
+          "r": 2,
+          "c": 1,
+          "charge": 4
+        }
+      ],
+      "stage": "final-preparation"
+    },
+    {
+      "id": 395,
+      "island": 11,
+      "name": "Зеркальная отмель 95",
+      "width": 8,
+      "height": 8,
+      "moves": 22,
+      "colors": 6,
+      "seed": 11395,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 4,
+          "count": 19
+        },
+        {
+          "type": "score",
+          "count": 4190
+        },
+        {
+          "type": "break",
+          "obstacle": "ice",
+          "count": 1
+        }
+      ],
+      "tip": "Заверши ход рядом с зеркальной клеткой, пока она не набрала заряд.",
+      "layout": {
+        "fog": [
+          {
+            "r": 7,
+            "c": 6
+          },
+          {
+            "r": 2,
+            "c": 7
+          }
+        ],
+        "ice": [
+          {
+            "r": 0,
+            "c": 3
+          }
+        ],
+        "blockers": [
+          {
+            "r": 3,
+            "c": 0,
+            "kind": "stone",
+            "hp": 1
+          }
+        ]
+      },
+      "chapter": "chapter-11",
+      "mechanic": "mirror-cell",
+      "mirrorCells": [
+        {
+          "r": 3,
+          "c": 7,
+          "charge": 3
+        },
+        {
+          "r": 5,
+          "c": 2,
+          "charge": 4
+        },
+        {
+          "r": 7,
+          "c": 5,
+          "charge": 2
+        },
+        {
+          "r": 1,
+          "c": 0,
+          "charge": 3
+        },
+        {
+          "r": 3,
+          "c": 3,
+          "charge": 4
+        },
+        {
+          "r": 5,
+          "c": 6,
+          "charge": 2
+        }
+      ],
+      "stage": "final-preparation"
+    },
+    {
+      "id": 396,
+      "island": 11,
+      "name": "Зеркальная отмель 96",
+      "width": 8,
+      "height": 8,
+      "moves": 22,
+      "colors": 6,
+      "seed": 11396,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 5,
+          "count": 19
+        },
+        {
+          "type": "score",
+          "count": 4225
+        },
+        {
+          "type": "break",
+          "obstacle": "vine",
+          "count": 1
+        }
+      ],
+      "tip": "Заверши ход рядом с зеркальной клеткой, пока она не набрала заряд.",
+      "layout": {
+        "fog": [
+          {
+            "r": 0,
+            "c": 0
+          },
+          {
+            "r": 3,
+            "c": 2
+          }
+        ],
+        "ice": [
+          {
+            "r": 1,
+            "c": 6
+          }
+        ],
+        "blockers": [
+          {
+            "r": 4,
+            "c": 2,
+            "kind": "vine",
+            "hp": 1
+          }
+        ]
+      },
+      "chapter": "chapter-11",
+      "mechanic": "mirror-cell",
+      "mirrorCells": [
+        {
+          "r": 6,
+          "c": 4,
+          "charge": 4
+        },
+        {
+          "r": 0,
+          "c": 7,
+          "charge": 2
+        },
+        {
+          "r": 2,
+          "c": 2,
+          "charge": 3
+        },
+        {
+          "r": 4,
+          "c": 5,
+          "charge": 4
+        },
+        {
+          "r": 6,
+          "c": 0,
+          "charge": 2
+        },
+        {
+          "r": 0,
+          "c": 3,
+          "charge": 3
+        }
+      ],
+      "stage": "final-preparation"
+    },
+    {
+      "id": 397,
+      "island": 11,
+      "name": "Зеркальная отмель 97",
+      "width": 8,
+      "height": 8,
+      "moves": 22,
+      "colors": 6,
+      "seed": 11397,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 0,
+          "count": 20
+        },
+        {
+          "type": "score",
+          "count": 4260
+        },
+        {
+          "type": "break",
+          "obstacle": "ice",
+          "count": 1
+        }
+      ],
+      "tip": "Заверши ход рядом с зеркальной клеткой, пока она не набрала заряд.",
+      "layout": {
+        "fog": [
+          {
+            "r": 1,
+            "c": 2
+          },
+          {
+            "r": 4,
+            "c": 5
+          }
+        ],
+        "ice": [
+          {
+            "r": 2,
+            "c": 1
+          }
+        ],
+        "blockers": [
+          {
+            "r": 5,
+            "c": 4,
+            "kind": "stone",
+            "hp": 1
+          }
+        ]
+      },
+      "chapter": "chapter-11",
+      "mechanic": "mirror-cell",
+      "mirrorCells": [
+        {
+          "r": 1,
+          "c": 1,
+          "charge": 2
+        },
+        {
+          "r": 3,
+          "c": 4,
+          "charge": 3
+        },
+        {
+          "r": 5,
+          "c": 7,
+          "charge": 4
+        },
+        {
+          "r": 7,
+          "c": 2,
+          "charge": 2
+        },
+        {
+          "r": 1,
+          "c": 5,
+          "charge": 3
+        },
+        {
+          "r": 3,
+          "c": 0,
+          "charge": 4
+        }
+      ],
+      "stage": "final-preparation"
+    },
+    {
+      "id": 398,
+      "island": 11,
+      "name": "Зеркальная отмель 98",
+      "width": 8,
+      "height": 8,
+      "moves": 22,
+      "colors": 6,
+      "seed": 11398,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 1,
+          "count": 20
+        },
+        {
+          "type": "score",
+          "count": 4295
+        },
+        {
+          "type": "break",
+          "obstacle": "vine",
+          "count": 1
+        }
+      ],
+      "tip": "Заверши ход рядом с зеркальной клеткой, пока она не набрала заряд.",
+      "layout": {
+        "fog": [
+          {
+            "r": 2,
+            "c": 4
+          },
+          {
+            "r": 5,
+            "c": 0
+          }
+        ],
+        "ice": [
+          {
+            "r": 3,
+            "c": 4
+          }
+        ],
+        "blockers": [
+          {
+            "r": 6,
+            "c": 6,
+            "kind": "vine",
+            "hp": 1
+          }
+        ]
+      },
+      "chapter": "chapter-11",
+      "mechanic": "mirror-cell",
+      "mirrorCells": [
+        {
+          "r": 4,
+          "c": 6,
+          "charge": 3
+        },
+        {
+          "r": 6,
+          "c": 1,
+          "charge": 4
+        },
+        {
+          "r": 0,
+          "c": 4,
+          "charge": 2
+        },
+        {
+          "r": 2,
+          "c": 7,
+          "charge": 3
+        },
+        {
+          "r": 4,
+          "c": 2,
+          "charge": 4
+        },
+        {
+          "r": 6,
+          "c": 5,
+          "charge": 2
+        }
+      ],
+      "stage": "final-preparation"
+    },
+    {
+      "id": 399,
+      "island": 11,
+      "name": "Зеркальная отмель 99",
+      "width": 8,
+      "height": 8,
+      "moves": 22,
+      "colors": 6,
+      "seed": 11399,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 2,
+          "count": 20
+        },
+        {
+          "type": "score",
+          "count": 4330
+        },
+        {
+          "type": "break",
+          "obstacle": "ice",
+          "count": 1
+        }
+      ],
+      "tip": "Заверши ход рядом с зеркальной клеткой, пока она не набрала заряд.",
+      "layout": {
+        "fog": [
+          {
+            "r": 3,
+            "c": 6
+          },
+          {
+            "r": 6,
+            "c": 3
+          }
+        ],
+        "ice": [
+          {
+            "r": 4,
+            "c": 7
+          }
+        ],
+        "blockers": [
+          {
+            "r": 7,
+            "c": 0,
+            "kind": "stone",
+            "hp": 1
+          }
+        ]
+      },
+      "chapter": "chapter-11",
+      "mechanic": "mirror-cell",
+      "mirrorCells": [
+        {
+          "r": 7,
+          "c": 3,
+          "charge": 4
+        },
+        {
+          "r": 1,
+          "c": 6,
+          "charge": 2
+        },
+        {
+          "r": 3,
+          "c": 1,
+          "charge": 3
+        },
+        {
+          "r": 5,
+          "c": 4,
+          "charge": 4
+        },
+        {
+          "r": 7,
+          "c": 7,
+          "charge": 2
+        },
+        {
+          "r": 1,
+          "c": 2,
+          "charge": 3
+        }
+      ],
+      "stage": "final-preparation"
+    },
+    {
+      "id": 400,
+      "island": 11,
+      "name": "Зеркальная отмель 100",
+      "width": 8,
+      "height": 8,
+      "moves": 26,
+      "colors": 6,
+      "seed": 11400,
+      "goals": [
+        {
+          "type": "collect",
+          "color": 3,
+          "count": 20
+        },
+        {
+          "type": "score",
+          "count": 4365
+        },
+        {
+          "type": "break",
+          "obstacle": "vine",
+          "count": 1
+        },
+        {
+          "type": "drop",
+          "count": 1
+        }
+      ],
+      "tip": "Заверши ход рядом с зеркальной клеткой, пока она не набрала заряд.",
+      "layout": {
+        "fog": [
+          {
+            "r": 4,
+            "c": 0
+          },
+          {
+            "r": 7,
+            "c": 6
+          }
+        ],
+        "ice": [
+          {
+            "r": 5,
+            "c": 2
+          }
+        ],
+        "blockers": [
+          {
+            "r": 4,
+            "c": 3,
+            "kind": "vine",
+            "hp": 1
+          }
+        ],
+        "artifacts": [
+          {
+            "r": 1,
+            "c": 1
+          },
+          {
+            "r": 1,
+            "c": 6
+          }
+        ]
+      },
+      "chapter": "chapter-11",
+      "mechanic": "mirror-cell",
+      "mirrorCells": [
+        {
+          "r": 2,
+          "c": 0,
+          "charge": 2
+        },
+        {
+          "r": 6,
+          "c": 6,
+          "charge": 4
+        },
+        {
+          "r": 0,
+          "c": 1,
+          "charge": 2
+        },
+        {
+          "r": 2,
+          "c": 4,
+          "charge": 3
+        },
+        {
+          "r": 4,
+          "c": 7,
+          "charge": 4
+        },
+        {
+          "r": 6,
+          "c": 2,
+          "charge": 2
+        }
+      ],
+      "stage": "finale"
     }
   ]
 }

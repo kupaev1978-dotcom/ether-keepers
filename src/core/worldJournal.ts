@@ -1,5 +1,5 @@
 import { BOSS_DEFS, type BossDef } from './bosses';
-import { ISLANDS, type IslandDef } from './levels';
+import { islandEndLevel, islandStartLevel, ISLANDS, type IslandDef } from './levels';
 import { KEEPERS, type KeeperDef } from './keepers';
 
 export interface IslandEpisode {
@@ -24,6 +24,8 @@ const LOCAL_CHARACTERS = [
   ['Ирис', 'Звонарь храма', '🔔', 'Слышит правильную ноту даже в зеркальном шуме.'],
   ['Тарн', 'Архивариус руин', '🗿', 'Возвращает древним камням забытые имена.'],
   ['Эхо', 'Голос Сердца', '✨', 'Помнит первые слова Эфира и ищет нового собеседника.'],
+  ['Люма', 'Проводница света', '🔆', 'Видит правильный порядок маршрута даже в полной темноте.'],
+  ['Вейра', 'Собирательница ветров', '🪽', 'Слышит направление каждой воздушной клетки и умеет менять поток.'],
 ] as const;
 
 const EPISODE_BEATS = [
@@ -37,6 +39,8 @@ const EPISODE_BEATS = [
   ['Ирис встречает хранителя у немого зеркала.', 'Замки отражают каждый неверный шаг и глушат алтарь.', 'Правильная последовательность света возвращает храму голос.', 'Кристаллон становится хранителем, а не испытанием.', 'Зеркальный осколок звучит в звоннице.'],
   ['Тарн показывает карту руин, на которой нет половины острова.', 'Каменные стражи сдвигают саму геометрию пути.', 'Архивариус возвращает рунам их имена.', 'Древень отступает и открывает звёздные врата.', 'Имя первого строителя высечено у древнего моста.'],
   ['Эхо встречает хранителя у Сердца Эфира.', 'Все старые конфликты сходятся в одном расколотом ритме.', 'Острова отвечают друг другу через общий свет.', 'Первый хранитель передаёт Сердце новому поколению.', 'Последний артефакт — это запись голоса самого Эфира.'],
+  ['Люма встречает хранителя у разорванного маршрута.', 'Проводники гаснут, если свет зажигается не по порядку.', 'Люма возвращает маршрутам общий ритм.', 'Небесный Люмис складывает лучи в единую дорогу.', 'Осколок последовательного света хранится в призме.'],
+  ['Вейра встречает хранителя на дрейфующей террасе.', 'Воздушные клетки меняют направление и уносят путь в облака.', 'Вейра учит Искру читать следующий порыв.', 'Владыка Веяния отпускает сердце лугов.', 'Перо попутного ветра спрятано у облачного причала.'],
 ] as const;
 
 const ISLAND_11_JOURNAL_BOSS: BossDef = {
@@ -52,6 +56,26 @@ const ISLAND_11_JOURNAL_BOSS: BossDef = {
   attack: { kind: 'fog', count: 1, text: 'Прилив скрывает отражение.' },
   reward: { coins: 1 },
   arena: { width: 8, height: 8, colors: 6, seed: 11330 },
+};
+
+const ISLAND_12_JOURNAL_BOSS: BossDef = {
+  id: 'boss-lumis', island: 12, name: 'Небесный Люмис', title: 'Босс Маршрутов света', icon: '🔆',
+  intro: 'Порядок света меняется после каждого неверного шага.', hp: 2, moves: 18, attackEvery: 3,
+  attack: { kind: 'fog', count: 1, text: 'Люмис гасит один проводник.' },
+  phases: [
+    { title: 'Разорванный маршрут', attack: { kind: 'fog', count: 1, text: 'Люмис гасит один проводник.' } },
+    { title: 'Последний луч', attack: { kind: 'chain', count: 1, text: 'Люмис связывает клетку цепью.' }, event: 'heart', eventText: 'Маршрут света меняет порядок.' },
+  ], reward: { coins: 180 }, arena: { width: 8, height: 8, colors: 6, seed: 12400 },
+};
+
+const ISLAND_13_JOURNAL_BOSS: BossDef = {
+  id: 'boss-wind-crown', island: 13, name: 'Владыка Веяния', title: 'Босс Небесных лугов', icon: '🪽',
+  intro: 'Каждый порыв меняет направление падения.', hp: 2, moves: 18, attackEvery: 3,
+  attack: { kind: 'ice', count: 1, text: 'Веяние замораживает воздушную клетку.' },
+  phases: [
+    { title: 'Попутный ветер', attack: { kind: 'ice', count: 1, text: 'Веяние замораживает воздушную клетку.' } },
+    { title: 'Буря над лугами', attack: { kind: 'vine', count: 1, text: 'Веяние опутывает поток лианой.' }, event: 'roots', eventText: 'Направления потоков меняются.' },
+  ], reward: { coins: 200 }, arena: { width: 8, height: 8, colors: 6, seed: 12500 },
 };
 
 export const ISLAND_EPISODES: IslandEpisode[] = ISLANDS.map((island, index) => {
@@ -75,17 +99,19 @@ export function episodeForIsland(islandId: number): IslandEpisode | undefined {
 
 export function bossForEpisode(islandId: number): BossDef | undefined {
   if (islandId === 11) return ISLAND_11_JOURNAL_BOSS;
+  if (islandId === 12) return ISLAND_12_JOURNAL_BOSS;
+  if (islandId === 13) return ISLAND_13_JOURNAL_BOSS;
   return BOSS_DEFS.find((boss) => boss.island === islandId);
 }
 
 export function journalIslandState(host: { progress: { unlocked: number; stars: Record<string, number> }; islands: { restored: Record<string, number> }; bosses: { defeated: string[] }; collections: { artifacts: string[] } }, island: IslandDef): 'locked' | 'discovered' | 'restored' | 'complete' {
-  const unlocked = host.progress.unlocked >= (island.id - 1) * 30 + 1;
+  const unlocked = host.progress.unlocked >= islandStartLevel(island.id);
   if (!unlocked) return 'locked';
   const restored = Number(host.islands.restored[String(island.id)] ?? 0);
   const boss = bossForEpisode(island.id);
   const defeated = boss ? host.bosses.defeated.includes(boss.id) : false;
   if (defeated && restored >= 6) return 'complete';
-  if (restored > 0 || Number(host.progress.stars[String(island.id * 30)] ?? 0) > 0) return 'restored';
+  if (restored > 0 || Number(host.progress.stars[String(islandEndLevel(island.id))] ?? 0) > 0) return 'restored';
   return 'discovered';
 }
 

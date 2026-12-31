@@ -20,9 +20,9 @@ describe('остров 11 — Зеркальные отмели', () => {
     expect(ISLAND_11.campaign.finalBoss).toBe('Нерешённый Прилив');
   });
 
-  it('генерирует ровно уровни 301–330 по этапам сложности', () => {
+  it('генерирует ровно уровни 301–400 по этапам сложности', () => {
     expect(validateIsland11Package(levels)).toEqual([]);
-    expect(levels).toHaveLength(30);
+    expect(levels).toHaveLength(100);
     expect(levels[0].id).toBe(ISLAND_11_LEVEL_START);
     expect(levels.at(-1)?.id).toBe(ISLAND_11_LEVEL_END);
     expect(levels.slice(0, 4).every((level) => level.mirrorCells.length === 0)).toBe(true);

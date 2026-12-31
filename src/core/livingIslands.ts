@@ -1,4 +1,4 @@
-import { ISLANDS, type IslandDef } from './levels';
+import { islandStartLevel, ISLANDS, type IslandDef } from './levels';
 
 export type IslandEventKind = 'encounter' | 'discovery' | 'turning-point' | 'celebration';
 
@@ -29,7 +29,7 @@ export const ISLAND_EVENTS: IslandEvent[] = ISLANDS.flatMap((island) =>
     kind,
     title: EVENT_TITLES[index]!,
     text: EVENT_TEMPLATES[index]!(island),
-    unlockLevel: Math.min(300, (island.id - 1) * 30 + [1, 8, 16, 30][index]!),
+    unlockLevel: islandStartLevel(island.id) + [0, 7, 15, 29][index]!,
   })),
 );
 

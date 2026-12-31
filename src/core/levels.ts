@@ -1,8 +1,10 @@
 import levelsRaw from '../data/levels.json';
 import islandsRaw from '../data/islands.json';
 import island11Raw from '../data/island11.json';
+import island12And13Raw from '../data/island12-13.json';
 import { OBSTACLE_KINDS } from './goals';
 import { ISLAND_11 } from './island11';
+import { ISLAND_12, ISLAND_13 } from './island12-13';
 import { BLOCKER_KINDS, type LevelDef, type Pos } from './types';
 
 export interface IslandDef {
@@ -26,11 +28,31 @@ export interface IslandCampaign {
 
 export type LevelArchetype = 'normal' | 'limited-moves' | 'obstacles' | 'artifacts' | 'boss';
 
-export const LEVELS: LevelDef[] = [...(levelsRaw.levels as unknown as LevelDef[]), ...(island11Raw.levels as unknown as LevelDef[])];
-export const ISLANDS: IslandDef[] = [...(islandsRaw.islands as unknown as IslandDef[]), ISLAND_11];
+export const LEVELS: LevelDef[] = [
+  ...(levelsRaw.levels as unknown as LevelDef[]),
+  ...(island11Raw.levels as unknown as LevelDef[]),
+  ...(island12And13Raw.levels as unknown as LevelDef[]),
+];
+export const ISLANDS: IslandDef[] = [...(islandsRaw.islands as unknown as IslandDef[]), ISLAND_11, ISLAND_12, ISLAND_13];
 
 /** Уровней на острове (остров открывается целиком после предыдущего). */
 export const LEVELS_PER_ISLAND = 30;
+
+export function islandStartLevel(islandId: number): number {
+  if (islandId <= 10) return (islandId - 1) * LEVELS_PER_ISLAND + 1;
+  if (islandId === 11) return 301;
+  if (islandId === 12) return 401;
+  if (islandId === 13) return 501;
+  return 1;
+}
+
+export function islandEndLevel(islandId: number): number {
+  if (islandId <= 10) return islandId * LEVELS_PER_ISLAND;
+  if (islandId === 11) return 400;
+  if (islandId === 12) return 500;
+  if (islandId === 13) return 600;
+  return LEVELS_PER_ISLAND;
+}
 
 export function getLevel(id: number): LevelDef | undefined {
   return LEVELS.find((l) => l.id === id);
@@ -71,7 +93,7 @@ export function levelArchetypes(level: LevelDef): LevelArchetype[] {
   const kinds = new Set<LevelArchetype>();
   const hasObstacles = level.goals.some((g) => g.type === 'break') || Boolean(level.layout?.blockers?.length || level.layout?.ice?.length || level.layout?.fog?.length);
   const hasArtifacts = level.goals.some((g) => g.type === 'drop') || Boolean(level.layout?.artifacts?.length);
-  if (level.id % LEVELS_PER_ISLAND === 0) kinds.add('boss');
+  if (level.id === islandEndLevel(level.island)) kinds.add('boss');
   if (level.moves <= 20) kinds.add('limited-moves');
   if (hasObstacles) kinds.add('obstacles');
   if (hasArtifacts) kinds.add('artifacts');
@@ -81,7 +103,7 @@ export function levelArchetypes(level: LevelDef): LevelArchetype[] {
 
 export function validateIsland(island: IslandDef): string[] {
   const errors: string[] = [];
-  if (!Number.isInteger(island.id) || island.id < 1 || island.id > 11) errors.push('id');
+  if (!Number.isInteger(island.id) || island.id < 1 || island.id > 13) errors.push('id');
   if (!island.name.trim()) errors.push('name');
   const campaign = island.campaign;
   if (!campaign || !campaign.opening.trim() || !campaign.problem.trim() || !campaign.conflict.trim()) errors.push('story');
