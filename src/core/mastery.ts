@@ -15,6 +15,22 @@ export const MASTERY_GOALS = [
     medal: 'Медаль чистой магии',
     eligible: (attempt: MasteryAttempt) => attempt.boostersUsed === 0,
   },
+  {
+    id: 'perfect-run',
+    title: 'Идеальный маршрут',
+    description: 'Получи 3 звезды за прохождение уровня',
+    icon: '★',
+    medal: 'Медаль идеального маршрута',
+    eligible: (attempt: MasteryAttempt) => attempt.perfect === true,
+  },
+  {
+    id: 'relic-hunter',
+    title: 'Охотник за реликвиями',
+    description: 'Собери артефакт или разбей 3 препятствия за попытку',
+    icon: '◆',
+    medal: 'Медаль охотника за реликвиями',
+    eligible: (attempt: MasteryAttempt) => (attempt.artifacts ?? 0) >= 1 || (attempt.obstacles ?? 0) >= 3,
+  },
 ] as const;
 
 export type MasteryMedalId = (typeof MASTERY_GOALS)[number]['id'];
@@ -23,6 +39,9 @@ export interface MasteryAttempt {
   won: boolean;
   combos: number;
   boostersUsed: number;
+  perfect?: boolean;
+  artifacts?: number;
+  obstacles?: number;
 }
 
 /** Отдельный профиль медалей по уровням; он не влияет на звёзды и доступ к кампании. */

@@ -10,6 +10,12 @@ export interface Wallet {
   starter: number;
 }
 
+/** Дополнительные ресурсы: кристаллы только для косметики, билеты только для событий. */
+export interface ResourceWallet {
+  crystals: number;
+  tickets: number;
+}
+
 export interface StreakState {
   current: number;
   best: number;
@@ -53,6 +59,7 @@ export interface QuestsState {
 /** Минимум, который нужен функциям экономики; SaveData ему соответствует. */
 export interface EconomyHost {
   wallet: Wallet;
+  resources?: ResourceWallet;
   streak: StreakState;
   daily: DailyState;
   wheel: WheelState;
@@ -78,14 +85,20 @@ export const BOOSTER_DEFS: BoosterDef[] = [
 
 export interface Reward {
   coins?: number;
+  crystals?: number;
+  tickets?: number;
   hammer?: number;
   shuffle?: number;
   moves?: number;
   starter?: number;
 }
 
-export function addReward(wallet: Wallet, reward: Reward): void {
+export function addReward(wallet: Wallet, reward: Reward, resources?: ResourceWallet): void {
   wallet.coins += reward.coins ?? 0;
+  if (resources) {
+    resources.crystals += reward.crystals ?? 0;
+    resources.tickets += reward.tickets ?? 0;
+  }
   wallet.hammer += reward.hammer ?? 0;
   wallet.shuffle += reward.shuffle ?? 0;
   wallet.moves += reward.moves ?? 0;
@@ -95,6 +108,8 @@ export function addReward(wallet: Wallet, reward: Reward): void {
 export function rewardText(reward: Reward): string {
   const parts: string[] = [];
   if (reward.coins) parts.push(`${reward.coins} монет`);
+  if (reward.crystals) parts.push(`${reward.crystals} кристаллов`);
+  if (reward.tickets) parts.push(`${reward.tickets} билетов`);
   if (reward.hammer) parts.push(`молот ×${reward.hammer}`);
   if (reward.shuffle) parts.push(`перемешивание ×${reward.shuffle}`);
   if (reward.moves) parts.push(`ходы ×${reward.moves}`);
@@ -104,6 +119,8 @@ export function rewardText(reward: Reward): string {
 
 export function rewardIcon(reward: Reward): string {
   if (reward.coins) return '🪙';
+  if (reward.crystals) return '💎';
+  if (reward.tickets) return '🎟️';
   if (reward.hammer) return '🔨';
   if (reward.shuffle) return '🔀';
   if (reward.moves) return '➕';
@@ -145,12 +162,12 @@ export function weekKeyFor(day: string): string {
 
 export const DAILY_REWARDS: Reward[] = [
   { coins: 50 },
-  { coins: 75 },
+  { coins: 75, crystals: 3 },
   { hammer: 1 },
   { coins: 100 },
-  { shuffle: 1 },
+  { shuffle: 1, tickets: 1 },
   { coins: 150 },
-  { coins: 250, moves: 2 },
+  { coins: 250, crystals: 8, tickets: 2, moves: 2 },
 ];
 
 export function dailyClaimable(host: EconomyHost, today: string): boolean {
@@ -173,7 +190,7 @@ export function claimDaily(host: EconomyHost, today: string): Reward | null {
   const index = dailyRewardIndexOf(host, today);
   if (index <= 0) return null;
   const reward = DAILY_REWARDS[index - 1]!;
-  addReward(host.wallet, reward);
+  addReward(host.wallet, reward, host.resources);
   host.daily.lastClaimDay = today;
   host.daily.cycleDay = index;
   return reward;
@@ -326,7 +343,7 @@ export function weeklyChestClaimable(host: EconomyHost): boolean {
 export function claimWeeklyChest(host: EconomyHost): boolean {
   if (!weeklyChestClaimable(host)) return false;
   host.quests.weekly.claimed = true;
-  addReward(host.wallet, WEEKLY_CHEST_REWARD);
+  addReward(host.wallet, WEEKLY_CHEST_REWARD, host.resources);
   return true;
 }
 

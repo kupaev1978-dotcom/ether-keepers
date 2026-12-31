@@ -1,4 +1,4 @@
-import { addReward, localDayKey, parseDayKey, type Reward, type Wallet } from './economy';
+import { addReward, localDayKey, parseDayKey, type ResourceWallet, type Reward, type Wallet } from './economy';
 
 /**
  * Сезонные офлайн-события. Идут по дате устройства: четыре сезона сменяют
@@ -71,9 +71,9 @@ export interface EventMilestoneDef {
 }
 
 export const EVENT_MILESTONES: EventMilestoneDef[] = [
-  { id: 'm1', points: 60, reward: { coins: 80 } },
-  { id: 'm2', points: 150, reward: { coins: 60, hammer: 1 } },
-  { id: 'm3', points: 280, reward: { coins: 160, starter: 1 } },
+  { id: 'm1', points: 60, reward: { coins: 80, tickets: 1 } },
+  { id: 'm2', points: 150, reward: { coins: 60, hammer: 1, crystals: 4 } },
+  { id: 'm3', points: 280, reward: { coins: 160, starter: 1, tickets: 2 } },
 ];
 
 export const EVENT_MILESTONE_IDS: string[] = EVENT_MILESTONES.map((m) => m.id);
@@ -94,12 +94,15 @@ export function defaultEventState(): EventState {
 export interface EventHost {
   events: EventState;
   wallet: Wallet;
+  resources?: ResourceWallet;
 }
 
 export const EVENT_POINTS_DUEL_WIN = 12;
 export const EVENT_POINTS_DUEL_DRAW = 5;
 export const EVENT_POINTS_BOSS_WIN = 40;
 export const EVENT_POINTS_BOSS_REPEAT = 12;
+export const EVENT_TICKET_COST = 1;
+export const EVENT_TICKET_POINTS = 20;
 
 /** Очки события за победу на уровне: 15, 20 или 25 в зависимости от звёзд. */
 export function eventPointsForLevel(stars: number): number {
@@ -128,6 +131,14 @@ export function addEventPoints(host: { events: EventState }, day: string, amount
   if (add <= 0) return 0;
   host.events.points = Math.min(999999, host.events.points + add);
   return add;
+}
+
+/** Билет — необязательное ускорение сезонного события, а не плата за уровень. */
+export function boostEventWithTicket(host: EventHost, day: string): boolean {
+  if (!host.resources || host.resources.tickets < EVENT_TICKET_COST) return false;
+  host.resources.tickets -= EVENT_TICKET_COST;
+  addEventPoints(host, day, EVENT_TICKET_POINTS);
+  return true;
 }
 
 export function eventClaimableCount(host: { events: EventState }, day: string): number {
@@ -184,7 +195,7 @@ export function claimEventMilestone(host: EventHost, day: string, milestoneId: s
   if (host.events.claimed.includes(milestone.id)) return null;
   if (host.events.points < milestone.points) return null;
   host.events.claimed.push(milestone.id);
-  addReward(host.wallet, milestone.reward);
+  addReward(host.wallet, milestone.reward, host.resources);
   const allClaimed = EVENT_MILESTONES.every((m) => host.events.claimed.includes(m.id));
   let newlyCompleted = false;
   if (allClaimed && !host.events.completed.includes(season.id)) {

@@ -10,6 +10,7 @@ import {
   type QuestItemState,
   type QuestKind,
   type QuestsState,
+  type ResourceWallet,
   type StreakState,
   type Wallet,
   type WheelState,
@@ -21,10 +22,11 @@ import { SPARK_SKINS, type SparkState } from '../core/spark';
 import { STORY_IDS } from '../core/story';
 import { normalizeResume, type ResumeSnapshot } from '../core/resume';
 import { emptyMastery, normalizeMastery, type MasteryState } from '../core/mastery';
+import { emptyCosmetics, normalizeCosmetics, type CosmeticState } from '../core/cosmetics';
 
 /** IndexedDB persistence with explicit schema versioning and pure migrations. */
 
-export const SCHEMA_VERSION = 12;
+export const SCHEMA_VERSION = 13;
 const DB_NAME = 'ether-keepers';
 const DB_VERSION = 1;
 const STORE = 'kv';
@@ -59,6 +61,7 @@ export interface SaveData {
   settings: Settings;
   stats: Stats;
   wallet: Wallet;
+  resources: ResourceWallet;
   streak: StreakState;
   daily: DailyState;
   wheel: WheelState;
@@ -66,6 +69,7 @@ export interface SaveData {
   spark: SparkState;
   islands: { restored: Record<string, number>; legacyRestored: Record<string, number> };
   collections: { crystals: string[]; artifacts: string[] };
+  cosmetics: CosmeticState;
   duel: DuelState;
   bosses: { defeated: string[] };
   events: EventState;
@@ -97,6 +101,7 @@ export function defaultSave(): SaveData {
     },
     stats: { wins: 0, losses: 0, totalScore: 0 },
     wallet: { coins: 0, hammer: 0, shuffle: 0, moves: 0, starter: 0 },
+    resources: { crystals: 0, tickets: 0 },
     streak: { current: 0, best: 0 },
     daily: { lastClaimDay: null, cycleDay: 0 },
     wheel: { lastSpinDay: null },
@@ -104,6 +109,7 @@ export function defaultSave(): SaveData {
     spark: { xp: 0, skin: 'emerald' },
     islands: { restored: {}, legacyRestored: {} },
     collections: { crystals: [], artifacts: [] },
+    cosmetics: emptyCosmetics(),
     duel: defaultDuelState(),
     bosses: { defeated: [] },
     events: defaultEventState(),
@@ -214,6 +220,7 @@ export function migrateSave(raw: unknown): SaveData {
   const settingsSrc = isRecord(data.settings) ? data.settings : {};
   const statsSrc = isRecord(data.stats) ? data.stats : {};
   const walletSrc = isRecord(data.wallet) ? data.wallet : {};
+  const resourcesSrc = isRecord(data.resources) ? data.resources : {};
   const streakSrc = isRecord(data.streak) ? data.streak : {};
   const dailySrc = isRecord(data.daily) ? data.daily : {};
   const wheelSrc = isRecord(data.wheel) ? data.wheel : {};
@@ -281,6 +288,10 @@ export function migrateSave(raw: unknown): SaveData {
       moves: nonNegInt(walletSrc.moves),
       starter: nonNegInt(walletSrc.starter),
     },
+    resources: {
+      crystals: nonNegInt(resourcesSrc.crystals),
+      tickets: nonNegInt(resourcesSrc.tickets),
+    },
     streak: {
       current: streakCurrent,
       best: Math.max(nonNegInt(streakSrc.best), streakCurrent),
@@ -310,6 +321,7 @@ export function migrateSave(raw: unknown): SaveData {
       crystals: collectionIds(collectionsSrc.crystals, CRYSTAL_IDS),
       artifacts: collectionIds(collectionsSrc.artifacts, ARTIFACT_IDS),
     },
+    cosmetics: normalizeCosmetics(data.cosmetics),
     duel: {
       rating: Math.min(999999, nonNegInt(duelSrc.rating)),
       wins: nonNegInt(duelSrc.wins),
@@ -461,6 +473,7 @@ export function validateSaveFile(raw: unknown): string[] {
     ['settings', 1],
     ['stats', 1],
     ['wallet', 2],
+    ['resources', 13],
     ['streak', 2],
     ['daily', 2],
     ['wheel', 2],
@@ -468,6 +481,7 @@ export function validateSaveFile(raw: unknown): string[] {
     ['spark', 3],
     ['islands', 3],
     ['collections', 3],
+    ['cosmetics', 13],
     ['duel', 4],
     ['bosses', 4],
     ['events', 5],

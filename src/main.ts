@@ -44,6 +44,7 @@ import {
 } from './core/bosses';
 import { pickBotMove } from './core/bot';
 import { ARTIFACTS, CRYSTALS, refreshCollections } from './core/collections';
+import { COSMETICS, buyCosmetic, equipCosmetic } from './core/cosmetics';
 import {
   DUELISTS,
   DUEL_MOVES_PER_SIDE,
@@ -94,8 +95,10 @@ import {
   EVENT_POINTS_BOSS_WIN,
   EVENT_POINTS_DUEL_DRAW,
   EVENT_POINTS_DUEL_WIN,
+  EVENT_TICKET_POINTS,
   activeSeason,
   addEventPoints,
+  boostEventWithTicket,
   claimEventMilestone,
   ensureSeason,
   eventClaimableCount,
@@ -699,7 +702,7 @@ function renderMap(): void {
   restoreBtn.textContent = complete ? 'Всё восстановлено' : 'Восстановить';
   $('map-hint').textContent =
     islandLevels.length > 0
-      ? 'Звёзды за уровни трать на восстановление построек острова — они возвращают ему свет.'
+      ? `${island.campaign.problem} Механика острова: ${island.campaign.mechanic.name} — ${island.campaign.mechanic.description} Звёзды трать на восстановление построек.`
       : 'Уровни этого острова откроются в следующем большом обновлении.';
 
   const switcher = $('island-switch');
@@ -2908,6 +2911,9 @@ async function finishLevel(won: boolean): Promise<void> {
       won: true,
       combos: s.progress.combos,
       boostersUsed: s.boostersUsed,
+      perfect: stars === 3,
+      artifacts: s.progress.dropped,
+      obstacles: s.progress.cleared,
     });
     for (const medalId of lastMastery) {
       const medal = MASTERY_GOALS.find((goal) => goal.id === medalId);
@@ -3446,6 +3452,18 @@ function buildEventCard(today: string): HTMLElement {
     `<div><div class="event-name">${escapeHtml(view.season.name)}</div>` +
     `<div class="reward-sub">${escapeHtml(view.season.description)}</div></div></div>` +
     `<p class="reward-sub">${nextText} Очки события дают победы на уровнях, дуэли и бои с боссами. Сезон идёт по дате устройства.</p>`;
+  const ticketBtn = document.createElement('button');
+  ticketBtn.className = 'reward-action';
+  ticketBtn.disabled = save.resources.tickets < 1;
+  ticketBtn.textContent = save.resources.tickets > 0 ? `🎟️ Использовать билет · +${EVENT_TICKET_POINTS} очков` : '🎟️ Билеты выдаются за вход и события';
+  ticketBtn.addEventListener('click', () => {
+    if (!boostEventWithTicket(save, today)) return;
+    audio.playUi();
+    toast(`Событие: +${EVENT_TICKET_POINTS} очков за билет`);
+    scheduleSave();
+    rerenderRewards();
+  });
+  card.appendChild(ticketBtn);
   for (const m of view.milestones) {
     const row = document.createElement('div');
     row.className = `event-milestone${m.claimed ? ' done' : m.claimable ? ' ready' : ''}`;
@@ -3495,9 +3513,19 @@ function renderRewards(): void {
   const today = localDayKey();
   ensureQuests(save, today);
   ensureSeason(save, today);
-  $('rewards-coins').textContent = `🪙 ${save.wallet.coins}`;
+  $('rewards-coins').textContent = `🪙 ${save.wallet.coins} · 💎 ${save.resources.crystals} · 🎟️ ${save.resources.tickets}`;
   const body = $('rewards-body');
   body.innerHTML = '';
+
+  const economyGuide = document.createElement('section');
+  economyGuide.className = 'reward-card';
+  economyGuide.innerHTML =
+    `<h3>🧭 Ресурсы хранителя</h3>` +
+    `<div class="quest-meta">✨ Искры — развитие Искры и её способности, не тратятся в уровнях.</div>` +
+    `<div class="quest-meta">🪙 Монеты — бустеры в лавке; заработать можно за уровни, задания, серии и события.</div>` +
+    `<div class="quest-meta">💎 Кристаллы — только косметика: костюмы, фишки, рамки и декорации.</div>` +
+    `<div class="quest-meta">🎟️ Билеты — необязательное ускорение сезонного события. Базовое прохождение бесплатно.</div>`;
+  body.appendChild(economyGuide);
 
   // Сезонное событие
   body.appendChild(buildEventCard(today));
@@ -3644,6 +3672,40 @@ function renderRewards(): void {
     shop.appendChild(row);
   }
   body.appendChild(shop);
+
+  // Косметика: кристаллы тратятся только на внешний вид и не влияют на баланс уровней.
+  const cosmetics = document.createElement('section');
+  cosmetics.className = 'reward-card';
+  cosmetics.innerHTML = `<h3>🎨 Коллекция хранителя</h3><p class="reward-sub">Кристаллы открывают только внешний вид: костюмы, фишки, рамки и декорации. Базовое прохождение не требует ресурсов.</p>`;
+  for (const item of COSMETICS) {
+    const owned = save.cosmetics.owned.includes(item.id);
+    const equipped = save.cosmetics.equipped[item.kind] === item.id;
+    const row = document.createElement('div');
+    row.className = `shop-item${equipped ? ' selected' : ''}`;
+    row.innerHTML = `<div class="shop-icon" aria-hidden="true">${item.icon}</div><div class="shop-main"><div class="shop-name">${escapeHtml(item.name)}${equipped ? ' · выбрано' : ''}</div><div class="shop-desc">${escapeHtml(item.description)} · ${item.kind}</div></div>`;
+    const action = document.createElement('button');
+    action.className = 'shop-buy';
+    action.disabled = equipped || (!owned && save.resources.crystals < item.price);
+    action.textContent = equipped ? 'Выбрано' : owned ? 'Надеть' : item.price === 0 ? 'Забрать' : `💎 ${item.price}`;
+    action.setAttribute('aria-label', `${owned ? 'Надеть' : 'Открыть'} ${item.name}`);
+    action.addEventListener('click', () => {
+      audio.unlock();
+      const ok = owned ? equipCosmetic(save.cosmetics, item.id) : !!buyCosmetic(save.cosmetics, { value: save.resources.crystals }, item.id);
+      if (!ok) return;
+      if (!owned) {
+        // buyCosmetic использует объект-ссылку, поэтому явно сохраняем новый баланс.
+        save.resources.crystals -= item.price;
+        // Бесплатный starter уже находится в owned; ветка оставлена для ясности назначения цены.
+      }
+      audio.playUi();
+      toast(owned ? `Выбрано: ${item.name}` : `Открыто: ${item.name}`);
+      scheduleSave();
+      rerenderRewards();
+    });
+    row.appendChild(action);
+    cosmetics.appendChild(row);
+  }
+  body.appendChild(cosmetics);
 }
 
 function spinWheelUi(today: string): void {

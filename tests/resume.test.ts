@@ -158,11 +158,11 @@ describe('Resume snapshot', () => {
     expect(broken.resume).toBeNull();
   });
 
-  it('migrates v11 resume snapshots into v12 and defaults old booster counts to zero', () => {
+  it('migrates v11 resume snapshots into v13 and defaults old booster counts to zero', () => {
     const { snapshot } = makeSnapshot();
     const { boostersUsed: _ignored, ...v11Snapshot } = snapshot;
     const migrated = migrateSave({ version: 11, resume: v11Snapshot });
-    expect(migrated.version).toBe(12);
+    expect(migrated.version).toBe(13);
     expect(migrated.resume?.boostersUsed).toBe(0);
     expect(migrated.mastery).toEqual({ byLevel: {} });
   });

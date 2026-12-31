@@ -9,7 +9,7 @@ import {
   tierForLevel,
   type Tier,
 } from '../src/core/campaign';
-import { LEVELS, levelsOfIsland, validateLevel } from '../src/core/levels';
+import { ISLANDS, LEVELS, levelArchetypes, levelsOfIsland, validateIsland, validateLevel } from '../src/core/levels';
 
 type MechanicKey = keyof typeof MECHANIC_INTRO;
 
@@ -65,6 +65,26 @@ describe('Campaign plan', () => {
     expect(new Set(LEVELS.map((l) => l.island))).toEqual(new Set([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]));
     expect(new Set(LEVELS.map((l) => l.name)).size).toBe(300);
     for (const level of LEVELS) expect(validateLevel(level), `уровень ${level.id}`).toEqual([]);
+  });
+
+  it('gives every island a complete, unique campaign identity', () => {
+    expect(ISLANDS).toHaveLength(10);
+    expect(new Set(ISLANDS.map((island) => island.campaign.mechanic.id)).size).toBe(10);
+    expect(new Set(ISLANDS.map((island) => island.campaign.finalBoss)).size).toBe(10);
+    for (const island of ISLANDS) {
+      expect(validateIsland(island), `остров ${island.id}`).toEqual([]);
+      expect(island.campaign.restorationReward.icon).toBeTruthy();
+      expect(island.campaign.mechanic.description.length).toBeGreaterThan(20);
+    }
+  });
+
+  it('covers ordinary, limited-move, obstacle, artifact and boss challenges', () => {
+    const covered = new Set(LEVELS.flatMap((level) => levelArchetypes(level)));
+    expect(covered).toEqual(new Set(['normal', 'limited-moves', 'obstacles', 'artifacts', 'boss']));
+    for (const island of ISLANDS) {
+      const local = new Set(levelsOfIsland(island.id).flatMap((level) => levelArchetypes(level)));
+      expect(local.has('boss'), `финал острова ${island.id}`).toBe(true);
+    }
   });
 
   it('introduces a new mechanic every 5–8 levels after the first ten', () => {

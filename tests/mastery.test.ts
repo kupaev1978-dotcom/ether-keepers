@@ -28,6 +28,20 @@ describe('Optional mastery medals', () => {
     expect(countMasteryMedals(mastery, 'no-boosters')).toBe(1);
   });
 
+  it('awards perfect and relic-hunter medals from a strong repeat attempt', () => {
+    const mastery = emptyMastery();
+    expect(recordMasteryResult(mastery, 30, {
+      won: true,
+      combos: 0,
+      boostersUsed: 0,
+      perfect: true,
+      artifacts: 1,
+      obstacles: 0,
+    })).toEqual(['no-boosters', 'perfect-run', 'relic-hunter']);
+    expect(hasMasteryMedal(mastery, 30, 'perfect-run')).toBe(true);
+    expect(hasMasteryMedal(mastery, 30, 'relic-hunter')).toBe(true);
+  });
+
   it('sanitises unknown medals, duplicate ids, and invalid campaign levels', () => {
     expect(normalizeMastery({
       byLevel: {
@@ -39,6 +53,6 @@ describe('Optional mastery medals', () => {
       },
     })).toEqual({ byLevel: { '1': ['combo', 'no-boosters'] } });
     expect(normalizeMastery(null)).toEqual({ byLevel: {} });
-    expect(MASTERY_GOALS).toHaveLength(2);
+    expect(MASTERY_GOALS).toHaveLength(4);
   });
 });

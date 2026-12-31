@@ -10,7 +10,19 @@ export interface IslandDef {
   accent: string;
   root: number;
   tempo: number;
+  campaign: IslandCampaign;
 }
+
+export interface IslandCampaign {
+  opening: string;
+  problem: string;
+  mechanic: { id: string; name: string; description: string };
+  conflict: string;
+  finalBoss: string;
+  restorationReward: { name: string; description: string; icon: string };
+}
+
+export type LevelArchetype = 'normal' | 'limited-moves' | 'obstacles' | 'artifacts' | 'boss';
 
 export const LEVELS: LevelDef[] = levelsRaw.levels as unknown as LevelDef[];
 export const ISLANDS: IslandDef[] = islandsRaw.islands as unknown as IslandDef[];
@@ -50,6 +62,30 @@ export function islandOfLevel(levelId: number): IslandDef {
 
 export function levelsOfIsland(islandId: number): LevelDef[] {
   return LEVELS.filter((l) => l.island === islandId);
+}
+
+/** Игровой профиль уровня для карты, аналитики и повторного прохождения. */
+export function levelArchetypes(level: LevelDef): LevelArchetype[] {
+  const kinds = new Set<LevelArchetype>();
+  const hasObstacles = level.goals.some((g) => g.type === 'break') || Boolean(level.layout?.blockers?.length || level.layout?.ice?.length || level.layout?.fog?.length);
+  const hasArtifacts = level.goals.some((g) => g.type === 'drop') || Boolean(level.layout?.artifacts?.length);
+  if (level.id % LEVELS_PER_ISLAND === 0) kinds.add('boss');
+  if (level.moves <= 20) kinds.add('limited-moves');
+  if (hasObstacles) kinds.add('obstacles');
+  if (hasArtifacts) kinds.add('artifacts');
+  if (kinds.size === 0) kinds.add('normal');
+  return [...kinds];
+}
+
+export function validateIsland(island: IslandDef): string[] {
+  const errors: string[] = [];
+  if (!Number.isInteger(island.id) || island.id < 1 || island.id > 10) errors.push('id');
+  if (!island.name.trim()) errors.push('name');
+  const campaign = island.campaign;
+  if (!campaign || !campaign.opening.trim() || !campaign.problem.trim() || !campaign.conflict.trim()) errors.push('story');
+  if (!campaign?.mechanic?.id || !campaign.mechanic.name.trim() || !campaign.mechanic.description.trim()) errors.push('mechanic');
+  if (!campaign?.finalBoss || !campaign?.restorationReward?.name || !campaign?.restorationReward?.description) errors.push('reward');
+  return errors;
 }
 
 /** Список островов, на которых есть уровни, в порядке прохождения. */
