@@ -84,8 +84,9 @@ describe('Daily gift (7-day cycle)', () => {
     const save = fresh();
     save.daily = { lastClaimDay: '2026-09-02', cycleDay: 2 };
     const reward = claimDaily(save, '2026-09-03');
-    expect(reward).toEqual({ hammer: 1 });
-    expect(save.wallet.hammer).toBe(1);
+    expect(reward).toEqual({ hammer: 2, coins: 100 });
+    expect(save.wallet.hammer).toBe(2);
+    expect(save.wallet.coins).toBe(100);
     expect(save.daily).toEqual({ lastClaimDay: '2026-09-03', cycleDay: 3 });
   });
 });
@@ -96,8 +97,8 @@ describe('Wheel of fortune', () => {
     expect(wheelClaimable(save, '2026-09-04')).toBe(true);
     const spin = spinWheel(save, '2026-09-04', () => 0.3);
     expect(spin).not.toBeNull();
-    expect(spin!.index).toBe(2);
-    expect(spin!.slice).toBe(WHEEL_SLICES[2]);
+    expect(spin!.index).toBe(3);
+    expect(spin!.slice).toBe(WHEEL_SLICES[3]);
     const before = { ...save.wallet };
     expect(spinWheel(save, '2026-09-04', () => 0.1)).toBeNull();
     expect(save.wallet).toEqual(before);

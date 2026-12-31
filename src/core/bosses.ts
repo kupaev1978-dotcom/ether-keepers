@@ -291,7 +291,7 @@ export function applyBossPhaseEvent(
 export function validateBoss(boss: BossDef): string[] {
   const errors: string[] = [];
   if (!boss.id) errors.push('id');
-  if (!Number.isInteger(boss.island) || boss.island < 1 || boss.island > 10) errors.push('island');
+  if (!Number.isInteger(boss.island) || boss.island < 1 || boss.island > 22) errors.push('island');
   if (!boss.name) errors.push('name');
   if (!boss.icon) errors.push('icon');
   if (!boss.intro) errors.push('intro');

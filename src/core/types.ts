@@ -134,6 +134,18 @@ export interface CloudRouteLayout {
   encounters?: CloudRouteEncounter[];
 }
 
+export interface ResearchDef {
+  hidden: Pos[];
+  mines: Pos[];
+  elevators: Pos[];
+  safePoints: Pos[];
+  required: number;
+  revealEvery: number;
+  safePointEvery: number;
+  elevatorEvery: number;
+  revealReason: string;
+}
+
 /** Необязательное описание препятствий и механизмов уровня. */
 export type GravityDirection = 'down' | 'up' | 'left' | 'right';
 
@@ -182,6 +194,8 @@ export interface LevelDef {
   /** Зеркальные клетки острова 11; отсутствие поля означает обычный уровень. */
   mirrorCells?: MirrorCellDef[];
   timeTrial?: TimeTrialDef;
+  /** Ограниченная видимость и исследование подземного слоя Эфира. */
+  research?: ResearchDef;
 }
 
 export interface CreatedSpecial {

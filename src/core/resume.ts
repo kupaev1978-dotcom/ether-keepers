@@ -6,6 +6,7 @@ import { OBSTACLE_KINDS, emptyObstacleCounts, type GoalProgress } from './goals'
 import type { ReflectionLayer, ReflectionState } from './reflection';
 import { RESONANCE_MAX, isAbilityId } from './resonance';
 import type { RouteState } from './cloudRoutes';
+import type { ResearchState } from './research';
 
 /** Полный снимок незавершённой партии для атомарного сохранения при сворачивании. */
 export type ResumeMode = 'level' | 'duel' | 'boss';
@@ -50,6 +51,7 @@ export interface ResumeSnapshot {
   boss: ResumeBoss | null;
   timeTrial?: { remaining: number; elapsed: number; paused: boolean; lost: boolean };
   route?: RouteState;
+  research?: ResearchState;
   savedAt: number;
 }
 
@@ -119,6 +121,16 @@ function sanitizeRoute(raw: unknown): RouteState | undefined {
   const restored = raw.restored.map((v) => v === true);
   if (pathHealth.length < 2 || pathHealth.length !== restored.length || !raw.encountersSeen.every((v) => typeof v === 'string')) return undefined;
   return { routeId: raw.routeId, turns: Math.max(0, intOf(raw.turns)), pathHealth, restored, encountersSeen: [...raw.encountersSeen] as string[] };
+}
+
+function sanitizeResearch(raw: unknown): ResearchState | undefined {
+  if (!isRecord(raw) || !Array.isArray(raw.discovered) || !Array.isArray(raw.safePointsVisited) || !Array.isArray(raw.elevatorsUsed)) return undefined;
+  return {
+    turns: Math.max(0, intOf(raw.turns)),
+    discovered: raw.discovered.map((v) => v === true),
+    safePointsVisited: raw.safePointsVisited.map((v) => Math.max(0, intOf(v))).filter((v, i, a) => a.indexOf(v) === i),
+    elevatorsUsed: raw.elevatorsUsed.map((v) => Math.max(0, intOf(v))).filter((v, i, a) => a.indexOf(v) === i),
+  };
 }
 
 /** Проверяет и очищает снимок партии; повреждённый снимок возвращает null. */
@@ -197,6 +209,7 @@ export function normalizeResume(raw: unknown): ResumeSnapshot | null {
     boss,
     timeTrial: isRecord(raw.timeTrial) ? { remaining: Math.max(0, intOf(raw.timeTrial.remaining)), elapsed: Math.max(0, intOf(raw.timeTrial.elapsed)), paused: raw.timeTrial.paused === true, lost: raw.timeTrial.lost === true } : undefined,
     route: sanitizeRoute(raw.route),
+    research: sanitizeResearch(raw.research),
     savedAt: Math.max(0, intOf(raw.savedAt, Date.now())),
   };
 }

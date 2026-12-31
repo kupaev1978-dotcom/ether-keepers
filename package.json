@@ -14,7 +14,9 @@
     "generate-levels": "vite-node tools/generate-levels.ts",
     "generate-island11": "vite-node tools/generate-island11.ts",
     "generate-island14-16": "vite-node tools/generate-island14-16.ts",
-    "generate-island17-19": "vite-node tools/generate-island17-19.ts"
+    "generate-island17-19": "vite-node tools/generate-island17-19.ts",
+    "generate-island20-22": "vite-node tools/generate-island20-22.ts",
+    "simulate-1201-1500": "vite-node tools/simulate-1201-1500.ts"
   },
   "dependencies": {
     "pixi.js": "^8.6.6"

@@ -9,14 +9,14 @@ import { BOSS_CONSEQUENCES, consequenceForBoss, ISLAND_TASKS, taskForIsland } fr
 
 describe('World journal', () => {
   it('contains one complete five-beat episode for every island', () => {
-    expect(ISLAND_EPISODES).toHaveLength(19);
+    expect(ISLAND_EPISODES).toHaveLength(22);
     for (const episode of ISLAND_EPISODES) {
       expect([episode.opening, episode.meeting, episode.conflict, episode.recovery, episode.finale].every(Boolean)).toBe(true);
       expect(episode.localCharacter.name).toBeTruthy();
       expect(episodeForIsland(episode.island)).toEqual(episode);
       expect(bossForEpisode(episode.island)).toBeDefined();
     }
-    expect(BOSS_DEFS).toHaveLength(10);
+    expect(BOSS_DEFS).toHaveLength(13);
   });
 
   it('derives island progress from unlocks, restoration and boss defeat', () => {
@@ -34,7 +34,7 @@ describe('World journal', () => {
   });
 
   it('contains four progressive living-island events for every island', () => {
-    expect(ISLAND_EVENTS).toHaveLength(76);
+    expect(ISLAND_EVENTS).toHaveLength(88);
     for (const island of ISLANDS) {
       expect(eventsForIsland(island.id)).toHaveLength(4);
       expect(eventsForIsland(island.id).map((event) => event.order)).toEqual([1, 2, 3, 4]);

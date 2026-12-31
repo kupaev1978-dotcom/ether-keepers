@@ -184,6 +184,7 @@ import { createRng, createRngFromState, hashSeed, type Rng } from './core/rng';
 import { movesWord, normalizeResume, resumeSummaryLabel, type ResumeSnapshot } from './core/resume';
 import { addTimeTrialBonus, timeBonusForMove, tickTimeTrial, type TimeTrialState } from './core/timeTrial';
 import { advanceCloudRoute, createRouteState, type RouteState } from './core/cloudRoutes';
+import { advanceResearch, createResearchState, researchComplete, type ResearchState } from './core/research';
 import { buildRulePages, type RulePage } from './core/rulesBook';
 import {
   SPARK_SKINS,
@@ -247,6 +248,13 @@ import { keeperStoriesFor, keeperTrustLevel } from './core/keeperStories';
 import { consequenceForBoss, taskForIsland } from './core/journalCodex';
 
 import { TOKEN_PALETTE, tokenImage } from './render/textures';
+import { residentPortraitSvg } from './render/residentPortrait';
+import island20Background from './assets/island/island20-depth-veins.jpg';
+import island21Background from './assets/island/island21-crystal-mines.jpg';
+import island22Background from './assets/island/island22-ether-abyss.jpg';
+import ilaraPortrait from './assets/characters/ilara.jpg';
+import taroPortrait from './assets/characters/taro.jpg';
+import sevraPortrait from './assets/characters/sevra.jpg';
 
 const VERSION = '0.19.1';
 const $ = <T extends HTMLElement>(id: string): T => {
@@ -308,6 +316,7 @@ interface Session {
   boss?: BossRuntime;
   timeTrial?: TimeTrialState;
   route?: RouteState;
+  research?: ResearchState;
 }
 
 interface LevelOutcome {
@@ -685,6 +694,18 @@ function hideToast(): void {
 
 let mapIsland: number | null = null;
 
+const ISLAND_BACKGROUND_ASSETS: Record<number, string> = {
+  20: island20Background,
+  21: island21Background,
+  22: island22Background,
+};
+
+const RESIDENT_PORTRAIT_ASSETS: Record<number, string> = {
+  20: ilaraPortrait,
+  21: taroPortrait,
+  22: sevraPortrait,
+};
+
 function islandHasLevels(islandId: number): boolean {
   return levelsOfIsland(islandId).length > 0;
 }
@@ -710,9 +731,14 @@ function renderMap(): void {
   const complete = islandFullyRestored(save, islandId);
   $('map-title').textContent = island.name;
   $('map-eyebrow').textContent = `Остров ${island.id} · ${islandLevels.length} уровней`;
-  $('screen-map').style.background = `radial-gradient(120% 70% at 50% 0%, ${island.accent}2e 0%, transparent 55%), linear-gradient(170deg, ${island.bg[0]} 0%, ${island.bg[1]} 60%, #070517 100%)`;
+  $('screen-map').style.background = ISLAND_BACKGROUND_ASSETS[island.id]
+    ? `linear-gradient(180deg, ${island.accent}55, rgba(7, 5, 23, .94)), url("${ISLAND_BACKGROUND_ASSETS[island.id]}") center / cover fixed`
+    : `radial-gradient(120% 70% at 50% 0%, ${island.accent}2e 0%, transparent 55%), linear-gradient(170deg, ${island.bg[0]} 0%, ${island.bg[1]} 60%, #070517 100%)`;
   const islandEl = $('map-island');
-  islandEl.style.background = `radial-gradient(circle at 30% 20%, ${island.accent}66, transparent 60%), linear-gradient(160deg, ${island.bg[0]}, ${island.bg[1]})`;
+  const islandBackground = ISLAND_BACKGROUND_ASSETS[island.id];
+  islandEl.style.background = islandBackground
+    ? `linear-gradient(180deg, ${island.accent}22, rgba(6, 5, 20, .78)), url("${islandBackground}") center / cover`
+    : `radial-gradient(circle at 30% 20%, ${island.accent}66, transparent 60%), linear-gradient(160deg, ${island.bg[0]}, ${island.bg[1]})`;
   $('map-island-caption').textContent = complete
     ? `${island.name} · остров восстановлен!`
     : `${island.name} · построек ${restored} из ${buildings.length}`;
@@ -1825,6 +1851,7 @@ function captureResume(s: Session): ResumeSnapshot {
       : null,
     timeTrial: s.timeTrial ? { ...s.timeTrial } : undefined,
     route: s.route ? { ...s.route, pathHealth: [...s.route.pathHealth], restored: [...s.route.restored], encountersSeen: [...s.route.encountersSeen] } : undefined,
+    research: s.research ? { ...s.research, discovered: [...s.research.discovered], safePointsVisited: [...s.research.safePointsVisited], elevatorsUsed: [...s.research.elevatorsUsed] } : undefined,
     boss: s.boss
       ? {
           bossId: s.boss.def.id,
@@ -1936,6 +1963,7 @@ function restoreSessionFromResume(snapshot: ResumeSnapshot): { session: Session;
     fusion,
     timeTrial: level.timeTrial ? (snapshot.timeTrial ? { ...snapshot.timeTrial, paused: false } : { remaining: level.timeTrial.seconds, elapsed: 0, paused: false, lost: false }) : undefined,
     route: level.layout?.cloudRoute ? (snapshot.route ?? createRouteState(level.layout, `level-${level.id}`)) : undefined,
+    research: level.research ? (snapshot.research ?? createResearchState(level)) : undefined,
     duel,
     boss,
   };
@@ -2048,6 +2076,7 @@ function startLevel(levelId: number): void {
       fusion: emptyFusionCharges(),
       timeTrial: level.timeTrial ? { remaining: level.timeTrial.seconds, elapsed: 0, paused: false, lost: false } : undefined,
       route: createRouteState(level.layout, `level-${level.id}`),
+      research: createResearchState(level),
     };
     applyBoardGoalMeta(session);
   }
@@ -2338,6 +2367,15 @@ function updateHud(): void {
     item.innerHTML = `${goalIcon(g)}<span class="goal-count">${done}/${g.count}</span>`;
     goals.appendChild(item);
   }
+  if (level.research && s.research) {
+    const done = Math.min(level.research.required, s.research.discovered.filter(Boolean).length);
+    const item = document.createElement('div');
+    item.className = `goal research-goal${done >= level.research.required ? ' done' : ''}`;
+    item.title = `Исследовать глубины: ${level.research.revealReason}`;
+    item.setAttribute('aria-label', `Исследовать глубины: ${done} из ${level.research.required}. ${level.research.revealReason}`);
+    item.innerHTML = `<span aria-hidden="true">🔦</span><span class="goal-count">${done}/${level.research.required}</span>`;
+    goals.appendChild(item);
+  }
   if (s.duel) updateDuelBar();
   if (s.boss) updateBossBar();
   syncActionControls();
@@ -2625,6 +2663,12 @@ async function resolvePlayerAction(s: Session, result: MoveResult): Promise<void
       const encounter = s.level.layout?.cloudRoute?.encounters?.find((item) => item.id === routeEvent.encounterId);
       if (encounter) toast(`${encounter.resident}: ${encounter.hint}`);
     }
+  }
+  if (s.research) {
+    const researchEvent = advanceResearch(s.level, s.research, true);
+    if (researchEvent.reason) toast(researchEvent.reason);
+    if (researchEvent.safePoint !== null) toast(`Безопасная точка ${researchEvent.safePoint + 1} сохранена.`);
+    if (researchEvent.elevator !== null) toast(`Кристальный лифт ${researchEvent.elevator + 1} активирован.`);
   }
   s.score += result.points;
   s.lastActionAt = performance.now();
@@ -2936,7 +2980,7 @@ function checkWin(): boolean {
   if (!s) return false;
   if (s.duel) return false;
   if (s.boss) return s.boss.hp <= 0;
-  return goalsComplete(s.level.goals, s.progress);
+  return goalsComplete(s.level.goals, s.progress) && researchComplete(s.level, s.research);
 }
 
 async function finishLevel(won: boolean): Promise<void> {
@@ -3644,8 +3688,8 @@ function renderRewards(): void {
     return `<span class="wheel-label" style="transform: rotate(${angle.toFixed(1)}deg) translateY(-62px) rotate(${(-angle).toFixed(1)}deg)">${escapeHtml(slice.short)}</span>`;
   }).join('');
   wheel.innerHTML =
-    `<h3>🎡 Колесо удачи</h3><p class="reward-sub">Один бесплатный поворот в день. Призы: монеты, молот, перемешивание и стартовый бонус.</p>` +
-    `<div class="wheel-wrap"><div class="wheel-pointer" aria-hidden="true"></div><div class="wheel-disc" id="wheel-disc" style="background:${wheelGradient()}; transform: rotate(${wheelRotation}deg)">${wheelLabels}</div><div class="wheel-result" id="wheel-result">${wheelClaimable(save, today) ? 'Крути колесо!' : 'Сегодня колесо уже крутили — ждём завтра'}</div></div>`;
+    `<h3>🎡 Колесо удачи</h3><p class="reward-sub">Ежедневный бесплатный поворот. 10 секторов с крупными наборами: кристаллы, билеты событий, бустеры и джекпот.</p>` +
+    `<div class="wheel-wrap"><div class="wheel-pointer" aria-hidden="true"></div><div class="wheel-disc" id="wheel-disc" style="background:${wheelGradient()}; transform: rotate(${wheelRotation}deg)">${wheelLabels}<span class="wheel-core" aria-hidden="true">✦</span></div><div class="wheel-result" id="wheel-result">${wheelClaimable(save, today) ? 'Крути колесо!' : 'Сегодня колесо уже крутили — ждём завтра'}</div></div>`;
   const spinBtn = document.createElement('button');
   spinBtn.className = 'reward-action';
   spinBtn.id = 'wheel-spin';
@@ -4335,7 +4379,7 @@ function renderWorldJournal(): void {
         `<div class="journal-episode-head"><span>Остров ${episode.island}</span><b>${escapeHtml(island.name)}</b><i>${state === 'complete' ? 'восстановлен' : state === 'restored' ? 'исследован' : 'найден'}</i></div>` +
         `<div class="journal-island-summary"><span>${escapeHtml(island.campaign.mechanic.name)}</span><span>${escapeHtml(island.campaign.restorationReward.icon)} ${escapeHtml(island.campaign.restorationReward.name)}</span></div>` +
         `<p class="journal-island-problem"><b>Проблема острова:</b> ${escapeHtml(island.campaign.problem)}</p>` +
-        `<div class="journal-character"><span>${episode.localCharacter.emoji}</span><div><b>${escapeHtml(episode.localCharacter.name)}</b><small>${escapeHtml(episode.localCharacter.title)}</small></div></div>` +
+        `<div class="journal-character"><span class="journal-character-portrait">${RESIDENT_PORTRAIT_ASSETS[episode.island] ? `<img src="${RESIDENT_PORTRAIT_ASSETS[episode.island]}" alt="Портрет ${escapeHtml(episode.localCharacter.name)}" loading="lazy">` : residentPortraitSvg(episode.localCharacter.name, island.accent, 'talk')}</span><div><b>${escapeHtml(episode.localCharacter.name)}</b><small>${escapeHtml(episode.localCharacter.title)}</small></div></div>` +
         `<p class="journal-character-note">${escapeHtml(episode.localCharacter.personality)}</p>` +
         `<div class="journal-beats">` +
           `<p><b>Вступление</b>${escapeHtml(episode.opening)}</p>` +

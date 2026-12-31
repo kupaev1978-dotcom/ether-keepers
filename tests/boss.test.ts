@@ -27,11 +27,11 @@ import { guardianCapeMarkup } from '../src/render/guardian';
 import { defaultSave } from '../src/save/db';
 
 describe('Island bosses', () => {
-  it('defines one guardian for each of the ten islands with valid data', () => {
-    expect(BOSS_DEFS).toHaveLength(10);
-    expect(new Set(BOSS_IDS).size).toBe(10);
-    expect(BOSS_DEFS.map((b) => b.island).sort((a, b) => a - b)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
-    expect(new Set(BOSS_DEFS.map((b) => b.name)).size).toBe(10);
+  it('defines one guardian for each island with valid data', () => {
+    expect(BOSS_DEFS).toHaveLength(13);
+    expect(new Set(BOSS_IDS).size).toBe(13);
+    expect(BOSS_DEFS.map((b) => b.island).sort((a, b) => a - b)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 20, 21, 22]);
+    expect(new Set(BOSS_DEFS.map((b) => b.name)).size).toBe(13);
     for (const boss of BOSS_DEFS) {
       expect(validateBoss(boss), boss.id).toEqual([]);
       expect(boss.hp).toBeGreaterThan(0);

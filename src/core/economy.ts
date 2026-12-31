@@ -161,13 +161,13 @@ export function weekKeyFor(day: string): string {
 // ─────────────────────────────── ежедневные подарки (цикл 7 дней)
 
 export const DAILY_REWARDS: Reward[] = [
-  { coins: 50 },
-  { coins: 75, crystals: 3 },
-  { hammer: 1 },
-  { coins: 100 },
-  { shuffle: 1, tickets: 1 },
-  { coins: 150 },
-  { coins: 250, crystals: 8, tickets: 2, moves: 2 },
+  { coins: 150, crystals: 2 },
+  { coins: 250, crystals: 5 },
+  { hammer: 2, coins: 100 },
+  { coins: 350, tickets: 1 },
+  { shuffle: 2, moves: 1, crystals: 8 },
+  { coins: 500, tickets: 2, starter: 1 },
+  { coins: 1000, crystals: 25, tickets: 3, hammer: 2, moves: 3 },
 ];
 
 export function dailyClaimable(host: EconomyHost, today: string): boolean {
@@ -205,14 +205,16 @@ export interface WheelSlice {
 }
 
 export const WHEEL_SLICES: WheelSlice[] = [
-  { short: '40', title: '40 монет', reward: { coins: 40 } },
-  { short: '🔨', title: 'Молот', reward: { hammer: 1 } },
-  { short: '70', title: '70 монет', reward: { coins: 70 } },
-  { short: '🔀', title: 'Перемешивание', reward: { shuffle: 1 } },
-  { short: '100', title: '100 монет', reward: { coins: 100 } },
-  { short: '✨', title: 'Стартовый бонус', reward: { starter: 1 } },
-  { short: '60', title: '60 монет', reward: { coins: 60 } },
-  { short: '150', title: '150 монет', reward: { coins: 150 } },
+  { short: '💰', title: '250 монет', reward: { coins: 250 } },
+  { short: '🔨×2', title: 'Два молота', reward: { hammer: 2, coins: 80 } },
+  { short: '💎', title: '10 кристаллов', reward: { crystals: 10 } },
+  { short: '🔀×2', title: 'Два перемешивания', reward: { shuffle: 2 } },
+  { short: '🎟️', title: '2 билета события', reward: { tickets: 2, coins: 120 } },
+  { short: '➕', title: '3 дополнительных хода', reward: { moves: 3 } },
+  { short: '✨', title: 'Стартовый бонус и 150 монет', reward: { starter: 1, coins: 150 } },
+  { short: '💰💎', title: '400 монет и 5 кристаллов', reward: { coins: 400, crystals: 5 } },
+  { short: '🎁', title: 'Большой сундук: 650 монет, билет и молот', reward: { coins: 650, tickets: 1, hammer: 1 } },
+  { short: '🌟', title: 'Джекпот: 1200 монет и 15 кристаллов', reward: { coins: 1200, crystals: 15 } },
 ];
 
 export function wheelClaimable(host: EconomyHost, today: string): boolean {
@@ -226,7 +228,7 @@ export function spinWheel(host: EconomyHost, today: string, rand: () => number =
   if (!wheelClaimable(host, today)) return null;
   const index = Math.min(WHEEL_SLICES.length - 1, Math.max(0, Math.floor(rand() * WHEEL_SLICES.length)));
   const slice = WHEEL_SLICES[index]!;
-  addReward(host.wallet, slice.reward);
+  addReward(host.wallet, slice.reward, host.resources);
   host.wheel.lastSpinDay = today;
   return { index, slice };
 }
@@ -265,27 +267,27 @@ function questPlan(kind: QuestKind, rng: Rng): { target: number; reward: number 
   switch (kind) {
     case 'win': {
       const target = 2 + rng.int(2);
-      return { target, reward: 40 + target * 10 };
+      return { target, reward: 220 + target * 60 };
     }
     case 'tokens': {
       const target = 120 + rng.int(8) * 20;
-      return { target, reward: 40 };
+      return { target, reward: 300 };
     }
     case 'obstacles': {
       const target = 8 + rng.int(6) * 2;
-      return { target, reward: 45 };
+      return { target, reward: 280 };
     }
     case 'score': {
       const target = 2000 + rng.int(7) * 500;
-      return { target, reward: 40 };
+      return { target, reward: 320 };
     }
     case 'boosters': {
       const target = 1 + rng.int(2);
-      return { target, reward: 30 + target * 15 };
+      return { target, reward: 180 + target * 90 };
     }
     case 'specials': {
       const target = 5 + rng.int(6);
-      return { target, reward: 40 };
+      return { target, reward: 350 };
     }
   }
 }

@@ -1,0 +1,3006 @@
+{
+  "version": 1,
+  "runsPerLevel": 200,
+  "levels": [
+    {
+      "id": 1201,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 21.095,
+      "avgScore": 6365.1,
+      "moves": 30
+    },
+    {
+      "id": 1202,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 26.64,
+      "avgScore": 4644.3,
+      "moves": 30
+    },
+    {
+      "id": 1203,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 15.69,
+      "avgScore": 5767.05,
+      "moves": 30
+    },
+    {
+      "id": 1204,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 18.335,
+      "avgScore": 4929.25,
+      "moves": 30
+    },
+    {
+      "id": 1205,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 23.25,
+      "avgScore": 5761.95,
+      "moves": 30
+    },
+    {
+      "id": 1206,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 19.845,
+      "avgScore": 6383.55,
+      "moves": 30
+    },
+    {
+      "id": 1207,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 24.37,
+      "avgScore": 6713.35,
+      "moves": 30
+    },
+    {
+      "id": 1208,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 24.175,
+      "avgScore": 5342.5,
+      "moves": 30
+    },
+    {
+      "id": 1209,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 21.24,
+      "avgScore": 4680.15,
+      "moves": 30
+    },
+    {
+      "id": 1210,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 20.21,
+      "avgScore": 5405.3,
+      "moves": 30
+    },
+    {
+      "id": 1211,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 20.49,
+      "avgScore": 5443.25,
+      "moves": 30
+    },
+    {
+      "id": 1212,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 25.6,
+      "avgScore": 5139.05,
+      "moves": 30
+    },
+    {
+      "id": 1213,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 21.875,
+      "avgScore": 5970,
+      "moves": 30
+    },
+    {
+      "id": 1214,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 18.5,
+      "avgScore": 5327.35,
+      "moves": 30
+    },
+    {
+      "id": 1215,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 22.885,
+      "avgScore": 6605.15,
+      "moves": 30
+    },
+    {
+      "id": 1216,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 24.785,
+      "avgScore": 6535.75,
+      "moves": 30
+    },
+    {
+      "id": 1217,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 20.9,
+      "avgScore": 5606.6,
+      "moves": 30
+    },
+    {
+      "id": 1218,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 21.31,
+      "avgScore": 6064.1,
+      "moves": 30
+    },
+    {
+      "id": 1219,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 18.08,
+      "avgScore": 6085.6,
+      "moves": 30
+    },
+    {
+      "id": 1220,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 23.39,
+      "avgScore": 5908.95,
+      "moves": 30
+    },
+    {
+      "id": 1221,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 23.975,
+      "avgScore": 5070.95,
+      "moves": 30
+    },
+    {
+      "id": 1222,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 23.23,
+      "avgScore": 6066.25,
+      "moves": 30
+    },
+    {
+      "id": 1223,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 21.52,
+      "avgScore": 5614.65,
+      "moves": 30
+    },
+    {
+      "id": 1224,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 21.16,
+      "avgScore": 6020.25,
+      "moves": 30
+    },
+    {
+      "id": 1225,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 20.325,
+      "avgScore": 6403.45,
+      "moves": 30
+    },
+    {
+      "id": 1226,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 15.14,
+      "avgScore": 5686.95,
+      "moves": 30
+    },
+    {
+      "id": 1227,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 21.745,
+      "avgScore": 6664.05,
+      "moves": 30
+    },
+    {
+      "id": 1228,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 23.825,
+      "avgScore": 7845.6,
+      "moves": 30
+    },
+    {
+      "id": 1229,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 19.825,
+      "avgScore": 6431.3,
+      "moves": 30
+    },
+    {
+      "id": 1230,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 20.675,
+      "avgScore": 6148.4,
+      "moves": 30
+    },
+    {
+      "id": 1231,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 16.58,
+      "avgScore": 5935.45,
+      "moves": 30
+    },
+    {
+      "id": 1232,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 21.53,
+      "avgScore": 6242.5,
+      "moves": 30
+    },
+    {
+      "id": 1233,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 19.32,
+      "avgScore": 6150.6,
+      "moves": 30
+    },
+    {
+      "id": 1234,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 18.005,
+      "avgScore": 5783,
+      "moves": 30
+    },
+    {
+      "id": 1235,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 21.21,
+      "avgScore": 6545.2,
+      "moves": 30
+    },
+    {
+      "id": 1236,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 21.235,
+      "avgScore": 7629.35,
+      "moves": 29
+    },
+    {
+      "id": 1237,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 20.37,
+      "avgScore": 4584.85,
+      "moves": 29
+    },
+    {
+      "id": 1238,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 18.99,
+      "avgScore": 6286.8,
+      "moves": 29
+    },
+    {
+      "id": 1239,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 25.08,
+      "avgScore": 4552.7,
+      "moves": 29
+    },
+    {
+      "id": 1240,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 18.12,
+      "avgScore": 7339.95,
+      "moves": 29
+    },
+    {
+      "id": 1241,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 17.76,
+      "avgScore": 6299.05,
+      "moves": 29
+    },
+    {
+      "id": 1242,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 17.68,
+      "avgScore": 6063.65,
+      "moves": 29
+    },
+    {
+      "id": 1243,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 17.385,
+      "avgScore": 6194.15,
+      "moves": 29
+    },
+    {
+      "id": 1244,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 22.1,
+      "avgScore": 5247,
+      "moves": 29
+    },
+    {
+      "id": 1245,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 21.62,
+      "avgScore": 5558.9,
+      "moves": 29
+    },
+    {
+      "id": 1246,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 19.11,
+      "avgScore": 6528.1,
+      "moves": 29
+    },
+    {
+      "id": 1247,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 23.38,
+      "avgScore": 5474.75,
+      "moves": 29
+    },
+    {
+      "id": 1248,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 20.975,
+      "avgScore": 5423.65,
+      "moves": 29
+    },
+    {
+      "id": 1249,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 23.36,
+      "avgScore": 5742.45,
+      "moves": 29
+    },
+    {
+      "id": 1250,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 26.29,
+      "avgScore": 4644.55,
+      "moves": 29
+    },
+    {
+      "id": 1251,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 18.625,
+      "avgScore": 6326.6,
+      "moves": 29
+    },
+    {
+      "id": 1252,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 14.715,
+      "avgScore": 7556.45,
+      "moves": 29
+    },
+    {
+      "id": 1253,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 20.75,
+      "avgScore": 5422.1,
+      "moves": 29
+    },
+    {
+      "id": 1254,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 20.32,
+      "avgScore": 5203.3,
+      "moves": 29
+    },
+    {
+      "id": 1255,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 20.665,
+      "avgScore": 6945.2,
+      "moves": 29
+    },
+    {
+      "id": 1256,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 18.95,
+      "avgScore": 6632.9,
+      "moves": 29
+    },
+    {
+      "id": 1257,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 20.045,
+      "avgScore": 6718.8,
+      "moves": 29
+    },
+    {
+      "id": 1258,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 14.925,
+      "avgScore": 6421.1,
+      "moves": 29
+    },
+    {
+      "id": 1259,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 20.12,
+      "avgScore": 6728.1,
+      "moves": 29
+    },
+    {
+      "id": 1260,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 22.16,
+      "avgScore": 5727,
+      "moves": 29
+    },
+    {
+      "id": 1261,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 16.695,
+      "avgScore": 6842.65,
+      "moves": 29
+    },
+    {
+      "id": 1262,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 18.34,
+      "avgScore": 5854.6,
+      "moves": 29
+    },
+    {
+      "id": 1263,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 14.795,
+      "avgScore": 6375.65,
+      "moves": 29
+    },
+    {
+      "id": 1264,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 17.87,
+      "avgScore": 5870.15,
+      "moves": 29
+    },
+    {
+      "id": 1265,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 20.415,
+      "avgScore": 6143.4,
+      "moves": 29
+    },
+    {
+      "id": 1266,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 19.32,
+      "avgScore": 6097,
+      "moves": 29
+    },
+    {
+      "id": 1267,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 16.71,
+      "avgScore": 5865.8,
+      "moves": 29
+    },
+    {
+      "id": 1268,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 16.235,
+      "avgScore": 6006,
+      "moves": 29
+    },
+    {
+      "id": 1269,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 19.28,
+      "avgScore": 5963.65,
+      "moves": 29
+    },
+    {
+      "id": 1270,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 17.985,
+      "avgScore": 5516.2,
+      "moves": 29
+    },
+    {
+      "id": 1271,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 14.39,
+      "avgScore": 6792.6,
+      "moves": 28
+    },
+    {
+      "id": 1272,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 14.54,
+      "avgScore": 5260.75,
+      "moves": 28
+    },
+    {
+      "id": 1273,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 17.18,
+      "avgScore": 5794.05,
+      "moves": 28
+    },
+    {
+      "id": 1274,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 19.12,
+      "avgScore": 5753.95,
+      "moves": 28
+    },
+    {
+      "id": 1275,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 17.44,
+      "avgScore": 4983,
+      "moves": 28
+    },
+    {
+      "id": 1276,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 23.81,
+      "avgScore": 5504.6,
+      "moves": 28
+    },
+    {
+      "id": 1277,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 19.1,
+      "avgScore": 7001.5,
+      "moves": 28
+    },
+    {
+      "id": 1278,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 21.86,
+      "avgScore": 6064.55,
+      "moves": 28
+    },
+    {
+      "id": 1279,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 13.49,
+      "avgScore": 6607.5,
+      "moves": 28
+    },
+    {
+      "id": 1280,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 18.06,
+      "avgScore": 6520.5,
+      "moves": 28
+    },
+    {
+      "id": 1281,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 16.205,
+      "avgScore": 5716.1,
+      "moves": 28
+    },
+    {
+      "id": 1282,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 16.925,
+      "avgScore": 6388.2,
+      "moves": 28
+    },
+    {
+      "id": 1283,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 13.15,
+      "avgScore": 6302.35,
+      "moves": 28
+    },
+    {
+      "id": 1284,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 18.44,
+      "avgScore": 6756.35,
+      "moves": 28
+    },
+    {
+      "id": 1285,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 22.755,
+      "avgScore": 6076.35,
+      "moves": 28
+    },
+    {
+      "id": 1286,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 21.635,
+      "avgScore": 7277.45,
+      "moves": 28
+    },
+    {
+      "id": 1287,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 14.95,
+      "avgScore": 6439.75,
+      "moves": 28
+    },
+    {
+      "id": 1288,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 13.48,
+      "avgScore": 6426,
+      "moves": 28
+    },
+    {
+      "id": 1289,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 19.91,
+      "avgScore": 6088.25,
+      "moves": 28
+    },
+    {
+      "id": 1290,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 17.195,
+      "avgScore": 7397.25,
+      "moves": 28
+    },
+    {
+      "id": 1291,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 17.355,
+      "avgScore": 6744.6,
+      "moves": 28
+    },
+    {
+      "id": 1292,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 19.725,
+      "avgScore": 5556.45,
+      "moves": 28
+    },
+    {
+      "id": 1293,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 13.12,
+      "avgScore": 6342.35,
+      "moves": 28
+    },
+    {
+      "id": 1294,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 21.055,
+      "avgScore": 6275.1,
+      "moves": 28
+    },
+    {
+      "id": 1295,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 18.6,
+      "avgScore": 4936.2,
+      "moves": 28
+    },
+    {
+      "id": 1296,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 19.31,
+      "avgScore": 5593.85,
+      "moves": 28
+    },
+    {
+      "id": 1297,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 17.4,
+      "avgScore": 8051.55,
+      "moves": 28
+    },
+    {
+      "id": 1298,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 16.425,
+      "avgScore": 6628.65,
+      "moves": 28
+    },
+    {
+      "id": 1299,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 21.715,
+      "avgScore": 5253.3,
+      "moves": 28
+    },
+    {
+      "id": 1300,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 19.085,
+      "avgScore": 6638.75,
+      "moves": 32
+    },
+    {
+      "id": 1301,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 20.885,
+      "avgScore": 4893.6,
+      "moves": 30
+    },
+    {
+      "id": 1302,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 19.795,
+      "avgScore": 6618.4,
+      "moves": 30
+    },
+    {
+      "id": 1303,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 23.845,
+      "avgScore": 7084.45,
+      "moves": 30
+    },
+    {
+      "id": 1304,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 22.71,
+      "avgScore": 6218.45,
+      "moves": 30
+    },
+    {
+      "id": 1305,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 20.375,
+      "avgScore": 5205.45,
+      "moves": 30
+    },
+    {
+      "id": 1306,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 19.43,
+      "avgScore": 5185.8,
+      "moves": 30
+    },
+    {
+      "id": 1307,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 25.39,
+      "avgScore": 6202.95,
+      "moves": 30
+    },
+    {
+      "id": 1308,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 22.515,
+      "avgScore": 5120.9,
+      "moves": 30
+    },
+    {
+      "id": 1309,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 23.645,
+      "avgScore": 5299,
+      "moves": 30
+    },
+    {
+      "id": 1310,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 24.7,
+      "avgScore": 5127.65,
+      "moves": 30
+    },
+    {
+      "id": 1311,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 16.86,
+      "avgScore": 6528.4,
+      "moves": 30
+    },
+    {
+      "id": 1312,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 19.025,
+      "avgScore": 5826.95,
+      "moves": 30
+    },
+    {
+      "id": 1313,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 22.495,
+      "avgScore": 6120.1,
+      "moves": 30
+    },
+    {
+      "id": 1314,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 23.16,
+      "avgScore": 6853.35,
+      "moves": 30
+    },
+    {
+      "id": 1315,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 23.535,
+      "avgScore": 5831,
+      "moves": 30
+    },
+    {
+      "id": 1316,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 23.265,
+      "avgScore": 4937.9,
+      "moves": 30
+    },
+    {
+      "id": 1317,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 22.855,
+      "avgScore": 6190.85,
+      "moves": 30
+    },
+    {
+      "id": 1318,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 23.035,
+      "avgScore": 5592.65,
+      "moves": 30
+    },
+    {
+      "id": 1319,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 20.19,
+      "avgScore": 4798.25,
+      "moves": 30
+    },
+    {
+      "id": 1320,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 22.15,
+      "avgScore": 6570.4,
+      "moves": 30
+    },
+    {
+      "id": 1321,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 24.12,
+      "avgScore": 5904.65,
+      "moves": 30
+    },
+    {
+      "id": 1322,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 21.09,
+      "avgScore": 5849.35,
+      "moves": 30
+    },
+    {
+      "id": 1323,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 19.85,
+      "avgScore": 6668,
+      "moves": 30
+    },
+    {
+      "id": 1324,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 21.355,
+      "avgScore": 5614.35,
+      "moves": 30
+    },
+    {
+      "id": 1325,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 21.15,
+      "avgScore": 4680.8,
+      "moves": 30
+    },
+    {
+      "id": 1326,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 13.52,
+      "avgScore": 5887.2,
+      "moves": 30
+    },
+    {
+      "id": 1327,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 26.77,
+      "avgScore": 5164.95,
+      "moves": 30
+    },
+    {
+      "id": 1328,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 20.525,
+      "avgScore": 5840.95,
+      "moves": 30
+    },
+    {
+      "id": 1329,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 23.585,
+      "avgScore": 5798.4,
+      "moves": 30
+    },
+    {
+      "id": 1330,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 21.24,
+      "avgScore": 4813.55,
+      "moves": 30
+    },
+    {
+      "id": 1331,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 22.95,
+      "avgScore": 5417.5,
+      "moves": 30
+    },
+    {
+      "id": 1332,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 20.52,
+      "avgScore": 6340.7,
+      "moves": 30
+    },
+    {
+      "id": 1333,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 21.28,
+      "avgScore": 6333.85,
+      "moves": 30
+    },
+    {
+      "id": 1334,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 18.455,
+      "avgScore": 6179,
+      "moves": 30
+    },
+    {
+      "id": 1335,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 21.555,
+      "avgScore": 4924.2,
+      "moves": 30
+    },
+    {
+      "id": 1336,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 19.06,
+      "avgScore": 5907.3,
+      "moves": 29
+    },
+    {
+      "id": 1337,
+      "runs": 200,
+      "wins": 199,
+      "losses": 1,
+      "winRate": 0.995,
+      "avgMovesLeft": 15.527638190954773,
+      "avgScore": 7218.8,
+      "moves": 29
+    },
+    {
+      "id": 1338,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 18.59,
+      "avgScore": 6041.25,
+      "moves": 29
+    },
+    {
+      "id": 1339,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 19.96,
+      "avgScore": 5465.25,
+      "moves": 29
+    },
+    {
+      "id": 1340,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 21.54,
+      "avgScore": 5020.55,
+      "moves": 29
+    },
+    {
+      "id": 1341,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 20.935,
+      "avgScore": 5346.6,
+      "moves": 29
+    },
+    {
+      "id": 1342,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 22.41,
+      "avgScore": 5417.05,
+      "moves": 29
+    },
+    {
+      "id": 1343,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 21.01,
+      "avgScore": 7747.45,
+      "moves": 29
+    },
+    {
+      "id": 1344,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 17.84,
+      "avgScore": 6645.4,
+      "moves": 29
+    },
+    {
+      "id": 1345,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 21.3,
+      "avgScore": 5714.45,
+      "moves": 29
+    },
+    {
+      "id": 1346,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 22.725,
+      "avgScore": 4964.15,
+      "moves": 29
+    },
+    {
+      "id": 1347,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 21.01,
+      "avgScore": 5963,
+      "moves": 29
+    },
+    {
+      "id": 1348,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 20.995,
+      "avgScore": 6003.45,
+      "moves": 29
+    },
+    {
+      "id": 1349,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 17.21,
+      "avgScore": 4619.65,
+      "moves": 29
+    },
+    {
+      "id": 1350,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 17.895,
+      "avgScore": 7199.55,
+      "moves": 29
+    },
+    {
+      "id": 1351,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 14.045,
+      "avgScore": 5743.9,
+      "moves": 29
+    },
+    {
+      "id": 1352,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 15.69,
+      "avgScore": 5525.25,
+      "moves": 29
+    },
+    {
+      "id": 1353,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 20.24,
+      "avgScore": 5904.05,
+      "moves": 29
+    },
+    {
+      "id": 1354,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 20.885,
+      "avgScore": 5635.15,
+      "moves": 29
+    },
+    {
+      "id": 1355,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 18.74,
+      "avgScore": 6070.25,
+      "moves": 29
+    },
+    {
+      "id": 1356,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 17.25,
+      "avgScore": 6081.05,
+      "moves": 29
+    },
+    {
+      "id": 1357,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 21.815,
+      "avgScore": 6939.7,
+      "moves": 29
+    },
+    {
+      "id": 1358,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 18.385,
+      "avgScore": 5348.45,
+      "moves": 29
+    },
+    {
+      "id": 1359,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 18.565,
+      "avgScore": 5953.1,
+      "moves": 29
+    },
+    {
+      "id": 1360,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 18.05,
+      "avgScore": 6665.25,
+      "moves": 29
+    },
+    {
+      "id": 1361,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 20.26,
+      "avgScore": 4963.45,
+      "moves": 29
+    },
+    {
+      "id": 1362,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 21.795,
+      "avgScore": 5773.35,
+      "moves": 29
+    },
+    {
+      "id": 1363,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 17.48,
+      "avgScore": 7316.45,
+      "moves": 29
+    },
+    {
+      "id": 1364,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 22.725,
+      "avgScore": 5708.55,
+      "moves": 29
+    },
+    {
+      "id": 1365,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 18.04,
+      "avgScore": 5864.55,
+      "moves": 29
+    },
+    {
+      "id": 1366,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 26.445,
+      "avgScore": 5696.25,
+      "moves": 29
+    },
+    {
+      "id": 1367,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 18.96,
+      "avgScore": 5117.15,
+      "moves": 29
+    },
+    {
+      "id": 1368,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 23.055,
+      "avgScore": 5787.4,
+      "moves": 29
+    },
+    {
+      "id": 1369,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 17.09,
+      "avgScore": 6256.05,
+      "moves": 29
+    },
+    {
+      "id": 1370,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 18.445,
+      "avgScore": 6519.35,
+      "moves": 29
+    },
+    {
+      "id": 1371,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 12.265,
+      "avgScore": 5632.45,
+      "moves": 28
+    },
+    {
+      "id": 1372,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 17.815,
+      "avgScore": 5164.75,
+      "moves": 28
+    },
+    {
+      "id": 1373,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 23.62,
+      "avgScore": 5208.9,
+      "moves": 28
+    },
+    {
+      "id": 1374,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 24.91,
+      "avgScore": 5655.85,
+      "moves": 28
+    },
+    {
+      "id": 1375,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 18.955,
+      "avgScore": 5370.1,
+      "moves": 28
+    },
+    {
+      "id": 1376,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 20.89,
+      "avgScore": 6779.8,
+      "moves": 28
+    },
+    {
+      "id": 1377,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 14.93,
+      "avgScore": 5561.75,
+      "moves": 28
+    },
+    {
+      "id": 1378,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 20.45,
+      "avgScore": 5264.9,
+      "moves": 28
+    },
+    {
+      "id": 1379,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 18.775,
+      "avgScore": 7167.75,
+      "moves": 28
+    },
+    {
+      "id": 1380,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 21.2,
+      "avgScore": 6069.35,
+      "moves": 28
+    },
+    {
+      "id": 1381,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 16.905,
+      "avgScore": 7093.45,
+      "moves": 28
+    },
+    {
+      "id": 1382,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 18.81,
+      "avgScore": 6660.85,
+      "moves": 28
+    },
+    {
+      "id": 1383,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 16.485,
+      "avgScore": 6242.5,
+      "moves": 28
+    },
+    {
+      "id": 1384,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 19.64,
+      "avgScore": 6083.8,
+      "moves": 28
+    },
+    {
+      "id": 1385,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 19.585,
+      "avgScore": 5419.6,
+      "moves": 28
+    },
+    {
+      "id": 1386,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 15.515,
+      "avgScore": 7056.5,
+      "moves": 28
+    },
+    {
+      "id": 1387,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 22.31,
+      "avgScore": 4984.9,
+      "moves": 28
+    },
+    {
+      "id": 1388,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 17.98,
+      "avgScore": 5411.15,
+      "moves": 28
+    },
+    {
+      "id": 1389,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 13.26,
+      "avgScore": 7966.05,
+      "moves": 28
+    },
+    {
+      "id": 1390,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 23.565,
+      "avgScore": 5384.6,
+      "moves": 28
+    },
+    {
+      "id": 1391,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 15.075,
+      "avgScore": 6515.75,
+      "moves": 28
+    },
+    {
+      "id": 1392,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 14.115,
+      "avgScore": 6153.35,
+      "moves": 28
+    },
+    {
+      "id": 1393,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 19.205,
+      "avgScore": 6485.8,
+      "moves": 28
+    },
+    {
+      "id": 1394,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 18.68,
+      "avgScore": 5531.25,
+      "moves": 28
+    },
+    {
+      "id": 1395,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 22.605,
+      "avgScore": 5808.4,
+      "moves": 28
+    },
+    {
+      "id": 1396,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 16.705,
+      "avgScore": 5642.95,
+      "moves": 28
+    },
+    {
+      "id": 1397,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 19.495,
+      "avgScore": 5045.5,
+      "moves": 28
+    },
+    {
+      "id": 1398,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 18.735,
+      "avgScore": 5837.1,
+      "moves": 28
+    },
+    {
+      "id": 1399,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 14.33,
+      "avgScore": 6226.55,
+      "moves": 28
+    },
+    {
+      "id": 1400,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 19.45,
+      "avgScore": 7582.75,
+      "moves": 32
+    },
+    {
+      "id": 1401,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 22.89,
+      "avgScore": 5812.45,
+      "moves": 30
+    },
+    {
+      "id": 1402,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 19.685,
+      "avgScore": 5702.85,
+      "moves": 30
+    },
+    {
+      "id": 1403,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 21.155,
+      "avgScore": 6230.95,
+      "moves": 30
+    },
+    {
+      "id": 1404,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 24.005,
+      "avgScore": 5431.25,
+      "moves": 30
+    },
+    {
+      "id": 1405,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 21.345,
+      "avgScore": 5653.85,
+      "moves": 30
+    },
+    {
+      "id": 1406,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 22.625,
+      "avgScore": 5080.2,
+      "moves": 30
+    },
+    {
+      "id": 1407,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 19.255,
+      "avgScore": 6140.3,
+      "moves": 30
+    },
+    {
+      "id": 1408,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 19.345,
+      "avgScore": 7125.75,
+      "moves": 30
+    },
+    {
+      "id": 1409,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 21.805,
+      "avgScore": 6161.5,
+      "moves": 30
+    },
+    {
+      "id": 1410,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 21.59,
+      "avgScore": 6293.95,
+      "moves": 30
+    },
+    {
+      "id": 1411,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 19.37,
+      "avgScore": 4973.85,
+      "moves": 30
+    },
+    {
+      "id": 1412,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 27.18,
+      "avgScore": 5427.5,
+      "moves": 30
+    },
+    {
+      "id": 1413,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 17.075,
+      "avgScore": 6514.75,
+      "moves": 30
+    },
+    {
+      "id": 1414,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 20.53,
+      "avgScore": 5508.05,
+      "moves": 30
+    },
+    {
+      "id": 1415,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 23.685,
+      "avgScore": 4522.55,
+      "moves": 30
+    },
+    {
+      "id": 1416,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 21.62,
+      "avgScore": 6953.2,
+      "moves": 30
+    },
+    {
+      "id": 1417,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 20.34,
+      "avgScore": 5832.4,
+      "moves": 30
+    },
+    {
+      "id": 1418,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 24.495,
+      "avgScore": 6041.6,
+      "moves": 30
+    },
+    {
+      "id": 1419,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 23.465,
+      "avgScore": 5628.9,
+      "moves": 30
+    },
+    {
+      "id": 1420,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 22.835,
+      "avgScore": 5824.95,
+      "moves": 30
+    },
+    {
+      "id": 1421,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 17.325,
+      "avgScore": 5289.5,
+      "moves": 30
+    },
+    {
+      "id": 1422,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 21.835,
+      "avgScore": 6253.85,
+      "moves": 30
+    },
+    {
+      "id": 1423,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 23.04,
+      "avgScore": 5720.9,
+      "moves": 30
+    },
+    {
+      "id": 1424,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 21.355,
+      "avgScore": 4987.65,
+      "moves": 30
+    },
+    {
+      "id": 1425,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 17.535,
+      "avgScore": 5386.6,
+      "moves": 30
+    },
+    {
+      "id": 1426,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 20.375,
+      "avgScore": 5822.4,
+      "moves": 30
+    },
+    {
+      "id": 1427,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 26.57,
+      "avgScore": 5981.1,
+      "moves": 30
+    },
+    {
+      "id": 1428,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 21.93,
+      "avgScore": 6535.2,
+      "moves": 30
+    },
+    {
+      "id": 1429,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 19.875,
+      "avgScore": 6263.55,
+      "moves": 30
+    },
+    {
+      "id": 1430,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 18.045,
+      "avgScore": 6415,
+      "moves": 30
+    },
+    {
+      "id": 1431,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 23.875,
+      "avgScore": 5155.9,
+      "moves": 30
+    },
+    {
+      "id": 1432,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 19.555,
+      "avgScore": 5223.55,
+      "moves": 30
+    },
+    {
+      "id": 1433,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 18.845,
+      "avgScore": 5893.5,
+      "moves": 30
+    },
+    {
+      "id": 1434,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 24.92,
+      "avgScore": 5737.1,
+      "moves": 30
+    },
+    {
+      "id": 1435,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 17.435,
+      "avgScore": 6121.55,
+      "moves": 30
+    },
+    {
+      "id": 1436,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 15.245,
+      "avgScore": 6805.7,
+      "moves": 29
+    },
+    {
+      "id": 1437,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 17.79,
+      "avgScore": 5436.15,
+      "moves": 29
+    },
+    {
+      "id": 1438,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 19.77,
+      "avgScore": 5685,
+      "moves": 29
+    },
+    {
+      "id": 1439,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 21.085,
+      "avgScore": 4972.5,
+      "moves": 29
+    },
+    {
+      "id": 1440,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 25.195,
+      "avgScore": 5411.85,
+      "moves": 29
+    },
+    {
+      "id": 1441,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 22.005,
+      "avgScore": 4848.75,
+      "moves": 29
+    },
+    {
+      "id": 1442,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 20.76,
+      "avgScore": 6952.25,
+      "moves": 29
+    },
+    {
+      "id": 1443,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 20.11,
+      "avgScore": 4917.95,
+      "moves": 29
+    },
+    {
+      "id": 1444,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 23.16,
+      "avgScore": 5115.2,
+      "moves": 29
+    },
+    {
+      "id": 1445,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 23.845,
+      "avgScore": 5395.9,
+      "moves": 29
+    },
+    {
+      "id": 1446,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 24.42,
+      "avgScore": 5172,
+      "moves": 29
+    },
+    {
+      "id": 1447,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 17.605,
+      "avgScore": 5878.95,
+      "moves": 29
+    },
+    {
+      "id": 1448,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 21.635,
+      "avgScore": 5731.8,
+      "moves": 29
+    },
+    {
+      "id": 1449,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 21.695,
+      "avgScore": 5533.7,
+      "moves": 29
+    },
+    {
+      "id": 1450,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 22.115,
+      "avgScore": 5676.3,
+      "moves": 29
+    },
+    {
+      "id": 1451,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 23.23,
+      "avgScore": 5775.4,
+      "moves": 29
+    },
+    {
+      "id": 1452,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 15.245,
+      "avgScore": 6011.7,
+      "moves": 29
+    },
+    {
+      "id": 1453,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 18.835,
+      "avgScore": 7662.7,
+      "moves": 29
+    },
+    {
+      "id": 1454,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 21.54,
+      "avgScore": 5210.45,
+      "moves": 29
+    },
+    {
+      "id": 1455,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 18.965,
+      "avgScore": 6021.15,
+      "moves": 29
+    },
+    {
+      "id": 1456,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 26.23,
+      "avgScore": 5638.2,
+      "moves": 29
+    },
+    {
+      "id": 1457,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 19.71,
+      "avgScore": 7895.55,
+      "moves": 29
+    },
+    {
+      "id": 1458,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 24.545,
+      "avgScore": 6974.75,
+      "moves": 29
+    },
+    {
+      "id": 1459,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 16.24,
+      "avgScore": 7050.15,
+      "moves": 29
+    },
+    {
+      "id": 1460,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 13.095,
+      "avgScore": 6471.5,
+      "moves": 29
+    },
+    {
+      "id": 1461,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 21,
+      "avgScore": 5485.8,
+      "moves": 29
+    },
+    {
+      "id": 1462,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 18.235,
+      "avgScore": 5727.75,
+      "moves": 29
+    },
+    {
+      "id": 1463,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 17.195,
+      "avgScore": 6493.15,
+      "moves": 29
+    },
+    {
+      "id": 1464,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 21.56,
+      "avgScore": 5386.55,
+      "moves": 29
+    },
+    {
+      "id": 1465,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 15.875,
+      "avgScore": 5615.6,
+      "moves": 29
+    },
+    {
+      "id": 1466,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 21.405,
+      "avgScore": 5571.1,
+      "moves": 29
+    },
+    {
+      "id": 1467,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 19.135,
+      "avgScore": 5826.95,
+      "moves": 29
+    },
+    {
+      "id": 1468,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 17.705,
+      "avgScore": 6998.25,
+      "moves": 29
+    },
+    {
+      "id": 1469,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 17.275,
+      "avgScore": 4953.75,
+      "moves": 29
+    },
+    {
+      "id": 1470,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 18.4,
+      "avgScore": 5318.4,
+      "moves": 29
+    },
+    {
+      "id": 1471,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 19.215,
+      "avgScore": 5792.65,
+      "moves": 28
+    },
+    {
+      "id": 1472,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 19.325,
+      "avgScore": 5094.4,
+      "moves": 28
+    },
+    {
+      "id": 1473,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 14.66,
+      "avgScore": 5874.8,
+      "moves": 28
+    },
+    {
+      "id": 1474,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 17.2,
+      "avgScore": 5929.6,
+      "moves": 28
+    },
+    {
+      "id": 1475,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 19.745,
+      "avgScore": 5000.25,
+      "moves": 28
+    },
+    {
+      "id": 1476,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 22.845,
+      "avgScore": 5950.9,
+      "moves": 28
+    },
+    {
+      "id": 1477,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 15.105,
+      "avgScore": 6870.4,
+      "moves": 28
+    },
+    {
+      "id": 1478,
+      "runs": 200,
+      "wins": 199,
+      "losses": 1,
+      "winRate": 0.995,
+      "avgMovesLeft": 12.236180904522612,
+      "avgScore": 6648.5,
+      "moves": 28
+    },
+    {
+      "id": 1479,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 16.105,
+      "avgScore": 5368.85,
+      "moves": 28
+    },
+    {
+      "id": 1480,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 21.855,
+      "avgScore": 6603.95,
+      "moves": 28
+    },
+    {
+      "id": 1481,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 13.52,
+      "avgScore": 7853.95,
+      "moves": 28
+    },
+    {
+      "id": 1482,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 13.475,
+      "avgScore": 5982.15,
+      "moves": 28
+    },
+    {
+      "id": 1483,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 19.415,
+      "avgScore": 5946.65,
+      "moves": 28
+    },
+    {
+      "id": 1484,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 19.81,
+      "avgScore": 5676.7,
+      "moves": 28
+    },
+    {
+      "id": 1485,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 13.885,
+      "avgScore": 6303.1,
+      "moves": 28
+    },
+    {
+      "id": 1486,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 19.025,
+      "avgScore": 6713.2,
+      "moves": 28
+    },
+    {
+      "id": 1487,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 18.335,
+      "avgScore": 6465.6,
+      "moves": 28
+    },
+    {
+      "id": 1488,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 17.195,
+      "avgScore": 9390.6,
+      "moves": 28
+    },
+    {
+      "id": 1489,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 20.11,
+      "avgScore": 6081.5,
+      "moves": 28
+    },
+    {
+      "id": 1490,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 15.97,
+      "avgScore": 6767.35,
+      "moves": 28
+    },
+    {
+      "id": 1491,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 18.12,
+      "avgScore": 7921.1,
+      "moves": 28
+    },
+    {
+      "id": 1492,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 19.59,
+      "avgScore": 5987.55,
+      "moves": 28
+    },
+    {
+      "id": 1493,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 18.34,
+      "avgScore": 6620.2,
+      "moves": 28
+    },
+    {
+      "id": 1494,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 18.265,
+      "avgScore": 5554.95,
+      "moves": 28
+    },
+    {
+      "id": 1495,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 18.225,
+      "avgScore": 4778.85,
+      "moves": 28
+    },
+    {
+      "id": 1496,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 19.49,
+      "avgScore": 5268.8,
+      "moves": 28
+    },
+    {
+      "id": 1497,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 18.89,
+      "avgScore": 5638.55,
+      "moves": 28
+    },
+    {
+      "id": 1498,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 15.38,
+      "avgScore": 7274.35,
+      "moves": 28
+    },
+    {
+      "id": 1499,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 19.065,
+      "avgScore": 6617,
+      "moves": 28
+    },
+    {
+      "id": 1500,
+      "runs": 200,
+      "wins": 200,
+      "losses": 0,
+      "winRate": 1,
+      "avgMovesLeft": 24.965,
+      "avgScore": 6349.3,
+      "moves": 32
+    }
+  ]
+}
