@@ -233,7 +233,7 @@ button:active { transform: scale(0.97); }
 .menu-cta .cta-title { font-size: 22px; font-weight: 900; line-height: 1.05; letter-spacing: 0.1px; }
 .menu-cta .cta-sub { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12.5px; font-weight: 800; color: #68410f; }
 
-.menu-nav { display: grid; grid-template-columns: 1fr 0.85fr 0.95fr 0.95fr 1.25fr; gap: 5px; width: 100%; }
+.menu-nav { display: grid; grid-template-columns: 1fr 0.71fr 0.87fr 0.87fr 1.37fr; gap: 5px; width: 100%; }
 .menu-tab {
   position: relative; min-height: 68px; padding: 6px 1px 5px; border-radius: 18px;
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
@@ -634,7 +634,7 @@ button:active { transform: scale(0.97); }
 .result-goal.done .result-goal-count { color: #9cf3cd; }
 .result-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 4px; }
 .result-actions .btn { width: 100%; }
-@media(max-width:375px){.result-sheet{padding:18px 14px;gap:8px}.result-stars{font-size:40px}.mastery-row{grid-template-columns:20px 1fr auto;padding:5px 6px}.mastery-copy strong{font-size:10px}.mastery-copy small{font-size:8.5px}.mastery-status{font-size:8.5px}}
+@media(max-width:375px){.result-sheet{padding:18px 14px;gap:8px}.result-stars{font-size:40px}}
 
 .toast {
   position: fixed;
@@ -1468,6 +1468,7 @@ html[data-shake='0'] .boss-bar.hit { animation: none; }
 .mastery-copy small { color: var(--muted); font-size: 9px; line-height: 1.2; }
 .mastery-status { color: var(--muted); font-size: 9px; font-weight: 850; white-space: nowrap; }
 .mastery-row.earned .mastery-status { color: #aaf4ce; }
+@media(max-width:375px){.mastery-row{grid-template-columns:20px minmax(0,1fr) auto;padding:5px 6px}.mastery-copy strong{font-size:10px}.mastery-copy small{font-size:8.5px}.mastery-status{font-size:8.5px}}
 .tutorial-sheet { max-height: min(88dvh, 720px); overflow-y: auto; }
 .tutorial-sheet > .muted { margin: -4px 0 4px; font-size: 12px; line-height: 1.4; }
 .tutorial-section { padding: 9px 10px; border: 1px solid rgba(220,255,236,.13); border-radius: 13px; background: rgba(10,6,35,.34); }
@@ -1621,6 +1622,8 @@ html[data-shake='0'] .boss-bar.hit { animation: none; }
 .skin-card.locked { opacity: 0.55; }
 .skin-preview { width: 54px; height: 42px; line-height: 1; display: inline-flex; align-items: center; justify-content: center; }
 .skin-preview .spark-character { display: block; width: 100%; height: 100%; overflow: visible; }
+/* Вне «живого» питомца веки и сердечко не должны накладываться на открытые глаза. */
+.spark-character .lids, .spark-character .heart { display: none; }
 .skin-name { font-size: 11px; font-weight: 800; }
 .skin-hint { font-size: 9.5px; color: var(--muted); font-weight: 700; }
 .skin-card.selected .skin-hint { color: var(--gold); }

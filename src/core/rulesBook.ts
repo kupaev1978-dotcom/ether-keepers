@@ -33,7 +33,6 @@ function boardArt(): string {
       `<rect x="78" y="20" width="24" height="24" rx="6" fill="#52d987"/>` +
       `<path d="M30 44Q60 62 90 44" fill="none" stroke="${GOLD}" stroke-width="3" stroke-linecap="round"/>` +
       `<path d="M84 36l8 8l-8 8" fill="none" stroke="${GOLD}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>` +
-      `<text x="60" y="78" text-anchor="middle" fill="#ffe7a7" font-size="11" font-family="sans-serif">три в ряд</text>` +
     `</g>`,
   );
 }

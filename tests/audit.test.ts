@@ -61,4 +61,20 @@ describe('Audit fixes: moves and island before start', () => {
     expect(main).toContain('Домашний мыс');
     expect(main).toContain('movesWithSparkBonus');
   });
+
+  it('keeps the wallet, result map and small-screen mastery layout honest', () => {
+    const main = readFileSync(join(root, 'src/main.ts'), 'utf8');
+    const css = readFileSync(join(root, 'src/style.css'), 'utf8');
+    // Панель ресурсов показывает свободные звёзды, а не все заработанные.
+    expect(main).toContain("$('menu-stars').textContent = `★ ${availableStars(save)}`;");
+    // Возврат с результата открывает карту пройденного острова, а не следующего по прогрессу.
+    const resultMap = main.slice(main.indexOf('restoreButton.onclick = () => {'));
+    expect(resultMap.indexOf("showScreen('map');")).toBeGreaterThan(-1);
+    expect(resultMap.indexOf('mapIsland = level.island;')).toBeGreaterThan(resultMap.indexOf("showScreen('map');"));
+    expect(resultMap.indexOf('renderMap();')).toBeGreaterThan(resultMap.indexOf('mapIsland = level.island;'));
+    // Веки и сердечко портрета Искры скрыты вне живого питомца, иначе они рисуются поверх открытых глаз.
+    expect(css).toContain('.spark-character .lids, .spark-character .heart { display: none; }');
+    // Компактные правила мастерских строк идут после базовых и потому применяются на узком экране.
+    expect(css.lastIndexOf('@media(max-width:375px){.mastery-row')).toBeGreaterThan(css.indexOf('.mastery-row { display: grid'));
+  });
 });

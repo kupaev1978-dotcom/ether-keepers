@@ -223,36 +223,57 @@ export class Board {
     if (!Number.isInteger(colors) || colors < 3 || colors > 6) return null;
     if (typeof raw.rngState !== 'number' || !Number.isFinite(raw.rngState)) return null;
     const n = width * height;
-    const isNumArray = (arr: unknown): arr is number[] => Array.isArray(arr) && arr.length === n && arr.every((v) => typeof v === 'number' && Number.isFinite(v));
+    const isInt = (v: unknown): v is number => typeof v === 'number' && Number.isInteger(v);
+    const isLayer = (arr: unknown): arr is number[] =>
+      Array.isArray(arr) && arr.length === n && arr.every((v) => isInt(v) && v >= 0);
     const isBoolArray = (arr: unknown): arr is boolean[] => Array.isArray(arr) && arr.length === n && arr.every((v) => typeof v === 'boolean');
     if (!Array.isArray(raw.grid) || raw.grid.length !== n) return null;
     if (!Array.isArray(raw.blockers) || raw.blockers.length !== n) return null;
     if (!Array.isArray(raw.artifacts) || raw.artifacts.length !== n) return null;
-    if (!isNumArray(raw.ice) || !isNumArray(raw.fog) || !isNumArray(raw.dark) || !isNumArray(raw.portal) || !isNumArray(raw.heat)) return null;
+    if (!isLayer(raw.ice) || !isLayer(raw.fog) || !isLayer(raw.dark) || !isLayer(raw.portal) || !isLayer(raw.heat)) return null;
     if (!isBoolArray(raw.hole) || !isBoolArray(raw.shiftCell)) return null;
     const grid: Cell[] = [];
+    const tileIds = new Set<number>();
+    let maxTileId = 0;
     for (const tile of raw.grid) {
       if (tile === null) {
         grid.push(null);
         continue;
       }
-      if (typeof tile !== 'object' || !Number.isFinite(tile.id) || !Number.isFinite(tile.color) || !SPECIALS.includes(tile.special)) return null;
-      const copy: NonNullable<Cell> = { id: Math.floor(tile.id), color: Math.floor(tile.color), special: tile.special };
-      if (tile.chain !== undefined) copy.chain = Math.max(0, Math.floor(tile.chain));
-      if (tile.key) copy.key = true;
+      if (typeof tile !== 'object' || Array.isArray(tile)) return null;
+      if (!isInt(tile.id) || tile.id < 1 || tileIds.has(tile.id)) return null;
+      // Бонусы самостоятельные и цвета не имеют (NO_COLOR), обычные фишки — цвет своей стихии.
+      if (!isInt(tile.color) || (tile.color !== NO_COLOR && (tile.color < 0 || tile.color >= colors))) return null;
+      if (!SPECIALS.includes(tile.special)) return null;
+      const copy: NonNullable<Cell> = { id: tile.id, color: tile.color, special: tile.special };
+      if (tile.chain !== undefined) {
+        if (!isInt(tile.chain) || tile.chain < 0) return null;
+        copy.chain = tile.chain;
+      }
+      if (tile.key !== undefined) {
+        if (typeof tile.key !== 'boolean') return null;
+        if (tile.key) copy.key = true;
+      }
+      tileIds.add(tile.id);
+      maxTileId = Math.max(maxTileId, tile.id);
       grid.push(copy);
     }
     const blockers: (Blocker | null)[] = [];
     for (const blocker of raw.blockers) {
       if (blocker === null) blockers.push(null);
-      else if (typeof blocker === 'object' && BLOCKER_KINDS.includes(blocker.kind) && Number.isFinite(blocker.hp)) blockers.push({ kind: blocker.kind, hp: Math.max(1, Math.floor(blocker.hp)) });
+      else if (typeof blocker === 'object' && !Array.isArray(blocker) && BLOCKER_KINDS.includes(blocker.kind) && Number.isFinite(blocker.hp)) blockers.push({ kind: blocker.kind, hp: Math.max(1, Math.floor(blocker.hp)) });
       else return null;
     }
     const artifacts: (Artifact | null)[] = [];
+    const artifactIds = new Set<number>();
+    let maxArtifactId = 0;
     for (const artifact of raw.artifacts) {
       if (artifact === null) artifacts.push(null);
-      else if (typeof artifact === 'object' && Number.isFinite(artifact.id)) artifacts.push({ id: Math.floor(artifact.id) });
-      else return null;
+      else if (typeof artifact === 'object' && !Array.isArray(artifact) && isInt(artifact.id) && artifact.id >= 1 && !artifactIds.has(artifact.id)) {
+        artifactIds.add(artifact.id);
+        maxArtifactId = Math.max(maxArtifactId, artifact.id);
+        artifacts.push({ id: artifact.id });
+      } else return null;
     }
     const belts: BeltRing[] = [];
     if (!Array.isArray(raw.belts)) return null;
@@ -265,9 +286,12 @@ export class Board {
       }
       belts.push({ cells, dir: belt.dir });
     }
-    if (!Array.isArray(raw.goalColors) || !raw.goalColors.every((v) => Number.isFinite(v))) return null;
-    if (!Array.isArray(raw.goalNeeds) || !raw.goalNeeds.every((entry) => Array.isArray(entry) && entry.length === 2 && Number.isFinite(entry[0]) && Number.isFinite(entry[1]))) return null;
-    if (![raw.nextId, raw.nextArtifactId, raw.nextPortalId].every((v) => typeof v === 'number' && Number.isFinite(v) && v >= 0)) return null;
+    if (!Array.isArray(raw.goalColors) || !raw.goalColors.every((v) => isInt(v) && v >= 0 && v < colors)) return null;
+    if (!Array.isArray(raw.goalNeeds) || !raw.goalNeeds.every((entry) => Array.isArray(entry) && entry.length === 2 && isInt(entry[0]) && entry[0] >= 0 && entry[0] < colors && isInt(entry[1]) && entry[1] >= 0)) return null;
+    if (!isInt(raw.nextId) || raw.nextId <= maxTileId) return null;
+    if (!isInt(raw.nextArtifactId) || raw.nextArtifactId <= maxArtifactId) return null;
+    const maxPortalId = raw.portal.reduce((max, id) => Math.max(max, id), 0);
+    if (!isInt(raw.nextPortalId) || raw.nextPortalId < maxPortalId) return null;
     const board = new Board(width, height, colors, 0);
     board.rng = createRngFromState(Math.floor(raw.rngState) >>> 0);
     board.grid = grid;
@@ -276,16 +300,16 @@ export class Board {
     board.ice = [...raw.ice];
     board.fog = [...raw.fog];
     board.dark = [...raw.dark];
-    board.portal = [...raw.portal].map((v) => Math.max(0, Math.floor(v)));
+    board.portal = [...raw.portal];
     board.heat = [...raw.heat];
     board.hole = [...raw.hole];
     board.shiftCell = [...raw.shiftCell];
     board.belts = belts;
-    board.setGoalColors(raw.goalColors.map((v) => Math.floor(v)));
-    board.setGoalNeeds(new Map(raw.goalNeeds.map(([c, need]) => [Math.floor(c), Math.max(0, Math.floor(need))] as [number, number])));
-    board.nextId = Math.floor(raw.nextId);
-    board.nextArtifactId = Math.floor(raw.nextArtifactId);
-    board.nextPortalId = Math.floor(raw.nextPortalId);
+    board.setGoalColors([...raw.goalColors]);
+    board.setGoalNeeds(new Map(raw.goalNeeds.map(([c, need]) => [c, need] as [number, number])));
+    board.nextId = raw.nextId;
+    board.nextArtifactId = raw.nextArtifactId;
+    board.nextPortalId = raw.nextPortalId;
     return board;
   }
 

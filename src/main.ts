@@ -234,7 +234,7 @@ import { isOfflineReady, registerOfflineWorker } from './pwa/offline';
 
 import { TOKEN_PALETTE, tokenImage } from './render/textures';
 
-const VERSION = '0.19.0';
+const VERSION = '0.19.1';
 const $ = <T extends HTMLElement>(id: string): T => {
   const el = document.getElementById(id);
   if (!el) throw new Error(`Элемент #${id} не найден`);
@@ -545,7 +545,8 @@ function nextUnfinishedLevel() {
 
 function renderMenu(): void {
   const totalStars = Object.values(save.progress.stars).reduce((a, b) => a + b, 0);
-  $('menu-stars').textContent = `★ ${totalStars}`;
+  // В панели ресурсов — только свободные звёзды: потраченные на восстановление не должны показываться как доступные.
+  $('menu-stars').textContent = `★ ${availableStars(save)}`;
   $('menu-coins').textContent = `🪙 ${save.wallet.coins}`;
   const today = localDayKey();
   ensureSeason(save, today);
@@ -569,13 +570,17 @@ function renderMenu(): void {
   }
   const resume = save.resume;
   const next = nextUnfinishedLevel();
-  const focusLevelId =
-    resume && resume.mode === 'level' && resume.levelId > 0
-      ? resume.levelId
-      : next
-        ? next.id
-        : Math.min(save.progress.unlocked, LEVELS.length);
-  const focusIsland = islandOfLevel(focusLevelId);
+  const fallbackIsland = next ? islandOfLevel(next.id) : getIsland(progressIslandId(save.progress.unlocked));
+  let focusIsland = fallbackIsland;
+  // Подпись показывает остров текущей партии: уровень, бой с боссом или арену дуэли.
+  if (resume?.mode === 'level' && resume.levelId > 0) {
+    focusIsland = islandOfLevel(resume.levelId);
+  } else if (resume?.mode === 'boss' && resume.boss) {
+    focusIsland = getIsland(bossById(resume.boss.bossId)?.island ?? 1);
+  } else if (resume?.mode === 'duel' && resume.duel) {
+    const opponent = DUELISTS.find((d) => d.id === resume.duel!.opponentId);
+    if (opponent) focusIsland = getIsland(duelLevel(opponent, resume.duel.matchIndex).island);
+  }
   // Сцена меню — домашний Изумрудный мыс; подпись показывает остров текущей партии.
   const atHomeCape = focusIsland.id === 1;
   $('menu-island-num').textContent = islandLabel(focusIsland.id);
@@ -1902,6 +1907,7 @@ async function resumeSavedSession(): Promise<void> {
   fusionSelected = null;
   lastOutcome = null;
   lastWinNotes = [];
+  lastMastery = [];
   session = restored.session;
   const s = session;
   showScreen('game');
@@ -3116,8 +3122,10 @@ async function showResult(won: boolean, stars: number): Promise<void> {
     audio.playUi();
     closeOverlay('modal-result');
     session = null;
-    mapIsland = level.island;
     showScreen('map');
+    // showScreen сбрасывает карту к текущему острову прогресса — возвращаем остров только что пройденного уровня.
+    mapIsland = level.island;
+    renderMap();
     if (restorationReady) openRestore(level.island);
   };
 

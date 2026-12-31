@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { Board } from '../src/core/board';
+import { Board, type BoardSnapshot } from '../src/core/board';
 import { createRng, createRngFromState, hashSeed } from '../src/core/rng';
 import { LEVELS, validateLevel } from '../src/core/levels';
 import { NO_COLOR, type Pos, type Special, type Step } from '../src/core/types';
@@ -94,6 +94,40 @@ describe('Board generation', () => {
     expect(restored!.rng.next()).toBe(board.rng.next());
     expect(Board.fromSnapshot({ ...snapshot, width: 0 })).toBeNull();
     expect(Board.fromSnapshot(null)).toBeNull();
+  });
+
+  it('rejects damaged snapshot colours, ids and layer counters instead of trusting them', () => {
+    const board = Board.fromLevel(LEVELS[5]!);
+    const snapshot = board.snapshot();
+    const firstTile = snapshot.grid.findIndex((tile) => tile !== null);
+    expect(firstTile).toBeGreaterThanOrEqual(0);
+    const withTile = (patch: Record<string, unknown>): BoardSnapshot =>
+      ({
+        ...snapshot,
+        grid: snapshot.grid.map((tile, i) => (i === firstTile && tile ? { ...tile, ...patch } : tile)),
+      }) as unknown as BoardSnapshot;
+    expect(Board.fromSnapshot(withTile({ color: 9 }))).toBeNull();
+    expect(Board.fromSnapshot(withTile({ color: -2 }))).toBeNull();
+    expect(Board.fromSnapshot(withTile({ color: 1.5 }))).toBeNull();
+    expect(Board.fromSnapshot(withTile({ id: 0 }))).toBeNull();
+    expect(Board.fromSnapshot(withTile({ chain: -1 }))).toBeNull();
+    expect(Board.fromSnapshot(withTile({ key: 'yes' }))).toBeNull();
+    // Бонус без цвета (NO_COLOR = -1) остаётся допустимым.
+    expect(Board.fromSnapshot(withTile({ color: NO_COLOR, special: 'rocketH' }))).not.toBeNull();
+
+    const duplicate = snapshot.grid.find((tile, i) => i !== firstTile && tile !== null);
+    expect(duplicate).toBeDefined();
+    const secondIndex = snapshot.grid.findIndex((tile, i) => i !== firstTile && tile !== null);
+    const duplicateIds = {
+      ...snapshot,
+      grid: snapshot.grid.map((tile, i) => (i === secondIndex && tile ? { ...tile, id: snapshot.grid[firstTile]!.id } : tile)),
+    };
+    expect(Board.fromSnapshot(duplicateIds)).toBeNull();
+    expect(Board.fromSnapshot({ ...snapshot, nextId: snapshot.grid[firstTile]!.id })).toBeNull();
+    expect(Board.fromSnapshot({ ...snapshot, ice: snapshot.ice.map((_, i) => (i === 0 ? -1 : 0)) })).toBeNull();
+    expect(Board.fromSnapshot({ ...snapshot, goalColors: [99] })).toBeNull();
+    expect(Board.fromSnapshot({ ...snapshot, goalNeeds: [[99, 1]] })).toBeNull();
+    expect(Board.fromSnapshot({ ...snapshot, nextPortalId: -1 })).toBeNull();
   });
 });
 
