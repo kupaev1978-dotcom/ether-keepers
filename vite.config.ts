@@ -40,6 +40,11 @@ function serviceWorkerPlugin() {
 // domain root and in a GitHub Pages project subfolder (https://user.github.io/repo/).
 export default defineConfig({
   base: './',
+  // Разрешает только forwarding-домен Manus для визуального smoke-теста;
+  // GitHub Pages и production-сборка от этого не меняются.
+  server: {
+    allowedHosts: ['.manus.computer'],
+  },
   plugins: [serviceWorkerPlugin()],
   build: {
     target: 'es2022',

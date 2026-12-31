@@ -1458,6 +1458,24 @@ function themeOverlay(canvas: HTMLCanvasElement, theme: IslandTheme, alpha: numb
     ctx.closePath();
     ctx.fill();
   }
+  // Лёгкий материал острова: рисунок различает темы, но не конкурирует с
+  // силуэтом фишки и не ослабляет colorblind-контраст.
+  ctx.globalAlpha = alpha * 0.62;
+  ctx.strokeStyle = theme.accentSoft;
+  ctx.lineWidth = 2;
+  if (theme.id === 'azure') {
+    for (const y of [58, 82, 106]) { ctx.beginPath(); ctx.arc(80, y, 32, 0.2, 2.9); ctx.stroke(); }
+  } else if (theme.id === 'sun' || theme.id === 'heart') {
+    for (let i = 0; i < 8; i++) { const a = (i * Math.PI) / 4; ctx.beginPath(); ctx.moveTo(80 + Math.cos(a) * 48, 80 + Math.sin(a) * 48); ctx.lineTo(80 + Math.cos(a) * 63, 80 + Math.sin(a) * 63); ctx.stroke(); }
+  } else if (theme.id === 'lunar' || theme.id === 'ruins') {
+    ctx.setLineDash([5, 6]); ctx.beginPath(); ctx.arc(80, 80, 57, -2.8, 1.1); ctx.stroke(); ctx.setLineDash([]);
+  } else if (theme.id === 'crystal' || theme.id === 'amethyst') {
+    ctx.beginPath(); ctx.moveTo(42, 116); ctx.lineTo(64, 48); ctx.lineTo(84, 112); ctx.lineTo(108, 42); ctx.stroke();
+  } else if (theme.id === 'forge') {
+    ctx.beginPath(); ctx.moveTo(42, 122); ctx.quadraticCurveTo(80, 68, 118, 122); ctx.stroke();
+  } else {
+    ctx.beginPath(); ctx.arc(80, 80, 54, 0.7, 2.35); ctx.stroke();
+  }
   ctx.restore();
   return canvas;
 }

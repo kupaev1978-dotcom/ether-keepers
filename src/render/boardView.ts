@@ -75,6 +75,15 @@ const easeOutBack = (t: number): number => {
   return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2);
 };
 
+type MatchTier = 'triple' | 'quad' | 'line' | 'combo';
+
+function matchTier(size: number, combo: boolean): MatchTier {
+  if (combo) return 'combo';
+  if (size >= 5) return 'line';
+  if (size === 4) return 'quad';
+  return 'triple';
+}
+
 function tween(duration: number, update: (t: number) => void, ease: (t: number) => number = easeOutCubic): Promise<void> {
   if (duration <= 0) {
     update(1);
@@ -1025,6 +1034,8 @@ export class BoardView {
           audio.playMatch(cascade);
           if (cascade >= 4) this.shake(Math.min(9, 3 + cascade));
           else if (step.cells.length >= 8) this.shake(5);
+          const center = step.cells[Math.floor(step.cells.length / 2)] ?? { r: 3, c: 3 };
+          this.matchFeedback(step.cells.length, step.combo !== null, cascade, this.sx(center.c), this.sy(center.r));
         }
         if (step.combo) {
           const mid = step.cells[Math.floor(step.cells.length / 2)] ?? { r: 3, c: 3 };
@@ -1418,6 +1429,7 @@ export class BoardView {
     };
     for (const hit of hits) {
       const key = hit.r * W + hit.c;
+      this.obstacleImpact(this.sx(hit.c), this.sy(hit.r), hit.destroyed);
       if (hit.destroyed) {
         if (hit.kind === 'ice') drop(key, 'ice');
         else if (hit.kind === 'chain') drop(key, 'chain');
@@ -1490,6 +1502,28 @@ export class BoardView {
 
   // ---------------------------------------------------------------- effects
 
+  /** Небольшие, центрированные импульсы дают матчу собственный «язык», но не закрывают поле. */
+  private matchFeedback(size: number, combo: boolean, cascade: number, x: number, y: number): void {
+    if (this.reduce) return;
+    const tier = matchTier(size, combo);
+    const radius = tier === 'triple' ? this.cell * 0.38 : tier === 'quad' ? this.cell * 0.56 : tier === 'line' ? this.cell * 0.74 : this.cell * 0.9;
+    const color = tier === 'triple' ? 0x9ff6ff : tier === 'quad' ? 0xffe082 : tier === 'line' ? 0xffb86b : 0xf0c4ff;
+    this.ring(x, y, color, radius, this.dur(tier === 'triple' ? 250 : tier === 'quad' ? 340 : 430), tier === 'triple' ? 2.2 : 3.2);
+    if (tier === 'quad' || tier === 'line' || tier === 'combo') {
+      this.burst(x, y, -1, tier === 'line' || tier === 'combo');
+    }
+    if (tier === 'line' || tier === 'combo') {
+      const label = tier === 'combo' ? `КОМБО ×${Math.max(2, cascade)}` : tier === 'line' ? 'СИЛА ЭФИРА' : '';
+      if (label) this.popText(x, y - this.cell * 0.42, label, color, tier === 'combo' ? 520 : 360);
+    }
+  }
+
+  private obstacleImpact(x: number, y: number, destroyed: boolean): void {
+    if (this.reduce) return;
+    this.ring(x, y, destroyed ? 0xffe082 : 0xcbd5e1, this.cell * (destroyed ? 0.68 : 0.45), this.dur(destroyed ? 360 : 190), destroyed ? 3.8 : 2.4);
+    this.burst(x, y, -1, destroyed);
+  }
+
   private burst(x: number, y: number, colorIndex: number, strong: boolean): void {
     if (!this.textures || this.reduce) return;
     const palette = TOKEN_PALETTE[Math.max(0, colorIndex)] ?? TOKEN_PALETTE[0]!;
@@ -1551,7 +1585,7 @@ export class BoardView {
       text,
       style: {
         fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
-        fontSize: Math.max(18, Math.round(this.cell * 0.42)),
+        fontSize: Math.max(14, Math.min(22, Math.round(this.cell * 0.34))),
         fontWeight: '800',
         fill: color,
         stroke: { color: 0x120c33, width: 5 },
@@ -1562,7 +1596,7 @@ export class BoardView {
     this.fxLayer.addChild(t);
     const dur = this.dur(650 + holdMs);
     void this.anim(dur, (k) => {
-      t.position.y = y - 46 * k;
+      t.position.y = y - Math.min(42, this.cell * 0.72) * k;
       t.alpha = k > 0.65 ? Math.max(0, 1 - (k - 0.65) / 0.35) : 1;
     }).then(() => {
       if (this.destroyed) return;
@@ -1596,9 +1630,15 @@ export class BoardView {
 
   celebrate(): void {
     if (!this.app || this.reduce || !this.textures) return;
-    for (let i = 0; i < 10; i++) {
-      const x = this.originX + Math.random() * this.cell * (this.board?.width ?? 8);
-      const y = this.originY + Math.random() * this.cell * (this.board?.height ?? 8) * 0.6;
+    const width = this.board?.width ?? 8;
+    const height = this.board?.height ?? 8;
+    const cx = this.originX + (width * this.cell) / 2;
+    const cy = this.originY + (height * this.cell) / 2;
+    this.ring(cx, cy, 0xffe082, Math.min(width, height) * this.cell * 0.38, this.dur(780), 5);
+    this.ring(cx, cy, 0xb9f6ff, Math.min(width, height) * this.cell * 0.25, this.dur(560), 3);
+    for (let i = 0; i < 14; i++) {
+      const x = this.originX + Math.random() * this.cell * width;
+      const y = this.originY + Math.random() * this.cell * height * 0.72;
       this.burst(x, y, Math.floor(Math.random() * 6), true);
     }
   }

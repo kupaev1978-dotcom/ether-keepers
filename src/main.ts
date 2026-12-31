@@ -2927,10 +2927,12 @@ async function finishLevel(won: boolean): Promise<void> {
   if (won) {
     if (bonus > 0) {
       toast(`Оставшиеся ходы: +${bonus} очков!`);
-      view?.celebrate();
-      sparkReact('win');
-      await waitForSalute(1000);
     }
+    // Победа всегда получает отдельную короткую кульминацию, даже если ходов
+    // не осталось: салют не должен зависеть от размера бонуса к счёту.
+    view?.celebrate();
+    sparkReact('win');
+    await waitForSalute(1000);
     applySparkCosmetics();
     audio.playWin();
     if (completed.length > 0) {
@@ -3002,13 +3004,17 @@ async function showResult(won: boolean, stars: number): Promise<void> {
   const level = s?.level;
   if (!s || !level) return;
 
+  const resultSheet = document.querySelector<HTMLElement>('#modal-result .result-sheet');
+  resultSheet?.classList.toggle('win', won);
+  resultSheet?.classList.toggle('loss', !won);
+  resultSheet?.setAttribute('aria-label', won ? 'Результат: победа' : 'Результат: поражение');
   $('result-title').textContent = won
     ? level.id === 60
       ? 'Сердце порогов бьётся!'
       : level.id === 30
         ? 'Остров сияет!'
         : 'Победа!'
-    : 'Почти получилось';
+    : 'Ход завершён';
   $('result-title').classList.toggle('lose', !won);
   $('result-score').textContent = `${s.score} очков`;
   const starsEl = $('result-stars');
