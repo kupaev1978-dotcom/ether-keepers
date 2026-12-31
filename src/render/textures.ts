@@ -8,6 +8,36 @@ export interface Palette {
   glow: string;
 }
 
+export interface IslandTheme {
+  id: string;
+  accent: string;
+  accentSoft: string;
+  metal: string;
+  shadow: string;
+}
+
+/**
+ * Небольшие тематические вариации не меняют читаемость фишек, а добавляют
+ * острову собственный материал: мох, воду, янтарь, лунный иней и т.д.
+ * Один и тот же набор форм поэтому выглядит по-разному на разных островах.
+ */
+export const ISLAND_THEMES: IslandTheme[] = [
+  { id: 'emerald', accent: '#34d399', accentSoft: '#a7f3d0', metal: '#d7ffe9', shadow: '#064e3b' },
+  { id: 'azure', accent: '#38bdf8', accentSoft: '#bae6fd', metal: '#dff7ff', shadow: '#075985' },
+  { id: 'sun', accent: '#fbbf24', accentSoft: '#fde68a', metal: '#fff4c2', shadow: '#92400e' },
+  { id: 'lunar', accent: '#a5b4fc', accentSoft: '#e0e7ff', metal: '#f5f7ff', shadow: '#3730a3' },
+  { id: 'amethyst', accent: '#c084fc', accentSoft: '#f0d9ff', metal: '#fff0ff', shadow: '#6b21a8' },
+  { id: 'wind', accent: '#6ee7b7', accentSoft: '#d1fae5', metal: '#ecfff8', shadow: '#166534' },
+  { id: 'forge', accent: '#fb7185', accentSoft: '#fecdd3', metal: '#fff1f2', shadow: '#9f1239' },
+  { id: 'crystal', accent: '#67e8f9', accentSoft: '#cffafe', metal: '#effcff', shadow: '#155e75' },
+  { id: 'ruins', accent: '#a5b4fc', accentSoft: '#e0e7ff', metal: '#f1f0ff', shadow: '#4338ca' },
+  { id: 'heart', accent: '#facc15', accentSoft: '#fef08a', metal: '#fffde0', shadow: '#a16207' },
+];
+
+export function islandTheme(islandId: number): IslandTheme {
+  return ISLAND_THEMES[Math.max(0, Math.min(ISLAND_THEMES.length - 1, Math.floor(islandId) - 1))]!;
+}
+
 /**
  * Шесть стихий-самоцветов Эфира: огонь (рубин), вода (капля), жизнь (лист),
  * гроза (молния), стужа (снежинка), эфир (аметист). Одна тема — дары стихий,
@@ -40,6 +70,7 @@ export interface TokenTextures {
   key: Texture;
   /** Перегрев: индекс — число слоёв минус один. */
   heat: Texture[];
+  themeId: string;
 }
 
 const SIZE = 160;
@@ -1397,6 +1428,40 @@ function badgeCanvas(kind: Exclude<Special, 'none'>): HTMLCanvasElement {
   return canvas;
 }
 
+/** Adds a small material signature so each island has its own collectible set. */
+function themeOverlay(canvas: HTMLCanvasElement, theme: IslandTheme, alpha: number): HTMLCanvasElement {
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return canvas;
+  ctx.save();
+  ctx.scale(canvas.width / SIZE, canvas.height / SIZE);
+  ctx.globalAlpha = alpha;
+  ctx.lineCap = 'round';
+  ctx.lineWidth = 3;
+  ctx.strokeStyle = theme.accentSoft;
+  ctx.beginPath();
+  ctx.arc(80, 80, 69, -2.55, -1.9);
+  ctx.stroke();
+  ctx.globalAlpha = alpha * 0.8;
+  ctx.strokeStyle = theme.accent;
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.arc(80, 80, 73, 0.18, 0.82);
+  ctx.stroke();
+  ctx.globalAlpha = alpha * 0.9;
+  ctx.fillStyle = theme.metal;
+  for (const [x, y] of [[24, 28], [136, 132]] as const) {
+    ctx.beginPath();
+    ctx.moveTo(x, y - 5);
+    ctx.lineTo(x + 5, y);
+    ctx.lineTo(x, y + 5);
+    ctx.lineTo(x - 5, y);
+    ctx.closePath();
+    ctx.fill();
+  }
+  ctx.restore();
+  return canvas;
+}
+
 function particleCanvas(): HTMLCanvasElement {
   const { canvas, ctx } = makeCanvas(32);
   const g = ctx.createRadialGradient(16, 16, 1, 16, 16, 15);
@@ -1428,17 +1493,18 @@ function sparkleCanvas(): HTMLCanvasElement {
 
 let cached: TokenTextures | null = null;
 
-export function getTokenTextures(colorblind: boolean): TokenTextures {
-  if (cached && cached.colorblind === colorblind) return cached;
+export function getTokenTextures(colorblind: boolean, themeId = 'emerald'): TokenTextures {
+  if (cached && cached.colorblind === colorblind && cached.themeId === themeId) return cached;
   if (cached) destroyTokenTextures(cached);
-  const base = TOKEN_PALETTE.map((_, i) => Texture.from(drawBase(i, colorblind)));
+  const theme = ISLAND_THEMES.find((entry) => entry.id === themeId) ?? ISLAND_THEMES[0]!;
+  const base = TOKEN_PALETTE.map((_, i) => Texture.from(themeOverlay(drawBase(i, colorblind), theme, 0.42)));
   const badges: Record<Special, Texture | null> = {
     none: null,
-    rocketH: Texture.from(badgeCanvas('rocketH')),
-    rocketV: Texture.from(badgeCanvas('rocketV')),
-    bomb: Texture.from(badgeCanvas('bomb')),
-    dragon: Texture.from(badgeCanvas('dragon')),
-    sphere: Texture.from(badgeCanvas('sphere')),
+    rocketH: Texture.from(themeOverlay(badgeCanvas('rocketH'), theme, 0.55)),
+    rocketV: Texture.from(themeOverlay(badgeCanvas('rocketV'), theme, 0.55)),
+    bomb: Texture.from(themeOverlay(badgeCanvas('bomb'), theme, 0.55)),
+    dragon: Texture.from(themeOverlay(badgeCanvas('dragon'), theme, 0.55)),
+    sphere: Texture.from(themeOverlay(badgeCanvas('sphere'), theme, 0.55)),
   };
   cached = {
     base,
@@ -1460,6 +1526,7 @@ export function getTokenTextures(colorblind: boolean): TokenTextures {
     artifact: Texture.from(artifactCanvas()),
     key: Texture.from(keyCanvas()),
     heat: [Texture.from(heatCanvas(1)), Texture.from(heatCanvas(2))],
+    themeId: theme.id,
   };
   return cached;
 }

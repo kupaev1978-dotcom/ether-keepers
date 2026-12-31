@@ -9,7 +9,7 @@ import {
   type ReflectionState,
 } from '../core/reflection';
 import type { BlockerKind, MoveResult, ObstacleHit, Pos, ReflectionDef, Special, Step } from '../core/types';
-import { getTokenTextures, TOKEN_PALETTE, type TokenTextures } from './textures';
+import { getTokenTextures, islandTheme, TOKEN_PALETTE, type TokenTextures } from './textures';
 
 interface TileView {
   id: number;
@@ -57,6 +57,7 @@ export interface BoardViewCallbacks {
   /** Первое выделение бонуса — подсказка игроку. */
   onBonusSelected?: (special: Special) => void;
   onCollectToken?: (color: number, clientX: number, clientY: number) => void;
+  islandId?: () => number;
 }
 
 const easeOutCubic = (t: number): number => 1 - Math.pow(1 - t, 3);
@@ -160,7 +161,7 @@ export class BoardView {
     this.app.canvas.style.display = 'block';
     this.app.canvas.style.touchAction = 'none';
 
-    this.textures = getTokenTextures(callbacks.colorblind());
+    this.textures = getTokenTextures(callbacks.colorblind(), islandTheme(callbacks.islandId?.() ?? 1).id);
     this.boardLayer.addChild(this.tilesLayer, this.cellFxLayer);
     this.app.stage.addChild(this.bgLayer, this.maskG, this.boardLayer, this.reflectionLayer, this.fxLayer);
     this.boardLayer.mask = this.maskG;
@@ -1461,7 +1462,10 @@ export class BoardView {
 
   refreshTextures(): void {
     if (!this.callbacks) return;
-    this.textures = getTokenTextures(this.callbacks.colorblind());
+    this.textures = getTokenTextures(
+      this.callbacks.colorblind(),
+      islandTheme(this.callbacks.islandId?.() ?? 1).id,
+    );
     const tex = this.textures;
     const board = this.board;
     for (const v of this.views.values()) {

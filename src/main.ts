@@ -2207,6 +2207,7 @@ async function initGameView(): Promise<void> {
     colorblind: () => save.settings.colorblind,
     fastAnimations: () => save.settings.fastAnimations,
     shakeEnabled: () => save.settings.shake,
+    islandId: () => current.level?.island ?? 1,
     onSwapRequest: (a, b) => {
       void handleSwap(a, b);
     },
