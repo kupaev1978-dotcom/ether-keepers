@@ -224,8 +224,9 @@
         </header>
         <div class="map-body safe-bottom">
           <div id="island-switch" class="island-switch" role="tablist" aria-label="Острова"></div>
-          <div id="map-island" class="map-island" aria-hidden="true">
-            <span id="map-island-caption" class="island-caption"></span>
+          <div id="map-island" class="map-island">
+            <span id="map-island-caption" class="island-caption" aria-hidden="true"></span>
+            <div id="map-buildings" class="map-buildings" role="group" aria-label="Постройки острова"></div>
             <button id="btn-restore" class="island-restore-btn" type="button">Восстановить</button>
           </div>
           <div id="map-boss" class="map-boss" hidden>
@@ -384,6 +385,11 @@
             <button id="btn-import" class="btn btn-ghost">Импорт</button>
             <input id="file-import" type="file" accept="application/json,.json" hidden />
           </div>
+          <div class="save-row">
+            <button id="btn-backup" class="btn btn-ghost" type="button">Резервная копия</button>
+            <button id="btn-backup-restore" class="btn btn-ghost" type="button">Восстановить копию</button>
+          </div>
+          <p class="muted" id="backup-info" role="status"></p>
           <div class="settings-links">
             <button id="btn-roadmap" class="btn btn-ghost" type="button">Дорожная карта</button>
             <button id="btn-install" class="btn btn-ghost" type="button">Как установить</button>
@@ -501,10 +507,12 @@
         <div class="story-card">
           <div class="story-art" id="story-art" aria-hidden="true"></div>
           <h2 class="story-title" id="story-title">История</h2>
+          <p class="story-frame" id="story-frame" aria-live="polite"></p>
           <p class="story-text" id="story-text" aria-live="polite"></p>
           <div class="story-dots" id="story-dots" aria-hidden="true"></div>
           <div class="story-actions">
             <button id="story-skip" class="btn btn-ghost" type="button">Пропустить</button>
+            <button id="story-auto" class="btn btn-ghost" type="button" aria-pressed="true">Автопереход: вкл</button>
             <button id="story-next" class="btn btn-primary" type="button">Дальше</button>
           </div>
         </div>
@@ -516,6 +524,7 @@
           <h2 id="restore-title">Восстановление острова</h2>
           <div id="restore-preview-wrap" class="restore-preview-wrap" hidden>
             <div id="restore-preview" class="restore-preview" role="img" aria-label="Вид острова"></div>
+            <div id="restore-large" class="restore-large" hidden></div>
             <div id="restore-preview-caption" class="restore-preview-caption" aria-live="polite"></div>
           </div>
           <p class="restore-summary" id="restore-sub"></p>

@@ -245,8 +245,11 @@ import {
   defaultSave,
   downloadSaveFile,
   importSaveText,
+  loadBackup,
   loadSave,
+  mergeClaimedOnImport,
   persistSave,
+  saveBackup,
   type SaveData,
 } from './save/db';
 import { abilityIcon } from './ui/abilityIcons';
@@ -409,13 +412,37 @@ let sessionTipText = '';
 const fusionChips = new Map<FusionId, { chip: HTMLButtonElement; fills: HTMLElement[]; flasks: HTMLElement[] }>();
 let fusionCastBtn: HTMLButtonElement | null = null;
 let storyTimer: number | null = null;
-let storyRun: { scene: StorySceneDef; slide: number; onDone: () => void } | null = null;
+let storyRun: { scene: StorySceneDef; slide: number; onDone: () => void; auto: boolean } | null = null;
 let albumFilter: MemoryFilter = 'all';
 type JournalTab = 'new' | 'islands' | 'artifacts' | 'keepers' | 'arsenal' | 'bestiary';
 let journalTab: JournalTab = 'new';
 let albumPetIndex = 0;
 let albumPetTimer: number | null = null;
 let pendingImport: SaveData | null = null;
+
+/** Дата из ключа копии YYYY-MM-DD в читаемый вид ДД.ММ.ГГГГ. */
+function formatBackupDate(dateKey: string): string {
+  const parts = dateKey.split('-');
+  return parts.length === 3 ? `${parts[2]}.${parts[1]}.${parts[0]}` : dateKey;
+}
+
+/** Подпись о резервной копии в настройках и доступность кнопки восстановления. */
+async function refreshBackupInfo(): Promise<void> {
+  const info = document.getElementById('backup-info');
+  const restoreBtn = document.getElementById('btn-backup-restore') as HTMLButtonElement | null;
+  if (!info || !restoreBtn) return;
+  const backup = await loadBackup();
+  if (backup) {
+    info.textContent =
+      `Резервная копия от ${formatBackupDate(backup.dateKey)} (профиль уровня ${backup.data.progress.unlocked}). ` +
+      'Перед импортом текущий профиль автоматически сохраняется в копию.';
+    restoreBtn.disabled = false;
+  } else {
+    info.textContent =
+      'Резервной копии пока нет. Она создаётся кнопкой выше и автоматически перед импортом сохранения.';
+    restoreBtn.disabled = true;
+  }
+}
 let saveRetryResolve: (() => void) | null = null;
 let rulesPages: RulePage[] = [];
 let rulesIndex = 0;
@@ -822,6 +849,32 @@ function renderMap(): void {
   const restoreBtn = $<HTMLButtonElement>('btn-restore');
   restoreBtn.disabled = complete || buildings.length === 0;
   restoreBtn.textContent = complete ? 'Всё восстановлено' : 'Восстановить';
+  // 17.3: постройки можно выбрать прямо на сцене острова — круглые метки
+  // поверх фона открывают восстановление сразу на нужной постройке.
+  const markers = $('map-buildings');
+  markers.innerHTML = '';
+  buildings.forEach((building, index) => {
+    const done = index < restored;
+    const isNext = index === restored;
+    const marker = document.createElement('button');
+    marker.type = 'button';
+    marker.className = `map-building-marker${done ? ' done' : isNext ? ' next' : ' locked'}`;
+    marker.textContent = done ? '✓' : building.icon;
+    marker.setAttribute(
+      'aria-label',
+      done
+        ? `${building.name}: восстановлено`
+        : isNext
+          ? `${building.name}: можно восстановить за ${building.cost} звёзд`
+          : `${building.name}: откроется после предыдущих построек`,
+    );
+    marker.addEventListener('click', () => {
+      audio.unlock();
+      audio.playUi();
+      openRestore(islandId, index);
+    });
+    markers.appendChild(marker);
+  });
   $('map-hint').textContent =
     islandLevels.length > 0
       ? `${island.campaign.problem} Механика острова: ${island.campaign.mechanic.name} — ${island.campaign.mechanic.description} Звёзды трать на восстановление построек.`
@@ -955,6 +1008,23 @@ function renderRestoreModal(fresh = -1): void {
     previewWrap.dataset.building = String(selected);
     preview.innerHTML = islandBuildingsSvg(restoreIsland, buildings, restored, fresh, ISLAND_BUILDING_ASSETS);
     preview.setAttribute('aria-label', `${island.name}: уникальные здания, восстановлено ${restored} из ${buildings.length}`);
+  }
+  // 17.3: крупный предпросмотр выбранной постройки поверх сцены острова.
+  // Для островов с растровыми ассетами показываем саму постройку крупно
+  // (восстановленную или разрушенную — по состоянию), для остальных —
+  // сцену целиком уже подсвечивает выбранную постройку (класс focused).
+  const large = $('restore-large');
+  const assetKey = selectedBuilding ? selectedBuilding.id : '';
+  const restoredAsset = ISLAND_BUILDING_ASSETS[assetKey];
+  const ruinedAsset = ISLAND_BUILDING_ASSETS[`${assetKey}-ruined`];
+  const largeSrc = selectedBuilding && selected < restored ? restoredAsset : ruinedAsset ?? restoredAsset;
+  if (largeSrc && selectedBuilding) {
+    large.hidden = false;
+    large.innerHTML = `<img src="${largeSrc}" alt="${escapeHtml(selectedBuilding.name)}">`;
+    large.dataset.state = selected < restored ? 'restored' : 'ruined';
+  } else {
+    large.hidden = true;
+    large.innerHTML = '';
   }
   const list = $('restore-list');
   list.innerHTML = '';
@@ -1815,13 +1885,21 @@ function playStoryScene(scene: StorySceneDef, onDone: () => void): void {
     window.clearTimeout(storyTimer);
     storyTimer = null;
   }
-  storyRun = { scene, slide: 0, onDone };
+  storyRun = { scene, slide: 0, onDone, auto: true };
   $('story-title').textContent = scene.title;
   $('story-art').innerHTML = storyArtSvg(scene.art);
   const dots = $('story-dots');
   dots.innerHTML = scene.slides.map(() => '<i></i>').join('');
   openOverlay('modal-story');
+  syncStoryAutoButton();
   showStorySlide(0);
+}
+
+function syncStoryAutoButton(): void {
+  const btn = $<HTMLButtonElement>('story-auto');
+  const auto = storyRun?.auto ?? true;
+  btn.textContent = auto ? 'Автопереход: вкл' : 'Автопереход: выкл';
+  btn.setAttribute('aria-pressed', auto ? 'true' : 'false');
 }
 
 function showStorySlide(index: number): void {
@@ -1834,6 +1912,8 @@ function showStorySlide(index: number): void {
     return;
   }
   run.slide = index;
+  // 17.7: номер кадра обучения виден игроку — «Кадр 2 из 5».
+  $('story-frame').textContent = slides.length > 1 ? `Кадр ${index + 1} из ${slides.length}` : '';
   $('story-text').textContent = slide.text;
   const dots = $('story-dots').children;
   for (let i = 0; i < dots.length; i++) dots[i]!.classList.toggle('on', i <= index);
@@ -1842,6 +1922,11 @@ function showStorySlide(index: number): void {
   next.textContent = last ? 'Готово' : 'Дальше';
   next.setAttribute('aria-label', last ? 'Закрыть сцену' : 'Следующий кадр');
   if (storyTimer !== null) window.clearTimeout(storyTimer);
+  storyTimer = null;
+  // 17.7: автопереход можно отменить — кнопкой «Автопереход» или любым
+  // ручным переходом по «Дальше»: принудительный таймер больше не уводит
+  // кадр из-под чтения.
+  if (!run.auto) return;
   storyTimer = window.setTimeout(
     () => {
       storyTimer = null;
@@ -1856,6 +1941,8 @@ function showStorySlide(index: number): void {
 function advanceStoryScene(): void {
   const run = storyRun;
   if (!run) return;
+  run.auto = false;
+  syncStoryAutoButton();
   if (run.slide >= run.scene.slides.length - 1) finishStoryScene();
   else showStorySlide(run.slide + 1);
 }
@@ -4892,6 +4979,7 @@ function bindButtons(): void {
     audio.playUi();
     applySettings();
     openOverlay('modal-settings');
+    void refreshBackupInfo();
   });
   $('btn-install').addEventListener('click', () => {
     audio.unlock();
@@ -4950,6 +5038,36 @@ function bindButtons(): void {
     toast('Сохранение выгружено в файл');
   });
   $('btn-import').addEventListener('click', () => $('file-import').click());
+  $('btn-backup').addEventListener('click', () => {
+    void (async () => {
+      const dateKey = await saveBackup(save);
+      if (dateKey) {
+        toast(`Резервная копия сохранена (${formatBackupDate(dateKey)})`);
+        await refreshBackupInfo();
+      } else {
+        toast('Не удалось сохранить резервную копию');
+      }
+    })();
+  });
+  $('btn-backup-restore').addEventListener('click', () => {
+    void (async () => {
+      const backup = await loadBackup();
+      if (!backup) {
+        toast('Резервной копии пока нет');
+        return;
+      }
+      const currentStars = Object.values(save.progress.stars).reduce((a, b) => a + b, 0);
+      const nextStars = Object.values(backup.data.progress.stars).reduce((a, b) => a + b, 0);
+      pendingImport = backup.data;
+      $('import-title').textContent = 'Восстановление копии';
+      $('import-text').textContent =
+        `Восстановить резервную копию от ${formatBackupDate(backup.dateKey)} ` +
+        `(уровень ${backup.data.progress.unlocked}, ★ ${nextStars}, монет ${backup.data.wallet.coins}) ` +
+        `вместо текущего профиля (уровень ${save.progress.unlocked}, ★ ${currentStars})? ` +
+        'Текущий профиль перед этим будет сохранён в резервную копию.';
+      openOverlay('modal-import');
+    })();
+  });
   $<HTMLInputElement>('file-import').addEventListener('change', (e) => {
     const input = e.target as HTMLInputElement;
     const file = input.files?.[0];
@@ -4962,6 +5080,7 @@ function bindButtons(): void {
           const currentStars = Object.values(save.progress.stars).reduce((a, b) => a + b, 0);
           const nextStars = Object.values(next.progress.stars).reduce((a, b) => a + b, 0);
           pendingImport = next;
+          $('import-title').textContent = 'Импорт сохранения';
           $('import-text').textContent =
             `Заменить текущий профиль (уровень ${save.progress.unlocked}, ★ ${currentStars}) ` +
             `профилем из файла (уровень ${next.progress.unlocked}, ★ ${nextStars}, монет ${next.wallet.coins})?`;
@@ -4987,13 +5106,20 @@ function bindButtons(): void {
     pendingImport = null;
     closeOverlay('modal-import');
     if (!next) return;
-    save = next;
-    ensureQuests(save, localDayKey());
-    ensureSeason(save, localDayKey());
-    void persistSave(save);
-    applySettings();
-    renderMenu();
-    toast('Сохранение загружено');
+    void (async () => {
+      // Текущий профиль уходит в датированную копию — её можно вернуть
+      // кнопкой «Восстановить копию» в настройках.
+      await saveBackup(save);
+      // Однократные награды нельзя получить второй раз импортом старой копии.
+      save = mergeClaimedOnImport(save, next);
+      ensureQuests(save, localDayKey());
+      ensureSeason(save, localDayKey());
+      await persistSave(save);
+      applySettings();
+      renderMenu();
+      toast('Сохранение загружено');
+      void refreshBackupInfo();
+    })();
   });
 
   $('save-retry-btn').addEventListener('click', () => {
@@ -5166,6 +5292,19 @@ function bindButtons(): void {
     audio.unlock();
     audio.playUi();
     advanceStoryScene();
+  });
+  $('story-auto').addEventListener('click', () => {
+    audio.unlock();
+    audio.playUi();
+    const run = storyRun;
+    if (!run) return;
+    run.auto = !run.auto;
+    syncStoryAutoButton();
+    if (run.auto) showStorySlide(run.slide);
+    else if (storyTimer !== null) {
+      window.clearTimeout(storyTimer);
+      storyTimer = null;
+    }
   });
   $('story-art').addEventListener('click', () => {
     audio.unlock();

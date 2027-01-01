@@ -35,6 +35,8 @@ const DB_VERSION = 1;
 const STORE = 'kv';
 const SAVE_KEY = 'save';
 const LS_KEY = 'ether-keepers-save';
+const BACKUP_KEY = 'save-backup';
+const LS_BACKUP_KEY = 'ether-keepers-save-backup';
 
 export interface Settings {
   sound: boolean;
@@ -562,4 +564,126 @@ export function downloadSaveFile(data: SaveData): void {
   a.click();
   a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+export interface SaveBackup {
+  /** Датированный ключ копии в формате YYYY-MM-DD (локальная дата). */
+  dateKey: string;
+  /** ISO-метка момента создания копии. */
+  savedAt: string;
+  data: SaveData;
+}
+
+/** Датированный ключ резервной копии по локальной дате (YYYY-MM-DD). */
+export function backupDateKey(date: Date = new Date()): string {
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+}
+
+function cloneSave(data: SaveData): SaveData {
+  return typeof structuredClone === 'function'
+    ? structuredClone(data)
+    : (JSON.parse(JSON.stringify(data)) as SaveData);
+}
+
+/**
+ * Сохраняет датированную резервную копию текущего профиля (IndexedDB,
+ * запасной путь — localStorage). Возвращает ключ даты или null, если
+ * хранилище недоступно.
+ */
+export async function saveBackup(data: SaveData): Promise<string | null> {
+  const dateKey = backupDateKey();
+  const payload: SaveBackup = { dateKey, savedAt: new Date().toISOString(), data: cloneSave(data) };
+  try {
+    const db = await openDb();
+    try {
+      await new Promise<void>((resolve, reject) => {
+        const tx = db.transaction(STORE, 'readwrite');
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error ?? new Error('IndexedDB transaction failed'));
+        tx.onabort = () => reject(tx.error ?? new Error('IndexedDB transaction aborted'));
+        tx.objectStore(STORE).put(payload, BACKUP_KEY);
+      });
+      return dateKey;
+    } finally {
+      db.close();
+    }
+  } catch {
+    try {
+      if (typeof localStorage !== 'undefined') {
+        localStorage.setItem(LS_BACKUP_KEY, JSON.stringify(payload));
+        return dateKey;
+      }
+    } catch {
+      // storage unavailable
+    }
+    return null;
+  }
+}
+
+/** Читает резервную копию; возвращает null, если её нет или она повреждена. */
+export async function loadBackup(): Promise<SaveBackup | null> {
+  const parseBackup = (raw: unknown): SaveBackup | null => {
+    if (!isRecord(raw) || !isRecord(raw.data)) return null;
+    if (validateSaveFile(raw.data).length > 0) return null;
+    return {
+      dateKey: typeof raw.dateKey === 'string' ? raw.dateKey : '',
+      savedAt: typeof raw.savedAt === 'string' ? raw.savedAt : '',
+      data: migrateSave(raw.data),
+    };
+  };
+  try {
+    const db = await openDb();
+    try {
+      const raw = await reqToPromise(db.transaction(STORE, 'readonly').objectStore(STORE).get(BACKUP_KEY));
+      if (raw !== undefined) return parseBackup(raw);
+    } finally {
+      db.close();
+    }
+  } catch {
+    // fall through to localStorage
+  }
+  try {
+    const text = typeof localStorage !== 'undefined' ? localStorage.getItem(LS_BACKUP_KEY) : null;
+    if (text) return parseBackup(JSON.parse(text) as unknown);
+  } catch {
+    // ignore broken storage
+  }
+  return null;
+}
+
+/**
+ * Защита однократных наград при импорте: импортируемый профиль заменяет
+ * текущий целиком, но уже полученные награды нельзя получить второй раз
+ * повторным импортом старой копии. Объединяет claimed-флаги текущего и
+ * импортируемого профилей в импортируемом: достижения, вехи события
+ * (только внутри одного сезона; завершённые сезоны объединяются всегда),
+ * выполненные задания дня и недели, а также даты ежедневных наград
+ * (ежедневный вход и колесо удачи берётся самая поздняя дата).
+ */
+export function mergeClaimedOnImport(current: SaveData, next: SaveData): SaveData {
+  const union = (a: string[], b: string[]): string[] => [...new Set([...a, ...b])];
+  next.achievements.claimed = union(next.achievements.claimed, current.achievements.claimed);
+  if (next.events.season !== '' && next.events.season === current.events.season) {
+    next.events.claimed = union(next.events.claimed, current.events.claimed);
+  }
+  next.events.completed = union(next.events.completed, current.events.completed);
+  const claimedQuestIds = new Set(
+    current.quests.items.filter((item) => item.claimed).map((item) => item.id),
+  );
+  for (const item of next.quests.items) {
+    if (claimedQuestIds.has(item.id)) item.claimed = true;
+  }
+  if (
+    current.quests.weekly.claimed &&
+    current.quests.weekly.weekKey !== null &&
+    current.quests.weekly.weekKey === next.quests.weekly.weekKey
+  ) {
+    next.quests.weekly.claimed = true;
+  }
+  const laterDay = (a: string | null, b: string | null): string | null =>
+    a === null ? b : b === null ? a : a > b ? a : b;
+  next.daily.lastClaimDay = laterDay(next.daily.lastClaimDay, current.daily.lastClaimDay);
+  next.wheel.lastSpinDay = laterDay(next.wheel.lastSpinDay, current.wheel.lastSpinDay);
+  return next;
 }

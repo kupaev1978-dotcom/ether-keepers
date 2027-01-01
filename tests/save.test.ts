@@ -1,10 +1,14 @@
 import { describe, expect, it, vi } from 'vitest';
 import {
+  backupDateKey,
   defaultSave,
   exportSaveText,
   importSaveText,
+  loadBackup,
+  mergeClaimedOnImport,
   migrateSave,
   persistSave,
+  saveBackup,
   SCHEMA_VERSION,
   validateSaveFile,
 } from '../src/save/db';
@@ -484,3 +488,77 @@ describe('Save schema and migrations', () => {
     expect(migrated.journal).toEqual({ keeper: 'lyra', openedKeepers: ['lyra', 'kael'], readEpisodes: ['island-episode-1'], readEvents: [], readKeeperStories: [], keeperTrust: { lyra: 1 } });
   });
 });
+
+
+describe('Dated in-game backup and one-shot reward protection', () => {
+  it('backupDateKey formats a local date as YYYY-MM-DD', () => {
+    expect(backupDateKey(new Date(2027, 0, 5))).toBe('2027-01-05');
+    expect(backupDateKey(new Date(2026, 11, 31))).toBe('2026-12-31');
+  });
+
+  it('saveBackup/loadBackup round-trips through localStorage fallback', async () => {
+    vi.stubGlobal('indexedDB', undefined);
+    try {
+      const store = new Map<string, string>();
+      vi.stubGlobal('localStorage', {
+        setItem: (key: string, value: string) => store.set(key, value),
+        getItem: (key: string) => store.get(key) ?? null,
+      });
+      expect(await loadBackup()).toBeNull();
+      const save = defaultSave();
+      save.progress.unlocked = 17;
+      const dateKey = await saveBackup(save);
+      expect(dateKey).toBe(backupDateKey());
+      // Mutating the source afterwards must not leak into the stored copy.
+      save.progress.unlocked = 99;
+      const backup = await loadBackup();
+      expect(backup?.dateKey).toBe(dateKey);
+      expect(backup?.data.progress.unlocked).toBe(17);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it('mergeClaimedOnImport keeps one-shot rewards claimed after importing an older copy', () => {
+    const current = defaultSave();
+    current.achievements.claimed = ['first-win', 'star-10'];
+    current.events.season = 'winter-fair';
+    current.events.claimed = ['winter-100'];
+    current.events.completed = ['autumn'];
+    current.quests.items = [
+      { id: 'q-win', kind: 'win', target: 3, progress: 3, reward: 50, claimed: true },
+    ];
+    current.quests.weekly = { weekKey: '2027-W01', progress: 3, claimed: true };
+    current.daily.lastClaimDay = '2027-01-01';
+    current.wheel.lastSpinDay = '2027-01-01';
+
+    const next = defaultSave();
+    next.progress.unlocked = 3;
+    next.events.season = 'winter-fair';
+    next.quests.items = [
+      { id: 'q-win', kind: 'win', target: 3, progress: 0, reward: 50, claimed: false },
+    ];
+    next.quests.weekly = { weekKey: '2027-W01', progress: 0, claimed: false };
+
+    const merged = mergeClaimedOnImport(current, next);
+    expect(merged.progress.unlocked).toBe(3);
+    expect(merged.achievements.claimed).toEqual(expect.arrayContaining(['first-win', 'star-10']));
+    expect(merged.events.claimed).toContain('winter-100');
+    expect(merged.events.completed).toContain('autumn');
+    expect(merged.quests.items[0].claimed).toBe(true);
+    expect(merged.quests.weekly.claimed).toBe(true);
+    expect(merged.daily.lastClaimDay).toBe('2027-01-01');
+    expect(merged.wheel.lastSpinDay).toBe('2027-01-01');
+  });
+
+  it('mergeClaimedOnImport does not carry event milestones across different seasons', () => {
+    const current = defaultSave();
+    current.events.season = 'winter-fair';
+    current.events.claimed = ['winter-100'];
+    const next = defaultSave();
+    next.events.season = 'spring-market';
+    const merged = mergeClaimedOnImport(current, next);
+    expect(merged.events.claimed).toEqual([]);
+  });
+});
+
