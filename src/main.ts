@@ -262,6 +262,11 @@ import island03SunTerrace from './assets/island/buildings/island03-sun-terrace-r
 import island04MoonObservatory from './assets/island/buildings/island04-moon-observatory-restored.png';
 import island05AmethystSpire from './assets/island/buildings/island05-amethyst-spire-restored.png';
 import island06WindTree from './assets/island/buildings/island06-wind-tree-restored.png';
+import island07StarSmelter from './assets/island/buildings/island07-star-smelter-restored.png';
+import island08MirrorHall from './assets/island/buildings/island08-mirror-hall-restored.png';
+import island09StarGate from './assets/island/buildings/island09-star-gate-restored.png';
+import island10EtherEye from './assets/island/buildings/island10-ether-eye-restored.png';
+import island11ReflectedLightLighthouse from './assets/island/buildings/island11-reflected-light-lighthouse-restored.png';
 import ilaraPortrait from './assets/characters/ilara.jpg';
 import taroPortrait from './assets/characters/taro.jpg';
 import sevraPortrait from './assets/characters/sevra.jpg';
@@ -726,6 +731,11 @@ const REAL_BUILDING_ASSETS: Record<string, string> = {
   'island4-building5': island04MoonObservatory,
   'island5-building1': island05AmethystSpire,
   'island6-building5': island06WindTree,
+  'island7-building3': island07StarSmelter,
+  'island8-building2': island08MirrorHall,
+  'island9-building5': island09StarGate,
+  'island10-building5': island10EtherEye,
+  'island11-building6': island11ReflectedLightLighthouse,
 };
 
 function islandHasLevels(islandId: number): boolean {
