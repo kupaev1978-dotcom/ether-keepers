@@ -10,7 +10,7 @@ const characters = ['fox.webp', 'guardian.webp', 'spark.webp'].map((name) => joi
 describe('Island raster assets', () => {
   it('keeps the core WebP background, buildings and character sprites within the phone budget', () => {
     const buildings = readdirSync(buildingDir).filter((name) => name.endsWith('.webp'));
-    expect(buildings).toHaveLength(27);
+    expect(buildings).toHaveLength(34);
     for (const name of buildings) {
       expect(name).toMatch(/-(ruined|restored)\.webp$/);
       expect(statSync(join(buildingDir, name)).size).toBeLessThan(650 * 1024);
@@ -27,7 +27,7 @@ describe('Island raster assets', () => {
 
   it('keeps the generated Island 12 group complete and separately budgeted', () => {
     const island12Buildings = readdirSync(buildingDir).filter((name) => name.startsWith('island12-') && name.endsWith('.webp'));
-    expect(island12Buildings).toHaveLength(5);
+    expect(island12Buildings).toHaveLength(12);
     const island12Assets = [
       ...island12Buildings.map((name) => join(buildingDir, name)),
       join(root, 'src/assets/island/island12-mobile-background.webp'),
@@ -36,6 +36,6 @@ describe('Island raster assets', () => {
       join(root, 'src/assets/characters/island12-luma.webp'),
     ];
     const total = island12Assets.reduce((sum, path) => sum + statSync(path).size, 0);
-    expect(total).toBeLessThan(2.1 * 1024 * 1024);
+    expect(total).toBeLessThan(4 * 1024 * 1024);
   });
 });

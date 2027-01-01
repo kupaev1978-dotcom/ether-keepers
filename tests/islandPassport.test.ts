@@ -73,18 +73,18 @@ describe('Island passport schema', () => {
     expect(passport.assets.mobileBackground).toBe('src/assets/island/island12-mobile-background.webp');
     expect(passport.assets.residentPortrait).toBe('src/assets/characters/island12-luma.webp');
     expect(passport.resident.portraitStatus).toBe('ready');
-    expect(passport.buildings.slice(0, 5).every((building) => building.restoredAsset !== null)).toBe(true);
-    expect(passport.buildings[5]?.restoredAsset).toBeNull();
-    expect(passport.buildings.every((building) => building.ruinedAsset === null)).toBe(true);
+    expect(passport.buildings.every((building) => building.restoredAsset !== null)).toBe(true);
+    expect(passport.buildings[5]?.restoredAsset).toBe('src/assets/island/buildings/island12-sequential-light-beacon-restored.webp');
+    expect(passport.buildings.every((building) => building.ruinedAsset !== null)).toBe(true);
     expect(passport.status).toBe('assets-pending');
     expect(passport.completeness.readyForRelease).toBe(false);
-    expect(passport.completeness.hasSixBuildingPairs).toBe(false);
+    expect(passport.completeness.hasSixBuildingPairs).toBe(true);
     expect(passport.completeness.hasVerticalBackground).toBe(true);
     expect(passport.completeness.hasStoryPanorama).toBe(true);
     expect(passport.completeness.hasResidentPortrait).toBe(true);
     const typedPassport = asValidatorPassport(passport);
     expect(isIslandPassportReady(typedPassport)).toBe(false);
-    expect(validateIslandPassport(typedPassport)).toContain('incomplete building pair: island12-building1');
+    expect(validateIslandPassport(typedPassport)).not.toContain('incomplete building pair: island12-building1');
     expect(validateIslandPassport(typedPassport)).toContain('missing boss');
   });
 

@@ -68,7 +68,7 @@ export function islandBuildingsSvg(islandId: number, buildings: BuildingDef[], r
     const [x, y, scale] = positions[index]!;
     const built = index < restored;
     const freshClass = index === fresh ? ' building-fresh' : '';
-    const asset = built ? assets[building.id] : undefined;
+    const asset = built ? assets[building.id] : assets[`${building.id}-ruined`];
     const visual = asset
       ? `<image href="${asset}" x="${x - 62 * scale}" y="${y - 112 * scale}" width="${124 * scale}" height="${124 * scale}" preserveAspectRatio="xMidYMax meet"/>`
       : buildingShape(index, x, y, scale, s, built);

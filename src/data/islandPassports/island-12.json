@@ -2,16 +2,29 @@
   "schemaVersion": 1,
   "id": 12,
   "name": "Маршруты последовательного света",
-  "levelRange": [401, 500],
+  "levelRange": [
+    401,
+    500
+  ],
   "status": "assets-pending",
   "theme": {
     "environment": "Световые маршруты над бирюзовыми облаками",
-    "palette": ["#102847", "#265f85", "#8be9fd"],
+    "palette": [
+      "#102847",
+      "#265f85",
+      "#8be9fd"
+    ],
     "mechanic": {
       "id": "light-routes",
       "name": "Маршруты света",
       "description": "Проводники света нужно зажигать по последовательному маршруту через тёмные клетки и потоки.",
-      "tutorialLevels": [401, 402, 403, 404, 405]
+      "tutorialLevels": [
+        401,
+        402,
+        403,
+        404,
+        405
+      ]
     }
   },
   "assets": {
@@ -40,7 +53,7 @@
       "name": "Проводник рассвета",
       "assetKey": "island12-dawn-conduit",
       "restoredAsset": "src/assets/island/buildings/island12-dawn-conduit-restored.webp",
-      "ruinedAsset": null,
+      "ruinedAsset": "src/assets/island/buildings/island12-dawn-conduit-ruined.webp",
       "site": "empty-restoration-site-1"
     },
     {
@@ -48,7 +61,7 @@
       "name": "Башня маршрутов",
       "assetKey": "island12-route-tower",
       "restoredAsset": "src/assets/island/buildings/island12-route-tower-restored.webp",
-      "ruinedAsset": null,
+      "ruinedAsset": "src/assets/island/buildings/island12-route-tower-ruined.webp",
       "site": "empty-restoration-site-2"
     },
     {
@@ -56,7 +69,7 @@
       "name": "Призма света",
       "assetKey": "island12-light-prism",
       "restoredAsset": "src/assets/island/buildings/island12-light-prism-restored.webp",
-      "ruinedAsset": null,
+      "ruinedAsset": "src/assets/island/buildings/island12-light-prism-ruined.webp",
       "site": "empty-restoration-site-3"
     },
     {
@@ -64,7 +77,7 @@
       "name": "Узел потоков",
       "assetKey": "island12-flow-knot",
       "restoredAsset": "src/assets/island/buildings/island12-flow-knot-restored.webp",
-      "ruinedAsset": null,
+      "ruinedAsset": "src/assets/island/buildings/island12-flow-knot-ruined.webp",
       "site": "empty-restoration-site-4"
     },
     {
@@ -72,15 +85,15 @@
       "name": "Обсерватория пути",
       "assetKey": "island12-route-observatory",
       "restoredAsset": "src/assets/island/buildings/island12-route-observatory-restored.webp",
-      "ruinedAsset": null,
+      "ruinedAsset": "src/assets/island/buildings/island12-route-observatory-ruined.webp",
       "site": "empty-restoration-site-5"
     },
     {
       "id": "island12-building6",
       "name": "Маяк последовательного света",
       "assetKey": "island12-sequential-light-beacon",
-      "restoredAsset": null,
-      "ruinedAsset": null,
+      "restoredAsset": "src/assets/island/buildings/island12-sequential-light-beacon-restored.webp",
+      "ruinedAsset": "src/assets/island/buildings/island12-sequential-light-beacon-ruined.webp",
       "site": "empty-restoration-site-6"
     }
   ],
@@ -110,7 +123,7 @@
     "hasVerticalBackground": true,
     "hasStoryPanorama": true,
     "hasResidentPortrait": true,
-    "hasSixBuildingPairs": false,
+    "hasSixBuildingPairs": true,
     "hasMechanic": true,
     "hasBoss": false,
     "hasAudio": false,

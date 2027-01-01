@@ -274,6 +274,13 @@ import island12RouteTower from './assets/island/buildings/island12-route-tower-r
 import island12LightPrism from './assets/island/buildings/island12-light-prism-restored.webp';
 import island12FlowKnot from './assets/island/buildings/island12-flow-knot-restored.webp';
 import island12RouteObservatory from './assets/island/buildings/island12-route-observatory-restored.webp';
+import island12SequentialLightBeacon from './assets/island/buildings/island12-sequential-light-beacon-restored.webp';
+import island12DawnConduitRuined from './assets/island/buildings/island12-dawn-conduit-ruined.webp';
+import island12RouteTowerRuined from './assets/island/buildings/island12-route-tower-ruined.webp';
+import island12LightPrismRuined from './assets/island/buildings/island12-light-prism-ruined.webp';
+import island12FlowKnotRuined from './assets/island/buildings/island12-flow-knot-ruined.webp';
+import island12RouteObservatoryRuined from './assets/island/buildings/island12-route-observatory-ruined.webp';
+import island12SequentialLightBeaconRuined from './assets/island/buildings/island12-sequential-light-beacon-ruined.webp';
 import island12Luma from './assets/characters/island12-luma.webp';
 import ilaraPortrait from './assets/characters/ilara.jpg';
 import taroPortrait from './assets/characters/taro.jpg';
@@ -751,6 +758,13 @@ const ISLAND_BUILDING_ASSETS: Record<string, string> = {
   'island12-building3': island12LightPrism,
   'island12-building4': island12FlowKnot,
   'island12-building5': island12RouteObservatory,
+  'island12-building6': island12SequentialLightBeacon,
+  'island12-building1-ruined': island12DawnConduitRuined,
+  'island12-building2-ruined': island12RouteTowerRuined,
+  'island12-building3-ruined': island12LightPrismRuined,
+  'island12-building4-ruined': island12FlowKnotRuined,
+  'island12-building5-ruined': island12RouteObservatoryRuined,
+  'island12-building6-ruined': island12SequentialLightBeaconRuined,
 };
 
 function islandHasLevels(islandId: number): boolean {
