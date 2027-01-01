@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { isIslandPassportReady, validateIslandPassport } from '../src/core/islandPassport';
 
 type IslandPassport = {
   id: number;
@@ -19,6 +20,42 @@ function readPassport(): IslandPassport {
   return JSON.parse(readFileSync(passportPath, 'utf8')) as IslandPassport;
 }
 
+function asValidatorPassport(value: unknown): Parameters<typeof validateIslandPassport>[0] {
+  return value as Parameters<typeof validateIslandPassport>[0];
+}
+
+function completePassport(): Parameters<typeof validateIslandPassport>[0] {
+  const passport = readPassport();
+  return asValidatorPassport({
+    ...passport,
+    assets: {
+      verticalBackground: 'island12-vertical.webp',
+      storyPanorama: 'island12-panorama.webp',
+      residentPortrait: 'luma.webp',
+      mobileBackground: 'island12-mobile.webp',
+    },
+    resident: { portraitStatus: 'ready' },
+    buildings: passport.buildings.map((building) => ({
+      ...building,
+      name: building.id,
+      restoredAsset: `${building.id}-restored.webp`,
+      ruinedAsset: `${building.id}-ruined.webp`,
+    })),
+    boss: { id: 'island12-boss', status: 'ready' },
+    audio: { musicTheme: 'island12-theme.ogg', ambientSound: 'island12-wind.ogg', status: 'ready' },
+    completeness: {
+      hasVerticalBackground: true,
+      hasStoryPanorama: true,
+      hasResidentPortrait: true,
+      hasSixBuildingPairs: true,
+      hasMechanic: true,
+      hasBoss: true,
+      hasAudio: true,
+      readyForRelease: true,
+    },
+  });
+}
+
 describe('Island passport schema', () => {
   it('describes island 12 without pretending unfinished assets are ready', () => {
     const passport = readPassport();
@@ -35,5 +72,31 @@ describe('Island passport schema', () => {
     expect(passport.status).toBe('assets-pending');
     expect(passport.completeness.readyForRelease).toBe(false);
     expect(passport.completeness.hasSixBuildingPairs).toBe(false);
+    const typedPassport = asValidatorPassport(passport);
+    expect(isIslandPassportReady(typedPassport)).toBe(false);
+    expect(validateIslandPassport(typedPassport)).toContain('missing vertical background');
+    expect(validateIslandPassport(typedPassport)).toContain('missing boss');
+  });
+
+  it('accepts a complete passport with six unique building pairs and sites', () => {
+    const passport = completePassport();
+    expect(validateIslandPassport(passport)).toEqual([]);
+    expect(isIslandPassportReady(passport)).toBe(true);
+  });
+
+  it('rejects duplicate building ids and restoration sites', () => {
+    const passport = completePassport();
+    passport.buildings[1].id = passport.buildings[0].id;
+    passport.buildings[2].site = passport.buildings[0].site;
+    expect(validateIslandPassport(passport)).toContain('duplicate building id');
+    expect(validateIslandPassport(passport)).toContain('duplicate restoration site');
+    expect(isIslandPassportReady(passport)).toBe(false);
+  });
+
+  it('rejects readyForRelease when a required feature is missing', () => {
+    const passport = completePassport();
+    passport.completeness.hasAudio = false;
+    expect(validateIslandPassport(passport)).toContain('incomplete island feature set');
+    expect(isIslandPassportReady(passport)).toBe(false);
   });
 });

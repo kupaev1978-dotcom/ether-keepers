@@ -725,7 +725,7 @@ const RESIDENT_PORTRAIT_ASSETS: Record<number, string> = {
   22: sevraPortrait,
 };
 
-const REAL_BUILDING_ASSETS: Record<string, string> = {
+const ISLAND_BUILDING_ASSETS: Record<string, string> = {
   'island2-building2': island02Waterwheel,
   'island3-building5': island03SunTerrace,
   'island4-building5': island04MoonObservatory,
@@ -908,7 +908,7 @@ function renderRestoreModal(fresh = -1): void {
     previewWrap.classList.toggle('fresh', fresh >= 0);
     previewWrap.classList.toggle('focused', selected === restored || selected < restored);
     previewWrap.dataset.building = String(selected);
-    preview.innerHTML = islandBuildingsSvg(restoreIsland, buildings, restored, fresh, REAL_BUILDING_ASSETS);
+    preview.innerHTML = islandBuildingsSvg(restoreIsland, buildings, restored, fresh, ISLAND_BUILDING_ASSETS);
     preview.setAttribute('aria-label', `${island.name}: уникальные здания, восстановлено ${restored} из ${buildings.length}`);
   }
   const list = $('restore-list');

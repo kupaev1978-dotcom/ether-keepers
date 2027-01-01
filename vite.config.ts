@@ -50,6 +50,24 @@ export default defineConfig({
     target: 'es2022',
     sourcemap: false,
     assetsInlineLimit: 0,
+    chunkSizeWarningLimit: 600,
+    rollupOptions: {
+      output: {
+        manualChunks(id: string): string | undefined {
+          if (id.includes('/node_modules/pixi.js/')) return 'pixi-vendor';
+          if (id.includes('/node_modules/')) return 'vendor';
+          if (id.includes('/src/data/levels.json')) return 'levels-early';
+          if (id.includes('/src/data/island12-13.json')) return 'levels-island12-13';
+          if (id.includes('/src/data/island14-16.json')) return 'levels-island14-16';
+          if (id.includes('/src/data/island17-19.json')) return 'levels-island17-19';
+          if (id.includes('/src/data/island20-22.json')) return 'levels-island20-22';
+          if (id.includes('/src/core/')) return 'game-systems';
+          if (id.includes('/src/render/')) return 'game-render';
+          if (id.includes('/src/ui/')) return 'game-ui';
+          return undefined;
+        },
+      },
+    },
   },
   test: {
     environment: 'node',
