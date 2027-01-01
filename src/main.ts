@@ -20,7 +20,6 @@ import {
 import { foxHabitatSvg, foxPhotoPlaceholderSvg, foxPhotoSvg } from './render/fox';
 import { keeperPortraitSvg } from './render/keeperPortrait';
 import { sparkSvg, sparkTintForSkin } from './render/spark';
-import roadmapData from '../roadmap.json';
 import { achievementList, claimAchievement, claimableAchievements } from './core/achievements';
 import { audio } from './audio/audio';
 import { Board } from './core/board';
@@ -306,7 +305,7 @@ import ilaraPortrait from './assets/characters/ilara.jpg';
 import taroPortrait from './assets/characters/taro.jpg';
 import sevraPortrait from './assets/characters/sevra.jpg';
 
-const VERSION = '0.19.3';
+const VERSION = '0.19.4';
 const $ = <T extends HTMLElement>(id: string): T => {
   const el = document.getElementById(id);
   if (!el) throw new Error(`Элемент #${id} не найден`);
@@ -314,7 +313,7 @@ const $ = <T extends HTMLElement>(id: string): T => {
 };
 const delay = (ms: number): Promise<void> => new Promise((resolve) => window.setTimeout(resolve, ms));
 
-type Screen = 'menu' | 'map' | 'game' | 'roadmap' | 'rewards' | 'spark' | 'duel' | 'achievements' | 'album' | 'journal' | 'hall';
+type Screen = 'menu' | 'map' | 'game' | 'rewards' | 'spark' | 'duel' | 'achievements' | 'album' | 'journal' | 'hall';
 
 interface DuelRuntime {
   opponent: DuelistDef;
@@ -455,7 +454,7 @@ let lastTimeTrialTick = 0;
 
 // ------------------------------------------------------------------ screens
 
-const SCREENS: Screen[] = ['menu', 'map', 'game', 'roadmap', 'rewards', 'spark', 'duel', 'achievements', 'album', 'journal', 'hall'];
+const SCREENS: Screen[] = ['menu', 'map', 'game', 'rewards', 'spark', 'duel', 'achievements', 'album', 'journal', 'hall'];
 
 function showScreen(name: Screen): void {
   hideToast();
@@ -469,7 +468,6 @@ function showScreen(name: Screen): void {
     renderMap();
   }
   if (name === 'menu') renderMenu();
-  if (name === 'roadmap') renderRoadmap();
   if (name === 'rewards') renderRewards();
   if (name === 'spark') renderSparkScreen();
   if (name === 'duel') renderDuelScreen();
@@ -4820,45 +4818,6 @@ function renderWorldJournal(): void {
   }
 }
 
-// ------------------------------------------------------------------ roadmap
-
-interface RoadmapStageItem {
-  title: string;
-  done: boolean;
-}
-
-interface RoadmapStage {
-  id: number | string;
-  title: string;
-  status: string;
-  summary: string;
-  items: RoadmapStageItem[];
-}
-
-function renderRoadmap(): void {
-  const list = $('roadmap-list');
-  list.innerHTML = '';
-  const stages = (roadmapData as { stages: RoadmapStage[] }).stages;
-  for (const stage of stages) {
-    const card = document.createElement('article');
-    card.className = `roadmap-card status-${stage.status === 'готово' ? 'done' : stage.status === 'в работе' ? 'progress' : 'plan'}`;
-    const doneCount = stage.items.filter((i) => i.done).length;
-    const items = stage.items
-      .map((i) => `<li class="${i.done ? 'done' : ''}">${i.done ? '✓' : '○'} ${escapeHtml(i.title)}</li>`)
-      .join('');
-    card.innerHTML = `
-      <div class="roadmap-head">
-        <span class="roadmap-num">${stage.id}</span>
-        <h3>${escapeHtml(stage.title)}</h3>
-        <span class="roadmap-status">${escapeHtml(stage.status)}</span>
-      </div>
-      <p>${escapeHtml(stage.summary)}</p>
-      <div class="roadmap-progress"><i style="width:${Math.round((doneCount / Math.max(1, stage.items.length)) * 100)}%"></i></div>
-      <ul>${items}</ul>`;
-    list.appendChild(card);
-  }
-}
-
 const HTML_ESCAPES: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
 
 function escapeHtml(s: string): string {
@@ -5024,12 +4983,6 @@ function bindButtons(): void {
     audio.unlock();
     audio.playUi();
     openRestore(1);
-  });
-  $('btn-roadmap').addEventListener('click', () => {
-    audio.unlock();
-    audio.playUi();
-    closeOverlay('modal-settings');
-    showScreen('roadmap');
   });
   $('btn-rewards').addEventListener('click', () => {
     audio.unlock();
@@ -5308,10 +5261,6 @@ function bindButtons(): void {
   $('game-back').addEventListener('click', () => {
     audio.playUi();
     pauseGame();
-  });
-  $('roadmap-back').addEventListener('click', () => {
-    audio.playUi();
-    showScreen('menu');
   });
   $('pause-resume').addEventListener('click', () => {
     audio.playUi();

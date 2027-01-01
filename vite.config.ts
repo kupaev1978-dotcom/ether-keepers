@@ -1,4 +1,5 @@
 import { defineConfig } from 'vitest/config';
+import { readFileSync } from 'node:fs';
 import pkg from './package.json';
 import { buildServiceWorker } from './src/pwa/swSource';
 
@@ -16,12 +17,15 @@ function serviceWorkerPlugin() {
     apply: 'build' as const,
     enforce: 'post' as const,
     generateBundle(this: EmitAssetContext, _options: unknown, bundle: Record<string, unknown>): void {
+      const roadmap = readFileSync(new URL('./ROADMAP.md', import.meta.url), 'utf8');
+      this.emitFile({ type: 'asset', fileName: 'ROADMAP.md', source: roadmap });
       const files = Object.keys(bundle).filter((f) => !f.endsWith('.map') && f !== 'sw.js');
       const precache = [
         ...new Set([
           './',
           './index.html',
           ...files.map((f) => `./${f}`),
+          './ROADMAP.md',
           './manifest.webmanifest',
           './favicon.png',
           './apple-touch-icon.png',

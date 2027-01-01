@@ -487,50 +487,6 @@ button:active { transform: scale(0.97); }
 }
 .tip.visible { opacity: 1; transform: translateY(0); }
 
-/* ---------------- ROADMAP ---------------- */
-
-#screen-roadmap { background: linear-gradient(170deg, #1a1050 0%, #0e0a2c 55%, #070517 100%); }
-.roadmap-body {
-  flex: 1;
-  overflow-y: auto;
-  -webkit-overflow-scrolling: touch;
-  padding-top: 4px;
-  padding-left: max(14px, var(--safe-left));
-  padding-right: max(14px, var(--safe-right));
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-.roadmap-card {
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(255, 255, 255, 0.13);
-  border-radius: 20px;
-  padding: 14px 16px;
-}
-.roadmap-card.status-done { border-color: rgba(61, 220, 151, 0.45); background: rgba(61, 220, 151, 0.08); }
-.roadmap-card.status-progress { border-color: rgba(255, 212, 101, 0.5); background: rgba(255, 212, 101, 0.08); }
-.roadmap-head { display: flex; align-items: center; gap: 10px; }
-.roadmap-num {
-  width: 28px; height: 28px; flex: 0 0 28px; border-radius: 10px;
-  display: grid; place-items: center; font-weight: 900; font-size: 15px;
-  background: rgba(139, 108, 255, 0.45); border: 1px solid rgba(180, 160, 255, 0.5);
-}
-.roadmap-card.status-done .roadmap-num { background: rgba(61, 220, 151, 0.4); border-color: rgba(61, 220, 151, 0.6); }
-.roadmap-head h3 { flex: 1; margin: 0; font-size: 16px; font-weight: 900; }
-.roadmap-status {
-  font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.6px;
-  padding: 4px 9px; border-radius: 999px;
-  background: rgba(255, 255, 255, 0.1); color: var(--muted); white-space: nowrap;
-}
-.status-done .roadmap-status { color: #86f0c3; background: rgba(61, 220, 151, 0.18); }
-.status-progress .roadmap-status { color: var(--gold); background: rgba(255, 212, 101, 0.16); }
-.roadmap-card p { margin: 8px 0 8px; color: var(--muted); font-size: 13px; line-height: 1.4; }
-.roadmap-progress { height: 6px; border-radius: 99px; background: rgba(255, 255, 255, 0.1); overflow: hidden; }
-.roadmap-progress i { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--violet), var(--green)); }
-.roadmap-card ul { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-direction: column; gap: 5px; }
-.roadmap-card li { font-size: 13px; color: var(--muted); line-height: 1.35; }
-.roadmap-card li.done { color: #c9f7e2; }
-
 /* ---------------- OVERLAYS ---------------- */
 
 .overlay {
@@ -2460,7 +2416,7 @@ html[data-reduce-motion='1'] .cape-guardian.is-greeted .cape-guardian-leaf { opa
 
 /* ---------------- 0.18.2: СВАЙП В РАЗДЕЛАХ И УВЕДОМЛЕНИЯ ---------------- */
 
-.map-body, .roadmap-body, .rewards-body, .spark-body, .duel-body, .ach-body, .album-body {
+.map-body, .rewards-body, .spark-body, .duel-body, .ach-body, .album-body {
   min-height: 0;
   overscroll-behavior: contain;
 }
