@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { isIslandPassportReady, validateIslandPassport } from '../src/core/islandPassport';
+import { buildingsOf } from '../src/core/islands';
 
 type IslandPassport = {
   id: number;
@@ -10,7 +11,7 @@ type IslandPassport = {
   status: string;
   assets: Record<string, unknown>;
   resident: { portraitStatus: string };
-  buildings: Array<{ id: string; site: string; restoredAsset: string | null; ruinedAsset: string | null }>;
+  buildings: Array<{ id: string; name: string; assetKey: string; site: string; restoredAsset: string | null; ruinedAsset: string | null }>;
   theme: { mechanic: { id: string; tutorialLevels: number[] } };
   boss: { id: string | null; status: string; portrait?: string | null };
   audio: { musicTheme: string | null; ambientSound: string | null; status: string };
@@ -18,6 +19,7 @@ type IslandPassport = {
 };
 
 const passportPath = join(process.cwd(), 'src/data/islandPassports/island-12.json');
+const island2PassportPath = join(process.cwd(), 'src/data/islandPassports/island-2.json');
 
 function readPassport(): IslandPassport {
   return JSON.parse(readFileSync(passportPath, 'utf8')) as IslandPassport;
@@ -104,6 +106,28 @@ describe('Island passport schema', () => {
     const passport = completePassport();
     expect(validateIslandPassport(passport)).toEqual([]);
     expect(isIslandPassportReady(passport)).toBe(true);
+  });
+
+  it('keeps the Island 2 passport aligned with game IDs and its actual pending art', () => {
+    const passport = JSON.parse(readFileSync(island2PassportPath, 'utf8')) as IslandPassport;
+    expect(passport.buildings.map((building) => building.id)).toEqual(buildingsOf(2).map((building) => building.id));
+    expect(passport.buildings.map((building) => building.name)).toEqual(buildingsOf(2).map((building) => building.name));
+    expect(passport.buildings.map((building) => building.assetKey)).toEqual([
+      'island2-pier',
+      'island2-waterwheel',
+      'island2-tide-lock',
+      'island2-watchtower',
+      'island2-suspension-bridge',
+      'island2-azure-heart',
+    ]);
+    expect(passport.buildings[1]?.restoredAsset).toBe('src/assets/island/buildings/island02-waterwheel-restored.webp');
+    expect(passport.buildings[1]?.ruinedAsset).toBeNull();
+    expect(passport.status).toBe('assets-pending');
+    expect(passport.completeness.hasSixBuildingPairs).toBe(false);
+    expect(passport.boss.id).toBe('boss-tides');
+    expect(passport.boss.portrait).toBeNull();
+    expect(passport.completeness.hasBossPortrait).toBe(false);
+    expect(isIslandPassportReady(asValidatorPassport(passport))).toBe(false);
   });
 
   it('rejects duplicate building ids and restoration sites', () => {

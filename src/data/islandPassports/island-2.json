@@ -50,8 +50,8 @@
   "buildings": [
     {
       "id": "island2-building1",
-      "name": "Водяное колесо",
-      "assetKey": "island2-waterwheel",
+      "name": "Причал лодок",
+      "assetKey": "island2-pier",
       "restoredAsset": null,
       "ruinedAsset": null,
       "site": "empty-restoration-site-1",
@@ -59,17 +59,17 @@
     },
     {
       "id": "island2-building2",
-      "name": "Шлюз прилива",
-      "assetKey": "island2-tide-lock",
-      "restoredAsset": null,
+      "name": "Водяное колесо",
+      "assetKey": "island2-waterwheel",
+      "restoredAsset": "src/assets/island/buildings/island02-waterwheel-restored.webp",
       "ruinedAsset": null,
       "site": "empty-restoration-site-2",
-      "status": "pending-generation"
+      "status": "restored-art-ready"
     },
     {
       "id": "island2-building3",
-      "name": "Подвесной мост",
-      "assetKey": "island2-suspension-bridge",
+      "name": "Шлюз прилива",
+      "assetKey": "island2-tide-lock",
       "restoredAsset": null,
       "ruinedAsset": null,
       "site": "empty-restoration-site-3",
@@ -86,8 +86,8 @@
     },
     {
       "id": "island2-building5",
-      "name": "Причал лодок",
-      "assetKey": "island2-pier",
+      "name": "Подвесной мост",
+      "assetKey": "island2-suspension-bridge",
       "restoredAsset": null,
       "ruinedAsset": null,
       "site": "empty-restoration-site-5",

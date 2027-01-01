@@ -30,6 +30,25 @@ describe('Island restoration for stars', () => {
     expect(Object.keys(ISLAND_BUILDINGS)).toHaveLength(ISLAND_IDS.length);
   });
 
+  it('keeps the Island 2 restoration order stable and thematic', () => {
+    expect(buildingsOf(2).map((building) => building.id)).toEqual([
+      'island2-building1',
+      'island2-building2',
+      'island2-building3',
+      'island2-building4',
+      'island2-building5',
+      'island2-building6',
+    ]);
+    expect(buildingsOf(2).map((building) => building.name)).toEqual([
+      'Причал лодок',
+      'Водяное колесо',
+      'Шлюз прилива',
+      'Сторожевая башня порогов',
+      'Подвесной мост',
+      'Кристалл лазурного потока',
+    ]);
+  });
+
   it('spends earned stars and grants the building reward', () => {
     const save = defaultSave();
     save.progress.stars = { '1': 2, '2': 1 };
