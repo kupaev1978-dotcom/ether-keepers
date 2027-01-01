@@ -1,7 +1,7 @@
 # Ether Keepers — переработанная дорожная карта до 3000 уровней
 
-**Версия:** 3.0  
-**Дата:** 31 декабря 2026 года  
+**Версия:** 3.2
+**Дата:** 1 января 2027 года
 **Текущая версия приложения:** 0.19.1  
 **Главная цель:** довести кампанию до 3000 уровней, сохранив качество острова 1 как визуальный стандарт для всех последующих локаций.
 
@@ -10,12 +10,14 @@
 Каждый остров должен восприниматься как отдельное место, а не как смена цвета фона. Для каждого острова обязательны:
 
 - уникальный широкий фон с собственной природой, архитектурой, материалами и освещением;
+- отдельная вертикальная мобильная композиция для iPhone и широкая панорама для сюжетных экранов;
 - шесть отличающихся восстанавливаемых объектов в разрушенном и восстановленном состояниях;
 - один житель с реалистичным портретом, ролью, характером и сюжетной функцией;
 - собственная игровая механика, обучающая серия и визуальные эффекты;
 - босс с отдельным дизайном, ареной и фазами;
 - индивидуальные звуковые мотивы и цветовая палитра;
 - мобильная версия изображения без мелких деталей, которые теряются на экране iPhone.
+- паспорт острова со статусом полноты комплекта и автоматической проверкой обязательных ассетов.
 
 Визуальная связь с островом 1 сохраняется через реалистичную игровую иллюстрацию, единый масштаб сцены, кинематографический свет, аккуратную детализацию и отсутствие мультяшной стилизации. Уникальность достигается содержанием сцены, а не случайным фильтром цвета.
 
@@ -37,6 +39,111 @@
 - typecheck, полный набор из 299 тестов, production build и проверка `git diff --check`.
 
 Текущая задача визуального блока — заменить оставшиеся градиентные или условные представления островов 2–19 на полноценные сцены и портреты.
+
+### Согласованные улучшения из внешнего анализа
+
+В дорожную карту добавлены следующие требования, поскольку они улучшают стабильность и качество без изменения уже существующей нумерации уровней:
+
+- фон острова не должен содержать восстановленные здания, которые игрок ещё не открыл; для шести построек должны быть видны отдельные пустые площадки;
+- вертикальный фон используется в мобильном экране острова, а 16:9-панорама сохраняется для сюжета и широких экранов;
+- каждый остров постепенно переводится на JSON-паспорт с координатами слоёв, зданиями, жителем, механикой, боссом, звуком, наградами и статусом готовности;
+- большие главы и изображения загружаются по требованию, при этом текущая глава и домашний остров остаются доступны офлайн;
+- сложность уровней измеряется успешными прохождениями, а не приближённой формулой; `minimumMoves` — минимум реально потраченных ходов среди побед, при отсутствии победы — `null`;
+- оригиналы изображений перед оптимизацией сохраняются во внешнем архиве, а в мобильную поставку попадают только проверенные WebP-версии.
+
+## 2.1. Критический первый этап — единый пакет генерации визуала
+
+До расширения кампании и до массовой генерации новых уровней сначала формируется визуальный комплект острова. Это обязательный приоритет: нельзя считать остров готовым, если для него нет согласованных фона, жителя и шести отдельных восстанавливаемых построек.
+
+### Порядок для каждого острова
+
+1. Зафиксировать в паспорте острова название, среду, механику, палитру, материалы, жителя и шесть зданий.
+2. Сгенерировать вертикальный мобильный фон с шестью пустыми площадками и отдельную широкую панораму с тем же художественным языком.
+3. Сгенерировать портрет жителя после утверждения фона, чтобы одежда и освещение соответствовали острову.
+4. Сгенерировать шесть восстановленных и шесть разрушенных зданий отдельными файлами с общей перспективой.
+5. Проверить изображения на iPhone-размере, сохранить мастера во внешнем архиве и подготовить WebP для поставки.
+6. Только после этого подключать ассеты в паспорт и код, а затем переходить к следующему острову.
+
+### Неподвижный style lock для всех промптов
+
+Этот блок добавляется к каждому заданию и не изменяется между островами:
+
+```text
+Visual continuity: premium realistic fantasy game concept art, painterly realism with believable materials and construction, cinematic natural lighting, coherent perspective, controlled ether magic, readable silhouette at small mobile size, consistent scale and visual quality with the Emerald Cape reference. The scene must feel inhabited and physically plausible, never like a cartoon, anime, chibi, flat vector or plastic toy render.
+Do not change the requested identity, island palette, camera language or material logic. No readable text, letters, logo, watermark or user interface.
+```
+
+### Канонический промпт острова
+
+Использовать для каждого острова два отдельных задания: вертикальный мобильный фон и широкую сюжетную панораму. В обоих заданиях сохраняются одна палитра, материалы, главный ориентир и направление света.
+
+```text
+Create a premium realistic fantasy game environment for Ether Keepers.
+Island: [ISLAND NAME].
+Story role: [ONE-SENTENCE STORY FUNCTION].
+Natural environment: [WEATHER, TERRAIN, WATER, CLOUDS OR CRYSTALS].
+Local materials: [STONE, WOOD, METAL, CRYSTAL, CLOUDSTONE OR OTHER MATERIALS].
+Gameplay mechanic: [MECHANIC AND WHAT THE PLAYER MUST READ VISUALLY].
+Landmarks: [SIX LOCAL LANDMARKS], but leave six clearly visible empty restoration sites for separate building overlays. Do not render completed versions of those six buildings in the background.
+Composition: [VERTICAL 9:19.5 MOBILE SCENE OR 16:9 STORY PANORAMA], one dominant landmark, layered depth, clear paths, readable foreground, safe space for characters and interface, believable floating-island scale.
+Lighting: [TIME OF DAY], [PRIMARY LIGHT COLOR], subtle ether rim light, consistent shadows and reflections.
+
+Visual continuity: premium realistic fantasy game concept art, painterly realism with believable materials and construction, cinematic natural lighting, coherent perspective, controlled ether magic, readable silhouette at small mobile size, consistent scale and visual quality with the Emerald Cape reference. The scene must feel inhabited and physically plausible, never like a cartoon, anime, chibi, flat vector or plastic toy render.
+No completed restoration buildings, no close-up characters, no text, no letters, no logo, no watermark, no UI, no random modern objects.
+Output: opaque JPG, no text. Generate the vertical mobile background and 16:9 story panorama as separate images, not a contact sheet.
+```
+
+### Канонический промпт персонажа
+
+Портрет создаётся только после фиксации identity anchors в паспорте. Повторные варианты должны сохранять лицо, причёску, возраст, костюм и главный аксессуар.
+
+```text
+Create a vertical 2:3 realistic character portrait for Ether Keepers.
+Character: [NAME], [ROLE AND STORY FUNCTION].
+Island: [ISLAND NAME].
+Identity anchors: age [AGE RANGE], face shape [FACE SHAPE], hair [HAIR], skin tone [SKIN TONE], body type [BODY TYPE], distinctive feature [DISTINCTIVE FEATURE]. Preserve these anchors exactly in every variation.
+Clothing: practical clothing for [ISLAND ENVIRONMENT], made from [LOCAL MATERIALS], using [ISLAND PALETTE] and motifs connected to [ISLAND CULTURE].
+Props: [ONE OR TWO PROPS THAT EXPLAIN THE MECHANIC].
+Pose: calm, intelligent, approachable and slightly alert, three-quarter view, natural anatomy, readable shoulders and hands, direct expressive eyes.
+Lighting: cinematic key light from [LIGHT DIRECTION], soft ether rim light in [ACCENT COLOR], realistic skin, hair and fabric detail, restrained background related to the island.
+
+Visual continuity: premium realistic fantasy game concept art, painterly realism with believable materials and construction, cinematic natural lighting, coherent perspective, controlled ether magic, readable silhouette at small mobile size, consistent scale and visual quality with the Emerald Cape reference. The scene must feel inhabited and physically plausible, never like a cartoon, anime, chibi, flat vector or plastic toy render.
+No text, logo, watermark, emoji, cartoon, anime, chibi, exaggerated anatomy, plastic 3D, busy background or changed identity.
+Output: opaque vertical 2:3 JPG, no text.
+```
+
+### Канонический промпт восстанавливаемого здания
+
+Для каждого здания создаются два отдельных задания — `ruined` и `restored`. Состояния должны совпадать по камере, масштабу, основанию, силуэту и направлению света.
+
+```text
+Create one isolated realistic fantasy building asset for Ether Keepers.
+Island: [ISLAND NAME].
+Building: [BUILDING NAME].
+Building id: [BUILDING ID].
+State: [RUINED OR RESTORED].
+Function: [GAMEPLAY OR STORY FUNCTION].
+Materials: [LOCAL MATERIALS], with [ISLAND-SPECIFIC DETAILS].
+Silhouette: one dominant readable shape, complete object visible, stable base, no overlap with other buildings, recognizable at 180–240 pixels.
+Camera: front three-quarter view, same camera height and focal length for both ruined and restored states.
+Lighting: match the island background, [LIGHT DIRECTION], controlled ether glow only in the restored state where it explains the function.
+Ruined state: [BROKEN ELEMENTS, WEATHERING, MISSING PARTS, DUST OR VINES], but preserve the original structure and silhouette.
+Restored state: same structure fully repaired, believable construction, functional details visible, clean edges and coherent shadows.
+
+Visual continuity: premium realistic fantasy game concept art, painterly realism with believable materials and construction, cinematic natural lighting, coherent perspective, controlled ether magic, readable silhouette at small mobile size, consistent scale and visual quality with the Emerald Cape reference. The scene must feel inhabited and physically plausible, never like a cartoon, anime, chibi, flat vector or plastic toy render.
+No background, no ground plane beyond the object base, no characters, no text, no letters, no logo, no watermark, no contact sheet. Preserve true alpha transparency.
+Output: separate transparent PNG master, square 1:1, preferably 2048×2048, complete object not cropped.
+```
+
+### Приёмка визуального пакета
+
+- фон имеет отдельную мобильную вертикаль и сюжетную панораму;
+- на фоне нет заранее восстановленных зданий;
+- портрет сохраняет identity anchors и единый стиль;
+- у каждого здания есть две версии с совпадающими камерой и основанием;
+- изображения не мультяшные, не обрезаны, с настоящей прозрачностью там, где она нужна;
+- мастер сохранён отдельно, а мобильный WebP проверен на iPhone-размере;
+- паспорт острова остаётся `assets-pending`, пока любой обязательный пункт не готов.
 
 ## 3. Целевая структура кампании
 
@@ -67,8 +174,10 @@
 2. Острова 11–13 — отражения, свет и воздушные маршруты.
 3. Острова 14–16 — кристаллы, кузницы и временная гравитация.
 4. Острова 17–19 — облачные лабиринты, дрейфующие мосты и гнёзда ветров.
-5. Подключение ассетов через единую таблицу `ISLAND_BACKGROUND_ASSETS` и `RESIDENT_PORTRAIT_ASSETS`.
-6. Сжатие изображений для мобильного запуска и проверка размера production-бандла.
+5. Создание JSON-паспорта острова до подключения полного комплекта ассетов.
+6. Подключение ассетов через единые реестры фонов, портретов и зданий.
+7. Проверка пустых площадок: фон не должен заранее показывать восстановленные объекты.
+8. Сжатие изображений для мобильного запуска и проверка размера production-бандла.
 
 ### Матрица визуальных направлений
 
@@ -108,7 +217,7 @@ Composition: a readable floating island scene with a clear central landmark, for
 Style: realistic high-detail fantasy game concept art, natural materials, believable stone, wood, metal, crystal or cloud construction, cinematic lighting, subtle magical energy, coherent perspective, premium mobile game key art matching a realistic island reference.
 
 Show a restored and inhabited atmosphere without readable text. No logo, no letters, no UI, no watermark, no close-up character, no cartoon style, no chibi style, no flat vector style, no plastic 3D toy appearance.
-Output: opaque 16:9 JPG, no text.
+Output: opaque vertical 9:19.5 JPG for the mobile scene, no text. Create a matching opaque 16:9 panorama as a separate asset for story screens.
 ```
 
 ### Примеры подстановок
@@ -177,6 +286,8 @@ Style: matching the realistic cinematic game key art of the island background, d
 
 No text, no logo, no watermark, no characters, no cartoon style. Use a transparent background when the asset is isolated and a full opaque background only when requested for a scene.
 ```
+
+Разрушенное и восстановленное состояние должны иметь одинаковую точку обзора, масштаб и опорную площадку. На фоновом изображении нельзя заранее рисовать эти шесть восстанавливаемых объектов в готовом виде.
 
 ### Задание для внешнего сервиса генерации: третья партия зданий 12–16
 
@@ -289,6 +400,8 @@ Create a single isolated restored fantasy building asset for a premium mobile pu
 
 - новые главы подключаются по требованию, если это уменьшает стартовый бандл;
 - большие JPG проходят сжатие и имеют мобильный вариант;
+- вертикальные фоны, панорамы, портреты и здания проверяются по отдельным мобильным бюджетам;
+- оптимизированные WebP не заменяют исходные мастер-файлы во внешнем архиве;
 - экран острова не пересоздаёт слушатели и анимации при повторном входе;
 - проверяются iPhone SE и современные iPhone;
 - поддерживается режим уменьшенного движения.
@@ -297,6 +410,8 @@ Create a single isolated restored fantasy building asset for a premium mobile pu
 
 - каждый новый уровень проверяется минимум на 200 seed;
 - отдельный прогон проверяет победу без бустеров;
+- `minimumMoves` считается только по реально выигранным прохождениям; искусственные поправки вроде `moves − 7` запрещены;
+- отчёт сохраняет число побед, медиану и минимум ходов, остаток ходов, seed и воспроизводимый повтор;
 - запрещены мягкие блокировки и обязательные платные предметы;
 - новые механики сначала обучаются, затем комбинируются;
 - награды остаются заметными, но не ломают экономику накоплением за один день.
@@ -314,11 +429,15 @@ git diff --check
 
 ## 11. Порядок ближайших действий
 
-1. Передать внешнему сервису задания третьей партии зданий островов 12–16 по промптам из раздела 7.
-2. Получить PNG с альфа-каналом, проверить пять изображений и локально конвертировать их в WebP 1024×1024.
-3. Подключить ассеты через единый реестр вместо условных градиентов.
-4. Создать уникальные наборы разрушенных и восстановленных зданий для оставшихся островов 17–19.
-5. Добавить тест, который не позволяет острову без собственного визуального ассета попасть в статус готового.
-6. Сжать фоны, портреты и здания, затем проверить размер production-сборки.
-7. После визуального спринта начать проектирование островов 23–25.
-8. До каждого push выполнять полный набор проверок и публиковать изменения одним проверенным коммитом.
+1. Утвердить канонический пакет промптов и style lock из раздела 2.1 как обязательный стандарт всех новых изображений.
+2. Передать внешнему сервису задания третьей партии зданий островов 12–16 по промптам из раздела 7.
+3. Получить PNG с альфа-каналом, проверить пять изображений и локально конвертировать их в WebP 1024×1024.
+4. Создать первый JSON-паспорт острова и перенести в него координаты, здания, статус готовности и мобильный фон.
+5. Подключить ассеты через единые реестры вместо условных градиентов.
+6. Проверить, что фон не показывает заранее восстановленные здания, а preview использует отдельные слои.
+7. Создать уникальные наборы разрушенных и восстановленных зданий для оставшихся островов 17–19.
+8. Исправить отчёт сложности уровней на реальные успешные прохождения и добавить тест на `minimumMoves = null` без побед.
+9. Добавить тест, который не позволяет острову без собственного визуального ассета попасть в статус готового.
+10. Сжать фоны, портреты и здания, затем проверить размер production-сборки и загрузку по требованию.
+11. После визуального спринта начать проектирование островов 23–25.
+12. До каждого push выполнять полный набор проверок и публиковать изменения одним проверенным коммитом.

@@ -1,0 +1,119 @@
+{
+  "schemaVersion": 1,
+  "id": 12,
+  "name": "Маршруты последовательного света",
+  "levelRange": [401, 500],
+  "status": "assets-pending",
+  "theme": {
+    "environment": "Световые маршруты над бирюзовыми облаками",
+    "palette": ["#102847", "#265f85", "#8be9fd"],
+    "mechanic": {
+      "id": "light-routes",
+      "name": "Маршруты света",
+      "description": "Проводники света нужно зажигать по последовательному маршруту через тёмные клетки и потоки.",
+      "tutorialLevels": [401, 402, 403, 404, 405]
+    }
+  },
+  "assets": {
+    "verticalBackground": null,
+    "storyPanorama": null,
+    "residentPortrait": null,
+    "mobileBackground": null,
+    "sourceArchiveRequired": true
+  },
+  "resident": {
+    "name": "Люма",
+    "role": "Проводница света",
+    "identityAnchors": {
+      "ageRange": "30-35",
+      "faceShape": "oval",
+      "hair": "dark ash-brown braid with a pale blue ribbon",
+      "skinTone": "warm olive",
+      "bodyType": "slim athletic",
+      "distinctiveFeature": "small prism pendant and a thin scar above the left eyebrow"
+    },
+    "portraitStatus": "pending"
+  },
+  "buildings": [
+    {
+      "id": "island12-building1",
+      "name": "Проводник рассвета",
+      "assetKey": "island12-dawn-conduit",
+      "restoredAsset": null,
+      "ruinedAsset": null,
+      "site": "empty-restoration-site-1"
+    },
+    {
+      "id": "island12-building2",
+      "name": "Башня маршрутов",
+      "assetKey": "island12-route-tower",
+      "restoredAsset": null,
+      "ruinedAsset": null,
+      "site": "empty-restoration-site-2"
+    },
+    {
+      "id": "island12-building3",
+      "name": "Призма света",
+      "assetKey": "island12-light-prism",
+      "restoredAsset": null,
+      "ruinedAsset": null,
+      "site": "empty-restoration-site-3"
+    },
+    {
+      "id": "island12-building4",
+      "name": "Узел потоков",
+      "assetKey": "island12-flow-knot",
+      "restoredAsset": null,
+      "ruinedAsset": null,
+      "site": "empty-restoration-site-4"
+    },
+    {
+      "id": "island12-building5",
+      "name": "Обсерватория пути",
+      "assetKey": "island12-route-observatory",
+      "restoredAsset": null,
+      "ruinedAsset": null,
+      "site": "empty-restoration-site-5"
+    },
+    {
+      "id": "island12-building6",
+      "name": "Маяк последовательного света",
+      "assetKey": "island12-sequential-light-beacon",
+      "restoredAsset": null,
+      "ruinedAsset": null,
+      "site": "empty-restoration-site-6"
+    }
+  ],
+  "boss": {
+    "id": null,
+    "name": null,
+    "arena": null,
+    "phases": [],
+    "status": "not-defined"
+  },
+  "audio": {
+    "musicTheme": null,
+    "ambientSound": null,
+    "status": "not-defined"
+  },
+  "layers": [
+    "sky-and-distant-clouds",
+    "distant-route-architecture",
+    "landscape-with-empty-restoration-sites",
+    "ruined-or-restored-buildings",
+    "resident-and-keepers",
+    "light-particles-and-wind",
+    "foreground-light",
+    "interface"
+  ],
+  "completeness": {
+    "hasVerticalBackground": false,
+    "hasStoryPanorama": false,
+    "hasResidentPortrait": false,
+    "hasSixBuildingPairs": false,
+    "hasMechanic": true,
+    "hasBoss": false,
+    "hasAudio": false,
+    "readyForRelease": false
+  }
+}
