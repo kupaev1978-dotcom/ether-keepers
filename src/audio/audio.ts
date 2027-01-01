@@ -1,13 +1,14 @@
 /** Procedural Web Audio sound and music. No external files, nothing to download. */
 
+import { musicPatternFor } from './musicPatterns';
+
 interface MusicTheme {
   root: number;
   tempo: number;
   accent: string;
+  islandId: number;
+  restoredBuildings: number;
 }
-
-const SCALE = [0, 2, 4, 7, 9, 12, 14, 16];
-const MELODY = [0, 2, 4, 2, 5, 4, 2, 0, 1, 3, 5, 4, 2, 1, 0, 2, 4, 7, 5, 4, 2, 0, 1, 0];
 
 export class AudioEngine {
   private ctx: AudioContext | null = null;
@@ -252,14 +253,29 @@ export class AudioEngine {
     const bus = this.musicBus;
     if (!ctx || !bus) return;
     const idx = this.musicStep;
-    const degree = MELODY[idx % MELODY.length] ?? 0;
-    const freq = theme.root * Math.pow(2, (SCALE[degree % SCALE.length] ?? 0) / 12);
-    this.musicNote(freq, time, theme.tempo * 0.9, 'triangle', 0.09);
-    if (idx % 4 === 0) {
-      const bass = theme.root / 2;
-      this.musicNote(bass, time, theme.tempo * 3.6, 'sine', 0.11);
+    const pattern = musicPatternFor(theme.islandId, theme.restoredBuildings);
+    const position = idx % pattern.melody.length;
+    const degree = pattern.melody[position] ?? null;
+    const semitones = degree === null ? null : (pattern.scale[degree] ?? 0);
+    const freq = semitones === null ? 0 : theme.root * Math.pow(2, semitones / 12);
+    if (freq > 0) this.musicNote(freq, time, theme.tempo * 0.9, 'triangle', 0.09);
+
+    if (pattern.bassRoots && idx % 8 === 0) {
+      const bassDegree = pattern.bassRoots[Math.floor(idx / 8) % pattern.bassRoots.length] ?? 0;
+      const bassSemitones = (pattern.scale[bassDegree] ?? 0) - 12;
+      this.musicNote(theme.root * Math.pow(2, bassSemitones / 12), time, theme.tempo * 7.6, 'sine', 0.09);
+    } else if (!pattern.bassRoots && idx % 4 === 0) {
+      this.musicNote(theme.root / 2, time, theme.tempo * 3.6, 'sine', 0.11);
     }
-    if (idx % 8 === 4) {
+
+    const waterwheelDegree = pattern.waterwheelLayer?.[position];
+    if (waterwheelDegree !== null && waterwheelDegree !== undefined) {
+      const waterwheelSemitones = pattern.scale[waterwheelDegree] ?? 0;
+      const waterwheelFreq = theme.root * Math.pow(2, waterwheelSemitones / 12);
+      this.musicNote(waterwheelFreq, time, theme.tempo * 0.46, 'sine', 0.035);
+    }
+
+    if (idx % 8 === 4 && freq > 0) {
       this.musicNote(freq * 1.5, time + theme.tempo * 0.5, theme.tempo * 0.6, 'sine', 0.045);
     }
   }

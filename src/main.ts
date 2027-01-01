@@ -305,7 +305,7 @@ import ilaraPortrait from './assets/characters/ilara.jpg';
 import taroPortrait from './assets/characters/taro.jpg';
 import sevraPortrait from './assets/characters/sevra.jpg';
 
-const VERSION = '0.19.5';
+const VERSION = '0.19.6';
 const $ = <T extends HTMLElement>(id: string): T => {
   const el = document.getElementById(id);
   if (!el) throw new Error(`Элемент #${id} не найден`);
@@ -1180,6 +1180,16 @@ function renderRestoreModal(fresh = -1): void {
   });
 }
 
+function startIslandMusic(theme: ReturnType<typeof getIsland>): void {
+  audio.startMusic({
+    root: theme.root,
+    tempo: theme.tempo,
+    accent: theme.accent,
+    islandId: theme.id,
+    restoredBuildings: restoredCount(save, theme.id),
+  });
+}
+
 function doRestore(): void {
   audio.unlock();
   const previewWrap = $('restore-preview-wrap');
@@ -1190,6 +1200,7 @@ function doRestore(): void {
     audio.playInvalid();
     return;
   }
+  if (session?.level?.island === restoreIsland) startIslandMusic(getIsland(restoreIsland));
   recordMemory(save.album, `restore-${result.building.id}`, localDayKey());
   const sparkResult = addSparkXp(save, RESTORE_SPARK_XP);
   const notes = collectUnlocks();
@@ -2279,7 +2290,7 @@ async function resumeSavedSession(): Promise<void> {
   tip.classList.toggle('visible', !!sessionTipText);
   const theme = getIsland(s.level.island);
   applyIslandTheme(theme);
-  audio.startMusic({ root: theme.root, tempo: theme.tempo, accent: theme.accent });
+  startIslandMusic(theme);
   launchGameView();
 }
 
@@ -2365,7 +2376,7 @@ function startLevel(levelId: number): void {
 
   const theme = getIsland(level.island);
   applyIslandTheme(theme);
-  audio.startMusic({ root: theme.root, tempo: theme.tempo, accent: theme.accent });
+  startIslandMusic(theme);
   launchGameView();
   if (session) void commitResumeSnapshot(session);
   if (levelId === 1 && !tutorialSeen()) window.setTimeout(openFirstRunTutorial, 120);
@@ -2435,7 +2446,7 @@ function startDuel(opponent: DuelistDef): void {
   tip.classList.add('visible');
   const theme = getIsland(level.island);
   applyIslandTheme(theme);
-  audio.startMusic({ root: theme.root, tempo: theme.tempo, accent: theme.accent });
+  startIslandMusic(theme);
   launchGameView();
   if (session) void commitResumeSnapshot(session);
 }
@@ -2495,7 +2506,7 @@ function startBoss(bossId: string): void {
   tip.classList.add('visible');
   const theme = getIsland(boss.island);
   applyIslandTheme(theme);
-  audio.startMusic({ root: theme.root, tempo: theme.tempo, accent: theme.accent });
+  startIslandMusic(theme);
   launchGameView();
   if (session) void commitResumeSnapshot(session);
 }
@@ -5114,7 +5125,7 @@ function bindButtons(): void {
     audio.setMusic(save.settings.music);
     if (save.settings.music && session) {
       const theme = getIsland(session.level?.island ?? 1);
-      audio.startMusic({ root: theme.root, tempo: theme.tempo, accent: theme.accent });
+      startIslandMusic(theme);
     }
     scheduleSave();
   });
