@@ -12,7 +12,7 @@ type IslandPassport = {
   resident: { portraitStatus: string };
   buildings: Array<{ id: string; site: string; restoredAsset: string | null; ruinedAsset: string | null }>;
   theme: { mechanic: { id: string; tutorialLevels: number[] } };
-  boss: { id: string | null; status: string };
+  boss: { id: string | null; status: string; portrait?: string | null };
   audio: { musicTheme: string | null; ambientSound: string | null; status: string };
   completeness: Record<string, boolean>;
 };
@@ -44,7 +44,7 @@ function completePassport(): Parameters<typeof validateIslandPassport>[0] {
       restoredAsset: `${building.id}-restored.webp`,
       ruinedAsset: `${building.id}-ruined.webp`,
     })),
-    boss: { id: 'island12-boss', status: 'ready' },
+    boss: { id: 'island12-boss', status: 'ready', portrait: 'boss-lumis-12.webp' },
     audio: { musicTheme: 'island12-theme.ogg', ambientSound: 'island12-wind.ogg', status: 'ready' },
     completeness: {
       hasVerticalBackground: true,
@@ -53,6 +53,7 @@ function completePassport(): Parameters<typeof validateIslandPassport>[0] {
       hasSixBuildingPairs: true,
       hasMechanic: true,
       hasBoss: true,
+      hasBossPortrait: true,
       hasAudio: true,
       readyForRelease: true,
     },
@@ -81,10 +82,12 @@ describe('Island passport schema', () => {
     expect(passport.status).toBe('ready');
     expect(passport.boss.id).toBe('boss-lumis-12');
     expect(passport.boss.status).toBe('ready');
+    expect(passport.boss.portrait).toBe('src/assets/bosses/boss-lumis-12.webp');
     expect(passport.audio.status).toBe('ready');
     expect(passport.audio.musicTheme).toBeTruthy();
     expect(passport.audio.ambientSound).toBeTruthy();
     expect(passport.completeness.hasBoss).toBe(true);
+    expect(passport.completeness.hasBossPortrait).toBe(true);
     expect(passport.completeness.hasAudio).toBe(true);
     expect(passport.completeness.readyForRelease).toBe(true);
     expect(passport.completeness.hasSixBuildingPairs).toBe(true);
@@ -115,6 +118,15 @@ describe('Island passport schema', () => {
   it('rejects readyForRelease when a required feature is missing', () => {
     const passport = completePassport();
     passport.completeness.hasAudio = false;
+    expect(validateIslandPassport(passport)).toContain('incomplete island feature set');
+    expect(isIslandPassportReady(passport)).toBe(false);
+  });
+
+  it('rejects a release-ready island without a boss portrait', () => {
+    const passport = completePassport();
+    passport.boss.portrait = null;
+    passport.completeness.hasBossPortrait = false;
+    expect(validateIslandPassport(passport)).toContain('missing boss portrait');
     expect(validateIslandPassport(passport)).toContain('incomplete island feature set');
     expect(isIslandPassportReady(passport)).toBe(false);
   });

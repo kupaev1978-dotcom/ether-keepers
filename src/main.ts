@@ -299,12 +299,14 @@ import island12FlowKnotRuined from './assets/island/buildings/island12-flow-knot
 import island12RouteObservatoryRuined from './assets/island/buildings/island12-route-observatory-ruined.webp';
 import island12SequentialLightBeaconRuined from './assets/island/buildings/island12-sequential-light-beacon-ruined.webp';
 import island12Luma from './assets/characters/island12-luma.webp';
+import bossLumisPortrait from './assets/bosses/boss-lumis-12.webp';
+import bossLumisAvatar from './assets/bosses/boss-lumis-12-avatar.webp';
 import island2Nero from './assets/characters/island2-nero.webp';
 import ilaraPortrait from './assets/characters/ilara.jpg';
 import taroPortrait from './assets/characters/taro.jpg';
 import sevraPortrait from './assets/characters/sevra.jpg';
 
-const VERSION = '0.19.1';
+const VERSION = '0.19.2';
 const $ = <T extends HTMLElement>(id: string): T => {
   const el = document.getElementById(id);
   if (!el) throw new Error(`Элемент #${id} не найден`);
@@ -789,6 +791,31 @@ const RESIDENT_PORTRAIT_ASSETS: Record<number, string> = {
   22: sevraPortrait,
 };
 
+/** Портреты боссов; если портрета нет, интерфейс показывает прежний значок. */
+const BOSS_PORTRAIT_ASSETS: Record<string, string> = {
+  'boss-lumis-12': bossLumisPortrait,
+};
+
+/** Квадратные кропы для мелких аватаров: лицо остаётся читаемым при 20–44 px. */
+const BOSS_AVATAR_ASSETS: Record<string, string> = {
+  'boss-lumis-12': bossLumisAvatar,
+};
+
+/** Портрет босса для карточки, боя и бестиария; значок остаётся запасным вариантом. */
+function bossEmblemMarkup(
+  boss: BossDef,
+  className: string,
+  iconSize: number,
+  variant: 'portrait' | 'avatar' = 'portrait',
+): string {
+  const portrait = variant === 'avatar'
+    ? BOSS_AVATAR_ASSETS[boss.id] ?? BOSS_PORTRAIT_ASSETS[boss.id]
+    : BOSS_PORTRAIT_ASSETS[boss.id];
+  return portrait
+    ? `<img class="${className}" src="${portrait}" alt="" loading="lazy" decoding="async">`
+    : iconForEmoji(boss.icon, iconSize);
+}
+
 const ISLAND_BUILDING_ASSETS: Record<string, string> = {
   'island2-building2': island02Waterwheel,
   'island3-building5': island03SunTerrace,
@@ -1022,7 +1049,7 @@ function renderMapBoss(islandId: number): void {
   const defeated = save.bosses.defeated.includes(boss.id);
   card.classList.toggle('locked', !unlocked);
   card.classList.toggle('done', defeated);
-  $('map-boss-icon').innerHTML = iconForEmoji(boss.icon, 34);
+  $('map-boss-icon').innerHTML = bossEmblemMarkup(boss, 'map-boss-portrait', 34, 'avatar');
   $('map-boss-name').textContent = `${boss.name} · ${boss.title}`;
   $('map-boss-desc').textContent = !unlocked
     ? `Победи уровень ${islandEndLevel(boss.island)} — и босс острова выйдет на бой.`
@@ -1388,7 +1415,7 @@ function renderAbilityBrief(): void {
   }
   const moves = movesWithSparkBonus(level.moves, currentSparkStage());
   el.innerHTML =
-    `<div class="ability-brief-head"><div class="ability-brief-title"><span class="ability-brief-island">${escapeHtml(islandLabel(level.island))}</span><strong>${escapeHtml(boss.icon)} ${escapeHtml(boss.name)}</strong></div><span>${moves} ${movesWord(moves)}</span></div>` +
+    `<div class="ability-brief-head"><div class="ability-brief-title"><span class="ability-brief-island">${escapeHtml(islandLabel(level.island))}</span><strong>${bossEmblemMarkup(boss, 'ability-brief-boss-portrait', 16, 'avatar')} ${escapeHtml(boss.name)}</strong></div><span>${moves} ${movesWord(moves)}</span></div>` +
     `<div class="ability-brief-goals"><span class="ability-brief-goal"><span>Победить босса · ${boss.hp} прочности</span></span>` +
     (boss.phases && boss.phases.length > 1
       ? `<span class="ability-brief-goal"><span>Фазы: ${boss.phases.map((p) => escapeHtml(p.title)).join(' → ')}</span></span>`
@@ -2511,7 +2538,7 @@ function updateBossBar(): void {
   const s = session;
   if (!s || !s.boss) return;
   const b = s.boss;
-  $('boss-icon').textContent = b.def.icon;
+  $('boss-icon').innerHTML = bossEmblemMarkup(b.def, 'boss-avatar-portrait', 22, 'avatar');
   $('boss-name').textContent = `${b.def.name} · ${b.def.title}`;
   $('boss-hp-text').textContent = `${b.hp} / ${b.maxHp}`;
   $('boss-hp-fill').style.width = `${Math.max(0, Math.min(100, (b.hp / Math.max(1, b.maxHp)) * 100))}%`;
@@ -3228,7 +3255,7 @@ function showBossResult(): void {
       : 'Босс повержен!'
     : 'Босс устоял';
   title.classList.toggle('lose', !info.won);
-  $('boss-result-icon').textContent = info.boss.icon;
+  $('boss-result-icon').innerHTML = bossEmblemMarkup(info.boss, 'boss-result-portrait', 64);
   $('boss-result-score').textContent = `${info.boss.name} · урон ${Math.min(info.damage, info.boss.hp)} из ${info.boss.hp}`;
   const rewards = $('boss-result-rewards');
   rewards.innerHTML = '';
@@ -4740,7 +4767,7 @@ function renderWorldJournal(): void {
       if (!boss) return '';
       const defeated = save.bosses.defeated.includes(boss.id);
       const consequence = consequenceForBoss(boss.id);
-      return `<article class="bestiary-entry${defeated ? ' defeated' : ' locked'}"><div class="bestiary-head"><span>${boss.icon}</span><div><b>${escapeHtml(boss.name)}</b><small>${escapeHtml(boss.title)} · остров ${boss.island}</small></div>${defeated ? '<i>ПОВЕРЖЕН</i>' : '<i>СКРЫТ</i>'}</div><p>${escapeHtml(defeated ? boss.intro : 'Сведения откроются после первой победы над этим боссом.')}</p>${defeated && consequence ? `<small class="bestiary-consequence">${escapeHtml(consequence.text)}</small>` : ''}</article>`;
+      return `<article class="bestiary-entry${defeated ? ' defeated' : ' locked'}"><div class="bestiary-head"><span class="bestiary-portrait">${bossEmblemMarkup(boss, 'bestiary-portrait-img', 21, 'avatar')}</span><div><b>${escapeHtml(boss.name)}</b><small>${escapeHtml(boss.title)} · остров ${boss.island}</small></div>${defeated ? '<i>ПОВЕРЖЕН</i>' : '<i>СКРЫТ</i>'}</div><p>${escapeHtml(defeated ? boss.intro : 'Сведения откроются после первой победы над этим боссом.')}</p>${defeated && consequence ? `<small class="bestiary-consequence">${escapeHtml(consequence.text)}</small>` : ''}</article>`;
     }).join('')}</div>`;
   body.appendChild(bestiaryCard);
 

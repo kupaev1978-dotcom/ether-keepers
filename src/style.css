@@ -1388,6 +1388,7 @@ html[data-reduce-motion='1'] *::after {
 .ability-brief-title { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
 .ability-brief-island { font-size: 9.5px; font-weight: 800; letter-spacing: 0.5px; text-transform: uppercase; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ability-brief-head strong { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; font-weight: 900; color: #fff3c9; }
+.ability-brief-boss-portrait { width: 20px; height: 24px; object-fit: cover; object-position: center; border-radius: 6px; border: 1px solid rgba(255, 255, 255, 0.28); vertical-align: -6px; margin-right: 3px; }
 .ability-brief-head > span { flex: 0 0 auto; font-size: 11.5px; font-weight: 900; color: var(--gold); white-space: nowrap; }
 .ability-brief-goals { display: flex; flex-wrap: wrap; gap: 5px; }
 .ability-brief-goal {
@@ -1871,7 +1872,9 @@ html[data-shake='0'] .boss-bar.hit { animation: none; }
   width: 38px; height: 38px; flex: 0 0 38px; border-radius: 12px;
   display: grid; place-items: center; font-size: 22px;
   background: rgba(255, 92, 122, 0.16); border: 1px solid rgba(255, 92, 122, 0.4);
+  overflow: hidden;
 }
+.boss-avatar-portrait { width: 100%; height: 100%; object-fit: cover; object-position: center; border-radius: inherit; display: block; }
 .boss-main { flex: 1; min-width: 0; }
 .boss-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
 .boss-name { font-size: 12.5px; font-weight: 900; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -1895,7 +1898,10 @@ html[data-shake='0'] .boss-bar.hit { animation: none; }
   width: 44px; height: 44px; flex: 0 0 44px; border-radius: 14px;
   display: grid; place-items: center; font-size: 25px;
   background: rgba(10, 6, 35, 0.45); border: 1px solid rgba(255, 255, 255, 0.14);
+  overflow: hidden;
 }
+.map-boss-portrait { width: 100%; height: 100%; object-fit: cover; object-position: center; border-radius: inherit; display: block; }
+.map-boss.locked .map-boss-portrait { filter: grayscale(1) brightness(0.5); }
 .map-boss-main { flex: 1; min-width: 0; }
 .map-boss-name { font-size: 13.5px; font-weight: 900; line-height: 1.2; }
 .map-boss-desc { font-size: 11px; color: var(--muted); line-height: 1.3; margin-top: 2px; }
@@ -1925,6 +1931,14 @@ html[data-shake='0'] .boss-bar.hit { animation: none; }
   line-height: 1;
   filter: drop-shadow(0 0 22px rgba(255, 210, 90, 0.6));
   animation: bob 2.6s ease-in-out infinite;
+}
+.boss-result-portrait {
+  display: block;
+  width: 92px; height: 122px;
+  object-fit: cover; object-position: center 12%;
+  border-radius: 16px;
+  border: 2px solid rgba(255, 224, 130, 0.55);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45), 0 0 24px rgba(139, 233, 253, 0.28);
 }
 .duel-result-score { font-size: 19px; font-weight: 900; color: var(--gold); }
 .duel-result-rating { font-size: 13.5px; font-weight: 800; color: #9cf3cd; }
@@ -2596,6 +2610,9 @@ html[data-reduce-motion='1'] .cape-guardian.is-greeted .cape-guardian-leaf { opa
 .bestiary-entry.locked { opacity: .62; }
 .bestiary-head { display: flex; align-items: center; gap: 7px; }
 .bestiary-head > span { flex: 0 0 28px; font-size: 21px; text-align: center; }
+.bestiary-portrait { height: 34px; overflow: hidden; border-radius: 8px; background: rgba(255, 255, 255, 0.06); }
+.bestiary-portrait-img { width: 100%; height: 100%; object-fit: cover; object-position: center; display: block; }
+.bestiary-entry.locked .bestiary-portrait-img { filter: grayscale(1) brightness(0.45); }
 .bestiary-head > div { min-width: 0; flex: 1; }
 .bestiary-head b, .bestiary-head small { display: block; }
 .bestiary-head b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11.5px; }

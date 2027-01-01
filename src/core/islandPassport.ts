@@ -17,7 +17,7 @@ export interface IslandPassport {
   };
   buildings: IslandPassportBuilding[];
   resident: { portraitStatus: string };
-  boss: { id: string | null; status: string };
+  boss: { id: string | null; status: string; portrait: string | null };
   audio: { musicTheme: string | null; ambientSound: string | null; status: string };
   completeness: {
     hasVerticalBackground: boolean;
@@ -26,6 +26,7 @@ export interface IslandPassport {
     hasSixBuildingPairs: boolean;
     hasMechanic: boolean;
     hasBoss: boolean;
+    hasBossPortrait: boolean;
     hasAudio: boolean;
     readyForRelease: boolean;
   };
@@ -51,11 +52,12 @@ export function validateIslandPassport(passport: IslandPassport): string[] {
   }
 
   if (!passport.boss.id || passport.boss.status !== 'ready') issues.push('missing boss');
+  if (!passport.boss.portrait) issues.push('missing boss portrait');
   if (!passport.audio.musicTheme || !passport.audio.ambientSound || passport.audio.status !== 'ready') issues.push('missing audio');
 
   const completeness = passport.completeness;
   if (!completeness.hasVerticalBackground || !completeness.hasStoryPanorama || !completeness.hasResidentPortrait) issues.push('incomplete scene assets');
-  if (!completeness.hasSixBuildingPairs || !completeness.hasMechanic || !completeness.hasBoss || !completeness.hasAudio) issues.push('incomplete island feature set');
+  if (!completeness.hasSixBuildingPairs || !completeness.hasMechanic || !completeness.hasBoss || !completeness.hasBossPortrait || !completeness.hasAudio) issues.push('incomplete island feature set');
   if (!completeness.readyForRelease) issues.push('passport is not marked ready');
   return [...new Set(issues)];
 }

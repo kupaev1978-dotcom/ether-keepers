@@ -28,6 +28,13 @@ describe('World journal', () => {
     expect(journalIslandState({ ...base, islands: { restored: { '1': 6 } }, bosses: { defeated: [boss.id] } }, ISLANDS[0]!)).toBe('complete');
   });
 
+  it('uses the real Island 12 boss in the bestiary instead of a detached summary', () => {
+    const boss = bossForEpisode(12);
+    expect(boss?.id).toBe('boss-lumis-12');
+    expect(boss?.title).toBe('Страж последнего проводника');
+    expect(boss?.phases).toHaveLength(3);
+  });
+
   it('exposes keeper unlocks consistently for the journal', () => {
     expect(unlockedKeeperIds({ progress: { unlocked: 1 }, bosses: { defeated: [] }, collections: { artifacts: [] } })).toEqual(['lyra']);
     expect(unlockedKeeperIds({ progress: { unlocked: 30 }, bosses: { defeated: ['boss-1'] }, collections: { artifacts: ['artifact-1'] } })).toEqual(['lyra', 'kael', 'mira', 'oren']);

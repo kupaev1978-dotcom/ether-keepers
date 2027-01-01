@@ -100,6 +100,7 @@
   "boss": {
     "id": "boss-lumis-12",
     "name": "Небесный Люмис",
+    "portrait": "src/assets/bosses/boss-lumis-12.webp",
     "arena": "src/data/bosses.json#boss-lumis-12",
     "phases": [
       "Тёмный маршрут",
@@ -130,6 +131,7 @@
     "hasSixBuildingPairs": true,
     "hasMechanic": true,
     "hasBoss": true,
+    "hasBossPortrait": true,
     "hasAudio": true,
     "readyForRelease": true
   }

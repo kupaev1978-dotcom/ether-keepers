@@ -106,6 +106,7 @@
   "boss": {
     "id": "boss-tides",
     "name": "Приливень",
+    "portrait": null,
     "arena": "src/data/bosses.json#boss-tides",
     "phases": [],
     "status": "ready"
@@ -132,6 +133,7 @@
     "hasSixBuildingPairs": false,
     "hasMechanic": true,
     "hasBoss": true,
+    "hasBossPortrait": false,
     "hasAudio": true,
     "readyForRelease": false
   }
