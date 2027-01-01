@@ -249,6 +249,7 @@ import { consequenceForBoss, taskForIsland } from './core/journalCodex';
 
 import { TOKEN_PALETTE, tokenImage } from './render/textures';
 import { residentPortraitSvg } from './render/residentPortrait';
+import { islandBuildingsSvg } from './render/islandBuildings';
 import island02Background from './assets/island/island02-azure-thresholds.jpg';
 import island17Background from './assets/island/island17-cloud-labyrinths.jpg';
 import island18Background from './assets/island/island18-drifting-bridges.jpg';
@@ -879,8 +880,13 @@ function renderRestoreModal(fresh = -1): void {
     paintIslandPreview(preview, restored, fresh);
     preview.setAttribute('aria-label', `Изумрудный мыс: восстановлено ${restored} из ${buildings.length}`);
   } else {
-    previewWrap.hidden = true;
+    previewWrap.hidden = false;
     previewWrap.querySelector('.restore-before')?.remove();
+    previewWrap.classList.toggle('fresh', fresh >= 0);
+    previewWrap.classList.toggle('focused', selected === restored || selected < restored);
+    previewWrap.dataset.building = String(selected);
+    preview.innerHTML = islandBuildingsSvg(restoreIsland, buildings, restored, fresh);
+    preview.setAttribute('aria-label', `${island.name}: уникальные здания, восстановлено ${restored} из ${buildings.length}`);
   }
   const list = $('restore-list');
   list.innerHTML = '';
