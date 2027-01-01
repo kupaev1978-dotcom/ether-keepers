@@ -60,7 +60,7 @@ describe('Collections of crystals and artifacts', () => {
 
   it('unlocks the arena cup and the boss seal for duels and bosses', () => {
     const save: SaveData = defaultSave();
-    expect(BOSS_IDS).toHaveLength(13);
+    expect(BOSS_IDS).toHaveLength(14);
     save.duel.wins = 9;
     expect(refreshCollections(save).artifacts).toEqual([]);
     save.duel.wins = 10;

@@ -119,6 +119,12 @@
                 </svg>
                 <span>Журнал</span>
               </button>
+              <button id="btn-hall" class="menu-tab" type="button" aria-label="Зал хранителей">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M4 20h16M6 20V9m12 11V9M9 20v-8m6 8v-8M3 9l9-5 9 5" />
+                </svg>
+                <span>Хранители</span>
+              </button>
               <button id="btn-duel" class="menu-tab" type="button" aria-label="Дуэли с ботами">
                 <svg viewBox="0 0 24 24" aria-hidden="true">
                   <rect x="5" y="8" width="14" height="11" rx="3.5" />
@@ -191,6 +197,19 @@
           <div class="pill" id="journal-pill">0/10</div>
         </header>
         <div class="journal-body safe-bottom" id="journal-body"></div>
+      </section>
+
+      <!-- ЗАЛ ХРАНИТЕЛЕЙ -->
+      <section id="screen-hall" class="screen">
+        <header class="topbar safe-top">
+          <button id="hall-back" class="icon-btn" aria-label="Назад">‹</button>
+          <div class="topbar-title">
+            <div class="eyebrow">Спутники и их дары</div>
+            <h2>Зал хранителей</h2>
+          </div>
+          <div class="pill" id="hall-pill">0/0</div>
+        </header>
+        <div class="journal-body safe-bottom" id="hall-body"></div>
       </section>
 
       <!-- КАРТА ОСТРОВА -->

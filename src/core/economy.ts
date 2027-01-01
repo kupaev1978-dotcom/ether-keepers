@@ -204,26 +204,37 @@ export interface WheelSlice {
   short: string;
   title: string;
   reward: Reward;
+  /** Взвешенные шансы (этап 3): чем больше вес, тем чаще выпадает сектор. */
+  weight: number;
 }
 
 export const WHEEL_SLICES: WheelSlice[] = [
-  { short: '100', title: '100 монет', reward: { coins: 100 } },
-  { short: '💎3', title: '3 кристалла света', reward: { crystals: 3 } },
-  { short: '⚒', title: 'Световой резец', reward: { hammer: 1 } },
-  { short: '150', title: '150 монет', reward: { coins: 150 } },
-  { short: '🌀', title: 'Ветер перемен', reward: { shuffle: 1 } },
-  { short: '200', title: '200 монет', reward: { coins: 200 } },
-  { short: '🪶', title: 'Билет ветра и 80 монет', reward: { tickets: 1, coins: 80 } },
-  { short: '⏳', title: 'Часы Эфира: +1 ход', reward: { moves: 1 } },
-  { short: '250', title: '250 монет', reward: { coins: 250 } },
-  { short: '💎8', title: '8 кристаллов света', reward: { crystals: 8 } },
-  { short: '✦', title: 'Семя звезды', reward: { starter: 1 } },
-  { short: '⚒×2', title: 'Два световых резца и 80 монет', reward: { hammer: 2, coins: 80 } },
-  { short: '🌀×2', title: 'Два ветра перемен', reward: { shuffle: 2 } },
-  { short: '400', title: '400 монет и 5 кристаллов света', reward: { coins: 400, crystals: 5 } },
-  { short: '650', title: '650 монет, билет ветра и световой резец', reward: { coins: 650, tickets: 1, hammer: 1 } },
-  { short: '★', title: 'Сердце рассвета: 1200 монет и 15 кристаллов света', reward: { coins: 1200, crystals: 15 } },
+  { short: '100', title: '100 монет', reward: { coins: 100 }, weight: 10 },
+  { short: '💎3', title: '3 кристалла света', reward: { crystals: 3 }, weight: 8 },
+  { short: '⚒', title: 'Световой резец', reward: { hammer: 1 }, weight: 8 },
+  { short: '150', title: '150 монет', reward: { coins: 150 }, weight: 9 },
+  { short: '🌀', title: 'Ветер перемен', reward: { shuffle: 1 }, weight: 7 },
+  { short: '200', title: '200 монет', reward: { coins: 200 }, weight: 8 },
+  { short: '🪶', title: 'Билет ветра и 80 монет', reward: { tickets: 1, coins: 80 }, weight: 6 },
+  { short: '⏳', title: 'Часы Эфира: +1 ход', reward: { moves: 1 }, weight: 6 },
+  { short: '250', title: '250 монет', reward: { coins: 250 }, weight: 6 },
+  { short: '💎8', title: '8 кристаллов света', reward: { crystals: 8 }, weight: 4 },
+  { short: '✦', title: 'Семя звезды', reward: { starter: 1 }, weight: 4 },
+  { short: '⚒×2', title: 'Два световых резца и 80 монет', reward: { hammer: 2, coins: 80 }, weight: 3 },
+  { short: '🌀×2', title: 'Два ветра перемен', reward: { shuffle: 2 }, weight: 3 },
+  { short: '400', title: '400 монет и 5 кристаллов света', reward: { coins: 400, crystals: 5 }, weight: 2 },
+  { short: '650', title: '650 монет, билет ветра и световой резец', reward: { coins: 650, tickets: 1, hammer: 1 }, weight: 1 },
+  { short: '★', title: 'Сердце рассвета: 1200 монет и 15 кристаллов света', reward: { coins: 1200, crystals: 15 }, weight: 1 },
 ];
+
+/** Суммарный вес всех секторов колеса (этап 3: взвешенные шансы вместо равномерных). */
+export const WHEEL_TOTAL_WEIGHT = WHEEL_SLICES.reduce((sum, s) => sum + s.weight, 0);
+
+/** Шанс сектора в процентах (для подсказки игроку под колесом). */
+export function wheelSliceChance(index: number): number {
+  const slice = WHEEL_SLICES[index];
+  return slice ? (slice.weight / WHEEL_TOTAL_WEIGHT) * 100 : 0;
+}
 
 export function wheelClaimable(host: EconomyHost, today: string): boolean {
   const last = host.wheel.lastSpinDay;
@@ -235,7 +246,14 @@ export function wheelClaimable(host: EconomyHost, today: string): boolean {
 export function spinWheel(host: EconomyHost, today: string, rand: () => number = Math.random, unlockedLevel = 1501): { index: number; slice: WheelSlice } | null {
   if (!isWheelUnlocked(unlockedLevel)) return null;
   if (!wheelClaimable(host, today)) return null;
-  const index = Math.min(WHEEL_SLICES.length - 1, Math.max(0, Math.floor(rand() * WHEEL_SLICES.length)));
+  // Взвешенный выбор: rand ∈ [0,1) умножается на суммарный вес, сектор
+  // выбирается по накопленным интервалам весов (этап 3).
+  let roll = Math.min(0.999999999, Math.max(0, rand())) * WHEEL_TOTAL_WEIGHT;
+  let index = WHEEL_SLICES.length - 1;
+  for (let i = 0; i < WHEEL_SLICES.length; i++) {
+    roll -= WHEEL_SLICES[i]!.weight;
+    if (roll < 0) { index = i; break; }
+  }
   const slice = WHEEL_SLICES[index]!;
   addReward(host.wallet, slice.reward, host.resources);
   host.wheel.lastSpinDay = today;

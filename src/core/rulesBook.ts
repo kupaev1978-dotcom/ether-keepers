@@ -92,6 +92,10 @@ function obstacleArt(kind: string): string {
       return frame(`<path d="M60 74C32 74 24 54 32 36C38 48 46 48 44 22C60 34 66 48 70 56C76 46 82 40 84 28C98 48 94 74 60 74Z" fill="#ff8a3d" stroke="#a23b1e" stroke-width="3"/><path d="M60 66C47 66 44 56 48 48C52 54 58 50 60 42C66 52 76 54 70 64C68 66 64 66 60 66Z" fill="#ffe37a"/>`);
     case 'root':
       return frame(`<path d="M18 48Q40 32 60 46Q80 60 102 42M24 64Q44 48 60 62Q80 76 98 58M38 28Q58 46 82 26" fill="none" stroke="#7a5539" stroke-width="6" stroke-linecap="round"/><path d="M40 54q6 8 2 16M76 60q-4 8 0 14" fill="none" stroke="#9d7650" stroke-width="3" stroke-linecap="round"/>`);
+    case 'thorn':
+      return frame(`<g fill="#c9a7ff"><path d="M60 18l6 22 22-8-14 18 22 4-22 10 14 18-22-6-2 24-8-20-16 14 4-22-22 4 16-16-22-8 24-4-10-20 20 8Z"/></g><circle cx="60" cy="52" r="7" fill="#e9dcff"/>`);
+    case 'mirror':
+      return frame(`<rect x="28" y="18" width="64" height="56" rx="5" fill="#cfe4f5" stroke="#7d94a8" stroke-width="4"/><path d="M44 66L62 30M62 62L78 38" stroke="#5a7890" stroke-width="3" stroke-linecap="round"/>`);
     default:
       return frame(`<circle cx="60" cy="46" r="24" fill="${STONE}" stroke="${STONE_DARK}" stroke-width="4"/>`);
   }
@@ -156,6 +160,8 @@ export function buildRulePages(unlockedLevel: number, levels: readonly LevelDef[
     ['lock', 'Печать замка', 'Собери фишку с ключом-светлячком, чтобы снять слой печати замка. После этого появится новый ключ.'],
     ['heat', 'Раскалённая печать', 'Раскалённая печать не даёт фишке двигаться. Снять её можно только вспышкой в клетке.'],
     ['root', 'Корни скверны', 'Корни скверны не боятся вспышки: рубите их совпадением рядом, световым резцом или прямым ударом способности.'],
+    ['thorn', 'Шипы забвения', 'Шипы забвения снимаются только вспышкой: стрелой рассвета, ядром, вестником или сферой. Обычное совпадение рядом их не берёт.'],
+    ['mirror', 'Зеркальная печать', 'Зеркальная печать снимается только прямым совпадением в её клетку — вспышка отражается и не вредит ей.'],
   ];
   for (const [kind, title, text] of obstaclePages) {
     if (seen.has(kind)) add(`obstacle-${kind}`, title, text, obstacleArt(kind), BOOK_FULL_UNLOCK_LEVEL);

@@ -10,12 +10,13 @@ const root = process.cwd();
 describe('Audit fixes: moves and island before start', () => {
   it('shows final moves with the Spark bonus before a level opens', () => {
     const level = LEVELS.find((entry) => entry.id === 31)!;
-    expect(level.moves).toBe(20);
-    expect(movesWithSparkBonus(level.moves, sparkStageForXp(0).stage)).toBe(20);
-    expect(movesWithSparkBonus(level.moves, sparkStageForXp(40).stage)).toBe(21);
-    expect(movesWithSparkBonus(level.moves, sparkStageForXp(180).stage)).toBe(22);
+    // Лимит хода уровня 31 откалиброван симуляцией бота (коридор 65–75%):
+    // тест проверяет именно бонус Искры поверх фактического лимита, а не само число.
+    expect(movesWithSparkBonus(level.moves, sparkStageForXp(0).stage)).toBe(level.moves);
+    expect(movesWithSparkBonus(level.moves, sparkStageForXp(40).stage)).toBe(level.moves + 1);
+    expect(movesWithSparkBonus(level.moves, sparkStageForXp(180).stage)).toBe(level.moves + 2);
     const finalMoves = movesWithSparkBonus(level.moves, sparkStageForXp(180).stage);
-    expect(`${finalMoves} ${movesWord(finalMoves)}`).toBe('22 хода');
+    expect(`${finalMoves} ${movesWord(finalMoves)}`).toBe(`${level.moves + 2} ${movesWord(level.moves + 2)}`);
   });
 
   it('declines the word «ход» for every move count', () => {

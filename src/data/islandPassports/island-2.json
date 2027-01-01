@@ -1,0 +1,138 @@
+{
+  "schemaVersion": 1,
+  "id": 2,
+  "name": "Лазурные пороги",
+  "levelRange": [
+    31,
+    60
+  ],
+  "status": "assets-pending",
+  "theme": {
+    "environment": "Водопады и бирюзовые пороги над облаками",
+    "palette": [
+      "#0a2247",
+      "#133a6b",
+      "#38bdf8"
+    ],
+    "mechanic": {
+      "id": "tides",
+      "name": "Приливы",
+      "description": "Потоки переносят фишки через порталы, а ключи открывают затонувшие замки.",
+      "tutorialLevels": [
+        31,
+        32,
+        33,
+        34,
+        35
+      ]
+    }
+  },
+  "assets": {
+    "verticalBackground": "src/assets/island/island2-vertical-background.webp",
+    "storyPanorama": "src/assets/island/island2-story-panorama.webp",
+    "residentPortrait": "src/assets/characters/island2-nero.webp",
+    "mobileBackground": "src/assets/island/island2-mobile-background.webp",
+    "sourceArchiveRequired": true
+  },
+  "resident": {
+    "name": "Неро",
+    "role": "Смотритель порогов",
+    "identityAnchors": {
+      "ageRange": "40-45",
+      "faceShape": "square strong",
+      "hair": "dark wet-look hair tied back in a low ponytail with grey at the temples",
+      "skinTone": "weathered warm tan",
+      "bodyType": "sturdy broad shoulders",
+      "distinctiveFeature": "short neat beard touched with grey, brass tide-gauge pendant, sluice key ring and rolled tide chart"
+    },
+    "portraitStatus": "ready"
+  },
+  "buildings": [
+    {
+      "id": "island2-building1",
+      "name": "Водяное колесо",
+      "assetKey": "island2-waterwheel",
+      "restoredAsset": null,
+      "ruinedAsset": null,
+      "site": "empty-restoration-site-1",
+      "status": "pending-generation"
+    },
+    {
+      "id": "island2-building2",
+      "name": "Шлюз прилива",
+      "assetKey": "island2-tide-lock",
+      "restoredAsset": null,
+      "ruinedAsset": null,
+      "site": "empty-restoration-site-2",
+      "status": "pending-generation"
+    },
+    {
+      "id": "island2-building3",
+      "name": "Подвесной мост",
+      "assetKey": "island2-suspension-bridge",
+      "restoredAsset": null,
+      "ruinedAsset": null,
+      "site": "empty-restoration-site-3",
+      "status": "pending-generation"
+    },
+    {
+      "id": "island2-building4",
+      "name": "Сторожевая башня порогов",
+      "assetKey": "island2-watchtower",
+      "restoredAsset": null,
+      "ruinedAsset": null,
+      "site": "empty-restoration-site-4",
+      "status": "pending-generation"
+    },
+    {
+      "id": "island2-building5",
+      "name": "Причал лодок",
+      "assetKey": "island2-pier",
+      "restoredAsset": null,
+      "ruinedAsset": null,
+      "site": "empty-restoration-site-5",
+      "status": "pending-generation"
+    },
+    {
+      "id": "island2-building6",
+      "name": "Кристалл лазурного потока",
+      "assetKey": "island2-azure-heart",
+      "restoredAsset": null,
+      "ruinedAsset": null,
+      "site": "empty-restoration-site-6",
+      "status": "pending-generation"
+    }
+  ],
+  "boss": {
+    "id": "boss-tides",
+    "name": "Приливень",
+    "arena": "src/data/bosses.json#boss-tides",
+    "phases": [],
+    "status": "ready"
+  },
+  "audio": {
+    "musicTheme": "Лазурные пороги: root 293.66 Hz, tempo 0.3 (процедурная тема audio.ts по IslandDef острова 2)",
+    "ambientSound": "Шум водопадов и прибоя порогов: процедурный шум воды (audio.ts, тема острова)",
+    "status": "ready"
+  },
+  "layers": [
+    "sky-and-distant-clouds",
+    "distant-waterfall-architecture",
+    "landscape-with-empty-restoration-sites",
+    "ruined-or-restored-buildings",
+    "resident-and-keepers",
+    "water-particles-and-mist",
+    "foreground-water",
+    "interface"
+  ],
+  "completeness": {
+    "hasVerticalBackground": true,
+    "hasStoryPanorama": true,
+    "hasResidentPortrait": true,
+    "hasSixBuildingPairs": false,
+    "hasMechanic": true,
+    "hasBoss": true,
+    "hasAudio": true,
+    "readyForRelease": false
+  }
+}

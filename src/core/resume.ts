@@ -127,6 +127,7 @@ function sanitizeResearch(raw: unknown): ResearchState | undefined {
   if (!isRecord(raw) || !Array.isArray(raw.discovered) || !Array.isArray(raw.safePointsVisited) || !Array.isArray(raw.elevatorsUsed)) return undefined;
   return {
     turns: Math.max(0, intOf(raw.turns)),
+    hits: Math.max(0, intOf(raw.hits)),
     discovered: raw.discovered.map((v) => v === true),
     safePointsVisited: raw.safePointsVisited.map((v) => Math.max(0, intOf(v))).filter((v, i, a) => a.indexOf(v) === i),
     elevatorsUsed: raw.elevatorsUsed.map((v) => Math.max(0, intOf(v))).filter((v, i, a) => a.indexOf(v) === i),

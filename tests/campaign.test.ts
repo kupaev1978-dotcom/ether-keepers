@@ -228,8 +228,10 @@ describe('Campaign plan', () => {
         } else if (g.type === 'collect') {
           expect(g.color).toBeLessThan(level.colors);
         } else if (g.type === 'clear') {
+          // Игра засчитывает каждый уровень прочности блокера (board.ts:
+          // breaks[kind]++ при снятии каждого hp), поэтому считаем hp, а не клетки.
           const objects =
-            (layout?.blockers ?? []).length +
+            (layout?.blockers ?? []).reduce((sum, b) => sum + (b.hp ?? 1), 0) +
             (layout?.ice ?? []).reduce((sum, c) => sum + (c.hp ?? 1), 0) +
             (layout?.heat ?? []).reduce((sum, c) => sum + (c.hp ?? 1), 0) +
             (layout?.chains ?? []).reduce((sum, c) => sum + (c.hp ?? 1), 0) +

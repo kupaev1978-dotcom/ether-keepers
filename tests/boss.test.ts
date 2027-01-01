@@ -23,15 +23,16 @@ import {
   simulateBoss,
   validateBoss,
 } from '../src/core/bosses';
+import { islandEndLevel } from '../src/core/levels';
 import { guardianCapeMarkup } from '../src/render/guardian';
 import { defaultSave } from '../src/save/db';
 
 describe('Island bosses', () => {
   it('defines one guardian for each island with valid data', () => {
-    expect(BOSS_DEFS).toHaveLength(13);
-    expect(new Set(BOSS_IDS).size).toBe(13);
-    expect(BOSS_DEFS.map((b) => b.island).sort((a, b) => a - b)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 20, 21, 22]);
-    expect(new Set(BOSS_DEFS.map((b) => b.name)).size).toBe(13);
+    expect(BOSS_DEFS).toHaveLength(14);
+    expect(new Set(BOSS_IDS).size).toBe(14);
+    expect(BOSS_DEFS.map((b) => b.island).sort((a, b) => a - b)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 20, 21, 22]);
+    expect(new Set(BOSS_DEFS.map((b) => b.name)).size).toBe(14);
     for (const boss of BOSS_DEFS) {
       expect(validateBoss(boss), boss.id).toEqual([]);
       expect(boss.hp).toBeGreaterThan(0);
@@ -57,7 +58,7 @@ describe('Island bosses', () => {
     for (const boss of BOSS_DEFS) {
       const save = defaultSave();
       expect(bossUnlocked(save, boss)).toBe(false);
-      save.progress.stars[String(boss.island * 30)] = 1;
+      save.progress.stars[String(islandEndLevel(boss.island))] = 1;
       expect(bossUnlocked(save, boss)).toBe(true);
     }
     const save = defaultSave();

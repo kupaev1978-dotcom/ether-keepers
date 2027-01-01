@@ -8,10 +8,10 @@ export const COLOR_NAMES = ['Огненный рубин', 'Капля росы'
 export type Special = 'none' | 'rocketH' | 'rocketV' | 'dragon' | 'bomb' | 'sphere';
 
 /** Все виды препятствий и клеточных механик, которые считаются в целях. */
-export type ObstacleKind = 'ice' | 'fog' | 'dark' | 'chain' | 'crate' | 'stone' | 'vine' | 'lock' | 'heat' | 'root';
+export type ObstacleKind = 'ice' | 'fog' | 'dark' | 'chain' | 'crate' | 'stone' | 'vine' | 'lock' | 'heat' | 'root' | 'thorn' | 'mirror';
 
 /** Препятствия, которые занимают клетку целиком (в ней нет фишки). */
-export type BlockerKind = 'crate' | 'stone' | 'vine' | 'lock' | 'root';
+export type BlockerKind = 'crate' | 'stone' | 'vine' | 'lock' | 'root' | 'thorn' | 'mirror';
 
 export const OBSTACLE_NAMES: Record<ObstacleKind, string> = {
   ice: 'ледяную печать',
@@ -24,9 +24,11 @@ export const OBSTACLE_NAMES: Record<ObstacleKind, string> = {
   lock: 'печати замка',
   heat: 'раскалённые печати',
   root: 'корни скверны',
+  thorn: 'шипы забвения',
+  mirror: 'зеркальные печати',
 };
 
-export const BLOCKER_KINDS: BlockerKind[] = ['crate', 'stone', 'vine', 'lock', 'root'];
+export const BLOCKER_KINDS: BlockerKind[] = ['crate', 'stone', 'vine', 'lock', 'root', 'thorn', 'mirror'];
 
 export type ObstacleCounts = Record<ObstacleKind, number>;
 

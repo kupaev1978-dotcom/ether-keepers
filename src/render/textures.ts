@@ -1576,6 +1576,8 @@ export function getTokenTextures(colorblind: boolean, themeId = 'emerald'): Toke
       vine: [Texture.from(blockerCanvas('vine', 1)), Texture.from(blockerCanvas('vine', 2))],
       lock: [Texture.from(blockerCanvas('lock', 1)), Texture.from(blockerCanvas('lock', 2)), Texture.from(blockerCanvas('lock', 3))],
       root: [Texture.from(blockerCanvas('root', 1)), Texture.from(blockerCanvas('root', 2))],
+      thorn: [Texture.from(blockerCanvas('thorn', 1)), Texture.from(blockerCanvas('thorn', 2))],
+      mirror: [Texture.from(blockerCanvas('mirror', 1)), Texture.from(blockerCanvas('mirror', 2))],
     },
     ice: [Texture.from(iceCanvas(1)), Texture.from(iceCanvas(2))],
     chain: [Texture.from(chainCanvas(1)), Texture.from(chainCanvas(2))],
@@ -1607,8 +1609,165 @@ function blockerCanvas(kind: BlockerKind, hp: number): HTMLCanvasElement {
     case 'root':
       paintRoot(ctx, hp);
       break;
+    case 'thorn':
+      paintThorn(ctx, hp);
+      break;
+    case 'mirror':
+      paintMirror(ctx, hp);
+      break;
   }
   return canvas;
+}
+
+/** Шипы забвения (этап 3): снимаются только вспышкой бонуса. */
+function paintThorn(ctx: CanvasRenderingContext2D, hp: number): void {
+  // Тот же язык, что у остальных печатей: каменный блок-основа с тёмной
+  // круглой печатью скверны, фиолетовым свечением трещин, бликом и точками hp.
+  ctx.save();
+  const x = 20;
+  const y = 26;
+  const w = 120;
+  const h = 108;
+  glow(ctx, 'rgba(150,140,220,0.8)', 14);
+  ctx.beginPath();
+  ctx.roundRect(x, y, w, h, 16);
+  const g = ctx.createLinearGradient(0, y, 0, y + h);
+  g.addColorStop(0, '#d9d2e4');
+  g.addColorStop(0.5, '#a99ec0');
+  g.addColorStop(1, '#6f6390');
+  ctx.fillStyle = g;
+  ctx.fill();
+  ctx.shadowBlur = 0;
+  ctx.strokeStyle = '#332b4d';
+  ctx.lineWidth = 6;
+  ctx.stroke();
+  // тёмная круглая печать с фиолетовым свечением, как у ящика
+  glow(ctx, 'rgba(168,140,255,0.9)', 10);
+  ctx.beginPath();
+  ctx.arc(80, 80, 30, 0, Math.PI * 2);
+  ctx.fillStyle = '#241b4d';
+  ctx.fill();
+  ctx.shadowBlur = 0;
+  ctx.strokeStyle = '#8f7fe0';
+  ctx.lineWidth = 4;
+  ctx.stroke();
+  ctx.strokeStyle = '#c4b5fd';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.arc(80, 80, 21, 0, Math.PI * 2);
+  ctx.stroke();
+  // шипы-кольцо внутри печати: их берёт только вспышка
+  const spikes = hp >= 2 ? 9 : 6;
+  ctx.fillStyle = '#c9b8ff';
+  for (let i = 0; i < spikes; i++) {
+    const a = (i / spikes) * Math.PI * 2;
+    const cx = 80 + Math.cos(a) * 17;
+    const cy = 80 + Math.sin(a) * 17;
+    ctx.beginPath();
+    ctx.moveTo(cx + Math.cos(a) * 11, cy + Math.sin(a) * 11);
+    ctx.lineTo(cx + Math.cos(a + 2.5) * 4, cy + Math.sin(a + 2.5) * 4);
+    ctx.lineTo(cx + Math.cos(a - 2.5) * 4, cy + Math.sin(a - 2.5) * 4);
+    ctx.closePath();
+    ctx.fill();
+  }
+  ctx.fillStyle = '#e9dcff';
+  ctx.beginPath();
+  ctx.arc(80, 80, hp >= 2 ? 7 : 5, 0, Math.PI * 2);
+  ctx.fill();
+  if (hp <= 1) {
+    ctx.strokeStyle = 'rgba(36,27,77,0.9)';
+    ctx.lineWidth = 5;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(104, 38);
+    ctx.lineTo(94, 58);
+    ctx.lineTo(108, 74);
+    ctx.stroke();
+  }
+  highlight(ctx, x + 40, y + 22, 24, 9, -0.4);
+  pips(ctx, Math.max(1, hp));
+  ctx.restore();
+}
+
+/** Зеркальная печать (этап 3): снимается только прямым совпадением в клетку. */
+function paintMirror(ctx: CanvasRenderingContext2D, hp: number): void {
+  // Зеркальная печать в том же стиле: бледно-голубой руинный блок (как камень),
+  // угасший маршрут света с отражением и трещины по прочности.
+  ctx.save();
+  const pts: [number, number][] = [
+    [80, 14],
+    [134, 42],
+    [142, 108],
+    [104, 148],
+    [52, 146],
+    [18, 104],
+    [24, 44],
+  ];
+  glow(ctx, 'rgba(150,190,230,0.8)', 14);
+  ctx.beginPath();
+  pts.forEach(([x, y], i) => (i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y)));
+  ctx.closePath();
+  const g = ctx.createLinearGradient(30, 20, 130, 150);
+  g.addColorStop(0, '#dfeaf2');
+  g.addColorStop(0.5, '#9db4c4');
+  g.addColorStop(1, '#5d7488');
+  ctx.fillStyle = g;
+  ctx.fill();
+  ctx.shadowBlur = 0;
+  ctx.strokeStyle = '#2c3e4f';
+  ctx.lineWidth = 6;
+  ctx.stroke();
+  // зеркальный маршрут: линия и её бледное отражение
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  ctx.strokeStyle = 'rgba(44,62,79,0.75)';
+  ctx.lineWidth = 5;
+  ctx.beginPath();
+  ctx.moveTo(48, 108);
+  ctx.lineTo(72, 76);
+  ctx.lineTo(94, 92);
+  ctx.lineTo(116, 52);
+  ctx.stroke();
+  ctx.strokeStyle = 'rgba(223,234,242,0.65)';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(48, 118);
+  ctx.lineTo(72, 86);
+  ctx.lineTo(94, 102);
+  ctx.lineTo(116, 62);
+  ctx.stroke();
+  for (const [x, y] of [[48, 108], [72, 76], [94, 92], [116, 52]] as const) {
+    ctx.beginPath();
+    ctx.arc(x, y, 7, 0, Math.PI * 2);
+    ctx.fillStyle = '#33415599';
+    ctx.fill();
+    ctx.strokeStyle = '#2c3e4f';
+    ctx.lineWidth = 3;
+    ctx.stroke();
+  }
+  if (hp <= 2) {
+    ctx.strokeStyle = 'rgba(44,62,79,0.85)';
+    ctx.lineWidth = hp === 1 ? 6 : 4;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.beginPath();
+    ctx.moveTo(58, 42);
+    ctx.lineTo(70, 66);
+    ctx.lineTo(54, 87);
+    if (hp === 1) {
+      ctx.lineTo(69, 106);
+      ctx.lineTo(62, 132);
+      ctx.moveTo(70, 66);
+      ctx.lineTo(103, 73);
+      ctx.lineTo(116, 96);
+      ctx.moveTo(54, 87);
+      ctx.lineTo(34, 105);
+    }
+    ctx.stroke();
+  }
+  highlight(ctx, 62, 40, 20, 9, -0.5);
+  pips(ctx, hp);
+  ctx.restore();
 }
 
 export function destroyTokenTextures(textures: TokenTextures): void {

@@ -4,6 +4,7 @@ import { pickBotMove } from './bot';
 import type { Reward } from './economy';
 import { createRng, hashSeed } from './rng';
 import type { LevelDef, LevelLayout, MoveResult, Pos } from './types';
+import { islandEndLevel } from './levels';
 
 /** Боссы островов: арены, здоровье, контратаки и награды. */
 
@@ -73,7 +74,9 @@ export function bossForIsland(island: number): BossDef | undefined {
 
 /** Босс выходит на бой, когда финальный уровень острова пройден хотя бы на звезду. */
 export function bossUnlocked(host: { progress: { stars: Record<string, number> } }, boss: BossDef): boolean {
-  return Number(host.progress.stars[String(boss.island * 30)] ?? 0) >= 1;
+  // Раньше считалось island*30 (верно только для островов 1–10 по 30 уровней).
+  // Для длинных островов финал — islandEndLevel: остров 12 открывается после уровня 500.
+  return Number(host.progress.stars[String(islandEndLevel(boss.island))] ?? 0) >= 1;
 }
 
 export function bossLevel(boss: BossDef): LevelDef {

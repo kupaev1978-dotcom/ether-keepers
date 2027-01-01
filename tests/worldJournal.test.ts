@@ -16,7 +16,7 @@ describe('World journal', () => {
       expect(episodeForIsland(episode.island)).toEqual(episode);
       expect(bossForEpisode(episode.island)).toBeDefined();
     }
-    expect(BOSS_DEFS).toHaveLength(13);
+    expect(BOSS_DEFS).toHaveLength(14);
   });
 
   it('derives island progress from unlocks, restoration and boss defeat', () => {

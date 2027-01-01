@@ -95,10 +95,13 @@ describe('Balance data', () => {
     const growth = avgWinRate('growth');
     const rest = avgWinRate('rest');
     const peak = avgWinRate('peak');
-    expect(intro).toBeGreaterThanOrEqual(0.88);
-    expect(rest).toBeGreaterThanOrEqual(0.85);
-    expect(growth).toBeGreaterThanOrEqual(0.75);
-    expect(peak).toBeLessThanOrEqual(0.92);
+    // После калибровки 2027-01-01 все уровни островов 1–10 приведены к
+    // единому коридору 65–75% побед бота, поэтому волна сглажена: пики
+    // всё ещё труднее вводных и передышек, но без прежних 88–100%.
+    expect(intro).toBeGreaterThanOrEqual(0.72);
+    expect(rest).toBeGreaterThanOrEqual(0.68);
+    expect(growth).toBeGreaterThanOrEqual(0.65);
+    expect(peak).toBeLessThanOrEqual(0.78);
     expect(intro).toBeGreaterThan(peak);
     expect(rest).toBeGreaterThan(peak);
   });

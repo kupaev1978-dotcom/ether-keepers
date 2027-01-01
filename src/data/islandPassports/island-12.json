@@ -6,7 +6,7 @@
     401,
     500
   ],
-  "status": "assets-pending",
+  "status": "ready",
   "theme": {
     "environment": "Световые маршруты над бирюзовыми облаками",
     "palette": [
@@ -98,16 +98,20 @@
     }
   ],
   "boss": {
-    "id": null,
-    "name": null,
-    "arena": null,
-    "phases": [],
-    "status": "not-defined"
+    "id": "boss-lumis-12",
+    "name": "Небесный Люмис",
+    "arena": "src/data/bosses.json#boss-lumis-12",
+    "phases": [
+      "Тёмный маршрут",
+      "Цепи проводника",
+      "Морозный свет"
+    ],
+    "status": "ready"
   },
   "audio": {
-    "musicTheme": null,
-    "ambientSound": null,
-    "status": "not-defined"
+    "musicTheme": "Маршруты света: root 740 Hz, tempo 0.9 (процедурная тема audio.ts по IslandDef острова 12)",
+    "ambientSound": "Световой ветер над бирюзовыми облаками: процедурный шум ветра и звон проводников (audio.ts, тема острова)",
+    "status": "ready"
   },
   "layers": [
     "sky-and-distant-clouds",
@@ -125,8 +129,8 @@
     "hasResidentPortrait": true,
     "hasSixBuildingPairs": true,
     "hasMechanic": true,
-    "hasBoss": false,
-    "hasAudio": false,
-    "readyForRelease": false
+    "hasBoss": true,
+    "hasAudio": true,
+    "readyForRelease": true
   }
 }

@@ -1,21 +1,16 @@
 import type { IslandDef } from './levels';
-import type { LevelDef, LevelGoal, Pos } from './types';
+import { generateLongIsland, type LongIslandSpec } from './longIslands';
+import type { LevelDef } from './types';
 
 export const ISLAND_20: IslandDef = { id: 20, name: 'Подземные жилы', bg: ['#16152f', '#47356b'], accent: '#d9b8ff', root: 1420, tempo: 0.62, campaign: { opening: 'Под островами открылись глубокие слои Эфира, где кристаллы растут в темноте.', problem: 'Старые шахты скрывают безопасные тропы и требуют внимательного исследования.', mechanic: { id: 'limited-visibility', name: 'Ограниченная видимость', description: 'Карта открывается постепенно после успешных ходов; причина каждого открытия сообщается игроку.' }, conflict: 'Шахтёр Илара ищет путь к первому кристальному лифту.', finalBoss: 'Глубинный Страж', restorationReward: { name: 'Сердце жил', description: 'Стабилизирует шахты и освещает нижние слои.', icon: '💎' } } };
 export const ISLAND_21: IslandDef = { id: 21, name: 'Кристальные шахты', bg: ['#102b3a', '#286b78'], accent: '#9efff0', root: 1450, tempo: 0.6, campaign: { opening: 'Лифты связали несколько уровней подземных островов.', problem: 'Кристальные обвалы меняют знакомые маршруты, но безопасные точки сохраняют прогресс.', mechanic: { id: 'crystal-elevators', name: 'Кристальные лифты', description: 'Лифты и безопасные точки переносят исследование между глубокими слоями.' }, conflict: 'Лифтовик Таро восстанавливает шахтные подъёмники.', finalBoss: 'Лифтовой Колосс', restorationReward: { name: 'Ключ глубины', description: 'Открывает стабильные переходы между шахтами.', icon: '🔷' } } };
 export const ISLAND_22: IslandDef = { id: 22, name: 'Бездна Эфира', bg: ['#090d25', '#253d78'], accent: '#b8d5ff', root: 1480, tempo: 0.58, campaign: { opening: 'В бездне видны следы древних хранителей и новый слой живого Эфира.', problem: 'Туман глубины проверяет память, но исследовательские цели не мешают обычной игре.', mechanic: { id: 'deep-ether', name: 'Исследование глубин', description: 'Открой требуемую часть карты, посещай безопасные точки и используй лифты.' }, conflict: 'Архивист Севра должна доказать, что бездна проходима.', finalBoss: 'Хранитель Глубин', restorationReward: { name: 'Компас глубин', description: 'Показывает безопасный путь в следующих слоях.', icon: '🧭' } } };
-const islands = { 20: ISLAND_20, 21: ISLAND_21, 22: ISLAND_22 } as const;
-const p = (r: number, c: number): Pos => ({ r, c });
-function level(index: number, island: 20 | 21 | 22): LevelDef {
-  const id = island === 20 ? 1201 + index : island === 21 ? 1301 + index : 1401 + index;
-  const hidden = [p(0, 0), p(0, 7), p(1, 1), p(1, 6), p(2, 2), p(2, 5), p(3, 3), p(3, 4), p(4, 2), p(4, 5), p(5, 1), p(5, 6)];
-  const final = index === 99;
-  const goals: LevelGoal[] = [{ type: 'collect', color: index % 6, count: 12 + Math.floor(index / 25) }];
-  if (index % 4 === 0) goals.push({ type: 'score', count: 1250 + index * 8 });
-  return { id, island, name: island === 20 ? `Жила 20-${index + 1}` : island === 21 ? `Лифт 21-${index + 1}` : `Слой бездны 22-${index + 1}`, width: 8, height: 8, moves: final ? 32 : Math.max(18, 30 - Math.floor(index / 35)), colors: 6, seed: 20000 + id, goals, tip: 'Исследовательская цель не заменяет цели поля. После успешных ходов новая область откроется с объяснением причины.', layout: { blockers: [{ r: 7, c: index % 6, kind: 'stone', hp: 1 }], crystal: [p(7, 7)], forge: [p(6, 6)] }, research: { hidden, mines: [p(2, 3), p(5, 4)], elevators: [p(6, 1), p(6, 6)], safePoints: [p(7, 1), p(7, 6)], required: 6 + (index % 4), revealEvery: 2 + (index % 3), safePointEvery: 4 + (index % 3), elevatorEvery: 6 + (index % 4), revealReason: 'Кристальный резонанс после успешного хода осветил новый участок карты.' } };
-}
-export function generateIsland20Levels(): LevelDef[] { return Array.from({ length: 100 }, (_, i) => level(i, 20)); }
-export function generateIsland21Levels(): LevelDef[] { return Array.from({ length: 100 }, (_, i) => level(i, 21)); }
-export function generateIsland22Levels(): LevelDef[] { return Array.from({ length: 100 }, (_, i) => level(i, 22)); }
+
+const SPEC_20: LongIslandSpec = { island: 20, def: ISLAND_20, startId: 1201, seedBase: 20200, names: ['Жила 20', 'Вход в жилу', 'Кристальный склад', 'Фонари шахты', 'Сердце шахты'], tip: 'Исследование открывается от ходов, которые касаются скрытых клеток, шахт, лифтов и безопасных точек.', baseMoves: 15 };
+const SPEC_21: LongIslandSpec = { island: 21, def: ISLAND_21, startId: 1301, seedBase: 21200, names: ['Лифт 21', 'Лифтовая башня', 'Глубокая шахта', 'Безопасный пост', 'Ключ глубины'], tip: 'Исследование открывается от ходов, которые касаются скрытых клеток, шахт, лифтов и безопасных точек.', baseMoves: 15 };
+const SPEC_22: LongIslandSpec = { island: 22, def: ISLAND_22, startId: 1401, seedBase: 22200, names: ['Слой бездны 22', 'Врата бездны', 'Архив глубин', 'Смотровой колодец', 'Компас глубин'], tip: 'Исследование открывается от ходов, которые касаются скрытых клеток, шахт, лифтов и безопасных точек.', baseMoves: 16 };
+export function generateIsland20Levels(): LevelDef[] { return generateLongIsland(SPEC_20); }
+export function generateIsland21Levels(): LevelDef[] { return generateLongIsland(SPEC_21); }
+export function generateIsland22Levels(): LevelDef[] { return generateLongIsland(SPEC_22); }
 export function generateIsland20To22Levels(): LevelDef[] { return [...generateIsland20Levels(), ...generateIsland21Levels(), ...generateIsland22Levels()]; }
-export function island20To22(id: number): IslandDef { return islands[id as 20 | 21 | 22] ?? ISLAND_20; }
+export function island20To22(id: number): IslandDef { const map: Record<number, IslandDef> = { 20: ISLAND_20, 21: ISLAND_21, 22: ISLAND_22 }; return map[id] ?? ISLAND_20; }

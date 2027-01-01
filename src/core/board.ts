@@ -123,7 +123,7 @@ export interface BoardSnapshot {
 }
 
 const SPECIALS: Special[] = ['none', 'rocketH', 'rocketV', 'dragon', 'bomb', 'sphere'];
-const BLOCKER_KINDS: Blocker['kind'][] = ['crate', 'stone', 'vine', 'lock', 'root'];
+const BLOCKER_KINDS: Blocker['kind'][] = ['crate', 'stone', 'vine', 'lock', 'root', 'thorn', 'mirror'];
 
 export class Board {
   readonly width: number;
@@ -945,13 +945,18 @@ export class Board {
   /**
    * Двойное касание по бонусу: бонус срабатывает на месте, не меняясь с соседом.
    * Ход тратит вызывающий код; цепная реакция от взрыва бесплатна.
+   * Для вестника (dragon) игрок может выбрать цель сам (этап 3): тогда его
+   * 3×3 накрывает выбранную клетку, а не автоцель pickDragonTarget().
    */
-  activateBonus(r: number, c: number): MoveResult | null {
+  activateBonus(r: number, c: number, dragonTarget?: Pos): MoveResult | null {
     if (!this.inBounds(r, c) || this.isLockedTile(r, c)) return null;
     const tile = this.get(r, c);
     if (!tile || tile.special === 'none') return null;
+    const target = dragonTarget && this.inBounds(dragonTarget.r, dragonTarget.c) && !this.hole[dragonTarget.r * this.width + dragonTarget.c]
+      ? dragonTarget
+      : undefined;
     const acc = this.newAcc();
-    this.runCascades(acc, { specialSource: { r, c } });
+    this.runCascades(acc, { specialSource: { r, c }, dragonTarget: target });
     let shuffled = false;
     if (!this.hasValidMove()) {
       acc.steps.push({ kind: 'shuffle', layout: this.shuffleLayout() });
@@ -966,12 +971,14 @@ export class Board {
     initial: {
       comboSource?: { pa: Pos; pb: Pos; ta: Tile; tb: Tile } | null;
       specialSource?: Pos | null;
+      dragonTarget?: Pos | null;
       firstGroups?: MatchGroup[] | null;
     },
   ): void {
     const W = this.width;
     let comboSource = initial.comboSource ?? null;
     let specialSource = initial.specialSource ?? null;
+    const playerDragonTarget = initial.dragonTarget ?? null;
     let firstGroups = initial.firstGroups ?? null;
     let beltsDone = this.belts.length === 0;
     let shiftingDone = !this.shiftCell.some((v) => v);
@@ -1006,7 +1013,7 @@ export class Board {
         const tile = this.get(sp.r, sp.c);
         if (tile && tile.special !== 'none') {
           clearSet.add(keyOf(sp, W));
-          this.expandSpecials(clearSet, blastSet, protectedKeys);
+          this.expandSpecials(clearSet, blastSet, protectedKeys, playerDragonTarget);
           this.clearIteration(acc, clearSet, blastSet, matchSet, [], null);
         }
       } else {
@@ -1622,6 +1629,10 @@ export class Board {
         else if (blocker.kind === 'vine' || blocker.kind === 'root') damage = directBlockers?.has(i) || touchesMatch(r, c) ? 1 : 0;
         else if (blocker.kind === 'stone') damage = directBlockers?.has(i) || blastSet.has(i) ? 1 : 0;
         else if (blocker.kind === 'lock') damage = directBlockers?.has(i) ? 1 : 0;
+        // Новые печати (этап 3): шипы снимаются только вспышкой бонуса,
+        // зеркальная печать — только прямым попаданием совпадения в клетку.
+        else if (blocker.kind === 'thorn') damage = blastSet.has(i) ? 1 : 0;
+        else if (blocker.kind === 'mirror') damage = directBlockers?.has(i) ? 1 : 0;
         if (damage <= 0) continue;
         blocker.hp -= damage;
         if (blocker.hp <= 0) {
@@ -1759,7 +1770,7 @@ export class Board {
     this.gravityInto(acc);
   }
 
-  private expandSpecials(clearSet: Set<number>, blastSet: Set<number>, protectedKeys: Set<number>): void {
+  private expandSpecials(clearSet: Set<number>, blastSet: Set<number>, protectedKeys: Set<number>, dragonTarget?: Pos | null): void {
     const W = this.width;
     const queue = [...clearSet];
     const processed = new Set<number>();
@@ -1772,7 +1783,11 @@ export class Board {
       const c = key % W;
       const tile = this.get(r, c);
       if (!tile || tile.special === 'none') continue;
-      const extra = this.effectCells(tile, { r, c });
+      // Цель игрока относится только к первому вестнику активации: в
+      // expandSpecials он обрабатывается первым (очередь из specialSource),
+      // а вестники из цепочек берут автоцель.
+      const isFirst = processed.size === 1;
+      const extra = this.effectCells(tile, { r, c }, isFirst ? dragonTarget : null);
       for (const p of extra) {
         const k = keyOf(p, W);
         blastSet.add(k);
@@ -1784,7 +1799,7 @@ export class Board {
     }
   }
 
-  private effectCells(tile: Tile, pos: Pos): Pos[] {
+  private effectCells(tile: Tile, pos: Pos, dragonTarget?: Pos | null): Pos[] {
     const out: Pos[] = [];
     const add = (r: number, c: number): void => {
       if (this.inBounds(r, c) && !this.hole[r * this.width + c]) out.push({ r, c });
@@ -1800,7 +1815,9 @@ export class Board {
         for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) add(pos.r + dr, pos.c + dc);
         break;
       case 'dragon': {
-        const target = this.pickDragonTarget();
+        const target = dragonTarget && this.inBounds(dragonTarget.r, dragonTarget.c) && !this.hole[dragonTarget.r * this.width + dragonTarget.c]
+          ? dragonTarget
+          : this.pickDragonTarget();
         for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) add(target.r + dr, target.c + dc);
         break;
       }

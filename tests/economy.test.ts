@@ -5,6 +5,7 @@ import {
   WEEKLY_CHEST_REWARD,
   WEEKLY_CHEST_TARGET,
   WHEEL_SLICES,
+  WHEEL_TOTAL_WEIGHT,
   addQuestProgress,
   addReward,
   applyLevelOutcome,
@@ -25,6 +26,7 @@ import {
   streakBonusFor,
   weekKeyFor,
   weeklyChestClaimable,
+  wheelSliceChance,
   wheelClaimable,
 } from '../src/core/economy';
 import { defaultSave, type SaveData } from '../src/save/db';
@@ -95,15 +97,29 @@ describe('Wheel of fortune', () => {
   it('can be spun once per day and grants a slice reward', () => {
     const save = fresh();
     expect(wheelClaimable(save, '2026-09-04')).toBe(true);
-    const spin = spinWheel(save, '2026-09-04', () => 0.3);
+    // Взвешенные шансы: roll=0.35*86=30.1 попадает в интервал сектора 3
+    // (веса 10+8+8=26 накапливаются до сектора 2, далее сектор 3 — 150 монет, вес 9: интервал [26,35)).
+    const spin = spinWheel(save, '2026-09-04', () => 0.35);
     expect(spin).not.toBeNull();
     expect(WHEEL_SLICES).toHaveLength(16);
-    expect(spin!.index).toBe(4);
-    expect(spin!.slice).toBe(WHEEL_SLICES[4]);
+    expect(spin!.index).toBe(3);
+    expect(spin!.slice).toBe(WHEEL_SLICES[3]);
     const before = { ...save.wallet };
     expect(spinWheel(save, '2026-09-04', () => 0.1)).toBeNull();
     expect(save.wallet).toEqual(before);
     expect(wheelClaimable(save, '2026-09-05')).toBe(true);
+  });
+
+  it('weights make common prizes frequent and the jackpot rare', () => {
+    expect(WHEEL_TOTAL_WEIGHT).toBe(86);
+    expect(WHEEL_SLICES.every((s) => s.weight >= 1)).toBe(true);
+    // Джекпот «Сердце рассвета» — самый редкий сектор.
+    const jackpot = WHEEL_SLICES[15]!;
+    expect(jackpot.short).toBe('★');
+    expect(wheelSliceChance(15)).toBeLessThan(2);
+    expect(wheelSliceChance(0)).toBeGreaterThan(10);
+    const total = WHEEL_SLICES.reduce((sum, _s, i) => sum + wheelSliceChance(i), 0);
+    expect(total).toBeCloseTo(100, 5);
   });
 
   it('always lands on a valid slice and adds its reward', () => {

@@ -262,6 +262,8 @@ import { TOKEN_PALETTE, tokenImage } from './render/textures';
 import { residentPortraitSvg } from './render/residentPortrait';
 import { islandBuildingsSvg } from './render/islandBuildings';
 import island02Background from './assets/island/island02-azure-thresholds.jpg';
+import island2MobileBackground from './assets/island/island2-mobile-background.webp';
+import island2StoryPanorama from './assets/island/island2-story-panorama.webp';
 import island12MobileBackground from './assets/island/island12-mobile-background.webp';
 import island12StoryPanorama from './assets/island/island12-story-panorama.webp';
 import island17Background from './assets/island/island17-cloud-labyrinths.jpg';
@@ -293,6 +295,7 @@ import island12FlowKnotRuined from './assets/island/buildings/island12-flow-knot
 import island12RouteObservatoryRuined from './assets/island/buildings/island12-route-observatory-ruined.webp';
 import island12SequentialLightBeaconRuined from './assets/island/buildings/island12-sequential-light-beacon-ruined.webp';
 import island12Luma from './assets/characters/island12-luma.webp';
+import island2Nero from './assets/characters/island2-nero.webp';
 import ilaraPortrait from './assets/characters/ilara.jpg';
 import taroPortrait from './assets/characters/taro.jpg';
 import sevraPortrait from './assets/characters/sevra.jpg';
@@ -305,7 +308,7 @@ const $ = <T extends HTMLElement>(id: string): T => {
 };
 const delay = (ms: number): Promise<void> => new Promise((resolve) => window.setTimeout(resolve, ms));
 
-type Screen = 'menu' | 'map' | 'game' | 'roadmap' | 'rewards' | 'spark' | 'duel' | 'achievements' | 'album' | 'journal';
+type Screen = 'menu' | 'map' | 'game' | 'roadmap' | 'rewards' | 'spark' | 'duel' | 'achievements' | 'album' | 'journal' | 'hall';
 
 interface DuelRuntime {
   opponent: DuelistDef;
@@ -421,7 +424,7 @@ let lastTimeTrialTick = 0;
 
 // ------------------------------------------------------------------ screens
 
-const SCREENS: Screen[] = ['menu', 'map', 'game', 'roadmap', 'rewards', 'spark', 'duel', 'achievements', 'album', 'journal'];
+const SCREENS: Screen[] = ['menu', 'map', 'game', 'roadmap', 'rewards', 'spark', 'duel', 'achievements', 'album', 'journal', 'hall'];
 
 function showScreen(name: Screen): void {
   hideToast();
@@ -442,6 +445,7 @@ function showScreen(name: Screen): void {
   if (name === 'achievements') renderAchievements();
   if (name === 'album') renderAlbum();
   if (name === 'journal') renderWorldJournal();
+  if (name === 'hall') renderHall();
 }
 
 function applySettings(): void {
@@ -736,7 +740,7 @@ function hideToast(): void {
 let mapIsland: number | null = null;
 
 const ISLAND_BACKGROUND_ASSETS: Record<number, string> = {
-  2: island02Background,
+  2: island2MobileBackground,
   12: island12MobileBackground,
   17: island17Background,
   18: island18Background,
@@ -747,6 +751,7 @@ const ISLAND_BACKGROUND_ASSETS: Record<number, string> = {
 };
 
 const RESIDENT_PORTRAIT_ASSETS: Record<number, string> = {
+  2: island2Nero,
   12: island12Luma,
   20: ilaraPortrait,
   21: taroPortrait,
@@ -1928,7 +1933,7 @@ function captureResume(s: Session): ResumeSnapshot {
       : null,
     timeTrial: s.timeTrial ? { ...s.timeTrial } : undefined,
     route: s.route ? { ...s.route, pathHealth: [...s.route.pathHealth], restored: [...s.route.restored], encountersSeen: [...s.route.encountersSeen] } : undefined,
-    research: s.research ? { ...s.research, discovered: [...s.research.discovered], safePointsVisited: [...s.research.safePointsVisited], elevatorsUsed: [...s.research.elevatorsUsed] } : undefined,
+    research: s.research ? { ...s.research, hits: s.research.hits ?? 0, discovered: [...s.research.discovered], safePointsVisited: [...s.research.safePointsVisited], elevatorsUsed: [...s.research.elevatorsUsed] } : undefined,
     boss: s.boss
       ? {
           bossId: s.boss.def.id,
@@ -2499,6 +2504,8 @@ const OBSTACLE_ICONS: Record<ObstacleKind, string> = {
   lock: '🔒',
   heat: '🔥',
   root: '🪵',
+  thorn: '🌵',
+  mirror: '🪞',
 };
 
 let flownGoalColors = new Set<number>();
@@ -2708,8 +2715,29 @@ async function handleActivateBonus(pos: Pos): Promise<void> {
   cancelAim(s);
   cancelHint();
   v.clearFusionPreview();
+  // Вестник Эфира (этап 3): цель выбирает игрок — касанием по клетке 3×3.
+  // Повторное касание по самому вестнику отменяет выбор (цель подберётся автоматически).
+  let dragonTarget: Pos | undefined;
+  if (tile.special === 'dragon') {
+    dragonTarget = await new Promise<Pos | undefined>((resolve) => {
+      toast('Вестник: коснись клетки-цели');
+      let settled = false;
+      const finish = (target: Pos | undefined): void => {
+        if (settled) return;
+        settled = true;
+        resolve(target);
+      };
+      v.pickCellOnce((targetPos) => {
+        if (targetPos.r === pos.r && targetPos.c === pos.c) finish(undefined);
+        else finish(targetPos);
+      });
+      // Если сессия сменилась, пока ждали цель, — отменяем молча.
+      setTimeout(() => { if (session !== s) finish(undefined); }, 30000);
+    });
+    if (session !== s) return;
+  }
   audio.playSpecial(tile.special);
-  const result = board.activateBonus(pos.r, pos.c);
+  const result = board.activateBonus(pos.r, pos.c, dragonTarget);
   if (!result) {
     audio.playInvalid();
     syncActionControls();
@@ -2747,7 +2775,7 @@ async function resolvePlayerAction(s: Session, result: MoveResult): Promise<void
     }
   }
   if (s.research) {
-    const researchEvent = advanceResearch(s.level, s.research, true);
+    const researchEvent = advanceResearch(s.level, s.research, result);
     if (researchEvent.reason) toast(researchEvent.reason);
     if (researchEvent.safePoint !== null) toast(`Безопасная точка ${researchEvent.safePoint + 1} сохранена.`);
     if (researchEvent.elevator !== null) toast(`Кристальный лифт ${researchEvent.elevator + 1} активирован.`);
@@ -4271,6 +4299,92 @@ function buildMemoryBookCard(): HTMLElement {
 
 // ------------------------------------------------------------------ world journal
 
+// ------------------------------------------------------------------ hall of keepers
+
+function renderHall(): void {
+  const body = $('hall-body');
+  const pill = $('hall-pill');
+  const unlocked = unlockedKeepersFor(save);
+  const unlockedIds: string[] = unlocked.map((keeper) => keeper.id);
+  const nextOpened = [...new Set([...save.journal.openedKeepers, ...unlockedIds])];
+  if (nextOpened.length !== save.journal.openedKeepers.length) {
+    save.journal.openedKeepers = nextOpened;
+    scheduleSave();
+  }
+  if (!keeperById(save.journal.keeper) || !unlockedIds.includes(save.journal.keeper)) {
+    save.journal.keeper = unlocked[0]?.id ?? DEFAULT_KEEPER;
+    scheduleSave();
+  }
+  const active = keeperById(save.journal.keeper) ?? KEEPERS[0]!;
+  pill.textContent = `${unlocked.length}/${KEEPERS.length}`;
+  const trust = keeperTrustLevel(active.id, save.journal.readKeeperStories);
+  if ((save.journal.keeperTrust[active.id] ?? 0) < trust) {
+    save.journal.keeperTrust[active.id] = trust;
+    scheduleSave();
+  }
+  const trustDots = Array.from({ length: 4 }, (_, index) => `<span class="trust-dot${index < trust ? ' filled' : ''}" aria-hidden="true"></span>`).join('');
+  const abilityText = trust >= 3 ? `${active.ability.description} На доверии 3 способность получает усиленный эффект.` : active.ability.description;
+  body.innerHTML = '';
+
+  const keepersCard = document.createElement('section');
+  keepersCard.className = 'reward-card journal-card';
+  keepersCard.innerHTML =
+    `<h3>Хранители Эфира</h3>` +
+    `<p class="reward-sub">Выберите спутника: его голос будет вести подсказки, а способность поможет в пути. Выбор не ограничивает прохождение уровней.</p>` +
+    `<div class="keeper-grid">${KEEPERS.map((keeper) => {
+      const isOpen = unlockedIds.includes(keeper.id);
+      const isActive = keeper.id === active.id;
+      return `<button class="keeper-card${isActive ? ' active' : ''}${isOpen ? '' : ' locked'}" type="button" data-hall-keeper="${keeper.id}" ${isOpen ? '' : 'disabled'}>` +
+        `<span class="keeper-card-portrait" aria-hidden="true">${keeperPortraitSvg(keeper.id, isActive ? 'talk' : 'idle')}</span><b>${escapeHtml(keeper.name)}</b>` +
+        `<small>${escapeHtml(isOpen ? keeper.title : `🔒 ${keeper.unlockHint}`)}</small></button>`;
+    }).join('')}</div>` +
+    `<div class="keeper-detail" style="--keeper-color:${active.color}">` +
+      `<div class="keeper-detail-head"><span class="keeper-detail-portrait" aria-hidden="true">${keeperPortraitSvg(active.id, 'talk')}</span><div><h4>${escapeHtml(active.name)} · ${escapeHtml(active.title)}</h4><span>${escapeHtml(active.role)}</span></div></div>` +
+      `<p>${escapeHtml(active.personality)}</p>` +
+      `<p class="keeper-ability"><b>${active.ability.icon} ${escapeHtml(active.ability.name)}${trust >= 3 ? ' · усилена' : ''}</b> · ${escapeHtml(abilityText)}</p>` +
+      `<div class="trust-level" aria-label="Уровень доверия ${trust} из 4"><span>Доверие ${trust}/4</span><div>${trustDots}</div></div>` +
+      `<p class="keeper-quote">«${escapeHtml(keeperReaction(active, 'greet', save.journal.openedKeepers.length))}»</p>` +
+    `</div>`;
+  for (const button of keepersCard.querySelectorAll<HTMLButtonElement>('[data-hall-keeper]')) {
+    button.addEventListener('click', () => {
+      const id = button.dataset.hallKeeper;
+      if (!id || !unlockedIds.includes(id)) return;
+      audio.unlock();
+      audio.playUi();
+      save.journal.keeper = id;
+      scheduleSave();
+      renderHall();
+    });
+  }
+  body.appendChild(keepersCard);
+
+  const storyCard = document.createElement('section');
+  storyCard.className = 'reward-card journal-card keeper-story-card';
+  const keeperScenes = keeperStoriesFor(active.id);
+  storyCard.innerHTML =
+    `<div class="journal-section-head"><div><h3>Линия ${escapeHtml(active.name)}</h3><p class="reward-sub">Сюжетные сцены поднимают доверие хранителя.</p></div></div>` +
+    `<div class="keeper-story-list">${keeperScenes.map((scene) => {
+      const read = save.journal.readKeeperStories.includes(scene.id);
+      const unlockedScene = scene.order === 1 || (scene.order === 2 && save.journal.readEpisodes.length >= 1) || (scene.order === 3 && save.journal.readEpisodes.length >= 3);
+      return `<article class="keeper-story-scene${read ? ' read' : ''}${unlockedScene ? '' : ' locked'}">
+        <div class="keeper-story-number">${read ? '✓' : scene.order}</div><div class="keeper-story-main"><b>${escapeHtml(scene.title)}</b><small>${escapeHtml(read ? scene.text : unlockedScene ? scene.unlockHint : 'Сцена откроется по мере путешествия')}</small></div>
+        ${unlockedScene && !read ? `<button class="btn btn-ghost keeper-story-open" type="button" data-hall-story="${scene.id}">${scene.order === 1 ? 'Открыть' : 'Новая'}</button>` : ''}
+      </article>`;
+    }).join('')}</div>`;
+  for (const button of storyCard.querySelectorAll<HTMLButtonElement>('[data-hall-story]')) {
+    button.addEventListener('click', () => {
+      const id = button.dataset.hallStory;
+      if (!id || save.journal.readKeeperStories.includes(id)) return;
+      audio.unlock();
+      audio.playUi();
+      save.journal.readKeeperStories = [...new Set([...save.journal.readKeeperStories, id])];
+      scheduleSave();
+      renderHall();
+    });
+  }
+  body.appendChild(storyCard);
+}
+
 function renderWorldJournal(): void {
   const body = $('journal-body');
   const unlocked = unlockedKeepersFor(save);
@@ -4476,7 +4590,7 @@ function renderWorldJournal(): void {
     if (state === 'locked') {
       card.innerHTML = `<div class="journal-episode-head"><span>Остров ${episode.island}</span><b>🔒 ${escapeHtml(island.name)}</b></div><p class="reward-sub">Эпизод откроется по мере прохождения кампании.</p>`;
     } else {
-      const storyPanorama = episode.island === 12 ? island12StoryPanorama : null;
+      const storyPanorama = episode.island === 12 ? island12StoryPanorama : episode.island === 2 ? island2StoryPanorama : null;
       card.innerHTML =
         `<div class="journal-episode-head"><span>Остров ${episode.island}</span><b>${escapeHtml(island.name)}</b><i>${state === 'complete' ? 'восстановлен' : state === 'restored' ? 'исследован' : 'найден'}</i></div>` +
         (storyPanorama ? `<img class="journal-island-panorama" src="${storyPanorama}" alt="Панорама острова ${episode.island}" loading="lazy">` : '') +
@@ -4728,11 +4842,20 @@ function bindButtons(): void {
     audio.playUi();
     showScreen('journal');
   });
+  $('btn-hall').addEventListener('click', () => {
+    audio.unlock();
+    audio.playUi();
+    showScreen('hall');
+  });
   $('album-back').addEventListener('click', () => {
     audio.playUi();
     showScreen('menu');
   });
   $('journal-back').addEventListener('click', () => {
+    audio.playUi();
+    showScreen('menu');
+  });
+  $('hall-back').addEventListener('click', () => {
     audio.playUi();
     showScreen('menu');
   });
