@@ -249,6 +249,10 @@ import { consequenceForBoss, taskForIsland } from './core/journalCodex';
 
 import { TOKEN_PALETTE, tokenImage } from './render/textures';
 import { residentPortraitSvg } from './render/residentPortrait';
+import island02Background from './assets/island/island02-azure-thresholds.jpg';
+import island17Background from './assets/island/island17-cloud-labyrinths.jpg';
+import island18Background from './assets/island/island18-drifting-bridges.jpg';
+import island19Background from './assets/island/island19-wind-nests.jpg';
 import island20Background from './assets/island/island20-depth-veins.jpg';
 import island21Background from './assets/island/island21-crystal-mines.jpg';
 import island22Background from './assets/island/island22-ether-abyss.jpg';
@@ -695,6 +699,10 @@ function hideToast(): void {
 let mapIsland: number | null = null;
 
 const ISLAND_BACKGROUND_ASSETS: Record<number, string> = {
+  2: island02Background,
+  17: island17Background,
+  18: island18Background,
+  19: island19Background,
   20: island20Background,
   21: island21Background,
   22: island22Background,
