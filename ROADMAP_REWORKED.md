@@ -1,6 +1,6 @@
 # Ether Keepers — переработанная дорожная карта до 3000 уровней
 
-**Версия:** 3.2
+**Версия:** 3.3
 **Дата:** 1 января 2027 года
 **Текущая версия приложения:** 0.19.1  
 **Главная цель:** довести кампанию до 3000 уровней, сохранив качество острова 1 как визуальный стандарт для всех последующих локаций.
@@ -38,7 +38,7 @@
 - реалистичные ассеты островов 20–22 и портреты Илары, Таро и Севры;
 - typecheck, полный набор из 299 тестов, production build и проверка `git diff --check`.
 
-Текущая задача визуального блока — заменить оставшиеся градиентные или условные представления островов 2–19 на полноценные сцены и портреты.
+Для острова 12 локально готовы мобильный фон, сюжетная панорама, портрет Люмы и пять восстановленных зданий. В следующей сессии остаются восстановленный маяк и шесть разрушенных версий; затем эти ассеты нужно включить в полный пакет острова 12. После этого продолжить замену условных представлений остальных островов 2–19.
 
 ### Согласованные улучшения из внешнего анализа
 
@@ -289,9 +289,79 @@ No text, no logo, no watermark, no characters, no cartoon style. Use a transpare
 
 Разрушенное и восстановленное состояние должны иметь одинаковую точку обзора, масштаб и опорную площадку. На фоновом изображении нельзя заранее рисовать эти шесть восстанавливаемых объектов в готовом виде.
 
-### Задание для внешнего сервиса генерации: третья партия зданий 12–16
+### Остров 12: текущий статус и промпты следующей сессии
 
-Если лимит встроенной генерации исчерпан, третью партию можно создать во внешнем сервисе, который умеет выдавать отдельные PNG/WebP-ассеты с альфа-каналом. Генерировать нужно пять отдельных изображений, не контактный лист и не одну общую сцену. Все промпты ниже необходимо отправлять на английском языке.
+В репозитории готовы вертикальный фон с шестью пустыми площадками, сюжетная панорама, портрет Люмы и восстановленные версии зданий 1–5. Все девять обработанных WebP добавлены в репозиторий, исходные PNG-мастера сохранены отдельно. Паспорт острова и игровой реестр пока не обновлены, поэтому эти выполненные пункты больше не входят в список ожидающей генерации, но ещё не подключены к runtime.
+
+В текущей сессии не удалось сгенерировать восстановленный «Маяк последовательного света» и шесть разрушенных зданий: достигнут дневной лимит генерации изображений. В следующей сессии создать все семь изображений отдельными файлами и включить их в пакет острова 12. Для разрушенных вариантов использовать соответствующий восстановленный мастер как reference, сохраняя камеру, масштаб, опорную площадку и внешний силуэт.
+
+Для каждого мастера соблюдать общие требования дорожной карты: отдельный объект на квадратном холсте 1:1, желательно 2048×2048; PNG с настоящим alpha-каналом; полный силуэт без обрезания; стиль реалистичного fantasy game concept art; отсутствие текста, персонажей и фона. После проверки подготовить WebP 1024×1024, quality 88. Включить пути restored/ruined в паспорт острова и реестр ассетов после готовности всех шести пар. До этого паспорт остаётся `assets-pending`, а подключение полного набора в игровую сцену не выполняется.
+
+#### Восстановленный «Маяк последовательного света» — `island12-building6`
+
+Файл мастера: `island12-sequential-light-beacon-restored-master.png`; asset key: `island12-sequential-light-beacon`.
+
+```text
+Create one isolated restored realistic fantasy building asset for Ether Keepers.
+Island: Sequential Light Routes.
+Building: Sequential Light Beacon.
+Building id: island12-building6.
+State: RESTORED.
+Function: the final landmark that sends a completed sequence of light conductors onward across the turquoise cloud sea.
+Materials: believable weathered ivory limestone, pale blue stone, brushed silver open-frame ribs, one clear faceted cyan crystal and a little integrated moss.
+Silhouette: one tall central beacon crystal suspended in a simple open three-rib frame above a broad six-sided stepped stone base; one thin horizontal orbit ring halfway up. Keep the silhouette distinct from the masonry Route Tower. No tower walls, roof, dome, side crystals or extra structures.
+Camera: front three-quarter view, slightly elevated about 20 degrees, 50mm-equivalent perspective; match the same camera height, scale and lighting used for the other Island 12 buildings. Center the complete object with transparent margins; do not crop the base or the crystal.
+Lighting: soft dawn key light from upper left, coherent shadow confined to the object's own base, restrained cyan ether glow in the crystal and route ring only in the restored state.
+
+Visual continuity: premium realistic fantasy game concept art, painterly realism with believable materials and construction, cinematic natural lighting, coherent perspective, controlled ether magic, readable silhouette at small mobile size, consistent scale and visual quality with the Emerald Cape reference. The scene must feel inhabited and physically plausible, never like a cartoon, anime, chibi, flat vector or plastic toy render.
+Do not change the requested identity, island palette, camera language or material logic. No readable text, letters, logo, watermark or user interface.
+No background, no separate ground plane beyond the building's own compact base, no characters, no text, no logo, no watermark, no contact sheet. Preserve true alpha transparency.
+Output: separate transparent PNG master, square 1:1, preferably 2048×2048, complete object visible and not cropped.
+```
+
+#### Разрушенные версии зданий 1–6
+
+Каждый промпт выполняется отдельно с восстановленным мастером соответствующего здания как reference. Название файла ниже — имя исходного PNG-мастера; итоговый WebP получает то же имя без `-master`, quality 88.
+
+**1. Проводник рассвета** — `island12-building1`, asset key `island12-dawn-conduit`; мастер `island12-dawn-conduit-ruined-master.png`.
+
+```text
+Create one isolated RUINED-state version of the attached restored Dawn Conduit building for Ether Keepers, Island: Sequential Light Routes, building id: island12-building1. Use the restored master as a strict reference. Preserve its exact front three-quarter camera, slightly elevated 20-degree view, 50mm-equivalent perspective, scale, two tapered pylons, shallow crystalline arch silhouette, oval stepped base footprint and object placement. Materials: weathered ivory limestone, pale blue stone, brushed silver, frosted glass and cyan crystal. Show chipped pylon edges, hairline masonry cracks, a small missing section in the conductor arch, one darkened crystal inset and restrained moss in joints. The central route socket is inactive; no active cyan beam or restored glow. Keep damage readable but moderate; preserve the whole structure and recognizable outline. Premium realistic painterly fantasy game concept art, believable construction, cinematic soft dawn light from upper left, coherent shadows. True transparent background, isolated square 1:1 PNG master, preferably 2048×2048, entire building and base visible, no crop. No background, extra ground plane, people, text, logo, watermark or UI.
+```
+
+**2. Башня маршрутов** — `island12-building2`, asset key `island12-route-tower`; мастер `island12-route-tower-ruined-master.png`.
+
+```text
+Create one isolated RUINED-state version of the attached restored Route Tower building for Ether Keepers, Island: Sequential Light Routes, building id: island12-building2. Use the restored master as a strict reference. Preserve its exact front three-quarter camera, slightly elevated 20-degree view, 50mm-equivalent perspective, tall narrow scale, two asymmetric vertical fins, open central shaft, direction-ring position and round stepped base footprint. Materials: weathered ivory limestone, pale blue stone, brushed silver and small frosted-glass insets. Show chipped fin tips, one cracked support, a broken segment in the direction ring, several missing masonry blocks and restrained moss in joints. Keep the tower standing and its slender route-marker silhouette recognizable; all conductor slits are dark with no active cyan glow. Premium realistic painterly fantasy game concept art, believable construction, cinematic soft dawn light from upper left, coherent shadows. True transparent background, isolated square 1:1 PNG master, preferably 2048×2048, entire tower and base visible, no crop. No background, extra ground plane, people, text, logo, watermark or UI.
+```
+
+**3. Призма света** — `island12-building3`, asset key `island12-light-prism`; мастер `island12-light-prism-ruined-master.png`.
+
+```text
+Create one isolated RUINED-state version of the attached restored Prism of Light building for Ether Keepers, Island: Sequential Light Routes, building id: island12-building3. Use the restored master as a strict reference. Preserve its exact front three-quarter camera, slightly elevated 20-degree view, 50mm-equivalent perspective, single tall six-sided prism, three open stone-and-silver support ribs, round stepped dais, scale and silhouette. Materials: weathered ivory limestone, pale blue stone, brushed silver and clear cyan crystal. Show several believable fractures inside the prism, one small chipped corner, a cracked lower crystal mount and a few missing chips that remain attached; do not scatter shards. Add modest cracks and moss to the stone base. The prism is dark and unpowered, with only a faint ambient reflection, no active glow. Premium realistic painterly fantasy game concept art, believable construction, cinematic soft dawn light from upper left, coherent shadows. True transparent background, isolated square 1:1 PNG master, preferably 2048×2048, complete prism and base visible, no crop. No background, extra ground plane, people, text, logo, watermark or UI.
+```
+
+**4. Узел потоков** — `island12-building4`, asset key `island12-flow-knot`; мастер `island12-flow-knot-ruined-master.png`.
+
+```text
+Create one isolated RUINED-state version of the attached restored Flow Knot building for Ether Keepers, Island: Sequential Light Routes, building id: island12-building4. Use the restored master as a strict reference. Preserve its exact front three-quarter camera, slightly elevated 20-degree view, 50mm-equivalent perspective, low broad circular silhouette, four crossing curved route channels, central junction and round stepped plinth footprint. Materials: weathered ivory limestone, pale blue stone, brushed silver and small frosted-glass inlays. Show two channel sections cracked or partly missing, chipped stone along the crossing ribs, a damaged central junction and restrained moss in the cracks. Keep all four route arms and the low circular outline readable; the channel light is extinguished, with no active cyan glow. Premium realistic painterly fantasy game concept art, believable construction, cinematic soft dawn light from upper left, coherent shadows. True transparent background, isolated square 1:1 PNG master, preferably 2048×2048, complete building and base visible, no crop. No background, extra ground plane, people, text, logo, watermark or UI.
+```
+
+**5. Обсерватория пути** — `island12-building5`, asset key `island12-route-observatory`; мастер `island12-route-observatory-ruined-master.png`.
+
+```text
+Create one isolated RUINED-state version of the attached restored Route Observatory building for Ether Keepers, Island: Sequential Light Routes, building id: island12-building5. Use the restored master as a strict reference. Preserve its exact front three-quarter camera, slightly elevated 20-degree view, 50mm-equivalent perspective, wide circular open sky-well ring, three stout supports, side-mounted sighting instrument, scale and circular stepped base footprint. Materials: weathered ivory limestone, pale blue stone, brushed silver and aged brass. Show a small break in the outer ring, chipped support edges, one cracked lens and a bent but still attached sighting tube; retain the open center and unmistakable observatory silhouette. Add restrained moss in joints. All lenses are dark, with no active cyan glow. Premium realistic painterly fantasy game concept art, believable construction, cinematic soft dawn light from upper left, coherent shadows. True transparent background, isolated square 1:1 PNG master, preferably 2048×2048, complete structure and base visible, no crop. No background, extra ground plane, people, text, logo, watermark or UI.
+```
+
+**6. Маяк последовательного света** — `island12-building6`, asset key `island12-sequential-light-beacon`; мастер `island12-sequential-light-beacon-ruined-master.png`.
+
+```text
+Create one isolated RUINED-state version of the attached restored Sequential Light Beacon building for Ether Keepers, Island: Sequential Light Routes, building id: island12-building6. Use its restored master as a strict reference. Preserve its exact front three-quarter camera, slightly elevated 20-degree view, 50mm-equivalent perspective, central vertical prism, open three-rib frame, single horizontal orbit ring, broad six-sided stepped base, scale and silhouette. Materials: weathered ivory limestone, pale blue stone, brushed silver and clear cyan crystal. Show one chipped crystal tip with visible internal fractures, one cracked but still standing frame rib, a small gap in the orbit ring, chipped masonry and restrained moss. Keep the beacon upright and recognizable; the crystal and route ring are unpowered, with no active cyan glow. Premium realistic painterly fantasy game concept art, believable construction, cinematic soft dawn light from upper left, coherent shadows. True transparent background, isolated square 1:1 PNG master, preferably 2048×2048, complete beacon and base visible, no crop. No background, extra ground plane, people, text, logo, watermark or UI.
+```
+
+### Задание для внешнего сервиса генерации: здания островов 13–16
+
+Если лимит встроенной генерации исчерпан, эту партию можно создать во внешнем сервисе, который умеет выдавать отдельные PNG/WebP-ассеты с альфа-каналом. Генерировать нужно четыре отдельных изображения, не контактный лист и не одну общую сцену. Все промпты ниже необходимо отправлять на английском языке.
 
 **Общие параметры для каждого задания:**
 
@@ -307,17 +377,10 @@ No text, no logo, no watermark, no characters, no cartoon style. Use a transpare
 
 | Файл | Остров и объект | `building.id` |
 |---|---|---|
-| `island12-light-prism-restored.png` | 12, Призма света | `island12-building3` |
 | `island13-air-spirit-nest-restored.png` | 13, Гнездо воздушных духов | `island13-building5` |
 | `island14-crystal-bridge-restored.png` | 14, Кристальный мост | `island14-building5` |
 | `island15-forge-cells-restored.png` | 15, Кузнечные клетки | `island15-building3` |
 | `island16-falling-observatory-restored.png` | 16, Обсерватория падения | `island16-building4` |
-
-**Промпт 12 — Prism of Light:**
-
-```text
-Create a single isolated restored fantasy building asset for a premium mobile puzzle game: the Prism of Light on an island of sequential dawn routes. A realistic elegant crystal prism sanctuary with a tall faceted rainbow prism suspended in a white stone and gold frame, radial light bridges, subtle sunrise colors, believable architectural supports and a clear readable silhouette. Front three-quarter view, complete building visible, cinematic realistic fantasy game concept art, detailed natural stone and crystal materials, no people, no text, no logo, no watermark, clean true transparent background, crisp edges.
-```
 
 **Промпт 13 — Nest of Air Spirits:**
 
@@ -429,13 +492,13 @@ git diff --check
 
 ## 11. Порядок ближайших действий
 
-1. Утвердить канонический пакет промптов и style lock из раздела 2.1 как обязательный стандарт всех новых изображений.
-2. Передать внешнему сервису задания третьей партии зданий островов 12–16 по промптам из раздела 7.
-3. Получить PNG с альфа-каналом, проверить пять изображений и локально конвертировать их в WebP 1024×1024.
-4. Создать первый JSON-паспорт острова и перенести в него координаты, здания, статус готовности и мобильный фон.
-5. Подключить ассеты через единые реестры вместо условных градиентов.
-6. Проверить, что фон не показывает заранее восстановленные здания, а preview использует отдельные слои.
-7. Создать уникальные наборы разрушенных и восстановленных зданий для оставшихся островов 17–19.
+1. В следующей сессии сгенерировать восстановленный «Маяк последовательного света» и шесть разрушенных версий зданий острова 12 по промптам из раздела 7.
+2. Сохранить семь PNG-мастеров с настоящим alpha-каналом, проверить полный силуэт и подготовить WebP 1024×1024 quality 88.
+3. После завершения всех шести пар внести пути фоновых ассетов, портрета и зданий в паспорт острова 12; не ставить `readyForRelease`, пока не определены босс и аудио.
+4. Передать внешнему сервису четыре оставшихся задания для восстановленных зданий островов 13–16 по промптам из раздела 7.
+5. Подключать полный набор ассетов через единые реестры только после завершения пакета каждого острова.
+6. Для оставшихся островов проверить пустые площадки фона и убедиться, что preview использует отдельные слои.
+7. Создать наборы разрушенных и восстановленных зданий для островов 17–19.
 8. Исправить отчёт сложности уровней на реальные успешные прохождения и добавить тест на `minimumMoves = null` без побед.
 9. Добавить тест, который не позволяет острову без собственного визуального ассета попасть в статус готового.
 10. Сжать фоны, портреты и здания, затем проверить размер production-сборки и загрузку по требованию.
