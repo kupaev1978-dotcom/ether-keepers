@@ -230,14 +230,22 @@
             <button id="btn-restore" class="island-restore-btn" type="button">Восстановить</button>
           </div>
           <div id="map-boss" class="map-boss" hidden>
-            <span class="map-boss-icon" id="map-boss-icon" aria-hidden="true">🌳</span>
+            <span class="map-boss-icon" id="map-boss-icon" aria-hidden="true"></span>
             <div class="map-boss-main">
               <div class="map-boss-name" id="map-boss-name">Босс острова</div>
               <div class="map-boss-desc" id="map-boss-desc"></div>
             </div>
             <button id="map-boss-btn" class="map-boss-btn" type="button">Сразиться</button>
           </div>
-          <div id="level-grid" class="level-grid"></div>
+          <div class="map-view-row">
+            <span class="map-view-label">Как смотреть уровни</span>
+            <div class="map-view-toggle" role="group" aria-label="Вид списка уровней">
+              <button id="map-view-path" class="btn btn-ghost map-view-btn active" type="button" aria-pressed="true">Дорожка</button>
+              <button id="map-view-grid" class="btn btn-ghost map-view-btn" type="button" aria-pressed="false">Сетка</button>
+            </div>
+          </div>
+          <div id="level-journey" class="level-journey"></div>
+          <div id="level-grid" class="level-grid" hidden></div>
           <p class="map-hint" id="map-hint">Проходи уровни и собирай звёзды. Лёд, ящики, туман и другие препятствия ждут на островах.</p>
         </div>
       </section>

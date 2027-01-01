@@ -253,6 +253,7 @@ import {
   type SaveData,
 } from './save/db';
 import { abilityIcon } from './ui/abilityIcons';
+import { gameIcon, iconForEmoji, leagueIcon } from './ui/gameIcons';
 import { isOfflineReady, registerOfflineWorker } from './pwa/offline';
 import { DEFAULT_KEEPER, KEEPERS, keeperById, keeperReaction, unlockedKeepersFor } from './core/keepers';
 import { ISLAND_EPISODES, bossForEpisode, journalIslandState } from './core/worldJournal';
@@ -400,6 +401,7 @@ let lastBossInfo: {
 let wheelRotation = 0;
 let wheelBusy = false;
 let mapIslandId = 1;
+let mapViewMode: 'path' | 'grid' = 'path';
 let restoreIsland = 1;
 let restoreSelection = 0;
 let sparkTimer: number | null = null;
@@ -649,8 +651,8 @@ function nextUnfinishedLevel() {
 function renderMenu(): void {
   const totalStars = Object.values(save.progress.stars).reduce((a, b) => a + b, 0);
   // В панели ресурсов — только свободные звёзды: потраченные на восстановление не должны показываться как доступные.
-  $('menu-stars').textContent = `★ ${availableStars(save)}`;
-  $('menu-coins').textContent = `🪙 ${save.wallet.coins}`;
+  $('menu-stars').innerHTML = `${gameIcon('star', 16)} ${availableStars(save)}`;
+  $('menu-coins').innerHTML = `${gameIcon('coin', 16)} ${save.wallet.coins}`;
   const today = localDayKey();
   ensureSeason(save, today);
   $('menu-rewards-badge').hidden = claimableCount(save, today, save.progress.unlocked) + eventClaimableCount(save, today) === 0;
@@ -694,7 +696,7 @@ function renderMenu(): void {
       ? 'Остров восстановлен'
       : 'Домашний мыс восстановлен'
     : `${atHomeCape ? 'Остров' : 'Домашний мыс'} · ${restored}/${buildings.length}`;
-  $('menu-restore-stars').textContent = complete ? '✨' : `⭐ ${availableStars(save)}`;
+  $('menu-restore-stars').innerHTML = complete ? gameIcon('spark', 18) : `${gameIcon('star', 16)} ${availableStars(save)}`;
   restoreBtn.classList.toggle('complete', complete);
   restoreBtn.setAttribute('aria-label', complete ? 'Изумрудный мыс восстановлен' : `Восстановить Изумрудный мыс: ${restored} из ${buildings.length}`);
 
@@ -859,7 +861,7 @@ function renderMap(): void {
     const marker = document.createElement('button');
     marker.type = 'button';
     marker.className = `map-building-marker${done ? ' done' : isNext ? ' next' : ' locked'}`;
-    marker.textContent = done ? '✓' : building.icon;
+    marker.innerHTML = done ? gameIcon('check', 18) : iconForEmoji(building.icon, 20);
     marker.setAttribute(
       'aria-label',
       done
@@ -908,25 +910,100 @@ function renderMap(): void {
     switcher.appendChild(btn);
   }
 
+  // 17.6: дорожка-путешествие по уровням острова — извилистый маршрут,
+  // Искра на текущем уровне, туман на закрытых; сетка остаётся быстрым видом.
+  const syncMapViewToggle = (): void => {
+    const pathBtn = document.getElementById('map-view-path') as HTMLButtonElement | null;
+    const gridBtn = document.getElementById('map-view-grid') as HTMLButtonElement | null;
+    pathBtn?.classList.toggle('active', mapViewMode === 'path');
+    gridBtn?.classList.toggle('active', mapViewMode === 'grid');
+    pathBtn?.setAttribute('aria-pressed', String(mapViewMode === 'path'));
+    gridBtn?.setAttribute('aria-pressed', String(mapViewMode === 'grid'));
+  };
+  syncMapViewToggle();
+  const journey = $('level-journey');
   const grid = $('level-grid');
+  journey.hidden = mapViewMode !== 'path';
+  grid.hidden = mapViewMode !== 'grid';
+  journey.innerHTML = '';
   grid.innerHTML = '';
-  for (const level of islandLevels) {
+  const levelButton = (level: (typeof islandLevels)[number], journeyMode: boolean): HTMLButtonElement => {
     const unlocked = level.id <= save.progress.unlocked;
     const stars = save.progress.stars[String(level.id)] ?? 0;
+    const isCurrent = level.id === save.progress.unlocked;
     const btn = document.createElement('button');
-    btn.className = `level-btn${unlocked ? '' : ' locked'}${level.id === save.progress.unlocked ? ' current' : ''}`;
+    btn.className =
+      `level-btn${journeyMode ? ' journey-node' : ''}${unlocked ? '' : ' locked'}${isCurrent ? ' current' : ''}` +
+      (unlocked && stars === 3 ? ' perfect' : '');
     btn.disabled = !unlocked;
     btn.dataset.level = String(level.id);
     btn.innerHTML = unlocked
       ? `<span class="level-num">${level.id}</span><span class="level-stars">${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}</span><span class="level-tag">${level.goals.length > 1 ? 'цель ×' + level.goals.length : 'цель'}</span>`
-      : `<span class="level-lock">🔒</span>`;
-    btn.setAttribute('aria-label', unlocked ? `Уровень ${level.id}: ${level.name}` : `Уровень ${level.id} закрыт`);
+      : `<span class="level-lock" aria-hidden="true">${gameIcon('lock', 20)}</span>`;
+    btn.setAttribute(
+      'aria-label',
+      unlocked
+        ? `Уровень ${level.id}: ${level.name}${isCurrent ? ', текущий уровень' : ''}`
+        : `Уровень ${level.id} закрыт туманом`,
+    );
     btn.addEventListener('click', () => {
       audio.unlock();
       audio.playUi();
       requestLevelStart(level.id);
     });
-    grid.appendChild(btn);
+    return btn;
+  };
+  if (mapViewMode === 'grid') {
+    for (const level of islandLevels) grid.appendChild(levelButton(level, false));
+  } else {
+    const chapterSize = 10;
+    const chapters: (typeof islandLevels)[number][][] = [];
+    for (let i = 0; i < islandLevels.length; i += chapterSize) {
+      chapters.push(islandLevels.slice(i, i + chapterSize));
+    }
+    chapters.forEach((chapter, chapterIndex) => {
+      const label = document.createElement('p');
+      label.className = 'journey-chapter-label';
+      const first = chapter[0];
+      const last = chapter[chapter.length - 1];
+      const chapterDone = chapter.every((l) => l.id < save.progress.unlocked);
+      label.textContent =
+        `Глава ${chapterIndex + 1} · уровни ${first.id}–${last.id}` + (chapterDone ? ' · пройдена' : '');
+      journey.appendChild(label);
+      const lane = document.createElement('div');
+      lane.className = 'journey-lane';
+      const points: { x: number; y: number }[] = [];
+      chapter.forEach((level, i) => {
+        const slot = document.createElement('div');
+        slot.className = 'journey-slot';
+        const isCurrent = level.id === save.progress.unlocked;
+        const node = levelButton(level, true);
+        if (isCurrent) {
+          const spark = document.createElement('span');
+          spark.className = 'journey-spark';
+          spark.setAttribute('aria-hidden', 'true');
+          spark.innerHTML = gameIcon('spark', 26);
+          node.appendChild(spark);
+        }
+        slot.appendChild(node);
+        lane.appendChild(slot);
+        points.push({ x: 12 + i * 9.6, y: i % 2 === 0 ? 58 : 30 });
+      });
+      if (points.length > 1) {
+        const svgNs = 'http://www.w3.org/2000/svg';
+        const svg = document.createElementNS(svgNs, 'svg');
+        svg.setAttribute('class', 'journey-path-svg');
+        svg.setAttribute('viewBox', '0 0 100 88');
+        svg.setAttribute('preserveAspectRatio', 'none');
+        svg.setAttribute('aria-hidden', 'true');
+        const path = document.createElementNS(svgNs, 'path');
+        path.setAttribute('d', points.map((pt, i) => `${i === 0 ? 'M' : 'L'}${pt.x} ${pt.y}`).join(' '));
+        path.setAttribute('class', 'journey-path-line');
+        svg.appendChild(path);
+        lane.appendChild(svg);
+      }
+      journey.appendChild(lane);
+    });
   }
   renderMapBoss(islandId);
 }
@@ -943,7 +1020,7 @@ function renderMapBoss(islandId: number): void {
   const defeated = save.bosses.defeated.includes(boss.id);
   card.classList.toggle('locked', !unlocked);
   card.classList.toggle('done', defeated);
-  $('map-boss-icon').textContent = boss.icon;
+  $('map-boss-icon').innerHTML = iconForEmoji(boss.icon, 34);
   $('map-boss-name').textContent = `${boss.name} · ${boss.title}`;
   $('map-boss-desc').textContent = !unlocked
     ? `Победи уровень ${islandEndLevel(boss.island)} — и босс острова выйдет на бой.`
@@ -954,7 +1031,7 @@ function renderMapBoss(islandId: number): void {
       : `Босс острова · Награда: ${rewardText(boss.reward)}`;
   const btn = $<HTMLButtonElement>('map-boss-btn');
   btn.disabled = !unlocked;
-  btn.textContent = !unlocked ? '🔒 Закрыто' : defeated ? 'Ещё раз' : 'Сразиться';
+  btn.innerHTML = !unlocked ? `${gameIcon('lock', 15)} Закрыто` : defeated ? 'Ещё раз' : 'Сразиться';
   btn.onclick = () => {
     audio.unlock();
     audio.playUi();
@@ -1038,7 +1115,7 @@ function renderRestoreModal(fresh = -1): void {
     row.setAttribute('aria-current', selected === index ? 'true' : 'false');
     const desc = isDone ? 'Восстановлено' : `Награда: ${rewardText(building.reward)}`;
     row.innerHTML =
-      `<div class="restore-icon" aria-hidden="true">${building.icon}</div>` +
+      `<div class="restore-icon" aria-hidden="true">${iconForEmoji(building.icon, 30)}</div>` +
       `<div class="restore-main"><div class="restore-name">${escapeHtml(building.name)}</div><div class="restore-desc">${escapeHtml(desc)}</div></div>`;
     if (isDone) {
       const mark = document.createElement('span');
@@ -1134,7 +1211,7 @@ function renderSparkScreen(): void {
 
   const perks = document.createElement('section');
   perks.className = 'reward-card';
-  perks.innerHTML = `<h3>✨ Умения Искры</h3><p class="reward-sub">Искра растёт от побед и восстановленных построек и помогает на поле.</p>`;
+  perks.innerHTML = `<h3>${gameIcon('spark', 20)} Умения Искры</h3><p class="reward-sub">Искра растёт от побед и восстановленных построек и помогает на поле.</p>`;
   for (const st of SPARK_STAGES) {
     const unlocked = st.stage <= stage.stage;
     const item = document.createElement('div');
@@ -1163,7 +1240,7 @@ function renderSparkScreen(): void {
 
   const skins = document.createElement('section');
   skins.className = 'reward-card';
-  skins.innerHTML = `<h3>🎨 Облики Искры</h3><p class="reward-sub">Новый облик открывается с каждой стадией роста. Выбери любимый — он останется с тобой в меню и на поле.</p>`;
+  skins.innerHTML = `<h3>${gameIcon('palette', 20)} Облики Искры</h3><p class="reward-sub">Новый облик открывается с каждой стадией роста. Выбери любимый — он останется с тобой в меню и на поле.</p>`;
   const skinGrid = document.createElement('div');
   skinGrid.className = 'skin-grid';
   for (const skin of SPARK_SKINS) {
@@ -1194,7 +1271,7 @@ function renderSparkScreen(): void {
 
   const crystals = document.createElement('section');
   crystals.className = 'reward-card';
-  crystals.innerHTML = `<h3>💎 Кристаллы островов</h3><p class="reward-sub">Кристалл острова загорается, когда все его постройки восстановлены. Сейчас открыто ${save.collections.crystals.length} из ${CRYSTALS.length}.</p>`;
+  crystals.innerHTML = `<h3>${gameIcon('crystal', 20)} Кристаллы островов</h3><p class="reward-sub">Кристалл острова загорается, когда все его постройки восстановлены. Сейчас открыто ${save.collections.crystals.length} из ${CRYSTALS.length}.</p>`;
   const cGrid = document.createElement('div');
   cGrid.className = 'collection-grid';
   for (const crystal of CRYSTALS) {
@@ -1202,7 +1279,7 @@ function renderSparkScreen(): void {
     const cell = document.createElement('div');
     cell.className = `collection-item${has ? ' unlocked' : ''}`;
     cell.innerHTML =
-      `<span class="collection-icon" aria-hidden="true">${has ? crystal.icon : '❔'}</span>` +
+      `<span class="collection-icon" aria-hidden="true">${has ? iconForEmoji(crystal.icon, 26) : gameIcon('question', 26)}</span>` +
       `<span class="collection-name">${has ? escapeHtml(crystal.name) : '???'}</span>` +
       `<span class="collection-hint">${escapeHtml(crystal.hint)}</span>`;
     cGrid.appendChild(cell);
@@ -1212,7 +1289,7 @@ function renderSparkScreen(): void {
 
   const artifacts = document.createElement('section');
   artifacts.className = 'reward-card';
-  artifacts.innerHTML = `<h3>🏺 Артефакты</h3><p class="reward-sub">Открываются за особые дела хранителя: ${save.collections.artifacts.length} из ${ARTIFACTS.length}.</p>`;
+  artifacts.innerHTML = `<h3>${gameIcon('artifact', 20)} Артефакты</h3><p class="reward-sub">Открываются за особые дела хранителя: ${save.collections.artifacts.length} из ${ARTIFACTS.length}.</p>`;
   const aGrid = document.createElement('div');
   aGrid.className = 'collection-grid';
   for (const artifact of ARTIFACTS) {
@@ -1220,7 +1297,7 @@ function renderSparkScreen(): void {
     const cell = document.createElement('div');
     cell.className = `collection-item${has ? ' unlocked' : ''}`;
     cell.innerHTML =
-      `<span class="collection-icon" aria-hidden="true">${has ? artifact.icon : '❔'}</span>` +
+      `<span class="collection-icon" aria-hidden="true">${has ? iconForEmoji(artifact.icon, 26) : gameIcon('question', 26)}</span>` +
       `<span class="collection-name">${has ? escapeHtml(artifact.name) : '???'}</span>` +
       `<span class="collection-hint">${escapeHtml(artifact.hint)}</span>`;
     aGrid.appendChild(cell);
@@ -2542,7 +2619,7 @@ function updateHud(): void {
     item.className = `goal research-goal${done >= level.research.required ? ' done' : ''}`;
     item.title = `Исследовать глубины: ${level.research.revealReason}`;
     item.setAttribute('aria-label', `Исследовать глубины: ${done} из ${level.research.required}. ${level.research.revealReason}`);
-    item.innerHTML = `<span aria-hidden="true">🔦</span><span class="goal-count">${done}/${level.research.required}</span>`;
+    item.innerHTML = `<span aria-hidden="true">${gameIcon('flashlight', 20)}</span><span class="goal-count">${done}/${level.research.required}</span>`;
     goals.appendChild(item);
   }
   if (s.duel) updateDuelBar();
@@ -3031,7 +3108,7 @@ async function finishDuel(): Promise<void> {
 
   const result = applyDuelOutcome(save, d.opponent, s.score, d.opponentScore);
   const notes: string[] = [];
-  if (result.promoted) notes.push(`🏅 Новая лига: ${result.league.name}!`);
+  if (result.promoted) notes.push(`Новая лига: ${result.league.name}!`);
   const duelDay = localDayKey();
   const duelEventPts = addEventPoints(
     save,
@@ -3072,7 +3149,7 @@ function showDuelResult(): void {
   $('duel-result-score').textContent = `${info.playerScore} : ${info.opponentScore} · ${info.opponent.name}`;
   const ratingEl = $('duel-result-rating');
   const sign = info.result.ratingDelta > 0 ? '+' : '';
-  ratingEl.textContent = `Рейтинг ${sign}${info.result.ratingDelta} → ${info.result.rating} · ${info.result.league.icon} ${info.result.league.name}`;
+  ratingEl.innerHTML = `Рейтинг ${sign}${info.result.ratingDelta} → ${info.result.rating} · ${leagueIcon(info.result.league.tier, 18)} ${escapeHtml(info.result.league.name)}`;
   ratingEl.classList.toggle('down', info.result.ratingDelta < 0);
   const rewards = $('duel-result-rewards');
   rewards.innerHTML = '';
@@ -4075,7 +4152,7 @@ function renderDuelScreen(): void {
   const today = localDayKey();
   const rating = save.duel.rating;
   const progress = leagueProgress(rating);
-  $('duel-rating-pill').textContent = `${progress.league.icon} ${rating}`;
+  $('duel-rating-pill').innerHTML = `${leagueIcon(progress.league.tier, 16)} ${rating}`;
 
   const leagueCard = document.createElement('section');
   leagueCard.className = 'reward-card duel-league-card';
@@ -4083,7 +4160,7 @@ function renderDuelScreen(): void {
     ? `До «${escapeHtml(progress.next.name)}»: ${progress.toNext} очк. рейтинга.`
     : 'Высшая лига — ты на вершине!';
   leagueCard.innerHTML =
-    `<div class="duel-league-head"><span class="duel-league-icon" aria-hidden="true">${progress.league.icon}</span>` +
+    `<div class="duel-league-head"><span class="duel-league-icon" aria-hidden="true">${leagueIcon(progress.league.tier, 34)}</span>` +
     `<div><h3>${escapeHtml(progress.league.name)}</h3>` +
     `<p class="reward-sub">Рейтинг ${rating} · побед ${save.duel.wins}, ничьих ${save.duel.draws}, поражений ${save.duel.losses}</p></div></div>` +
     `<p class="reward-sub">${nextText} Победа приносит очки рейтинга, поражение отнимает 10, ничья добавляет 5.</p>` +
@@ -4114,7 +4191,7 @@ function renderDuelScreen(): void {
   const oppCard = document.createElement('section');
   oppCard.className = 'reward-card';
   oppCard.innerHTML =
-    `<h3>🤖 Соперники-боты</h3>` +
+    `<h3>${gameIcon('bot', 20)} Соперники-боты</h3>` +
     `<p class="reward-sub">Каждый соперник — офлайн-бот со своим характером и силой. Дуэль идёт на общем поле: вы с ботом ходите по очереди, у каждого по ${DUEL_MOVES_PER_SIDE} ${movesWord(DUEL_MOVES_PER_SIDE)}. У кого больше очков — тот победил. Бустеры и резонанс в дуэли не используются.</p>`;
   for (const opp of DUELISTS) {
     const unlocked = opponentUnlocked(opp, rating);
@@ -4157,7 +4234,7 @@ function renderAchievements(): void {
   const summary = document.createElement('section');
   summary.className = 'reward-card';
   summary.innerHTML =
-    `<h3>🏆 Путь хранителя</h3>` +
+    `<h3>${gameIcon('trophy', 20)} Путь хранителя</h3>` +
     `<p class="reward-sub">Достижения открываются по мере игры: победы, звёзды, Искра, острова, дуэли, боссы и события. Получено ${claimed} из ${list.length}.</p>` +
     `<div class="quest-bar"><i style="width:${Math.round((claimed / Math.max(1, list.length)) * 100)}%"></i></div>`;
   body.appendChild(summary);
@@ -4593,7 +4670,7 @@ function renderWorldJournal(): void {
     `<div class="journal-artifact-grid">${ARTIFACTS.map((artifact) => {
       const collected = collectedArtifacts.has(artifact.id);
       return `<article class="journal-artifact-card${collected ? ' collected' : ' missing'}" aria-label="${escapeHtml(artifact.name)}">
-        <span class="journal-artifact-icon" aria-hidden="true">${collected ? artifact.icon : '▧'}</span>
+        <span class="journal-artifact-icon" aria-hidden="true">${collected ? iconForEmoji(artifact.icon, 24) : gameIcon('question', 24)}</span>
         <div class="journal-artifact-main"><b>${escapeHtml(collected ? artifact.name : 'Неизвестный артефакт')}</b><small>${escapeHtml(collected ? 'Запись добавлена в коллекцию' : artifact.hint)}</small></div>
         <span class="journal-artifact-state" aria-label="${collected ? 'собран' : 'не собран'}">${collected ? '✓' : '·'}</span>
       </article>`;
@@ -4973,6 +5050,18 @@ function bindButtons(): void {
     audio.playUi();
     renderMenu();
     showScreen('menu');
+  });
+  $('map-view-path').addEventListener('click', () => {
+    audio.unlock();
+    audio.playUi();
+    mapViewMode = 'path';
+    renderMap();
+  });
+  $('map-view-grid').addEventListener('click', () => {
+    audio.unlock();
+    audio.playUi();
+    mapViewMode = 'grid';
+    renderMap();
   });
   $('btn-settings').addEventListener('click', () => {
     audio.unlock();

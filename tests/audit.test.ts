@@ -67,7 +67,7 @@ describe('Audit fixes: moves and island before start', () => {
     const main = readFileSync(join(root, 'src/main.ts'), 'utf8');
     const css = readFileSync(join(root, 'src/style.css'), 'utf8');
     // Панель ресурсов показывает свободные звёзды, а не все заработанные.
-    expect(main).toContain("$('menu-stars').textContent = `★ ${availableStars(save)}`;");
+    expect(main).toContain("$('menu-stars').innerHTML = `${gameIcon('star', 16)} ${availableStars(save)}`;");
     // Возврат с результата открывает карту пройденного острова, а не следующего по прогрессу.
     const resultMap = main.slice(main.indexOf('restoreButton.onclick = () => {'));
     expect(resultMap.indexOf("showScreen('map');")).toBeGreaterThan(-1);
