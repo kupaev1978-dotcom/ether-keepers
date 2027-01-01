@@ -426,7 +426,7 @@ describe('Special combos', () => {
     expect(clear.cells.some((p) => p.r === 1 && p.c === 1)).toBe(true);
     expect(clear.cells.some((p) => p.r === 3 && p.c === 4)).toBe(true);
     expect(clear.cells).toHaveLength(21);
-    expect(clear.combo).toBe('Крестовой залп');
+    expect(clear.combo).toBe('Тройной луч');
   });
 
   it('two bombs clear an expanded area (33 cells)', () => {
@@ -435,7 +435,7 @@ describe('Special combos', () => {
     makeBonus(b, 4, 5, 'bomb');
     const clear = firstClear(b, { r: 4, c: 4 }, { r: 4, c: 5 });
     expect(clear.cells).toHaveLength(33);
-    expect(clear.combo).toBe('Большой взрыв');
+    expect(clear.combo).toBe('Сердце звезды');
   });
 
   it('rocket + bomb clears a cross of 3 rows and 3 columns', () => {
@@ -444,7 +444,7 @@ describe('Special combos', () => {
     makeBonus(b, 4, 5, 'bomb');
     const clear = firstClear(b, { r: 4, c: 4 }, { r: 4, c: 5 });
     expect(clear.cells).toHaveLength(45);
-    expect(clear.combo).toBe('Огненный ковёр');
+    expect(clear.combo).toBe('Всполох рассвета');
   });
 
   it('two spheres clear the entire board and hit every obstacle including locks', () => {
@@ -463,7 +463,7 @@ describe('Special combos', () => {
     makeBonus(b, 3, 3, 'dragon');
     makeBonus(b, 3, 4, 'dragon');
     const clear = firstClear(b, { r: 3, c: 3 }, { r: 3, c: 4 });
-    expect(clear.combo).toBe('Хор помощников');
+    expect(clear.combo).toBe('Хор вестников');
     expect(clear.cells.length).toBeGreaterThanOrEqual(9);
   });
 
@@ -473,7 +473,7 @@ describe('Special combos', () => {
     makeBonus(b, 2, 2, 'sphere');
     makeBonus(b, 2, 3, 'rocketH');
     const clear = firstClear(b, { r: 2, c: 2 }, { r: 2, c: 3 });
-    expect(clear.combo).toBe('Радужный залп');
+    expect(clear.combo).toBe('Ливень стрел');
     for (let r = 0; r < 6; r++) {
       for (let c = 0; c < 6; c++) {
         if ((r + c) % 4 === 0) expect(clear.cells.some((p) => p.r === r && p.c === c)).toBe(true);
@@ -488,7 +488,7 @@ describe('Special combos', () => {
     makeBonus(b, 2, 2, 'sphere');
     makeBonus(b, 2, 3, 'dragon');
     const clear = firstClear(b, { r: 2, c: 2 }, { r: 2, c: 3 });
-    expect(clear.combo).toBe('Эфирный шторм');
+    expect(clear.combo).toBe('Рой вестников');
     expect(clear.cells.length).toBeGreaterThan(9);
   });
 
@@ -498,7 +498,7 @@ describe('Special combos', () => {
     makeBonus(b, 4, 4, 'sphere');
     makeBonus(b, 4, 5, 'bomb');
     const clear = firstClear(b, { r: 4, c: 4 }, { r: 4, c: 5 });
-    expect(clear.combo).toBe('Радужный взрыв');
+    expect(clear.combo).toBe('Ливень звёзд');
     expect(clear.cells.some((p) => p.r === 2 && p.c === 3)).toBe(true);
     expect(clear.cells.some((p) => p.r === 0 && p.c === 0)).toBe(true);
   });

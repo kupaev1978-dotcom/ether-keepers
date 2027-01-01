@@ -1921,7 +1921,7 @@ export class Board {
         // Усиленный дуэт: тройной крест через место обмена.
         for (let dr = -1; dr <= 1; dr++) addRow(pa.r + dr);
         for (let dc = -1; dc <= 1; dc++) addCol(pa.c + dc);
-        return 'Крестовой залп';
+        return 'Тройной луч';
       case 'bomb+rocket':
         addBox({ r: pa.r, c: pa.c }, 1);
         {
@@ -1929,7 +1929,7 @@ export class Board {
           for (let dr = -1; dr <= 1; dr++) addRow(bombPos.r + dr);
           for (let dc = -1; dc <= 1; dc++) addCol(bombPos.c + dc);
         }
-        return 'Огненный ковёр';
+        return 'Всполох рассвета';
       case 'dragon+rocket': {
         const rocketPos = kind(ta.special) === 'rocket' ? pa : pb;
         const dragonPos = kind(ta.special) === 'dragon' ? pa : pb;
@@ -1937,7 +1937,7 @@ export class Board {
         addCol(rocketPos.c);
         addBox(dragonPos, 1);
         addBox(this.pickDragonTarget(), 1);
-        return 'Удар помощника';
+        return 'Удар вестника';
       }
       case 'bomb+bomb': {
         // Усиленный дуэт: область 5×5 и восемь клеток по краям (33 клетки).
@@ -1947,32 +1947,32 @@ export class Board {
             if (Math.max(Math.abs(dr), Math.abs(dc)) === 3 && Math.abs(dr) + Math.abs(dc) === 5) add(pa.r + dr, pa.c + dc);
           }
         }
-        return 'Большой взрыв';
+        return 'Сердце звезды';
       }
       case 'bomb+dragon': {
         const bombPos = kind(ta.special) === 'bomb' ? pa : pb;
         addBox(bombPos, 2);
         addBox(this.pickDragonTarget(), 2);
-        return 'Эфирная бомба';
+        return 'Двойная звезда';
       }
       case 'dragon+dragon':
         // Усиленный дуэт: четыре удара 3×3 по лучшим целям.
         for (let i = 0; i < 4; i++) addBox(this.pickDragonTarget(), 1);
-        return 'Хор помощников';
+        return 'Хор вестников';
       case 'rocket+sphere': {
         const color = this.sphereTargetColor();
         const rocketPos = posOf('rocket');
         convertColor(color, 'rocket');
         addRow(rocketPos.r);
         addCol(rocketPos.c);
-        return 'Радужный залп';
+        return 'Ливень стрел';
       }
       case 'bomb+sphere': {
         const color = this.sphereTargetColor();
         const bombPos = kind(ta.special) === 'bomb' ? pa : pb;
         convertColor(color, 'bomb');
         addBox(bombPos, 2);
-        return 'Радужный взрыв';
+        return 'Ливень звёзд';
       }
       case 'dragon+sphere': {
         const color = this.sphereTargetColor();
@@ -1980,7 +1980,7 @@ export class Board {
         convertColor(color, 'dragon');
         addBox(dragonPos, 1);
         addBox(this.pickDragonTarget(), 1);
-        return 'Эфирный шторм';
+        return 'Рой вестников';
       }
       case 'sphere+sphere': {
         // Усиленный дуэт: всё поле и удар по всем препятствиям, включая замки.

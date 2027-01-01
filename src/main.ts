@@ -92,6 +92,17 @@ import {
   type Reward,
 } from './core/economy';
 import {
+  BOOSTER_UNLOCK_LEVEL,
+  DAILY_UNLOCK_LEVEL,
+  QUESTS_UNLOCK_LEVEL,
+  WHEEL_UNLOCK_LEVEL,
+  isBoosterUnlocked,
+  isDailyUnlocked,
+  isQuestsUnlocked,
+  isWheelUnlocked,
+  unlockHint,
+} from './core/unlocks';
+import {
   EVENT_POINTS_BOSS_REPEAT,
   EVENT_POINTS_BOSS_WIN,
   EVENT_POINTS_DUEL_DRAW,
@@ -611,7 +622,7 @@ function renderMenu(): void {
   $('menu-coins').textContent = `🪙 ${save.wallet.coins}`;
   const today = localDayKey();
   ensureSeason(save, today);
-  $('menu-rewards-badge').hidden = claimableCount(save, today) + eventClaimableCount(save, today) === 0;
+  $('menu-rewards-badge').hidden = claimableCount(save, today, save.progress.unlocked) + eventClaimableCount(save, today) === 0;
   $('menu-ach-badge').hidden = claimableAchievements(save) === 0;
 
   const restored = restoredCount(save, 1);
@@ -2117,7 +2128,7 @@ function startLevel(levelId: number): void {
       if (created) pendingStarters.push(created);
     }
     if (bonusStarters > 0) {
-      starterNote = streakStarters > 0 ? 'Стартовый бонус серии побед!' : 'Стартовый бонус Искры!';
+      starterNote = streakStarters > 0 ? 'Семя звезды тёплого следа!' : 'Семя звезды Искры!';
     }
     session = {
       levelId,
@@ -2461,6 +2472,11 @@ function updateBoosterBar(): void {
   $('booster-shuffle-count').textContent = String(w.shuffle);
   $('booster-moves-count').textContent = String(w.moves);
   $('booster-starter-count').textContent = String(w.starter);
+  const unlockedNow = save.progress.unlocked;
+  $<HTMLButtonElement>('booster-hammer').hidden = !isBoosterUnlocked('hammer', unlockedNow);
+  $<HTMLButtonElement>('booster-shuffle').hidden = !isBoosterUnlocked('shuffle', unlockedNow);
+  $<HTMLButtonElement>('booster-moves').hidden = !isBoosterUnlocked('moves', unlockedNow);
+  $<HTMLButtonElement>('booster-starter').hidden = !isBoosterUnlocked('starter', unlockedNow);
   const hammer = $<HTMLButtonElement>('booster-hammer');
   hammer.disabled = !active || w.hammer <= 0;
   hammer.classList.toggle('active', hammerPick);
@@ -3075,7 +3091,18 @@ async function finishLevel(won: boolean): Promise<void> {
     save.progress.stars[key] = Math.max(save.progress.stars[key] ?? 0, stars);
     save.progress.best[key] = Math.max(save.progress.best[key] ?? 0, s.score);
     if (level.id >= save.progress.unlocked) {
+      const beforeUnlock = save.progress.unlocked;
       save.progress.unlocked = Math.min(LEVELS.length + 1, level.id + 1);
+      const crossed = (threshold: number, label: string): void => {
+        if (beforeUnlock < threshold && save.progress.unlocked >= threshold) lastWinNotes.push(`🔓 Открыто: ${label}`);
+      };
+      crossed(WHEEL_UNLOCK_LEVEL, 'Колесо ветров на экране наград');
+      crossed(DAILY_UNLOCK_LEVEL, 'Дары рассвета');
+      crossed(QUESTS_UNLOCK_LEVEL, 'Поручения хранителя и Кладовая острова');
+      crossed(BOOSTER_UNLOCK_LEVEL.hammer, 'Световой резец (дар Искры)');
+      crossed(BOOSTER_UNLOCK_LEVEL.shuffle, 'Ветер перемен (дар Искры)');
+      crossed(BOOSTER_UNLOCK_LEVEL.moves, 'Часы Эфира (дар Искры)');
+      crossed(BOOSTER_UNLOCK_LEVEL.starter, 'Семя звезды (дар Искры)');
     }
     completed = addQuestProgress(save, 'win', 1);
     const sparkResult = addSparkXp(save, sparkXpForWin(stars));
@@ -3230,7 +3257,7 @@ async function showResult(won: boolean, stars: number): Promise<void> {
   masteryEl.replaceChildren();
   const heading = document.createElement('h3');
   heading.className = 'mastery-heading';
-  heading.textContent = 'МАСТЕРСКИЕ ЦЕЛИ · НЕОБЯЗАТЕЛЬНО';
+  heading.textContent = 'ЛЕТОПИСЬ ХРАНИТЕЛЯ · НЕОБЯЗАТЕЛЬНО';
   masteryEl.appendChild(heading);
   for (const goal of MASTERY_GOALS) {
     const earnedBefore = hasMasteryMedal(save.mastery, level.id, goal.id);
@@ -3249,7 +3276,7 @@ async function showResult(won: boolean, stars: number): Promise<void> {
     copy.append(title, description);
     const status = document.createElement('span');
     status.className = 'mastery-status';
-    status.textContent = earnedNow ? 'Новая медаль!' : earnedBefore ? 'Уже есть' : won ? 'Не выполнено' : 'Попробуй';
+    status.textContent = earnedNow ? 'Новая печать!' : earnedBefore ? 'Уже в летописи' : won ? 'Не выполнено' : 'Попробуй';
     row.append(icon, copy, status);
     masteryEl.appendChild(row);
   }
@@ -3506,7 +3533,7 @@ function useHammerBooster(): void {
     void applyHammerAt(pos);
   });
   audio.playUi();
-  toast('Выбери клетку для удара молотом');
+  toast('Выбери клетку для светового резца');
   syncActionControls();
 }
 
@@ -3567,7 +3594,7 @@ function useStarterBooster(): void {
   const v = view;
   if (!s || !v || !canAct(s.state) || save.wallet.starter <= 0) return;
   if (s.starterUsed || s.movesUsed > 0) {
-    toast('Стартовый бонус доступен до первого хода');
+    toast('Семя звезды доступно до первого хода');
     return;
   }
   const created = s.board.addStartingSpecial();
@@ -3579,7 +3606,7 @@ function useStarterBooster(): void {
   s.boostersUsed++;
   s.starterUsed = true;
   v.applyCreatedSpecial(created.pos, created.special);
-  toast(`Стартовый бонус: ${SPECIAL_LABELS[created.special] || 'бонус'}`);
+  toast(`Семя звезды: ${SPECIAL_LABELS[created.special] || 'бонус'}`);
   addQuestProgress(save, 'boosters', 1);
   updateHud();
   void commitResumeSnapshot(s);
@@ -3587,7 +3614,7 @@ function useStarterBooster(): void {
 
 // ------------------------------------------------------------------ rewards
 
-const WHEEL_COLORS = ['#7c3aed', '#db2777', '#f59e0b', '#0ea5e9', '#8b5cf6', '#ec4899', '#10b981', '#f97316'];
+const WHEEL_COLORS = ['#123a6d', '#0e7490', '#b8862b', '#e8dcc0', '#1d4e6e', '#2b7a9e', '#8a6d2f', '#f2e8cf'];
 
 function rewardShortText(reward: Reward): string {
   if (reward.coins) return `${reward.coins}`;
@@ -3634,11 +3661,11 @@ function buildEventCard(today: string): HTMLElement {
   const ticketBtn = document.createElement('button');
   ticketBtn.className = 'reward-action';
   ticketBtn.disabled = save.resources.tickets < 1;
-  ticketBtn.textContent = save.resources.tickets > 0 ? `🎟️ Использовать билет · +${EVENT_TICKET_POINTS} очков` : '🎟️ Билеты выдаются за вход и события';
+  ticketBtn.textContent = save.resources.tickets > 0 ? `🪶 Использовать билет ветра · +${EVENT_TICKET_POINTS} очков` : '🪶 Билеты ветра выдаются за вход и события';
   ticketBtn.addEventListener('click', () => {
     if (!boostEventWithTicket(save, today)) return;
     audio.playUi();
-    toast(`Событие: +${EVENT_TICKET_POINTS} очков за билет`);
+    toast(`Событие: +${EVENT_TICKET_POINTS} очков за билет ветра`);
     scheduleSave();
     rerenderRewards();
   });
@@ -3692,18 +3719,25 @@ function renderRewards(): void {
   const today = localDayKey();
   ensureQuests(save, today);
   ensureSeason(save, today);
-  $('rewards-coins').textContent = `🪙 ${save.wallet.coins} · 💎 ${save.resources.crystals} · 🎟️ ${save.resources.tickets}`;
+  $('rewards-coins').textContent = `🪙 ${save.wallet.coins} · 💎 ${save.resources.crystals} · 🪶 ${save.resources.tickets}`;
   const body = $('rewards-body');
   body.innerHTML = '';
+  const unlockedNow = save.progress.unlocked;
+  const lockedCard = (title: string, level: number, text: string): HTMLElement => {
+    const card = document.createElement('section');
+    card.className = 'reward-card reward-locked';
+    card.innerHTML = `<h3>🔒 ${title}</h3><p class="reward-sub">${text}</p><p class="reward-sub"><b>${unlockHint(level)}</b></p>`;
+    return card;
+  };
 
   const economyGuide = document.createElement('section');
   economyGuide.className = 'reward-card';
   economyGuide.innerHTML =
     `<h3>🧭 Ресурсы хранителя</h3>` +
     `<div class="quest-meta">✨ Искры — развитие Искры и её способности, не тратятся в уровнях.</div>` +
-    `<div class="quest-meta">🪙 Монеты — бустеры в лавке; заработать можно за уровни, задания, серии и события.</div>` +
-    `<div class="quest-meta">💎 Кристаллы — только косметика: костюмы, фишки, рамки и декорации.</div>` +
-    `<div class="quest-meta">🎟️ Билеты — необязательное ускорение сезонного события. Базовое прохождение бесплатно.</div>`;
+    `<div class="quest-meta">🪙 Монеты Эфира — дары Искры на складе хранителя; заработать можно за уровни, поручения, тёплый след и события.</div>` +
+    `<div class="quest-meta">💎 Кристаллы света — только косметика: костюмы, фишки, рамки и декорации.</div>` +
+    `<div class="quest-meta">🪶 Билеты ветра — необязательное ускорение сезонного события. Базовое прохождение бесплатно.</div>`;
   body.appendChild(economyGuide);
 
   // Сезонное событие
@@ -3713,8 +3747,8 @@ function renderRewards(): void {
   const streakCard = document.createElement('section');
   streakCard.className = 'reward-card';
   streakCard.innerHTML =
-    `<div class="reward-head"><h3>🔥 Серия побед</h3><span class="streak-line">${save.streak.current} · рекорд ${save.streak.best}</span></div>` +
-    `<p class="reward-sub">Побеждай без поражений: с 3 побед подряд каждый уровень начинается со стартового бонуса, а на 3, 5 и 10 победах ждут награды.</p>`;
+    `<div class="reward-head"><h3>✨ Тёплый след Искры</h3><span class="streak-line">${save.streak.current} · рекорд ${save.streak.best}</span></div>` +
+    `<p class="reward-sub">Иди по тёплому следу без поражений: с 3 побед подряд каждый уровень начинается с семени звезды, а на 3, 5 и 10 победах ждут награды.</p>`;
   body.appendChild(streakCard);
 
   // Ежедневный подарок
@@ -3728,47 +3762,47 @@ function renderRewards(): void {
     const cls = day <= claimedUpTo ? 'claimed' : canClaimDaily && day === todayIdx ? 'today' : '';
     return `<div class="daily-cell ${cls}"><span class="daily-day">День ${day}</span><span class="daily-icon">${rewardIcon(reward)}</span><span class="daily-value">${rewardShortText(reward)}</span></div>`;
   }).join('');
-  daily.innerHTML = `<h3>🎁 Ежедневный подарок</h3><p class="reward-sub">Цикл из 7 дней. Заходи каждый день — на седьмой ждёт самый большой подарок.</p><div class="daily-grid">${cells}</div>`;
+  daily.innerHTML = `<h3>🌅 Дары рассвета</h3><p class="reward-sub">Цикл из 7 дней восхода. Заходи каждый день — на седьмой рассвет ждёт Сердце рассвета.</p><div class="daily-grid">${cells}</div>`;
   const dailyBtn = document.createElement('button');
   dailyBtn.className = 'reward-action';
-  dailyBtn.disabled = !canClaimDaily;
-  dailyBtn.textContent = canClaimDaily ? `Забрать подарок дня ${todayIdx}` : 'Сегодня уже получено — приходи завтра';
+  dailyBtn.disabled = !isDailyUnlocked(unlockedNow) || !canClaimDaily;
+  dailyBtn.textContent = !isDailyUnlocked(unlockedNow) ? unlockHint(DAILY_UNLOCK_LEVEL) : canClaimDaily ? `Забрать дар дня ${todayIdx}` : 'Сегодня уже получено — приходи завтра';
   dailyBtn.addEventListener('click', () => {
     audio.unlock();
-    const reward = claimDaily(save, today);
+    const reward = claimDaily(save, today, save.progress.unlocked);
     if (!reward) return;
     audio.playWin();
-    toast(`Подарок: ${rewardText(reward)}`);
+    toast(`Дар рассвета: ${rewardText(reward)}`);
     scheduleSave();
     rerenderRewards();
   });
   daily.appendChild(dailyBtn);
-  body.appendChild(daily);
+  body.appendChild(isDailyUnlocked(unlockedNow) ? daily : lockedCard('Дары рассвета', DAILY_UNLOCK_LEVEL, 'Ежедневный восход подарков хранителя откроется после первого острова.'));
 
   // Колесо удачи
   const wheel = document.createElement('section');
   wheel.className = 'reward-card';
-  const canSpin = wheelClaimable(save, today) && !wheelBusy;
+  const canSpin = isWheelUnlocked(unlockedNow) && wheelClaimable(save, today) && !wheelBusy;
   const wheelLabels = WHEEL_SLICES.map((slice, i) => {
     const angle = i * (360 / WHEEL_SLICES.length) + 360 / WHEEL_SLICES.length / 2;
     return `<span class="wheel-label" style="transform: rotate(${angle.toFixed(1)}deg) translateY(-62px) rotate(${(-angle).toFixed(1)}deg)">${escapeHtml(slice.short)}</span>`;
   }).join('');
   wheel.innerHTML =
-    `<h3>🎡 Колесо удачи</h3><p class="reward-sub">Ежедневный бесплатный поворот. 10 секторов с крупными наборами: кристаллы, билеты событий, бустеры и джекпот.</p>` +
-    `<div class="wheel-wrap"><div class="wheel-pointer" aria-hidden="true"></div><div class="wheel-disc" id="wheel-disc" style="background:${wheelGradient()}; transform: rotate(${wheelRotation}deg)">${wheelLabels}<span class="wheel-core" aria-hidden="true">✦</span></div><div class="wheel-result" id="wheel-result">${wheelClaimable(save, today) ? 'Крути колесо!' : 'Сегодня колесо уже крутили — ждём завтра'}</div></div>`;
+    `<h3>🧭 Колесо ветров</h3><p class="reward-sub">Ежедневный бесплатный поворот небесного компаса. 16 секторов: монеты, кристаллы света, дары Искры, билеты ветра и Сердце рассвета.</p>` +
+    `<div class="wheel-wrap"><div class="wheel-pointer" aria-hidden="true"></div><div class="wheel-disc wind-wheel" id="wheel-disc" style="background:${wheelGradient()}; transform: rotate(${wheelRotation}deg)">${wheelLabels}<span class="wheel-core" aria-hidden="true">✦</span></div><div class="wheel-result" id="wheel-result">${wheelClaimable(save, today) ? 'Крути колесо ветров!' : 'Сегодня колесо уже крутили — ждём завтра'}</div></div>`;
   const spinBtn = document.createElement('button');
   spinBtn.className = 'reward-action';
   spinBtn.id = 'wheel-spin';
   spinBtn.disabled = !canSpin;
-  spinBtn.textContent = canSpin ? 'Крутить колесо' : 'Приходи завтра';
+  spinBtn.textContent = !isWheelUnlocked(unlockedNow) ? unlockHint(WHEEL_UNLOCK_LEVEL) : canSpin ? 'Крутить колесо ветров' : 'Приходи завтра';
   spinBtn.addEventListener('click', () => spinWheelUi(today));
   wheel.appendChild(spinBtn);
-  body.appendChild(wheel);
+  body.appendChild(isWheelUnlocked(unlockedNow) ? wheel : lockedCard('Колесо ветров', WHEEL_UNLOCK_LEVEL, 'Небесный компас ветров закрутится после первого острова.'));
 
   // Задания и недельный сундук
   const quests = document.createElement('section');
   quests.className = 'reward-card';
-  quests.innerHTML = `<h3>📋 Задания на сегодня</h3><p class="reward-sub">Три задания дня. Прогресс сохраняется, даже если закрыть игру.</p>`;
+  quests.innerHTML = `<h3>📜 Поручения хранителя</h3><p class="reward-sub">Три поручения на сегодня. Прогресс сохраняется, даже если закрыть игру.</p>`;
   for (const q of save.quests.items) {
     const done = q.progress >= q.target;
     const item = document.createElement('div');
@@ -3781,10 +3815,10 @@ function renderRewards(): void {
     btn.textContent = q.claimed ? 'Получено' : done ? 'Забрать' : 'В процессе';
     btn.addEventListener('click', () => {
       audio.unlock();
-      const claimed = claimQuest(save, q.id);
+      const claimed = claimQuest(save, q.id, save.progress.unlocked);
       if (!claimed) return;
       audio.playStar(1);
-      toast(`Задание выполнено: +${claimed.reward} монет`);
+      toast(`Поручение выполнено: +${claimed.reward} монет`);
       scheduleSave();
       rerenderRewards();
     });
@@ -3796,47 +3830,48 @@ function renderRewards(): void {
   chest.className = 'weekly';
   const chestReady = weeklyChestClaimable(save);
   const chestDesc = save.quests.weekly.claimed
-    ? 'Сундук на этой неделе уже открыт!'
+    ? 'Кладовая на этой неделе уже открыта!'
     : `Откроется на ${WEEKLY_CHEST_TARGET} заданиях (сейчас ${weeklyDone}).`;
   chest.innerHTML =
-    `<div class="weekly-head"><span aria-hidden="true">🧰</span><span>Недельный сундук</span></div>` +
-    `<p class="weekly-desc">Забирай награды за задания — каждое приближает сундук. ${chestDesc}<br>Награда: ${escapeHtml(rewardText(WEEKLY_CHEST_REWARD))}.</p>` +
+    `<div class="weekly-head"><span aria-hidden="true">🧰</span><span>Кладовая острова</span></div>` +
+    `<p class="weekly-desc">Выполняй поручения хранителя — каждое приближает кладовую. ${chestDesc}<br>Награда: ${escapeHtml(rewardText(WEEKLY_CHEST_REWARD))}.</p>` +
     `<div class="quest-bar"><i style="width:${Math.round((weeklyDone / WEEKLY_CHEST_TARGET) * 100)}%"></i></div>`;
   const chestBtn = document.createElement('button');
   chestBtn.className = 'reward-action';
   chestBtn.disabled = !chestReady;
   chestBtn.textContent = save.quests.weekly.claimed
-    ? 'Сундук уже открыт'
+    ? 'Кладовая уже открыта'
     : chestReady
-      ? 'Открыть сундук'
+      ? 'Открыть кладовую'
       : `Прогресс ${weeklyDone}/${WEEKLY_CHEST_TARGET}`;
   chestBtn.addEventListener('click', () => {
     audio.unlock();
-    if (!claimWeeklyChest(save)) return;
+    if (!claimWeeklyChest(save, save.progress.unlocked)) return;
     const notes = collectUnlocks();
     audio.playWin();
-    toast(`Сундук: ${rewardText(WEEKLY_CHEST_REWARD)}${notes.length > 0 ? ` · ${notes[0]}` : ''}`);
+    toast(`Кладовая: ${rewardText(WEEKLY_CHEST_REWARD)}${notes.length > 0 ? ` · ${notes[0]}` : ''}`);
     scheduleSave();
     rerenderRewards();
   });
   chest.appendChild(chestBtn);
   quests.appendChild(chest);
-  body.appendChild(quests);
+  body.appendChild(isQuestsUnlocked(unlockedNow) ? quests : lockedCard('Поручения хранителя', QUESTS_UNLOCK_LEVEL, 'Жители островов начнут давать поручения после первого острова.'));
 
   // Лавка бустеров
   const shop = document.createElement('section');
   shop.className = 'reward-card';
-  shop.innerHTML = `<h3>🛒 Лавка бустеров</h3><p class="reward-sub">Монеты дают уровни, задания и подарки. Никаких платных стен — всё покупается только за игровые монеты.</p>`;
+  shop.innerHTML = `<h3>⚒ Склад хранителя</h3><p class="reward-sub">Монеты Эфира дают уровни, поручения и дары рассвета. Никаких платных стен — всё покупается только за игровые монеты.</p>`;
   for (const def of BOOSTER_DEFS) {
+    const boosterOpen = isBoosterUnlocked(def.kind, unlockedNow);
     const owned = save.wallet[def.kind];
     const row = document.createElement('div');
     row.className = 'shop-item';
     row.innerHTML =
       `<div class="shop-icon" aria-hidden="true">${def.icon}</div>` +
-      `<div class="shop-main"><div class="shop-name">${escapeHtml(def.name)} · у тебя ${owned}</div><div class="shop-desc">${escapeHtml(def.description)}</div></div>`;
+      `<div class="shop-main"><div class="shop-name">${boosterOpen ? `${escapeHtml(def.name)} · у тебя ${owned}` : `${escapeHtml(def.name)} 🔒`}</div><div class="shop-desc">${boosterOpen ? escapeHtml(def.description) : unlockHint(BOOSTER_UNLOCK_LEVEL[def.kind])}</div></div>`;
     const buy = document.createElement('button');
     buy.className = 'shop-buy';
-    buy.disabled = save.wallet.coins < def.price;
+    buy.disabled = !boosterOpen || save.wallet.coins < def.price;
     buy.textContent = `🪙 ${def.price}`;
     buy.setAttribute('aria-label', `Купить ${def.name} за ${def.price} монет`);
     buy.addEventListener('click', () => {
@@ -3893,7 +3928,7 @@ function spinWheelUi(today: string): void {
   const resultEl = $('wheel-result');
   if (!disc) return;
   const rng = createRng(hashSeed('wheel', today));
-  const result = spinWheel(save, today, () => rng.next());
+  const result = spinWheel(save, today, () => rng.next(), save.progress.unlocked);
   if (!result) return;
   wheelBusy = true;
   const btn = document.getElementById('wheel-spin') as HTMLButtonElement | null;
@@ -3909,7 +3944,7 @@ function spinWheelUi(today: string): void {
     () => {
       wheelBusy = false;
       audio.playSpecial('sphere');
-      toast(`Колесо: ${result.slice.title}!`);
+      toast(`Колесо ветров: ${result.slice.title}!`);
       scheduleSave();
       rerenderRewards();
     },

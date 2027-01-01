@@ -1,34 +1,34 @@
 export const MASTERY_GOALS = [
   {
     id: 'combo',
-    title: 'Эфирное комбо',
-    description: 'Победи, совершив хотя бы одно комбо',
+    title: 'Резонанс стихий',
+    description: 'Победи, совершив хотя бы одно комбо стихий',
     icon: '⚡',
-    medal: 'Медаль комбо',
+    medal: 'Печать резонанса',
     eligible: (attempt: MasteryAttempt) => attempt.combos >= 1,
   },
   {
     id: 'no-boosters',
-    title: 'Чистая магия',
-    description: 'Победи, не расходуя бустеры',
+    title: 'Путь без даров',
+    description: 'Победи, не расходуя дары Искры',
     icon: '✧',
-    medal: 'Медаль чистой магии',
+    medal: 'Печать чистого пути',
     eligible: (attempt: MasteryAttempt) => attempt.boostersUsed === 0,
   },
   {
     id: 'perfect-run',
-    title: 'Идеальный маршрут',
-    description: 'Получи 3 звезды за прохождение уровня',
+    title: 'Сияющий маршрут',
+    description: 'Пройди уровень на 3 звезды',
     icon: '★',
-    medal: 'Медаль идеального маршрута',
+    medal: 'Печать сияющего маршрута',
     eligible: (attempt: MasteryAttempt) => attempt.perfect === true,
   },
   {
     id: 'relic-hunter',
-    title: 'Охотник за реликвиями',
-    description: 'Собери артефакт или разбей 3 препятствия за попытку',
+    title: 'Сниматель печатей',
+    description: 'Собери артефакт или сними 3 печати Забвения за попытку',
     icon: '◆',
-    medal: 'Медаль охотника за реликвиями',
+    medal: 'Печать снимателя',
     eligible: (attempt: MasteryAttempt) => (attempt.artifacts ?? 0) >= 1 || (attempt.obstacles ?? 0) >= 3,
   },
 ] as const;
@@ -61,7 +61,7 @@ export function normalizeMastery(value: unknown): MasteryState {
   const byLevel: Record<string, MasteryMedalId[]> = {};
   for (const [key, rawIds] of Object.entries(rawByLevel)) {
     const levelId = Number(key);
-    if (!Number.isInteger(levelId) || levelId < 1 || levelId > 300 || !Array.isArray(rawIds)) continue;
+    if (!Number.isInteger(levelId) || levelId < 1 || levelId > 1500 || !Array.isArray(rawIds)) continue;
     const ids = [...new Set(rawIds.filter((id): id is MasteryMedalId => MASTERY_GOALS.some((goal) => goal.id === id)))];
     if (ids.length > 0) byLevel[String(levelId)] = ids;
   }
@@ -78,7 +78,7 @@ export function hasMasteryMedal(state: MasteryState, levelId: number, id: Master
 
 /** Записывает только новые медали победы и возвращает их для показа игроку. */
 export function recordMasteryResult(state: MasteryState, levelId: number, attempt: MasteryAttempt): MasteryMedalId[] {
-  if (!attempt.won || !Number.isInteger(levelId) || levelId < 1 || levelId > 300) return [];
+  if (!attempt.won || !Number.isInteger(levelId) || levelId < 1 || levelId > 1500) return [];
   const key = String(levelId);
   const existing = new Set(state.byLevel[key] ?? []);
   const earned = MASTERY_GOALS.filter((goal) => goal.eligible(attempt) && !existing.has(goal.id)).map((goal) => goal.id);

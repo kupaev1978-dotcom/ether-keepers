@@ -51,8 +51,16 @@ describe('Optional mastery medals', () => {
         bad: ['combo'],
         '2': 'combo',
       },
-    })).toEqual({ byLevel: { '1': ['combo', 'no-boosters'] } });
+    })).toEqual({ byLevel: { '1': ['combo', 'no-boosters'], '301': ['combo'] } });
     expect(normalizeMastery(null)).toEqual({ byLevel: {} });
     expect(MASTERY_GOALS).toHaveLength(4);
+  });
+
+  it('records medals beyond level 300, including island 12', () => {
+    const mastery = emptyMastery();
+    expect(recordMasteryResult(mastery, 450, { won: true, combos: 1, boostersUsed: 0 })).toEqual(['combo', 'no-boosters']);
+    expect(hasMasteryMedal(mastery, 450, 'combo')).toBe(true);
+    expect(normalizeMastery({ byLevel: { '450': ['combo'] } })).toEqual({ byLevel: { '450': ['combo'] } });
+    expect(recordMasteryResult(mastery, 1501, { won: true, combos: 1, boostersUsed: 0 })).toEqual([]);
   });
 });

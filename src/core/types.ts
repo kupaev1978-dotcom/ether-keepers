@@ -3,7 +3,7 @@ export const COLOR_COUNT = 6;
 /** Цвет бонуса: бонус — самостоятельная фишка без стихии. */
 export const NO_COLOR = -1;
 
-export const COLOR_NAMES = ['Рубин', 'Капля', 'Лист', 'Молния', 'Снежинка', 'Аметист'] as const;
+export const COLOR_NAMES = ['Огненный рубин', 'Капля росы', 'Лист жизни', 'Гроза-молния', 'Снежинка стужи', 'Аметист эфира'] as const;
 
 export type Special = 'none' | 'rocketH' | 'rocketV' | 'dragon' | 'bomb' | 'sphere';
 
@@ -14,16 +14,16 @@ export type ObstacleKind = 'ice' | 'fog' | 'dark' | 'chain' | 'crate' | 'stone' 
 export type BlockerKind = 'crate' | 'stone' | 'vine' | 'lock' | 'root';
 
 export const OBSTACLE_NAMES: Record<ObstacleKind, string> = {
-  ice: 'лёд',
-  fog: 'туман',
-  dark: 'тьму',
-  chain: 'цепи',
-  crate: 'ящики',
-  stone: 'камень',
-  vine: 'лианы',
-  lock: 'замки',
-  heat: 'перегрев',
-  root: 'корни',
+  ice: 'ледяную печать',
+  fog: 'туман забвения',
+  dark: 'затмение',
+  chain: 'путы',
+  crate: 'запечатанные узлы',
+  stone: 'руинные блоки',
+  vine: 'лианы забвения',
+  lock: 'печати замка',
+  heat: 'раскалённые печати',
+  root: 'корни скверны',
 };
 
 export const BLOCKER_KINDS: BlockerKind[] = ['crate', 'stone', 'vine', 'lock', 'root'];
@@ -300,9 +300,9 @@ export interface MatchGroup {
 
 export const SPECIAL_LABELS: Record<Special, string> = {
   none: '',
-  rocketH: 'Ракета',
-  rocketV: 'Ракета',
-  dragon: 'Эфирный помощник',
-  bomb: 'Бомба',
-  sphere: 'Сфера',
+  rocketH: 'Стрела рассвета',
+  rocketV: 'Стрела рассвета',
+  dragon: 'Вестник Эфира',
+  bomb: 'Ядро Эфира',
+  sphere: 'Резонансная сфера',
 };

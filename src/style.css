@@ -1007,8 +1007,8 @@ html[data-reduce-motion='1'] *::after {
   z-index: 2;
 }
 .wheel-disc {
-  width: 238px;
-  height: 238px;
+  width: 258px;
+  height: 258px;
   border-radius: 50%;
   border: 5px solid #ffe082;
   box-shadow: 0 0 0 4px #3a1a6e, 0 12px 26px rgba(0, 0, 0, 0.45), 0 0 26px rgba(255, 200, 70, 0.35);
@@ -1513,15 +1513,15 @@ html[data-shake='0'] .boss-bar.hit { animation: none; }
   position: absolute;
   left: 50%;
   top: 50%;
-  width: 40px;
-  margin: -10px 0 0 -20px;
+  width: 44px;
+  margin: -9px 0 0 -22px;
   text-align: center;
-  font-size: 15px;
+  font-size: 12px;
   font-weight: 900;
-  line-height: 20px;
+  line-height: 18px;
   color: #fff;
   text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9), 0 0 6px rgba(0, 0, 0, 0.55);
-  transform-origin: 20px 10px;
+  transform-origin: 22px 9px;
   pointer-events: none;
   white-space: nowrap;
 }
@@ -2647,3 +2647,31 @@ html[data-reduce-motion='1'] .cape-guardian.is-greeted .cape-guardian-leaf { opa
 }
 
 .time-trial{display:flex;align-items:center;gap:3px;padding:5px 8px;border-radius:12px;background:rgba(40,220,205,.18);color:#b8fff0;font-weight:900}.time-trial.low{background:rgba(255,84,104,.28);color:#ffd4d9;animation:pulse 1s infinite}.time-trial.warn{background:rgba(255,185,81,.25);color:#ffe3a4}
+
+/* Колесо ветров: небесный компас вместо казино-диска */
+.wind-wheel {
+  border-color: #d9e6f2;
+  box-shadow: 0 0 0 4px #123a6d, 0 14px 30px rgba(0, 0, 0, 0.5), 0 0 34px rgba(140, 220, 255, 0.35), inset 0 0 40px rgba(10, 30, 60, 0.45);
+}
+.wind-wheel::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: repeating-conic-gradient(from 0deg, rgba(255,255,255,0.16) 0deg 1deg, transparent 1deg 22.5deg);
+  pointer-events: none;
+}
+.wind-wheel .wheel-core {
+  background: radial-gradient(circle at 35% 30%, #ffffff, #ffe9a8 45%, #d9a441 75%, #8a5a1a);
+  border-color: #fff6d8;
+  box-shadow: 0 0 0 4px rgba(18, 58, 109, 0.9), 0 0 18px rgba(255, 230, 150, 0.8);
+  color: #7a4d12;
+}
+
+/* Закрытые карточки наград до открытия по уровням */
+.reward-locked {
+  opacity: 0.85;
+  border-style: dashed;
+  background: rgba(20, 24, 48, 0.55);
+}
+.reward-locked h3 { color: var(--muted); }

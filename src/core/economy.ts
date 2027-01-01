@@ -1,5 +1,6 @@
 import { createRng, hashSeed, type Rng } from './rng';
 import type { ObstacleCounts } from './types';
+import { isDailyUnlocked, isQuestsUnlocked, isWheelUnlocked } from './unlocks';
 
 /** Кошелёк игрока: монеты и бустеры. */
 export interface Wallet {
@@ -77,10 +78,10 @@ export interface BoosterDef {
 }
 
 export const BOOSTER_DEFS: BoosterDef[] = [
-  { kind: 'hammer', name: 'Молот', icon: '🔨', description: 'Разбивает фишку или препятствие в клетке', price: 80 },
-  { kind: 'shuffle', name: 'Перемешивание', icon: '🔀', description: 'Перемешивает фишки на поле', price: 60 },
-  { kind: 'moves', name: 'Дополнительные ходы', icon: '➕', description: 'Добавляет 5 ходов к уровню', price: 100 },
-  { kind: 'starter', name: 'Стартовый бонус', icon: '✨', description: 'Бонус на поле до первого хода', price: 150 },
+  { kind: 'hammer', name: 'Световой резец', icon: '⚒', description: 'Режет фишку или печать в клетке без расхода хода', price: 80 },
+  { kind: 'shuffle', name: 'Ветер перемен', icon: '🌀', description: 'Вихрь Искры перемешивает фишки на поле', price: 60 },
+  { kind: 'moves', name: 'Часы Эфира', icon: '⏳', description: 'Добавляет 5 ходов к уровню', price: 100 },
+  { kind: 'starter', name: 'Семя звезды', icon: '✦', description: 'Готовый бонус на поле до первого хода', price: 150 },
 ];
 
 export interface Reward {
@@ -109,23 +110,23 @@ export function rewardText(reward: Reward): string {
   const parts: string[] = [];
   if (reward.coins) parts.push(`${reward.coins} монет`);
   if (reward.crystals) parts.push(`${reward.crystals} кристаллов`);
-  if (reward.tickets) parts.push(`${reward.tickets} билетов`);
-  if (reward.hammer) parts.push(`молот ×${reward.hammer}`);
-  if (reward.shuffle) parts.push(`перемешивание ×${reward.shuffle}`);
-  if (reward.moves) parts.push(`ходы ×${reward.moves}`);
-  if (reward.starter) parts.push(`стартовый бонус ×${reward.starter}`);
+  if (reward.tickets) parts.push(`${reward.tickets} билетов ветра`);
+  if (reward.hammer) parts.push(`световой резец ×${reward.hammer}`);
+  if (reward.shuffle) parts.push(`ветер перемен ×${reward.shuffle}`);
+  if (reward.moves) parts.push(`часы Эфира ×${reward.moves}`);
+  if (reward.starter) parts.push(`семя звезды ×${reward.starter}`);
   return parts.join(' + ') || '—';
 }
 
 export function rewardIcon(reward: Reward): string {
   if (reward.coins) return '🪙';
   if (reward.crystals) return '💎';
-  if (reward.tickets) return '🎟️';
-  if (reward.hammer) return '🔨';
-  if (reward.shuffle) return '🔀';
-  if (reward.moves) return '➕';
-  if (reward.starter) return '✨';
-  return '🎁';
+  if (reward.tickets) return '🪶';
+  if (reward.hammer) return '⚒';
+  if (reward.shuffle) return '🌀';
+  if (reward.moves) return '⏳';
+  if (reward.starter) return '✦';
+  return '✦';
 }
 
 // ─────────────────────────────── даты (по устройству, офлайн)
@@ -186,7 +187,8 @@ export function dailyRewardIndexOf(host: EconomyHost, today: string): number {
   return 1;
 }
 
-export function claimDaily(host: EconomyHost, today: string): Reward | null {
+export function claimDaily(host: EconomyHost, today: string, unlockedLevel = 1501): Reward | null {
+  if (!isDailyUnlocked(unlockedLevel)) return null;
   const index = dailyRewardIndexOf(host, today);
   if (index <= 0) return null;
   const reward = DAILY_REWARDS[index - 1]!;
@@ -205,16 +207,22 @@ export interface WheelSlice {
 }
 
 export const WHEEL_SLICES: WheelSlice[] = [
-  { short: '💰', title: '250 монет', reward: { coins: 250 } },
-  { short: '🔨×2', title: 'Два молота', reward: { hammer: 2, coins: 80 } },
-  { short: '💎', title: '10 кристаллов', reward: { crystals: 10 } },
-  { short: '🔀×2', title: 'Два перемешивания', reward: { shuffle: 2 } },
-  { short: '🎟️', title: '2 билета события', reward: { tickets: 2, coins: 120 } },
-  { short: '➕', title: '3 дополнительных хода', reward: { moves: 3 } },
-  { short: '✨', title: 'Стартовый бонус и 150 монет', reward: { starter: 1, coins: 150 } },
-  { short: '💰💎', title: '400 монет и 5 кристаллов', reward: { coins: 400, crystals: 5 } },
-  { short: '🎁', title: 'Большой сундук: 650 монет, билет и молот', reward: { coins: 650, tickets: 1, hammer: 1 } },
-  { short: '🌟', title: 'Джекпот: 1200 монет и 15 кристаллов', reward: { coins: 1200, crystals: 15 } },
+  { short: '100', title: '100 монет', reward: { coins: 100 } },
+  { short: '💎3', title: '3 кристалла света', reward: { crystals: 3 } },
+  { short: '⚒', title: 'Световой резец', reward: { hammer: 1 } },
+  { short: '150', title: '150 монет', reward: { coins: 150 } },
+  { short: '🌀', title: 'Ветер перемен', reward: { shuffle: 1 } },
+  { short: '200', title: '200 монет', reward: { coins: 200 } },
+  { short: '🪶', title: 'Билет ветра и 80 монет', reward: { tickets: 1, coins: 80 } },
+  { short: '⏳', title: 'Часы Эфира: +1 ход', reward: { moves: 1 } },
+  { short: '250', title: '250 монет', reward: { coins: 250 } },
+  { short: '💎8', title: '8 кристаллов света', reward: { crystals: 8 } },
+  { short: '✦', title: 'Семя звезды', reward: { starter: 1 } },
+  { short: '⚒×2', title: 'Два световых резца и 80 монет', reward: { hammer: 2, coins: 80 } },
+  { short: '🌀×2', title: 'Два ветра перемен', reward: { shuffle: 2 } },
+  { short: '400', title: '400 монет и 5 кристаллов света', reward: { coins: 400, crystals: 5 } },
+  { short: '650', title: '650 монет, билет ветра и световой резец', reward: { coins: 650, tickets: 1, hammer: 1 } },
+  { short: '★', title: 'Сердце рассвета: 1200 монет и 15 кристаллов света', reward: { coins: 1200, crystals: 15 } },
 ];
 
 export function wheelClaimable(host: EconomyHost, today: string): boolean {
@@ -224,7 +232,8 @@ export function wheelClaimable(host: EconomyHost, today: string): boolean {
   return true;
 }
 
-export function spinWheel(host: EconomyHost, today: string, rand: () => number = Math.random): { index: number; slice: WheelSlice } | null {
+export function spinWheel(host: EconomyHost, today: string, rand: () => number = Math.random, unlockedLevel = 1501): { index: number; slice: WheelSlice } | null {
+  if (!isWheelUnlocked(unlockedLevel)) return null;
   if (!wheelClaimable(host, today)) return null;
   const index = Math.min(WHEEL_SLICES.length - 1, Math.max(0, Math.floor(rand() * WHEEL_SLICES.length)));
   const slice = WHEEL_SLICES[index]!;
@@ -249,17 +258,17 @@ function plural(n: number, one: string, few: string, many: string): string {
 export function questTitle(kind: QuestKind, target: number): string {
   switch (kind) {
     case 'win':
-      return `Победи в ${target} ${plural(target, 'уровне', 'уровнях', 'уровнях')}`;
+      return `Доведи маршрут до конца: ${target} ${plural(target, 'победа', 'победы', 'побед')}`;
     case 'tokens':
-      return `Убери ${target} ${plural(target, 'фишку', 'фишки', 'фишек')}`;
+      return `Собери ${target} ${plural(target, 'осколок света', 'осколка света', 'осколков света')}`;
     case 'obstacles':
-      return `Разбей ${target} ${plural(target, 'препятствие', 'препятствия', 'препятствий')}`;
+      return `Сними ${target} ${plural(target, 'печать Забвения', 'печати Забвения', 'печатей Забвения')}`;
     case 'score':
-      return `Набери ${target} ${plural(target, 'очко', 'очка', 'очков')}`;
+      return `Набери ${target} ${plural(target, 'очко сияния', 'очка сияния', 'очков сияния')}`;
     case 'boosters':
-      return `Используй ${target} ${plural(target, 'бустер', 'бустера', 'бустеров')}`;
+      return `Призови дар Искры ${target} ${plural(target, 'раз', 'раза', 'раз')}`;
     case 'specials':
-      return `Создай ${target} ${plural(target, 'бонус', 'бонуса', 'бонусов')}`;
+      return `Зажги ${target} ${plural(target, 'бонус Эфира', 'бонуса Эфира', 'бонусов Эфира')}`;
   }
 }
 
@@ -327,7 +336,8 @@ export function addQuestProgress(host: EconomyHost, kind: QuestKind, amount: num
   return completed;
 }
 
-export function claimQuest(host: EconomyHost, id: string): QuestItemState | null {
+export function claimQuest(host: EconomyHost, id: string, unlockedLevel = 1501): QuestItemState | null {
+  if (!isQuestsUnlocked(unlockedLevel)) return null;
   const q = host.quests.items.find((item) => item.id === id);
   if (!q || q.claimed || q.progress < q.target) return null;
   q.claimed = true;
@@ -342,7 +352,8 @@ export function weeklyChestClaimable(host: EconomyHost): boolean {
   return !host.quests.weekly.claimed && host.quests.weekly.progress >= WEEKLY_CHEST_TARGET;
 }
 
-export function claimWeeklyChest(host: EconomyHost): boolean {
+export function claimWeeklyChest(host: EconomyHost, unlockedLevel = 1501): boolean {
+  if (!isQuestsUnlocked(unlockedLevel)) return false;
   if (!weeklyChestClaimable(host)) return false;
   host.quests.weekly.claimed = true;
   addReward(host.wallet, WEEKLY_CHEST_REWARD, host.resources);
@@ -413,12 +424,14 @@ export function applyLevelOutcome(
 }
 
 /** Сколько наград можно забрать прямо сейчас (для красной точки в меню). */
-export function claimableCount(host: EconomyHost, today: string): number {
+export function claimableCount(host: EconomyHost, today: string, unlockedLevel = 1501): number {
   let n = 0;
-  if (dailyClaimable(host, today)) n++;
-  if (wheelClaimable(host, today)) n++;
-  n += host.quests.items.filter((q) => !q.claimed && q.progress >= q.target).length;
-  if (weeklyChestClaimable(host)) n++;
+  if (isDailyUnlocked(unlockedLevel) && dailyClaimable(host, today)) n++;
+  if (isWheelUnlocked(unlockedLevel) && wheelClaimable(host, today)) n++;
+  if (isQuestsUnlocked(unlockedLevel)) {
+    n += host.quests.items.filter((q) => !q.claimed && q.progress >= q.target).length;
+    if (weeklyChestClaimable(host)) n++;
+  }
   return n;
 }
 

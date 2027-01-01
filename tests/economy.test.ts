@@ -97,8 +97,9 @@ describe('Wheel of fortune', () => {
     expect(wheelClaimable(save, '2026-09-04')).toBe(true);
     const spin = spinWheel(save, '2026-09-04', () => 0.3);
     expect(spin).not.toBeNull();
-    expect(spin!.index).toBe(3);
-    expect(spin!.slice).toBe(WHEEL_SLICES[3]);
+    expect(WHEEL_SLICES).toHaveLength(16);
+    expect(spin!.index).toBe(4);
+    expect(spin!.slice).toBe(WHEEL_SLICES[4]);
     const before = { ...save.wallet };
     expect(spinWheel(save, '2026-09-04', () => 0.1)).toBeNull();
     expect(save.wallet).toEqual(before);
@@ -250,5 +251,20 @@ describe('Win streak and level rewards', () => {
     expect(streakBonusFor(5)).not.toBeNull();
     expect(streakBonusFor(10)).not.toBeNull();
     expect(streakBonusFor(7)).toBeNull();
+  });
+
+  it('keeps wheel, daily gift and quests locked until level 31', () => {
+    const save = fresh();
+    expect(spinWheel(save, '2026-09-04', () => 0.1, 10)).toBeNull();
+    expect(claimDaily(save, '2026-09-04', 10)).toBeNull();
+    ensureQuests(save, '2026-09-04');
+    const q = save.quests.items[0]!;
+    q.progress = q.target;
+    expect(claimQuest(save, q.id, 10)).toBeNull();
+    expect(claimableCount(save, '2026-09-04', 10)).toBe(0);
+    // После открытия всё работает как раньше.
+    expect(claimDaily(save, '2026-09-04', 31)).not.toBeNull();
+    expect(claimQuest(save, q.id, 31)).toBe(q);
+    expect(spinWheel(save, '2026-09-04', () => 0.1, 31)).not.toBeNull();
   });
 });

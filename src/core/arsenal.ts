@@ -13,13 +13,13 @@ export interface ArsenalEntry {
 }
 
 export const ARSENAL_ENTRIES: ArsenalEntry[] = [
-  { id: 'arsenal-hammer', category: 'booster', boosterKind: 'hammer', name: 'Молот', icon: '🔨', description: 'Разбивает одну фишку или повреждает препятствие без расхода хода.', hint: 'Используй на клетке, которая мешает выполнить цель.' },
-  { id: 'arsenal-shuffle', category: 'booster', boosterKind: 'shuffle', name: 'Вихрь перемешивания', icon: '🔀', description: 'Перемешивает доступные фишки и оставляет препятствия на месте.', hint: 'Помогает, когда на поле не видно хорошего маршрута.' },
-  { id: 'arsenal-moves', category: 'booster', boosterKind: 'moves', name: 'Бонус ходов', icon: '➕', description: 'Добавляет пять ходов и не требуется для базового прохождения.', hint: 'Сохраняй для сложных уровней с ограниченным числом ходов.' },
-  { id: 'arsenal-starter', category: 'booster', boosterKind: 'starter', name: 'Стартовый бонус', icon: '✨', description: 'Создаёт специальную фишку до первого хода.', hint: 'Лучше всего работает рядом с препятствиями или длинной целью.' },
-  { id: 'arsenal-rocket-h', category: 'special', special: 'rocketH', name: 'Горизонтальная ракета', icon: '↔️', description: 'Очищает всю строку при активации.', hint: 'Создаётся совпадением четырёх фишек в строку.' },
-  { id: 'arsenal-rocket-v', category: 'special', special: 'rocketV', name: 'Вертикальная ракета', icon: '↕️', description: 'Очищает весь столбец при активации.', hint: 'Создаётся совпадением четырёх фишек в столбец.' },
-  { id: 'arsenal-bomb', category: 'special', special: 'bomb', name: 'Эфирная бомба', icon: '💥', description: 'Очищает область вокруг клетки и повреждает соседние препятствия.', hint: 'Создаётся пересечением длинных совпадений.' },
-  { id: 'arsenal-dragon', category: 'special', special: 'dragon', name: 'Дракончик', icon: '🐉', description: 'Очищает диагонали и помогает разорвать плотные группы.', hint: 'Создаётся квадратным совпадением.' },
-  { id: 'arsenal-sphere', category: 'special', special: 'sphere', name: 'Сфера Эфира', icon: '🌌', description: 'Связывается с цветом и убирает фишки этого цвета.', hint: 'Создаётся совпадением пяти и более фишек.' },
+  { id: 'arsenal-hammer', category: 'booster', boosterKind: 'hammer', name: 'Световой резец', icon: '⚒', description: 'Режет одну фишку или повреждает печать без расхода хода.', hint: 'Используй на клетке, которая мешает выполнить цель.' },
+  { id: 'arsenal-shuffle', category: 'booster', boosterKind: 'shuffle', name: 'Ветер перемен', icon: '🌀', description: 'Вихрь Искры перемешивает доступные фишки и оставляет печати на месте.', hint: 'Помогает, когда на поле не видно хорошего маршрута.' },
+  { id: 'arsenal-moves', category: 'booster', boosterKind: 'moves', name: 'Часы Эфира', icon: '⏳', description: 'Добавляет пять ходов к уровню.', hint: 'Сохраняй для сложных уровней с ограниченным числом ходов.' },
+  { id: 'arsenal-starter', category: 'booster', boosterKind: 'starter', name: 'Семя звезды', icon: '✦', description: 'Создаёт готовый бонус Эфира на поле до первого хода.', hint: 'Лучше всего работает рядом с печатями или длинной целью.' },
+  { id: 'arsenal-rocket-h', category: 'special', special: 'rocketH', name: 'Стрела рассвета', icon: '➡', description: 'Горизонтальный луч очищает всю строку при активации.', hint: 'Создаётся совпадением четырёх фишек в строку.' },
+  { id: 'arsenal-rocket-v', category: 'special', special: 'rocketV', name: 'Стрела рассвета', icon: '⬇', description: 'Вертикальный луч очищает весь столбец при активации.', hint: 'Создаётся совпадением четырёх фишек в столбец.' },
+  { id: 'arsenal-bomb', category: 'special', special: 'bomb', name: 'Ядро Эфира', icon: '✸', description: 'Вспыхивает и очищает область вокруг клетки, повреждая соседние печати.', hint: 'Создаётся пересечением длинных совпадений.' },
+  { id: 'arsenal-dragon', category: 'special', special: 'dragon', name: 'Вестник Эфира', icon: '✧', description: 'Сам находит самую тяжёлую клетку и бьёт по области 3×3 вокруг неё.', hint: 'Создаётся квадратным совпадением 2×2.' },
+  { id: 'arsenal-sphere', category: 'special', special: 'sphere', name: 'Резонансная сфера', icon: '◎', description: 'Резонирует с выбранным цветом и убирает все фишки этого цвета.', hint: 'Создаётся совпадением пяти и более фишек.' },
 ];

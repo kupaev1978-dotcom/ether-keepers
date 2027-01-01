@@ -458,8 +458,8 @@ describe('Save schema and migrations', () => {
     expect(migrated.album.name).toBe('Облачко');
     expect(migrated.mastery).toEqual({ byLevel: {} });
 
-    const junk = migrateSave({ version: 11, mastery: { byLevel: { '1': ['combo', 'fake'], '999': ['no-boosters'] } } });
-    expect(junk.mastery).toEqual({ byLevel: { '1': ['combo'] } });
+    const junk = migrateSave({ version: 11, mastery: { byLevel: { '1': ['combo', 'fake'], '999': ['no-boosters'], '1501': ['combo'] } } });
+    expect(junk.mastery).toEqual({ byLevel: { '1': ['combo'], '999': ['no-boosters'] } });
   });
 
   it('migrates v13 saves with a default world journal', () => {
