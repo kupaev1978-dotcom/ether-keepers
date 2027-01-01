@@ -240,7 +240,7 @@ import {
   type SessionState,
 } from './core/sessionState';
 import { BoardView } from './render/boardView';
-import { storyArtSvg } from './render/storyArt';
+import { storyArtMarkup } from './render/storyArt';
 import {
   defaultSave,
   downloadSaveFile,
@@ -306,7 +306,7 @@ import ilaraPortrait from './assets/characters/ilara.jpg';
 import taroPortrait from './assets/characters/taro.jpg';
 import sevraPortrait from './assets/characters/sevra.jpg';
 
-const VERSION = '0.19.2';
+const VERSION = '0.19.3';
 const $ = <T extends HTMLElement>(id: string): T => {
   const el = document.getElementById(id);
   if (!el) throw new Error(`Элемент #${id} не найден`);
@@ -1993,7 +1993,7 @@ function playStoryScene(scene: StorySceneDef, onDone: () => void): void {
   }
   storyRun = { scene, slide: 0, onDone, auto: true };
   $('story-title').textContent = scene.title;
-  $('story-art').innerHTML = storyArtSvg(scene.art);
+  $('story-art').innerHTML = storyArtMarkup(scene.art);
   const dots = $('story-dots');
   dots.innerHTML = scene.slides.map(() => '<i></i>').join('');
   openOverlay('modal-story');

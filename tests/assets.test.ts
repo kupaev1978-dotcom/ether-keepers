@@ -6,6 +6,7 @@ const root = process.cwd();
 const buildingDir = join(root, 'src/assets/island/buildings');
 const backgroundPath = join(root, 'src/assets/island/background.webp');
 const characters = ['fox.webp', 'guardian.webp', 'spark.webp'].map((name) => join(root, 'src/assets/characters', name));
+const storyDir = join(root, 'src/assets/story');
 const bossLumisPortrait = join(root, 'src/assets/bosses/boss-lumis-12.webp');
 const bossLumisAvatar = join(root, 'src/assets/bosses/boss-lumis-12-avatar.webp');
 
@@ -72,5 +73,23 @@ describe('Island raster assets', () => {
     const size = webpSize(bossLumisAvatar);
     expect(size.width).toBe(size.height);
     expect(size.width).toBeGreaterThanOrEqual(256);
+  });
+
+  it('keeps all six story illustrations at 16:9 and within the mobile weight budget', () => {
+    const stories = readdirSync(storyDir).filter((name) => name.endsWith('.webp')).sort();
+    expect(stories).toEqual([
+      'story-breath.webp',
+      'story-egg.webp',
+      'story-fox.webp',
+      'story-fusion.webp',
+      'story-journey.webp',
+      'story-tree.webp',
+    ]);
+    for (const name of stories) {
+      const path = join(storyDir, name);
+      expect(statSync(path).size).toBeLessThan(600 * 1024);
+      const size = webpSize(path);
+      expect(size.width / size.height).toBeCloseTo(16 / 9, 3);
+    }
   });
 });
