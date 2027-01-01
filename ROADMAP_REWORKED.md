@@ -178,6 +178,62 @@ Style: matching the realistic cinematic game key art of the island background, d
 No text, no logo, no watermark, no characters, no cartoon style. Use a transparent background when the asset is isolated and a full opaque background only when requested for a scene.
 ```
 
+### Задание для внешнего сервиса генерации: третья партия зданий 12–16
+
+Если лимит встроенной генерации исчерпан, третью партию можно создать во внешнем сервисе, который умеет выдавать отдельные PNG/WebP-ассеты с альфа-каналом. Генерировать нужно пять отдельных изображений, не контактный лист и не одну общую сцену. Все промпты ниже необходимо отправлять на английском языке.
+
+**Общие параметры для каждого задания:**
+
+- формат исходника: PNG с настоящей прозрачностью, без белого, чёрного или клетчатого фона;
+- квадратный холст 1:1, желательно 2048×2048;
+- один полностью видимый объект, без обрезания краёв;
+- реалистичный cinematic fantasy game concept art, единое качество с островом 1;
+- без текста, букв, логотипов, водяных знаков, персонажей и интерфейса;
+- после получения сохранить с указанным именем, затем локально уменьшить до 1024×1024 и конвертировать в WebP с альфа-каналом, quality 88;
+- не генерировать разрушенные варианты в этой партии: сначала подключаются восстановленные здания, разрушенные версии создаются отдельным этапом.
+
+**Партия и соответствия в коде:**
+
+| Файл | Остров и объект | `building.id` |
+|---|---|---|
+| `island12-light-prism-restored.png` | 12, Призма света | `island12-building3` |
+| `island13-air-spirit-nest-restored.png` | 13, Гнездо воздушных духов | `island13-building5` |
+| `island14-crystal-bridge-restored.png` | 14, Кристальный мост | `island14-building5` |
+| `island15-forge-cells-restored.png` | 15, Кузнечные клетки | `island15-building3` |
+| `island16-falling-observatory-restored.png` | 16, Обсерватория падения | `island16-building4` |
+
+**Промпт 12 — Prism of Light:**
+
+```text
+Create a single isolated restored fantasy building asset for a premium mobile puzzle game: the Prism of Light on an island of sequential dawn routes. A realistic elegant crystal prism sanctuary with a tall faceted rainbow prism suspended in a white stone and gold frame, radial light bridges, subtle sunrise colors, believable architectural supports and a clear readable silhouette. Front three-quarter view, complete building visible, cinematic realistic fantasy game concept art, detailed natural stone and crystal materials, no people, no text, no logo, no watermark, clean true transparent background, crisp edges.
+```
+
+**Промпт 13 — Nest of Air Spirits:**
+
+```text
+Create a single isolated restored fantasy building asset for a premium mobile puzzle game: the Nest of Air Spirits on a floating sky-meadow island. A realistic monumental woven nest sanctuary built from pale wood, living branches, feathers and flowing wind ribbons, perched on a small floating rock with a luminous blue-white ether crystal. Airy elegant silhouette, believable natural construction, front three-quarter view, complete building visible, cinematic realistic fantasy game concept art, no people, no text, no logo, no watermark, clean true transparent background, crisp edges.
+```
+
+**Промпт 14 — Crystal Bridge:**
+
+```text
+Create a single isolated restored fantasy building asset for a premium mobile puzzle game: the Crystal Bridge on a deep violet crystal-vein island. A realistic grand suspended bridge made of translucent amethyst and pale stone, with glowing crystal veins, elegant arches, small landing towers and believable structural engineering. Rich violet and cyan ether glow, front three-quarter view, complete structure visible, cinematic realistic fantasy game concept art, no people, no text, no logo, no watermark, clean true transparent background, crisp edges.
+```
+
+**Промпт 15 — Forge Cells:**
+
+```text
+Create a single isolated restored fantasy building asset for a premium mobile puzzle game: the Forge Cells on a red-gold celestial forge island. A realistic fortress-like blacksmith workshop with several connected forge chambers, heavy iron doors, glowing orange furnace windows, copper pipes and a tall chimney. Detailed stone and metal construction, strong readable silhouette, front three-quarter view, complete building visible, cinematic realistic fantasy game concept art, no people, no text, no logo, no watermark, clean true transparent background, crisp edges.
+```
+
+**Промпт 16 — Observatory of Falling Time:**
+
+```text
+Create a single isolated restored fantasy building asset for a premium mobile puzzle game: the Observatory of Falling Time on a blue-violet time island. A realistic tall observatory tower with a rotating celestial dome, suspended clockwork rings, a vertical hourglass core and silver-blue ether glow. Elegant stone and brass architecture, believable mechanisms, front three-quarter view, complete building visible, cinematic realistic fantasy game concept art, no people, no text, no logo, no watermark, clean true transparent background, crisp edges.
+```
+
+**Приёмка внешней партии:** файл считается готовым только если у него есть настоящий alpha-канал, объект не обрезан, здание узнаваемо на размере около 180–240 px, стиль не мультяшный, а итоговый WebP не превышает 650 КБ. После проверки добавить импорт и запись в `REAL_BUILDING_ASSETS`, затем выполнить typecheck, build, тесты и `git diff --check`.
+
 ## 8. Следующая контентная итерация: острова 23–25, уровни 1501–1800
 
 ### Сюжет и механики
@@ -258,10 +314,11 @@ git diff --check
 
 ## 11. Порядок ближайших действий
 
-1. Завершить генерацию фонов и портретов островов 2–19 после восстановления квоты.
-2. Подключить ассеты через единый реестр вместо условных градиентов.
-3. Создать уникальные наборы разрушенных и восстановленных зданий.
-4. Добавить тест, который не позволяет острову без собственного визуального ассета попасть в статус готового.
-5. Сжать изображения и проверить размер сборки.
-6. После визуального спринта начать проектирование островов 23–25.
-7. До каждого push выполнять полный набор проверок и публиковать изменения одним проверенным коммитом.
+1. Передать внешнему сервису задания третьей партии зданий островов 12–16 по промптам из раздела 7.
+2. Получить PNG с альфа-каналом, проверить пять изображений и локально конвертировать их в WebP 1024×1024.
+3. Подключить ассеты через единый реестр вместо условных градиентов.
+4. Создать уникальные наборы разрушенных и восстановленных зданий для оставшихся островов 17–19.
+5. Добавить тест, который не позволяет острову без собственного визуального ассета попасть в статус готового.
+6. Сжать фоны, портреты и здания, затем проверить размер production-сборки.
+7. После визуального спринта начать проектирование островов 23–25.
+8. До каждого push выполнять полный набор проверок и публиковать изменения одним проверенным коммитом.
