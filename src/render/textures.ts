@@ -127,18 +127,7 @@ function paintRuby(ctx: CanvasRenderingContext2D, p: Palette): void {
   ctx.strokeStyle = 'rgba(20,10,40,0.55)';
   ctx.lineWidth = 4;
   ctx.stroke();
-  // facets
-  ctx.strokeStyle = 'rgba(255,255,255,0.5)';
-  ctx.lineWidth = 3;
-  ctx.beginPath();
-  ctx.moveTo(80, 18);
-  ctx.lineTo(70, 72);
-  ctx.lineTo(38, 52);
-  ctx.moveTo(70, 72);
-  ctx.lineTo(122, 52);
-  ctx.moveTo(70, 72);
-  ctx.lineTo(76, 122);
-  ctx.stroke();
+  // The carved silhouette is the rune; keep the face smooth and easy to read.
   highlight(ctx, 62, 48, 16, 8, -0.6);
 }
 
@@ -177,7 +166,7 @@ function paintLeaf(ctx: CanvasRenderingContext2D, p: Palette): void {
   ctx.lineWidth = 4;
   ctx.stroke();
   ctx.strokeStyle = 'rgba(255,255,255,0.55)';
-  ctx.lineWidth = 4;
+  ctx.lineWidth = 5;
   ctx.lineCap = 'round';
   ctx.beginPath();
   ctx.moveTo(34, 124);
@@ -214,16 +203,7 @@ function paintBolt(ctx: CanvasRenderingContext2D, p: Palette): void {
   ctx.strokeStyle = 'rgba(70,35,0,0.65)';
   ctx.lineWidth = 5;
   ctx.stroke();
-  // bright facet edges, like the other gemstones
-  ctx.strokeStyle = 'rgba(255,255,255,0.55)';
-  ctx.lineWidth = 3.5;
-  ctx.beginPath();
-  ctx.moveTo(96, 20);
-  ctx.lineTo(72, 64);
-  ctx.lineTo(88, 66);
-  ctx.moveTo(66, 104);
-  ctx.lineTo(60, 136);
-  ctx.stroke();
+  // Preserve the sharp lightning silhouette, but leave its enamel face uncluttered.
   highlight(ctx, 58, 74, 10, 5, -0.9);
 }
 
@@ -301,19 +281,7 @@ function paintAmethyst(ctx: CanvasRenderingContext2D, p: Palette): void {
   ctx.strokeStyle = 'rgba(35,10,60,0.6)';
   ctx.lineWidth = 4;
   ctx.stroke();
-  ctx.strokeStyle = 'rgba(255,255,255,0.5)';
-  ctx.lineWidth = 3;
-  ctx.beginPath();
-  ctx.moveTo(80, 10);
-  ctx.lineTo(72, 60);
-  ctx.lineTo(42, 52);
-  ctx.moveTo(72, 60);
-  ctx.lineTo(118, 52);
-  ctx.moveTo(72, 60);
-  ctx.lineTo(80, 148);
-  ctx.moveTo(72, 60);
-  ctx.lineTo(56, 148);
-  ctx.stroke();
+  // One clean prism silhouette reads better than a web of tiny facets at phone size.
   highlight(ctx, 64, 46, 9, 22, 0.25);
 }
 
@@ -365,7 +333,7 @@ function drawBase(color: number, colorblind: boolean): HTMLCanvasElement {
   return canvas;
 }
 
-/** Faceted enamel-and-metal medallion shared by the five distinct bonus emblems. */
+/** Raised enamel-and-metal medallion shared by the five distinct bonus emblems. */
 function badgePlate(ctx: CanvasRenderingContext2D, rim: string, glowColor: string): void {
   const c = BADGE / 2;
   ctx.save();
@@ -418,17 +386,20 @@ function badgePlate(ctx: CanvasRenderingContext2D, rim: string, glowColor: strin
   enamel.addColorStop(1, '#11112f');
   ctx.fillStyle = enamel;
   ctx.fillRect(0, 0, BADGE, BADGE);
-  ctx.globalAlpha = 0.22;
-  ctx.strokeStyle = rim;
-  ctx.lineWidth = 1.5;
+  const core = ctx.createRadialGradient(c - 4, c - 6, 3, c, c, 51);
+  core.addColorStop(0, 'rgba(255,250,220,0.52)');
+  core.addColorStop(0.3, glowColor);
+  core.addColorStop(1, 'rgba(255,255,255,0)');
   ctx.beginPath();
-  ctx.moveTo(18, 26);
-  ctx.lineTo(42, 46);
-  ctx.lineTo(42, 82);
-  ctx.moveTo(110, 26);
-  ctx.lineTo(86, 46);
-  ctx.lineTo(86, 82);
-  ctx.stroke();
+  ctx.arc(c, c, 51, 0, Math.PI * 2);
+  ctx.fillStyle = core;
+  ctx.fill();
+  ctx.globalAlpha = 0.3;
+  ctx.beginPath();
+  ctx.ellipse(43, 28, 24, 7, -0.62, 0, Math.PI * 2);
+  ctx.fillStyle = '#ffffff';
+  ctx.fill();
+  ctx.globalAlpha = 1;
   ctx.restore();
   ctx.globalAlpha = 1;
   platePath();
@@ -529,8 +500,10 @@ function drawRocket(ctx: CanvasRenderingContext2D): void {
   // porthole
   ctx.beginPath();
   ctx.arc(64, c, 15, 0, Math.PI * 2);
+  glow(ctx, 'rgba(56,189,248,0.95)', 12);
   ctx.fillStyle = '#38bdf8';
   ctx.fill();
+  ctx.shadowBlur = 0;
   ctx.strokeStyle = '#ffffff';
   ctx.lineWidth = 4.5;
   ctx.stroke();
@@ -666,6 +639,19 @@ function drawDragon(ctx: CanvasRenderingContext2D): void {
   ctx.ellipse(c, c + 42, 9, 12, 0, 0, Math.PI * 2);
   ctx.fillStyle = '#fef3c7';
   ctx.fill();
+  glow(ctx, 'rgba(74,255,211,0.95)', 12);
+  ctx.beginPath();
+  ctx.arc(c, c + 42, 7, 0, Math.PI * 2);
+  const heart = ctx.createRadialGradient(c - 2, c + 39, 1, c, c + 42, 8);
+  heart.addColorStop(0, '#ffffff');
+  heart.addColorStop(0.4, '#99f6e4');
+  heart.addColorStop(1, '#0f766e');
+  ctx.fillStyle = heart;
+  ctx.fill();
+  ctx.shadowBlur = 0;
+  ctx.strokeStyle = 'rgba(255,255,255,0.88)';
+  ctx.lineWidth = 2;
+  ctx.stroke();
   ctx.fillStyle = 'rgba(180,83,9,0.5)';
   for (const [x, y] of [[c - 8, c + 32], [c + 8, c + 32], [c - 8, c + 44], [c + 8, c + 44]] as const) {
     ctx.beginPath();
@@ -829,6 +815,32 @@ function paintCrate(ctx: CanvasRenderingContext2D, hp: number): void {
       ctx.fill();
     }
   }
+  if (hp <= 1) {
+    ctx.lineJoin = 'round';
+    ctx.strokeStyle = 'rgba(43,25,14,0.95)';
+    ctx.lineWidth = 6;
+    ctx.beginPath();
+    ctx.moveTo(93, 43);
+    ctx.lineTo(82, 60);
+    ctx.lineTo(98, 73);
+    ctx.lineTo(83, 96);
+    ctx.stroke();
+    ctx.strokeStyle = 'rgba(255,218,164,0.9)';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(96, 43);
+    ctx.lineTo(86, 59);
+    ctx.lineTo(101, 71);
+    ctx.stroke();
+    ctx.fillStyle = 'rgba(35,22,14,0.85)';
+    ctx.beginPath();
+    ctx.moveTo(132, 25);
+    ctx.lineTo(148, 25);
+    ctx.lineTo(143, 43);
+    ctx.lineTo(130, 37);
+    ctx.closePath();
+    ctx.fill();
+  }
   highlight(ctx, x + 42, y + 24, 22, 9, -0.4);
   pips(ctx, Math.max(1, hp));
   ctx.restore();
@@ -859,20 +871,45 @@ function paintStone(ctx: CanvasRenderingContext2D, hp: number): void {
   ctx.strokeStyle = '#1f2937';
   ctx.lineWidth = 6;
   ctx.stroke();
-  // cracks
-  ctx.strokeStyle = 'rgba(31,41,55,0.75)';
-  ctx.lineWidth = 4;
-  ctx.lineCap = 'round';
-  ctx.beginPath();
-  ctx.moveTo(64, 28);
-  ctx.lineTo(74, 62);
-  ctx.lineTo(54, 86);
-  ctx.lineTo(66, 120);
-  ctx.moveTo(74, 62);
-  ctx.lineTo(104, 70);
-  ctx.moveTo(120, 48);
-  ctx.lineTo(112, 84);
-  ctx.stroke();
+  if (hp <= 2) {
+    ctx.strokeStyle = 'rgba(31,41,55,0.82)';
+    ctx.lineWidth = hp === 1 ? 6 : 4;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.beginPath();
+    ctx.moveTo(58, 42);
+    ctx.lineTo(70, 66);
+    ctx.lineTo(54, 87);
+    if (hp === 1) {
+      ctx.lineTo(69, 106);
+      ctx.lineTo(62, 132);
+      ctx.moveTo(70, 66);
+      ctx.lineTo(103, 73);
+      ctx.lineTo(116, 96);
+      ctx.moveTo(54, 87);
+      ctx.lineTo(34, 105);
+    }
+    ctx.stroke();
+    ctx.strokeStyle = 'rgba(226,232,240,0.82)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(55, 42);
+    ctx.lineTo(67, 65);
+    ctx.stroke();
+  }
+  if (hp === 1) {
+    ctx.fillStyle = 'rgba(31,41,55,0.65)';
+    ctx.beginPath();
+    ctx.moveTo(19, 43);
+    ctx.lineTo(36, 47);
+    ctx.lineTo(24, 62);
+    ctx.closePath();
+    ctx.moveTo(139, 106);
+    ctx.lineTo(123, 99);
+    ctx.lineTo(136, 87);
+    ctx.closePath();
+    ctx.fill();
+  }
   // ether vein
   glow(ctx, 'rgba(147,197,253,0.9)', 10);
   ctx.beginPath();
@@ -920,10 +957,11 @@ function paintVine(ctx: CanvasRenderingContext2D, hp: number): void {
       [130, 146],
     ],
   ];
+  const activeVines = hp >= 2 ? vines : vines.slice(0, 2);
   const draw = (style: string | CanvasGradient, width: number): void => {
     ctx.strokeStyle = style;
     ctx.lineWidth = width;
-    for (const v of vines) {
+    for (const v of activeVines) {
       const [p0, p1, p2, p3, p4] = v;
       if (!p0 || !p1 || !p2 || !p3 || !p4) continue;
       ctx.beginPath();
@@ -1004,10 +1042,11 @@ function paintRoot(ctx: CanvasRenderingContext2D, hp: number): void {
       [146, 74],
     ],
   ];
+  const activeRoots = hp >= 2 ? roots : roots.filter((_, i) => i !== 1 && i !== 4);
   const draw = (style: string | CanvasGradient, width: number): void => {
     ctx.strokeStyle = style;
     ctx.lineWidth = width;
-    for (const v of roots) {
+    for (const v of activeRoots) {
       const [p0, p1, p2, p3, p4] = v;
       if (!p0 || !p1 || !p2 || !p3 || !p4) continue;
       ctx.beginPath();
@@ -1080,6 +1119,35 @@ function paintLock(ctx: CanvasRenderingContext2D, hp: number): void {
   ctx.strokeStyle = '#5b2b05';
   ctx.lineWidth = 6;
   ctx.stroke();
+  if (hp <= 2) {
+    ctx.strokeStyle = 'rgba(76,39,10,0.9)';
+    ctx.lineWidth = hp === 1 ? 7 : 4;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(103, 73);
+    ctx.lineTo(92, 88);
+    ctx.lineTo(105, 99);
+    if (hp === 1) {
+      ctx.lineTo(91, 116);
+      ctx.moveTo(92, 88);
+      ctx.lineTo(77, 81);
+    }
+    ctx.stroke();
+  }
+  if (hp === 1) {
+    ctx.strokeStyle = 'rgba(15,23,42,0.9)';
+    ctx.lineWidth = 17;
+    ctx.beginPath();
+    ctx.moveTo(63, 36);
+    ctx.lineTo(72, 30);
+    ctx.stroke();
+    ctx.strokeStyle = '#dbeafe';
+    ctx.lineWidth = 7;
+    ctx.beginPath();
+    ctx.moveTo(63, 34);
+    ctx.lineTo(71, 30);
+    ctx.stroke();
+  }
   // keyhole
   ctx.fillStyle = '#2b1606';
   ctx.beginPath();
@@ -1130,19 +1198,35 @@ function iceCanvas(layers: number): HTMLCanvasElement {
   ctx.moveTo(134, 106);
   ctx.lineTo(108, 126);
   ctx.stroke();
-  ctx.strokeStyle = 'rgba(255,255,255,0.55)';
-  ctx.lineWidth = 3;
+  ctx.strokeStyle = layers >= 2 ? 'rgba(255,255,255,0.38)' : 'rgba(45,105,180,0.9)';
+  ctx.lineWidth = layers >= 2 ? 2.5 : 5;
   ctx.beginPath();
-  ctx.moveTo(70, 46);
-  ctx.lineTo(96, 78);
-  ctx.lineTo(80, 100);
   if (layers >= 2) {
-    ctx.moveTo(96, 78);
-    ctx.lineTo(122, 92);
-    ctx.moveTo(40, 96);
-    ctx.lineTo(64, 112);
+    ctx.moveTo(70, 46);
+    ctx.lineTo(96, 78);
+    ctx.lineTo(80, 100);
+  } else {
+    ctx.moveTo(70, 42);
+    ctx.lineTo(84, 69);
+    ctx.lineTo(69, 85);
+    ctx.lineTo(83, 103);
+    ctx.lineTo(72, 125);
+    ctx.moveTo(84, 69);
+    ctx.lineTo(111, 77);
+    ctx.lineTo(126, 98);
+    ctx.moveTo(69, 85);
+    ctx.lineTo(48, 98);
   }
   ctx.stroke();
+  if (layers <= 1) {
+    ctx.fillStyle = 'rgba(240,250,255,0.74)';
+    ctx.beginPath();
+    ctx.moveTo(118, 116);
+    ctx.lineTo(137, 106);
+    ctx.lineTo(132, 131);
+    ctx.closePath();
+    ctx.fill();
+  }
   if (layers >= 2) pips(ctx, layers);
   ctx.restore();
   return canvas;
@@ -1174,6 +1258,23 @@ function chainCanvas(layers: number): HTMLCanvasElement {
   if (layers >= 2) {
     drawChain(26, 80, 134, 80);
     drawChain(80, 26, 80, 134);
+  } else {
+    ctx.globalCompositeOperation = 'destination-out';
+    ctx.lineWidth = 16;
+    ctx.beginPath();
+    ctx.moveTo(38, 38);
+    ctx.lineTo(50, 50);
+    ctx.stroke();
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.save();
+    ctx.translate(45, 44);
+    ctx.rotate(-0.75);
+    ctx.strokeStyle = '#cbd5e1';
+    ctx.lineWidth = 7;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 7, 11, 0, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
   }
   ctx.beginPath();
   ctx.arc(80, 80, 17, 0, Math.PI * 2);
@@ -1218,10 +1319,27 @@ function heatCanvas(layers: number): HTMLCanvasElement {
     ctx.quadraticCurveTo(x - 14 * s, y - 4 * s, x, y - 26 * s);
     ctx.fill();
   };
-  flame(42, 42, 1.1);
-  flame(118, 42, 1.1);
-  flame(42, 118, 1.1);
-  flame(118, 118, 1.1);
+  const flameScale = layers >= 2 ? 1.1 : 0.72;
+  flame(42, 42, flameScale);
+  flame(118, 42, flameScale);
+  flame(42, 118, flameScale);
+  flame(118, 118, flameScale);
+  if (layers <= 1) {
+    ctx.strokeStyle = 'rgba(126,34,27,0.78)';
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.moveTo(37, 79);
+    ctx.lineTo(64, 92);
+    ctx.lineTo(80, 77);
+    ctx.lineTo(101, 95);
+    ctx.stroke();
+    ctx.fillStyle = 'rgba(255,209,102,0.9)';
+    for (const [x, y] of [[67, 72], [96, 113], [57, 124]] as const) {
+      ctx.beginPath();
+      ctx.arc(x, y, 4, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
   if (layers >= 2) pips(ctx, layers);
   ctx.restore();
   return canvas;
@@ -1601,50 +1719,21 @@ export function tokenImage(color: number, colorblind: boolean): string {
 function finishMaterial(ctx: CanvasRenderingContext2D, color: number): void {
   ctx.save();
   ctx.globalCompositeOperation = 'source-atop';
-  const facet = (path: string, fill: string): void => {
-    ctx.fillStyle = fill;
-    ctx.fill(new Path2D(path));
-  };
-  switch (color) {
-    case 0:
-      facet('M27 55L80 15L66 77Z', '#fff4de88');
-      facet('M66 77L133 55L117 134L94 106Z', '#89003588');
-      facet('M43 134L66 77L94 106L117 134Z', '#ff947266');
-      facet('M27 55L66 77L43 134Z', '#e0004055');
-      facet('M33 54L78 20L57 48Z', '#ffffffcc');
-      break;
-    case 1:
-      facet('M44 103Q64 142 123 94Q112 140 75 135Q51 130 44 103', '#6affffbb');
-      facet('M42 88Q49 56 79 24Q68 67 42 88', '#ffffffbd');
-      highlight(ctx, 57, 76, 9, 16, 0.48);
-      break;
-    case 2:
-      facet('M23 135Q96 74 133 22L146 142Z', '#00573570');
-      facet('M30 116Q44 45 123 27Q59 55 30 116', '#ecffadb0');
-      facet('M31 129Q97 61 125 32Q91 82 31 129', '#f3ffcaba');
-      facet('M58 125Q113 106 128 62Q115 116 58 125', '#a0ff7666');
-      break;
-    case 3:
-      facet('M26 94L100 8L72 64L50 82Z', '#ffffcecc');
-      facet('M100 8L92 58L72 64Z', '#dc6800ac');
-      facet('M52 152L106 72L134 58Z', '#b5410099');
-      facet('M50 82L134 58L105 74Z', '#fff9b5de');
-      break;
-    case 4:
-      ctx.translate(80, 80);
-      for (let i = 0; i < 6; i++) {
-        facet('M0 -65L0 -18L-5 -18L-5 -64Z', '#ffffffad');
-        facet('M0 -16L14 -8L0 0Z', i < 2 ? '#97bcff' : '#efffff');
-        ctx.rotate(Math.PI / 3);
-      }
-      break;
-    case 5:
-      facet('M42 52L80 10L72 60Z', '#fffaffad');
-      facet('M72 60L118 52L104 148L91 127Z', '#6310be80');
-      facet('M72 60L80 148L56 148Z', '#fff0ff75');
-      facet('M56 148L91 127L104 148Z', '#ffaffac9');
-      facet('M42 52L72 60L118 52L73 67Z', '#ffffffa6');
-      break;
-  }
+  const p = TOKEN_PALETTE[color] ?? TOKEN_PALETTE[0]!;
+  const sheen = ctx.createLinearGradient(24, 12, 132, 150);
+  sheen.addColorStop(0, 'rgba(255,255,255,0.32)');
+  sheen.addColorStop(0.24, 'rgba(255,255,255,0.14)');
+  sheen.addColorStop(0.52, 'rgba(255,255,255,0.015)');
+  sheen.addColorStop(0.8, 'rgba(10,14,36,0.025)');
+  sheen.addColorStop(1, 'rgba(8,10,32,0.16)');
+  ctx.fillStyle = sheen;
+  ctx.fillRect(0, 0, SIZE, SIZE);
+  ctx.globalAlpha = 0.16;
+  ctx.fillStyle = p.light;
+  ctx.beginPath();
+  ctx.ellipse(104, 119, 25, 7, -0.4, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.globalAlpha = 1;
+  highlight(ctx, 57, 34, 27, 7, -0.62);
   ctx.restore();
 }

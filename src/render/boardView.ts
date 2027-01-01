@@ -62,7 +62,7 @@ export interface BoardViewCallbacks {
 
 const easeOutCubic = (t: number): number => 1 - Math.pow(1 - t, 3);
 /** Standalone bonus medallion diameter relative to a cell (no gem underneath). */
-const BONUS_RATIO = 0.86;
+const BONUS_RATIO = 1.12;
 /** Cell overlays (blockers, ice, fog, darkness) fill the whole cell. */
 const OVERLAY_RATIO = 1.04;
 const ARTIFACT_RATIO = 0.98;
@@ -1169,12 +1169,13 @@ export class BoardView {
       const y = this.sy(o.r);
       this.ring(x, y, 0xffe692, this.cell * (combo ? 3.4 : 2.6), this.dur(combo ? 680 : 560), 4.5);
       this.ring(x, y, 0x9ff6ff, this.cell * (combo ? 2.1 : 1.6), this.dur(combo ? 540 : 460), 2.5);
+      if (o.special !== 'none' || combo) this.ring(x, y, 0xfff6c5, this.cell * 0.95, this.dur(260), 3.5);
     }
     this.shake(Math.min(10, (combo ? 5 : 3.4) + Math.min(5, dying.length * 0.14)));
 
     const baseDur = Math.max(1, this.dur(combo ? 460 : 380));
     const maxDelay = this.dur(combo ? 300 : 240);
-    const chargePortion = 0.3;
+    const chargePortion = 0.36;
     const items = dying.map((v) => {
       let dist = 99;
       for (const o of centers) dist = Math.min(dist, Math.abs(v.r - o.r) + Math.abs(v.c - o.c));
@@ -1183,6 +1184,7 @@ export class BoardView {
         x: this.sx(v.c),
         y: this.sy(v.r),
         delay: Math.min(maxDelay, dist * (maxDelay / 5)),
+        activationOrigin: origins.includes(v) || (combo && centers.includes(v)),
         burst: false,
       };
     });
@@ -1196,12 +1198,13 @@ export class BoardView {
           this.burst(it.x, it.y, it.v.color, it.v.special !== 'none' || combo);
         }
         const v = it.v;
+        const peakScale = it.activationOrigin ? 1.38 : 1.2;
         if (local < chargePortion) {
-          v.container.scale.set(1 + 0.2 * (local / chargePortion));
+          v.container.scale.set(1 + (peakScale - 1) * (local / chargePortion));
           v.container.alpha = 1;
         } else {
           const k = (local - chargePortion) / (1 - chargePortion);
-          v.container.scale.set(1.2 * (1 - 0.66 * k * k));
+          v.container.scale.set(peakScale * (1 - 0.66 * k * k));
           v.container.alpha = 1 - k * k;
         }
       }
@@ -1408,7 +1411,7 @@ export class BoardView {
     const k = (this.cell * OVERLAY_RATIO) / TEXTURE_SIZE;
     const pop = (s: Sprite): void => {
       if (this.reduce) return;
-      void this.anim(this.dur(150), (t) => s.scale.set(k * (1 + 0.16 * (1 - t)), k * (1 + 0.16 * (1 - t))));
+      void this.anim(this.dur(210), (t) => s.scale.set(k * (1 + 0.22 * (1 - t)), k * (1 + 0.22 * (1 - t))));
     };
     const fade = (s: Sprite): void => {
       if (this.reduce) {
