@@ -475,6 +475,8 @@ function showScreen(name: Screen): void {
   if (name === 'album') renderAlbum();
   if (name === 'journal') renderWorldJournal();
   if (name === 'hall') renderHall();
+  // Обновление PWA — только между партиями, не поверх активной игры.
+  if (name !== 'game') showPendingUpdateBanner();
 }
 
 function applySettings(): void {
@@ -4840,6 +4842,8 @@ function escapeHtml(s: string): string {
 
 type OfflineState = 'checking' | 'ready' | 'not-ready' | 'unavailable';
 let offlineState: OfflineState = 'checking';
+let pendingServiceWorker: ServiceWorker | null = null;
+let updateBannerDismissed = false;
 let offlineCheckSeq = 0;
 
 function paintOfflineStatus(): void {
@@ -4862,6 +4866,19 @@ async function refreshOfflineStatus(): Promise<void> {
   paintOfflineStatus();
 }
 
+/** Показывает отложенную плашку обновления, если мы вне активной партии. */
+function showPendingUpdateBanner(): void {
+  if (!pendingServiceWorker || updateBannerDismissed || session) return;
+  const banner = document.getElementById('update-banner');
+  if (banner) banner.hidden = false;
+}
+
+/** Активирует ожидающий worker; страница перезагрузится по controllerchange. */
+function applyPendingUpdate(): void {
+  if (!pendingServiceWorker) return;
+  pendingServiceWorker.postMessage({ type: 'SKIP_WAITING' });
+}
+
 /** Runs on its own at startup, independent of profile loading and the load event. */
 async function startOfflineSupport(): Promise<void> {
   paintOfflineStatus();
@@ -4880,15 +4897,26 @@ async function startOfflineSupport(): Promise<void> {
     void refreshOfflineStatus();
   };
   navigator.serviceWorker.addEventListener('controllerchange', check);
+  const offerUpdate = (worker: ServiceWorker): void => {
+    pendingServiceWorker = worker;
+    const banner = document.getElementById('update-banner');
+    // Между партиями: пока идёт игра, плашку не показываем — она появится
+    // на меню после выхода с уровня (проверка в showScreen).
+    if (!banner || updateBannerDismissed || session) return;
+    banner.hidden = false;
+  };
   const watch = (worker: ServiceWorker | null): void => {
     if (!worker) return;
+    if (worker.state === 'installed' && registration.waiting) offerUpdate(registration.waiting);
     if (worker.state === 'activated') check();
     worker.addEventListener('statechange', () => {
+      if (worker.state === 'installed' && registration.waiting) offerUpdate(registration.waiting);
       if (worker.state === 'activated') check();
     });
   };
   watch(registration.installing);
-  watch(registration.waiting);
+  if (registration.waiting) offerUpdate(registration.waiting);
+  else watch(registration.waiting);
   registration.addEventListener('updatefound', () => watch(registration.installing));
   check();
 }
@@ -5062,6 +5090,17 @@ function bindButtons(): void {
     audio.playUi();
     mapViewMode = 'grid';
     renderMap();
+  });
+  $('update-apply').addEventListener('click', () => {
+    audio.unlock();
+    audio.playUi();
+    applyPendingUpdate();
+  });
+  $('update-later').addEventListener('click', () => {
+    audio.playUi();
+    updateBannerDismissed = true;
+    const banner = document.getElementById('update-banner');
+    if (banner) banner.hidden = true;
   });
   $('btn-settings').addEventListener('click', () => {
     audio.unlock();

@@ -29,6 +29,29 @@ export interface BotWeights {
   goal?: number;
 }
 
+export interface BotProfile {
+  id: string;
+  name: string;
+  /** Доля осмысленных ходов (остальные — случайные). */
+  skill: number;
+  /** Доля ходов, где берётся второй по оценке вместо лучшего. */
+  secondPickRate: number;
+  weights: BotWeights;
+}
+
+/** Пять профилей от случайного до эксперта (пункт 21). */
+export const BOT_PROFILES: BotProfile[] = [
+  { id: 'random', name: 'Случайный', skill: 0.15, secondPickRate: 0.4, weights: {} },
+  { id: 'novice', name: 'Новичок', skill: 0.45, secondPickRate: 0.25, weights: { goal: 1.2 } },
+  { id: 'steady', name: 'Уверенный', skill: 0.7, secondPickRate: 0.15, weights: { obstacle: 1.2 } },
+  { id: 'skilled', name: 'Искусный', skill: 0.85, secondPickRate: 0.12, weights: { special: 1.25 } },
+  { id: 'expert', name: 'Эксперт', skill: 1, secondPickRate: 0.04, weights: { special: 1.4, obstacle: 1.2, goal: 1.1 } },
+];
+
+export function botProfileById(id: string): BotProfile {
+  return BOT_PROFILES.find((pr) => pr.id === id) ?? (BOT_PROFILES[3] as BotProfile);
+}
+
 const NEIGHBOURS: [number, number][] = [
   [-1, 0],
   [1, 0],
@@ -181,16 +204,24 @@ function scoreMove(board: Board, move: BotMove, weights: BotWeights = {}): numbe
  * Greedy bot with a pinch of randomness. Used by the simulator, duel rivals
  * and tests; the shipped single-player game never makes moves for the player.
  */
-export function pickBotMove(board: Board, rng: Rng, skill = 1, weights: BotWeights = {}): BotMove | null {
+export function pickBotMove(
+  board: Board,
+  rng: Rng,
+  skill = 1,
+  weights: BotWeights = {},
+  secondPickRate = 0.12,
+): BotMove | null {
   const moves = board.findValidMoves();
   if (moves.length === 0) return null;
   if (rng.next() > skill) return rng.pick(moves);
   const scored = moves.map((m) => ({ m, s: scoreMove(board, m, weights) }));
   scored.sort((x, y) => y.s - x.s);
   // Almost always take the best move; occasionally the second best for variety.
-  if (scored.length > 1 && rng.next() < 0.12) return scored[1]!.m;
+  if (scored.length > 1 && rng.next() < secondPickRate) return scored[1]!.m;
   return scored[0]!.m;
 }
+
+export type SimLossReason = 'moves-out' | 'no-moves' | 'stalled';
 
 export interface SimResult {
   wins: number;
@@ -198,6 +229,16 @@ export interface SimResult {
   winRate: number;
   avgMovesLeft: number;
   avgScore: number;
+  /** Среднее число каскадных волн за прогон (расширенный отчёт, пункт 21). */
+  avgCascades: number;
+  /** Среднее число созданных бонусов за прогон. */
+  avgSpecialsCreated: number;
+  /** Среднее число перемешиваний поля за прогон. */
+  avgShuffles: number;
+  /** Причины поражений по прогонам (победы сюда не входят). */
+  lossReasons: Record<SimLossReason, number>;
+  /** Проблемные seed: первые проигранные прогоны с их seed. */
+  problemSeeds: { runIndex: number; seed: number; reason: SimLossReason }[];
   /** Minimum and median moves actually spent by successful runs; null if none won. */
   minimumMoves: number | null;
   medianMoves: number | null;
@@ -215,6 +256,11 @@ export function simulateLevel(level: LevelDef, runs = 200, skill = 0.85): SimRes
   let wins = 0;
   let totalLeft = 0;
   let totalScore = 0;
+  let totalCascades = 0;
+  let totalSpecialsCreated = 0;
+  let totalShuffles = 0;
+  const lossReasons: Record<SimLossReason, number> = { 'moves-out': 0, 'no-moves': 0, stalled: 0 };
+  const problemSeeds: SimResult['problemSeeds'] = [];
   const winningMovesSpent: number[] = [];
   let minimumWinningRun: SimResult['minimumWinningRun'] = null;
   for (let run = 0; run < runs; run++) {
@@ -238,6 +284,7 @@ export function simulateLevel(level: LevelDef, runs = 200, skill = 0.85): SimRes
     let layer: ReflectionLayer = 'real';
     let movesLeft = level.moves;
     let score = 0;
+    let lossRecorded = false;
     while (movesLeft > 0) {
       if (reflDef && reflState && reflBoard && reflectionReady(reflState)) {
         enterReflection(reflState, reflDef);
@@ -252,10 +299,23 @@ export function simulateLevel(level: LevelDef, runs = 200, skill = 0.85): SimRes
           board = realBoard;
           continue;
         }
+        lossReasons['no-moves']++;
+        lossRecorded = true;
+        if (problemSeeds.length < 10) problemSeeds.push({ runIndex: run, seed: runSeed, reason: 'no-moves' });
         break;
       }
       const res = board.applySwap(move.a, move.b);
-      if (!res) break;
+      if (!res) {
+        lossReasons.stalled++;
+        lossRecorded = true;
+        if (problemSeeds.length < 10) problemSeeds.push({ runIndex: run, seed: runSeed, reason: 'stalled' });
+        break;
+      }
+      totalCascades += res.cascades;
+      if (res.shuffled) totalShuffles++;
+      for (const step of res.steps) {
+        if (step.kind === 'clear') totalSpecialsCreated += step.created.length;
+      }
       replay.push({
         a: { r: move.a.r, c: move.a.c },
         b: { r: move.b.r, c: move.b.c },
@@ -285,6 +345,10 @@ export function simulateLevel(level: LevelDef, runs = 200, skill = 0.85): SimRes
         break;
       }
     }
+    if (!lossRecorded && !goalsComplete(level.goals, progress)) {
+      lossReasons['moves-out']++;
+      if (problemSeeds.length < 10) problemSeeds.push({ runIndex: run, seed: runSeed, reason: 'moves-out' });
+    }
     totalScore += score;
   }
   const sortedWinningMoves = [...winningMovesSpent].sort((a, b) => a - b);
@@ -300,6 +364,11 @@ export function simulateLevel(level: LevelDef, runs = 200, skill = 0.85): SimRes
     winRate: runs > 0 ? wins / runs : 0,
     avgMovesLeft: wins > 0 ? totalLeft / wins : 0,
     avgScore: runs > 0 ? totalScore / runs : 0,
+    avgCascades: runs > 0 ? totalCascades / runs : 0,
+    avgSpecialsCreated: runs > 0 ? totalSpecialsCreated / runs : 0,
+    avgShuffles: runs > 0 ? totalShuffles / runs : 0,
+    lossReasons,
+    problemSeeds,
     minimumMoves: sortedWinningMoves[0] ?? null,
     medianMoves,
     minimumWinningRun,

@@ -51,3 +51,29 @@ describe('Saved balance report', () => {
     expect(again).toEqual(result);
   });
 });
+
+describe('Bot profiles and extended report (21)', () => {
+  it('exposes five profiles from random to expert with rising skill', async () => {
+    const { BOT_PROFILES, botProfileById } = await import('../src/core/bot');
+    expect(BOT_PROFILES.map((p) => p.id)).toEqual(['random', 'novice', 'steady', 'skilled', 'expert']);
+    const skills = BOT_PROFILES.map((p) => p.skill);
+    expect(skills).toEqual([...skills].sort((a, b) => a - b));
+    expect(botProfileById('expert').skill).toBe(1);
+    expect(botProfileById('unknown').id).toBe('skilled');
+  });
+
+  it('reports cascades, specials, shuffles and loss reasons consistently', async () => {
+    const { simulateLevel: sim } = await import('../src/core/bot');
+    const level = LEVELS[0]!;
+    const r = sim(level, 12);
+    expect(r.avgCascades).toBeGreaterThanOrEqual(0);
+    expect(r.avgSpecialsCreated).toBeGreaterThanOrEqual(0);
+    expect(r.avgShuffles).toBeGreaterThanOrEqual(0);
+    const losses = r.lossReasons['moves-out'] + r.lossReasons['no-moves'] + r.lossReasons.stalled;
+    expect(losses).toBe(r.runs - r.wins);
+    for (const seed of r.problemSeeds) {
+      expect(typeof seed.seed).toBe('number');
+      expect(['moves-out', 'no-moves', 'stalled']).toContain(seed.reason);
+    }
+  });
+});

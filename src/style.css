@@ -2795,3 +2795,17 @@ html[data-reduce-motion='1'] .cape-guardian.is-greeted .cape-guardian-leaf { opa
   display: inline-flex; align-items: center; gap: 5px;
 }
 .map-boss-icon .game-icon { vertical-align: middle; }
+
+/* --- 20: плашка обновления PWA между партиями --- */
+.update-banner {
+  position: fixed; left: 50%; transform: translateX(-50%);
+  bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+  z-index: 120; display: flex; align-items: center; gap: 10px;
+  max-width: min(94vw, 480px); padding: 10px 14px; border-radius: 16px;
+  background: linear-gradient(180deg, #2c2560, #1a1540);
+  border: 1.5px solid rgba(255, 224, 138, .6);
+  box-shadow: 0 10px 26px rgba(0,0,0,.5);
+  color: #fff; font-size: 14px; font-weight: 700;
+}
+.update-banner[hidden] { display: none; }
+.update-banner .btn { padding: 7px 14px; font-size: 13px; border-radius: 999px; }
