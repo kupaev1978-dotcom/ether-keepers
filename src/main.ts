@@ -251,6 +251,8 @@ import { TOKEN_PALETTE, tokenImage } from './render/textures';
 import { residentPortraitSvg } from './render/residentPortrait';
 import { islandBuildingsSvg } from './render/islandBuildings';
 import island02Background from './assets/island/island02-azure-thresholds.jpg';
+import island12MobileBackground from './assets/island/island12-mobile-background.webp';
+import island12StoryPanorama from './assets/island/island12-story-panorama.webp';
 import island17Background from './assets/island/island17-cloud-labyrinths.jpg';
 import island18Background from './assets/island/island18-drifting-bridges.jpg';
 import island19Background from './assets/island/island19-wind-nests.jpg';
@@ -267,6 +269,12 @@ import island08MirrorHall from './assets/island/buildings/island08-mirror-hall-r
 import island09StarGate from './assets/island/buildings/island09-star-gate-restored.webp';
 import island10EtherEye from './assets/island/buildings/island10-ether-eye-restored.webp';
 import island11ReflectedLightLighthouse from './assets/island/buildings/island11-reflected-light-lighthouse-restored.webp';
+import island12DawnConduit from './assets/island/buildings/island12-dawn-conduit-restored.webp';
+import island12RouteTower from './assets/island/buildings/island12-route-tower-restored.webp';
+import island12LightPrism from './assets/island/buildings/island12-light-prism-restored.webp';
+import island12FlowKnot from './assets/island/buildings/island12-flow-knot-restored.webp';
+import island12RouteObservatory from './assets/island/buildings/island12-route-observatory-restored.webp';
+import island12Luma from './assets/characters/island12-luma.webp';
 import ilaraPortrait from './assets/characters/ilara.jpg';
 import taroPortrait from './assets/characters/taro.jpg';
 import sevraPortrait from './assets/characters/sevra.jpg';
@@ -711,6 +719,7 @@ let mapIsland: number | null = null;
 
 const ISLAND_BACKGROUND_ASSETS: Record<number, string> = {
   2: island02Background,
+  12: island12MobileBackground,
   17: island17Background,
   18: island18Background,
   19: island19Background,
@@ -720,6 +729,7 @@ const ISLAND_BACKGROUND_ASSETS: Record<number, string> = {
 };
 
 const RESIDENT_PORTRAIT_ASSETS: Record<number, string> = {
+  12: island12Luma,
   20: ilaraPortrait,
   21: taroPortrait,
   22: sevraPortrait,
@@ -736,6 +746,11 @@ const ISLAND_BUILDING_ASSETS: Record<string, string> = {
   'island9-building5': island09StarGate,
   'island10-building5': island10EtherEye,
   'island11-building6': island11ReflectedLightLighthouse,
+  'island12-building1': island12DawnConduit,
+  'island12-building2': island12RouteTower,
+  'island12-building3': island12LightPrism,
+  'island12-building4': island12FlowKnot,
+  'island12-building5': island12RouteObservatory,
 };
 
 function islandHasLevels(islandId: number): boolean {
@@ -4412,8 +4427,10 @@ function renderWorldJournal(): void {
     if (state === 'locked') {
       card.innerHTML = `<div class="journal-episode-head"><span>Остров ${episode.island}</span><b>🔒 ${escapeHtml(island.name)}</b></div><p class="reward-sub">Эпизод откроется по мере прохождения кампании.</p>`;
     } else {
+      const storyPanorama = episode.island === 12 ? island12StoryPanorama : null;
       card.innerHTML =
         `<div class="journal-episode-head"><span>Остров ${episode.island}</span><b>${escapeHtml(island.name)}</b><i>${state === 'complete' ? 'восстановлен' : state === 'restored' ? 'исследован' : 'найден'}</i></div>` +
+        (storyPanorama ? `<img class="journal-island-panorama" src="${storyPanorama}" alt="Панорама острова ${episode.island}" loading="lazy">` : '') +
         `<div class="journal-island-summary"><span>${escapeHtml(island.campaign.mechanic.name)}</span><span>${escapeHtml(island.campaign.restorationReward.icon)} ${escapeHtml(island.campaign.restorationReward.name)}</span></div>` +
         `<p class="journal-island-problem"><b>Проблема острова:</b> ${escapeHtml(island.campaign.problem)}</p>` +
         `<div class="journal-character"><span class="journal-character-portrait">${RESIDENT_PORTRAIT_ASSETS[episode.island] ? `<img src="${RESIDENT_PORTRAIT_ASSETS[episode.island]}" alt="Портрет ${escapeHtml(episode.localCharacter.name)}" loading="lazy">` : residentPortraitSvg(episode.localCharacter.name, island.accent, 'talk')}</span><div><b>${escapeHtml(episode.localCharacter.name)}</b><small>${escapeHtml(episode.localCharacter.title)}</small></div></div>` +

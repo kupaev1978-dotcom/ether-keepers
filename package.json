@@ -12,6 +12,7 @@
     "test": "vitest run",
     "simulate": "vite-node tools/simulate.ts",
     "generate-levels": "vite-node tools/generate-levels.ts",
+    "rebuild-balance": "vite-node tools/rebuild-balance-report.ts",
     "generate-island11": "vite-node tools/generate-island11.ts",
     "generate-island14-16": "vite-node tools/generate-island14-16.ts",
     "generate-island17-19": "vite-node tools/generate-island17-19.ts",

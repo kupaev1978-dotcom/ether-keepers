@@ -198,6 +198,16 @@ export interface SimResult {
   winRate: number;
   avgMovesLeft: number;
   avgScore: number;
+  /** Minimum and median moves actually spent by successful runs; null if none won. */
+  minimumMoves: number | null;
+  medianMoves: number | null;
+  minimumWinningRun: {
+    runIndex: number;
+    seed: number;
+    movesSpent: number;
+    movesLeft: number;
+    replay: BotMove[];
+  } | null;
 }
 
 /** Plays a level `runs` times with the bot. Same inputs -> same report. */
@@ -205,6 +215,8 @@ export function simulateLevel(level: LevelDef, runs = 200, skill = 0.85): SimRes
   let wins = 0;
   let totalLeft = 0;
   let totalScore = 0;
+  const winningMovesSpent: number[] = [];
+  let minimumWinningRun: SimResult['minimumWinningRun'] = null;
   for (let run = 0; run < runs; run++) {
     // Each run uses the level's own board seed but a different bot random stream,
     // so the board is exactly the one the player sees.
@@ -212,7 +224,9 @@ export function simulateLevel(level: LevelDef, runs = 200, skill = 0.85): SimRes
     const reflDef = level.reflection;
     const reflBoard = reflectionBoardFor(level);
     const reflState = createReflectionState(reflDef);
-    const rng = createRng(level.seed * 7919 + run * 104729 + 17);
+    const runSeed = level.seed * 7919 + run * 104729 + 17;
+    const rng = createRng(runSeed);
+    const replay: BotMove[] = [];
     const progress = emptyProgress(realBoard.colors);
     const syncGoals = (): void => {
       const needs = goalNeeds(level.goals, progress);
@@ -242,6 +256,10 @@ export function simulateLevel(level: LevelDef, runs = 200, skill = 0.85): SimRes
       }
       const res = board.applySwap(move.a, move.b);
       if (!res) break;
+      replay.push({
+        a: { r: move.a.r, c: move.a.c },
+        b: { r: move.b.r, c: move.b.c },
+      });
       movesLeft--;
       score += res.points;
       addResultToProgress(progress, res);
@@ -258,17 +276,32 @@ export function simulateLevel(level: LevelDef, runs = 200, skill = 0.85): SimRes
       if (goalsComplete(level.goals, progress)) {
         wins++;
         totalLeft += movesLeft;
+        const movesSpent = level.moves - movesLeft;
+        winningMovesSpent.push(movesSpent);
+        if (!minimumWinningRun || movesSpent < minimumWinningRun.movesSpent) {
+          minimumWinningRun = { runIndex: run, seed: runSeed, movesSpent, movesLeft, replay };
+        }
         score += movesLeft * 120;
         break;
       }
     }
     totalScore += score;
   }
+  const sortedWinningMoves = [...winningMovesSpent].sort((a, b) => a - b);
+  const middle = Math.floor(sortedWinningMoves.length / 2);
+  const medianMoves = sortedWinningMoves.length === 0
+    ? null
+    : sortedWinningMoves.length % 2 === 1
+      ? sortedWinningMoves[middle]!
+      : (sortedWinningMoves[middle - 1]! + sortedWinningMoves[middle]!) / 2;
   return {
     wins,
     runs,
     winRate: runs > 0 ? wins / runs : 0,
     avgMovesLeft: wins > 0 ? totalLeft / wins : 0,
     avgScore: runs > 0 ? totalScore / runs : 0,
+    minimumMoves: sortedWinningMoves[0] ?? null,
+    medianMoves,
+    minimumWinningRun,
   };
 }

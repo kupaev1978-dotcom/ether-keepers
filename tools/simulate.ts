@@ -19,8 +19,9 @@ for (const level of LEVELS) {
   totalWin += r.winRate;
   rows.push(
     `#${String(level.id).padStart(3, ' ')}  ${(plan?.tier ?? '?').padEnd(6)}  ` +
-      `побед ${(r.winRate * 100).toFixed(1).padStart(5, ' ')}%  ` +
-      `ср. ходов в запасе ${r.avgMovesLeft.toFixed(1).padStart(4, ' ')}  ср. счёт ${Math.round(r.avgScore)}  ` +
+      `побед ${String(r.wins).padStart(3, ' ')}/${r.runs} (${(r.winRate * 100).toFixed(1).padStart(5, ' ')}%)  ` +
+      `мин/мед ${String(r.minimumMoves ?? '—')}/${String(r.medianMoves ?? '—')}  ` +
+      `запас ${r.avgMovesLeft.toFixed(1).padStart(4, ' ')}  seed ${r.minimumWinningRun?.seed ?? '—'}  ` +
       `(${level.moves} ходов, целей ${level.goals.length})`,
   );
   if (r.winRate < MIN_WIN_RATE) failed = true;

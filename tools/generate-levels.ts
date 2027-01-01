@@ -17,7 +17,7 @@ import type { BlockerKind, LevelDef, LevelGoal, LevelLayout, Pos } from '../src/
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const CAL_RUNS = 80;
 const FINAL_RUNS = 200;
-const UPDATED = '2026-12-30';
+const UPDATED = '2027-01-01';
 const MIN_MANUAL_MOVES = 8;
 const MIN_GENERATED_MOVES = 12;
 const BUFFER_MOVES = 5;
@@ -310,11 +310,15 @@ function buildLevel(plan: LevelPlan, scale: number): LevelDef {
 interface BalanceRow {
   id: number;
   runs: number;
+  wins: number;
+  losses: number;
   winRate: number;
   avgMovesLeft: number;
   avgScore: number;
   moves: number;
   minimumMoves: number | null;
+  medianMoves: number | null;
+  minimumWinningRun: SimResult['minimumWinningRun'];
 }
 
 interface BalanceFile {
@@ -324,8 +328,8 @@ interface BalanceFile {
   levels: BalanceRow[];
 }
 
-/** Minimum budget that clears the tier's win-rate floor in the fixed-seed bot sample. */
-function minimumWinningMoves(level: LevelDef, minMoves: number, maxMoves: number, winFloor: number): number | null {
+/** Calibration budget that clears the tier's win-rate floor; not a reported move count. */
+function minimumBudgetForWinRate(level: LevelDef, minMoves: number, maxMoves: number, winFloor: number): number | null {
   if (simulateLevel({ ...level, moves: maxMoves }, CAL_RUNS).winRate < winFloor) return null;
   let low = minMoves;
   let high = maxMoves;
@@ -343,10 +347,10 @@ function calibrate(plan: LevelPlan): { level: LevelDef; balance: BalanceRow } {
   if (manual) {
     const errors = validateLevel(manual);
     if (errors.length > 0) throw new Error(`Ручной уровень ${plan.id} не прошёл проверку: ${errors.join(', ')}`);
-    const minimumMoves = minimumWinningMoves(manual, MIN_MANUAL_MOVES, 47, targets.win[0]);
-    let tuned = minimumMoves === null ? manual : { ...manual, moves: Math.min(50, minimumMoves + BUFFER_MOVES) };
+    const targetBudget = minimumBudgetForWinRate(manual, MIN_MANUAL_MOVES, 47, targets.win[0]);
+    let tuned = targetBudget === null ? manual : { ...manual, moves: Math.min(50, targetBudget + BUFFER_MOVES) };
     let sim = simulateLevel(tuned, FINAL_RUNS);
-    for (let buffer = BUFFER_MOVES; minimumMoves !== null && sim.winRate < targets.win[0] && buffer < 7 && tuned.moves < 50; buffer++) {
+    for (let buffer = BUFFER_MOVES; targetBudget !== null && sim.winRate < targets.win[0] && buffer < 7 && tuned.moves < 50; buffer++) {
       tuned = { ...tuned, moves: tuned.moves + 1 };
       sim = simulateLevel(tuned, FINAL_RUNS);
     }
@@ -355,40 +359,44 @@ function calibrate(plan: LevelPlan): { level: LevelDef; balance: BalanceRow } {
       level: tuned,
       balance: {
         id: tuned.id,
-        runs: FINAL_RUNS,
+        runs: sim.runs,
+        wins: sim.wins,
+        losses: sim.runs - sim.wins,
         winRate: Math.round(sim.winRate * 10000) / 10000,
         avgMovesLeft: Math.round(sim.avgMovesLeft * 100) / 100,
         avgScore: Math.round(sim.avgScore),
         moves: tuned.moves,
-        minimumMoves,
+        minimumMoves: sim.minimumMoves,
+        medianMoves: sim.medianMoves,
+        minimumWinningRun: sim.minimumWinningRun,
       },
     };
   }
   const scales = [1, 0.85, 0.7, 0.55, 0.45];
   let chosen: LevelDef | null = null;
-  let chosenMinimum: number | null = null;
+  let chosenBudget: number | null = null;
   let chosenSim: SimResult | null = null;
   let fallback: { level: LevelDef; sim: SimResult } | null = null;
 
   for (const scale of scales) {
     const base = buildLevel(plan, scale);
     if (base.goals.length === 0) continue;
-    const minimumMoves = minimumWinningMoves(base, MIN_GENERATED_MOVES, MAX_GENERATED_MOVES - 3, targets.win[0]);
-    if (minimumMoves === null) {
+    const targetBudget = minimumBudgetForWinRate(base, MIN_GENERATED_MOVES, MAX_GENERATED_MOVES - 3, targets.win[0]);
+    if (targetBudget === null) {
       const candidate = { ...base, moves: FALLBACK_GENERATED_MOVES };
       const sim = simulateLevel(candidate, FINAL_RUNS);
       if (!fallback || sim.winRate > fallback.sim.winRate) fallback = { level: candidate, sim };
       continue;
     }
-    let candidate = { ...base, moves: Math.min(MAX_GENERATED_MOVES, minimumMoves + BUFFER_MOVES) };
+    let candidate = { ...base, moves: Math.min(MAX_GENERATED_MOVES, targetBudget + BUFFER_MOVES) };
     let sim = simulateLevel(candidate, FINAL_RUNS);
-    while (sim.winRate < targets.win[0] && candidate.moves < Math.min(MAX_GENERATED_MOVES, minimumMoves + 7)) {
+    while (sim.winRate < targets.win[0] && candidate.moves < Math.min(MAX_GENERATED_MOVES, targetBudget + 7)) {
       candidate = { ...candidate, moves: candidate.moves + 1 };
       sim = simulateLevel(candidate, FINAL_RUNS);
     }
     if (sim.winRate >= targets.win[0]) {
       chosen = candidate;
-      chosenMinimum = minimumMoves;
+      chosenBudget = targetBudget;
       chosenSim = sim;
       break;
     }
@@ -398,13 +406,11 @@ function calibrate(plan: LevelPlan): { level: LevelDef; balance: BalanceRow } {
   let level = chosen ?? fallback?.level ?? null;
   let sim = chosenSim ?? fallback?.sim ?? null;
   if (!level || !sim) throw new Error(`Не удалось собрать уровень ${plan.id}`);
-  let minimumMoves = chosenMinimum;
   // Last-resort safety: a level must never be a wall, even if no tested layout
   // reached its tier target with room for the five-move buffer.
   for (let i = 0; i < 6 && sim.winRate < 0.55 && level.moves < MAX_GENERATED_MOVES; i++) {
     level = { ...level, moves: level.moves + 2 };
     sim = simulateLevel(level, FINAL_RUNS);
-    minimumMoves = null;
   }
   if (sim.winRate < 0.55) {
     const light = buildLevel(plan, 0.3);
@@ -414,7 +420,6 @@ function calibrate(plan: LevelPlan): { level: LevelDef; balance: BalanceRow } {
       if (safetySim.winRate > sim.winRate) {
         level = safety;
         sim = safetySim;
-        minimumMoves = null;
       }
     }
   }
@@ -424,12 +429,16 @@ function calibrate(plan: LevelPlan): { level: LevelDef; balance: BalanceRow } {
     level,
     balance: {
       id: level.id,
-      runs: FINAL_RUNS,
+      runs: sim.runs,
+      wins: sim.wins,
+      losses: sim.runs - sim.wins,
       winRate: Math.round(sim.winRate * 10000) / 10000,
       avgMovesLeft: Math.round(sim.avgMovesLeft * 100) / 100,
       avgScore: Math.round(sim.avgScore),
       moves: level.moves,
-      minimumMoves,
+      minimumMoves: sim.minimumMoves,
+      medianMoves: sim.medianMoves,
+      minimumWinningRun: sim.minimumWinningRun,
     },
   };
 }
@@ -443,8 +452,8 @@ for (const plan of CAMPAIGN) {
   balance.push(row);
   console.log(
     `#${String(plan.id).padStart(2, ' ')} ${plan.name.padEnd(26, ' ')} ${plan.tier.padEnd(6)} ` +
-      `мин ${String(row.minimumMoves ?? '—').padStart(2, ' ')} +${String(row.minimumMoves === null ? '—' : level.moves - row.minimumMoves).padStart(2, ' ')}  ` +
-      `ходов ${String(level.moves).padStart(2, ' ')}  побед ${(row.winRate * 100).toFixed(1).padStart(5, ' ')}%  ` +
+      `мин ${String(row.minimumMoves ?? '—').padStart(2, ' ')} медиана ${String(row.medianMoves ?? '—').padStart(4, ' ')}  ` +
+      `ходов ${String(level.moves).padStart(2, ' ')}  побед ${String(row.wins).padStart(3, ' ')}/${row.runs} (${(row.winRate * 100).toFixed(1).padStart(5, ' ')}%)  ` +
       `запас ${row.avgMovesLeft.toFixed(1).padStart(4, ' ')}`,
   );
 }
@@ -460,7 +469,7 @@ balance.sort((a, b) => a.id - b.id);
 writeFileSync(join(ROOT, 'src/data/levels.json'), `${JSON.stringify({ version: 2, levels }, null, 2)}\n`, 'utf8');
 writeFileSync(
   join(ROOT, 'src/data/balance.json'),
-  `${JSON.stringify({ version: 1, updated: UPDATED, runsPerLevel: FINAL_RUNS, levels: balance }, null, 2)}\n`,
+  `${JSON.stringify({ version: 2, updated: UPDATED, runsPerLevel: FINAL_RUNS, levels: balance }, null, 2)}\n`,
   'utf8',
 );
 console.log(`Готово: ${levels.length} уровней, ${FINAL_RUNS} прогонов на уровень, ${((Date.now() - started) / 1000).toFixed(1)} с`);

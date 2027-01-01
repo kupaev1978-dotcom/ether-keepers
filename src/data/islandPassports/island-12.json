@@ -15,10 +15,10 @@
     }
   },
   "assets": {
-    "verticalBackground": null,
-    "storyPanorama": null,
-    "residentPortrait": null,
-    "mobileBackground": null,
+    "verticalBackground": "src/assets/island/island12-vertical-background.webp",
+    "storyPanorama": "src/assets/island/island12-story-panorama.webp",
+    "residentPortrait": "src/assets/characters/island12-luma.webp",
+    "mobileBackground": "src/assets/island/island12-mobile-background.webp",
     "sourceArchiveRequired": true
   },
   "resident": {
@@ -32,14 +32,14 @@
       "bodyType": "slim athletic",
       "distinctiveFeature": "small prism pendant and a thin scar above the left eyebrow"
     },
-    "portraitStatus": "pending"
+    "portraitStatus": "ready"
   },
   "buildings": [
     {
       "id": "island12-building1",
       "name": "Проводник рассвета",
       "assetKey": "island12-dawn-conduit",
-      "restoredAsset": null,
+      "restoredAsset": "src/assets/island/buildings/island12-dawn-conduit-restored.webp",
       "ruinedAsset": null,
       "site": "empty-restoration-site-1"
     },
@@ -47,7 +47,7 @@
       "id": "island12-building2",
       "name": "Башня маршрутов",
       "assetKey": "island12-route-tower",
-      "restoredAsset": null,
+      "restoredAsset": "src/assets/island/buildings/island12-route-tower-restored.webp",
       "ruinedAsset": null,
       "site": "empty-restoration-site-2"
     },
@@ -55,7 +55,7 @@
       "id": "island12-building3",
       "name": "Призма света",
       "assetKey": "island12-light-prism",
-      "restoredAsset": null,
+      "restoredAsset": "src/assets/island/buildings/island12-light-prism-restored.webp",
       "ruinedAsset": null,
       "site": "empty-restoration-site-3"
     },
@@ -63,7 +63,7 @@
       "id": "island12-building4",
       "name": "Узел потоков",
       "assetKey": "island12-flow-knot",
-      "restoredAsset": null,
+      "restoredAsset": "src/assets/island/buildings/island12-flow-knot-restored.webp",
       "ruinedAsset": null,
       "site": "empty-restoration-site-4"
     },
@@ -71,7 +71,7 @@
       "id": "island12-building5",
       "name": "Обсерватория пути",
       "assetKey": "island12-route-observatory",
-      "restoredAsset": null,
+      "restoredAsset": "src/assets/island/buildings/island12-route-observatory-restored.webp",
       "ruinedAsset": null,
       "site": "empty-restoration-site-5"
     },
@@ -107,9 +107,9 @@
     "interface"
   ],
   "completeness": {
-    "hasVerticalBackground": false,
-    "hasStoryPanorama": false,
-    "hasResidentPortrait": false,
+    "hasVerticalBackground": true,
+    "hasStoryPanorama": true,
+    "hasResidentPortrait": true,
     "hasSixBuildingPairs": false,
     "hasMechanic": true,
     "hasBoss": false,

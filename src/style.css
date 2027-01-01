@@ -2495,6 +2495,7 @@ html[data-reduce-motion='1'] .cape-guardian.is-greeted .cape-guardian-leaf { opa
 .journal-episode.discovered { border-left-color: #67d9ff; }
 .journal-episode.restored { border-left-color: #86f0c3; }
 .journal-episode.complete { border-left-color: #ffe082; }
+.journal-island-panorama { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; margin-top: 8px; border: 1px solid rgba(255,255,255,.12); border-radius: 12px; }
 .journal-episode-head { display: flex; align-items: baseline; gap: 7px; flex-wrap: wrap; }
 .journal-episode-head span { color: var(--muted); font-size: 11px; font-weight: 900; text-transform: uppercase; }
 .journal-episode-head b { font-size: 15px; }

@@ -1,5 +1,6 @@
 {
-  "generatedAt": "2026-12-31T15:05:24.627Z",
+  "version": 2,
+  "generatedAt": "2027-01-01T10:42:12.673Z",
   "runs": 200,
   "skill": 0.85,
   "levels": [
@@ -8,6 +9,46 @@
       "runs": 200,
       "wins": 200,
       "winRate": 1,
+      "minimumMoves": 3,
+      "medianMoves": 4,
+      "minimumWinningRun": {
+        "runIndex": 17,
+        "seed": 91273029,
+        "movesSpent": 3,
+        "movesLeft": 25,
+        "replay": [
+          {
+            "a": {
+              "r": 3,
+              "c": 4
+            },
+            "b": {
+              "r": 4,
+              "c": 4
+            }
+          },
+          {
+            "a": {
+              "r": 5,
+              "c": 4
+            },
+            "b": {
+              "r": 5,
+              "c": 5
+            }
+          },
+          {
+            "a": {
+              "r": 6,
+              "c": 1
+            },
+            "b": {
+              "r": 6,
+              "c": 2
+            }
+          }
+        ]
+      },
       "avgMovesLeft": 23.075,
       "avgScore": 5225.55,
       "avgMirrorsPerRun": 0,
@@ -21,6 +62,36 @@
       "runs": 200,
       "wins": 200,
       "winRate": 1,
+      "minimumMoves": 2,
+      "medianMoves": 4,
+      "minimumWinningRun": {
+        "runIndex": 27,
+        "seed": 92328238,
+        "movesSpent": 2,
+        "movesLeft": 26,
+        "replay": [
+          {
+            "a": {
+              "r": 1,
+              "c": 2
+            },
+            "b": {
+              "r": 1,
+              "c": 3
+            }
+          },
+          {
+            "a": {
+              "r": 7,
+              "c": 2
+            },
+            "b": {
+              "r": 7,
+              "c": 3
+            }
+          }
+        ]
+      },
       "avgMovesLeft": 23.99,
       "avgScore": 4600.95,
       "avgMirrorsPerRun": 0,
@@ -34,6 +105,46 @@
       "runs": 200,
       "wins": 200,
       "winRate": 1,
+      "minimumMoves": 3,
+      "medianMoves": 4,
+      "minimumWinningRun": {
+        "runIndex": 4,
+        "seed": 89927390,
+        "movesSpent": 3,
+        "movesLeft": 25,
+        "replay": [
+          {
+            "a": {
+              "r": 3,
+              "c": 4
+            },
+            "b": {
+              "r": 3,
+              "c": 5
+            }
+          },
+          {
+            "a": {
+              "r": 1,
+              "c": 1
+            },
+            "b": {
+              "r": 1,
+              "c": 2
+            }
+          },
+          {
+            "a": {
+              "r": 3,
+              "c": 4
+            },
+            "b": {
+              "r": 4,
+              "c": 4
+            }
+          }
+        ]
+      },
       "avgMovesLeft": 23.43,
       "avgScore": 4961.55,
       "avgMirrorsPerRun": 0,
@@ -47,6 +158,56 @@
       "runs": 200,
       "wins": 200,
       "winRate": 1,
+      "minimumMoves": 4,
+      "medianMoves": 9,
+      "minimumWinningRun": {
+        "runIndex": 75,
+        "seed": 97371068,
+        "movesSpent": 4,
+        "movesLeft": 24,
+        "replay": [
+          {
+            "a": {
+              "r": 0,
+              "c": 3
+            },
+            "b": {
+              "r": 1,
+              "c": 3
+            }
+          },
+          {
+            "a": {
+              "r": 3,
+              "c": 4
+            },
+            "b": {
+              "r": 4,
+              "c": 4
+            }
+          },
+          {
+            "a": {
+              "r": 3,
+              "c": 5
+            },
+            "b": {
+              "r": 4,
+              "c": 5
+            }
+          },
+          {
+            "a": {
+              "r": 2,
+              "c": 5
+            },
+            "b": {
+              "r": 3,
+              "c": 5
+            }
+          }
+        ]
+      },
       "avgMovesLeft": 18.86,
       "avgScore": 4769.4,
       "avgMirrorsPerRun": 0,
@@ -60,6 +221,36 @@
       "runs": 200,
       "wins": 200,
       "winRate": 1,
+      "minimumMoves": 2,
+      "medianMoves": 2,
+      "minimumWinningRun": {
+        "runIndex": 0,
+        "seed": 89524312,
+        "movesSpent": 2,
+        "movesLeft": 26,
+        "replay": [
+          {
+            "a": {
+              "r": 1,
+              "c": 1
+            },
+            "b": {
+              "r": 2,
+              "c": 1
+            }
+          },
+          {
+            "a": {
+              "r": 4,
+              "c": 4
+            },
+            "b": {
+              "r": 4,
+              "c": 5
+            }
+          }
+        ]
+      },
       "avgMovesLeft": 25.62,
       "avgScore": 3741.6,
       "avgMirrorsPerRun": 0,
@@ -73,6 +264,76 @@
       "runs": 200,
       "wins": 200,
       "winRate": 1,
+      "minimumMoves": 6,
+      "medianMoves": 11,
+      "minimumWinningRun": {
+        "runIndex": 47,
+        "seed": 94454494,
+        "movesSpent": 6,
+        "movesLeft": 21,
+        "replay": [
+          {
+            "a": {
+              "r": 0,
+              "c": 2
+            },
+            "b": {
+              "r": 1,
+              "c": 2
+            }
+          },
+          {
+            "a": {
+              "r": 5,
+              "c": 2
+            },
+            "b": {
+              "r": 5,
+              "c": 3
+            }
+          },
+          {
+            "a": {
+              "r": 0,
+              "c": 2
+            },
+            "b": {
+              "r": 1,
+              "c": 2
+            }
+          },
+          {
+            "a": {
+              "r": 1,
+              "c": 0
+            },
+            "b": {
+              "r": 2,
+              "c": 0
+            }
+          },
+          {
+            "a": {
+              "r": 2,
+              "c": 0
+            },
+            "b": {
+              "r": 2,
+              "c": 1
+            }
+          },
+          {
+            "a": {
+              "r": 3,
+              "c": 1
+            },
+            "b": {
+              "r": 3,
+              "c": 2
+            }
+          }
+        ]
+      },
       "avgMovesLeft": 16,
       "avgScore": 5295.9,
       "avgMirrorsPerRun": 0.1,
@@ -86,6 +347,46 @@
       "runs": 200,
       "wins": 200,
       "winRate": 1,
+      "minimumMoves": 3,
+      "medianMoves": 3,
+      "minimumWinningRun": {
+        "runIndex": 0,
+        "seed": 89540150,
+        "movesSpent": 3,
+        "movesLeft": 24,
+        "replay": [
+          {
+            "a": {
+              "r": 5,
+              "c": 5
+            },
+            "b": {
+              "r": 5,
+              "c": 6
+            }
+          },
+          {
+            "a": {
+              "r": 6,
+              "c": 5
+            },
+            "b": {
+              "r": 6,
+              "c": 6
+            }
+          },
+          {
+            "a": {
+              "r": 0,
+              "c": 5
+            },
+            "b": {
+              "r": 1,
+              "c": 5
+            }
+          }
+        ]
+      },
       "avgMovesLeft": 22.405,
       "avgScore": 4661.25,
       "avgMirrorsPerRun": 0,
@@ -99,6 +400,56 @@
       "runs": 200,
       "wins": 200,
       "winRate": 1,
+      "minimumMoves": 4,
+      "medianMoves": 5,
+      "minimumWinningRun": {
+        "runIndex": 7,
+        "seed": 90281172,
+        "movesSpent": 4,
+        "movesLeft": 23,
+        "replay": [
+          {
+            "a": {
+              "r": 2,
+              "c": 5
+            },
+            "b": {
+              "r": 2,
+              "c": 6
+            }
+          },
+          {
+            "a": {
+              "r": 1,
+              "c": 6
+            },
+            "b": {
+              "r": 2,
+              "c": 6
+            }
+          },
+          {
+            "a": {
+              "r": 1,
+              "c": 6
+            },
+            "b": {
+              "r": 2,
+              "c": 6
+            }
+          },
+          {
+            "a": {
+              "r": 3,
+              "c": 5
+            },
+            "b": {
+              "r": 4,
+              "c": 5
+            }
+          }
+        ]
+      },
       "avgMovesLeft": 20.755,
       "avgScore": 4315.5,
       "avgMirrorsPerRun": 0,
@@ -112,6 +463,56 @@
       "runs": 200,
       "wins": 200,
       "winRate": 1,
+      "minimumMoves": 4,
+      "medianMoves": 7.5,
+      "minimumWinningRun": {
+        "runIndex": 19,
+        "seed": 91545839,
+        "movesSpent": 4,
+        "movesLeft": 23,
+        "replay": [
+          {
+            "a": {
+              "r": 5,
+              "c": 6
+            },
+            "b": {
+              "r": 5,
+              "c": 7
+            }
+          },
+          {
+            "a": {
+              "r": 2,
+              "c": 4
+            },
+            "b": {
+              "r": 3,
+              "c": 4
+            }
+          },
+          {
+            "a": {
+              "r": 1,
+              "c": 4
+            },
+            "b": {
+              "r": 1,
+              "c": 5
+            }
+          },
+          {
+            "a": {
+              "r": 4,
+              "c": 6
+            },
+            "b": {
+              "r": 5,
+              "c": 6
+            }
+          }
+        ]
+      },
       "avgMovesLeft": 19.02,
       "avgScore": 5074.65,
       "avgMirrorsPerRun": 0.375,
@@ -125,6 +526,66 @@
       "runs": 200,
       "wins": 200,
       "winRate": 1,
+      "minimumMoves": 5,
+      "medianMoves": 11,
+      "minimumWinningRun": {
+        "runIndex": 101,
+        "seed": 100141536,
+        "movesSpent": 5,
+        "movesLeft": 22,
+        "replay": [
+          {
+            "a": {
+              "r": 6,
+              "c": 4
+            },
+            "b": {
+              "r": 6,
+              "c": 5
+            }
+          },
+          {
+            "a": {
+              "r": 6,
+              "c": 5
+            },
+            "b": {
+              "r": 6,
+              "c": 6
+            }
+          },
+          {
+            "a": {
+              "r": 6,
+              "c": 6
+            },
+            "b": {
+              "r": 7,
+              "c": 6
+            }
+          },
+          {
+            "a": {
+              "r": 4,
+              "c": 5
+            },
+            "b": {
+              "r": 5,
+              "c": 5
+            }
+          },
+          {
+            "a": {
+              "r": 1,
+              "c": 5
+            },
+            "b": {
+              "r": 2,
+              "c": 5
+            }
+          }
+        ]
+      },
       "avgMovesLeft": 15.88,
       "avgScore": 5766.75,
       "avgMirrorsPerRun": 0.01,
@@ -138,6 +599,56 @@
       "runs": 200,
       "wins": 200,
       "winRate": 1,
+      "minimumMoves": 4,
+      "medianMoves": 5,
+      "minimumWinningRun": {
+        "runIndex": 0,
+        "seed": 89571826,
+        "movesSpent": 4,
+        "movesLeft": 22,
+        "replay": [
+          {
+            "a": {
+              "r": 3,
+              "c": 5
+            },
+            "b": {
+              "r": 3,
+              "c": 6
+            }
+          },
+          {
+            "a": {
+              "r": 3,
+              "c": 5
+            },
+            "b": {
+              "r": 4,
+              "c": 5
+            }
+          },
+          {
+            "a": {
+              "r": 1,
+              "c": 3
+            },
+            "b": {
+              "r": 2,
+              "c": 3
+            }
+          },
+          {
+            "a": {
+              "r": 0,
+              "c": 3
+            },
+            "b": {
+              "r": 1,
+              "c": 3
+            }
+          }
+        ]
+      },
       "avgMovesLeft": 19.51,
       "avgScore": 4841.15,
       "avgMirrorsPerRun": 0.005,
@@ -151,6 +662,56 @@
       "runs": 200,
       "wins": 200,
       "winRate": 1,
+      "minimumMoves": 4,
+      "medianMoves": 11,
+      "minimumWinningRun": {
+        "runIndex": 179,
+        "seed": 108326236,
+        "movesSpent": 4,
+        "movesLeft": 22,
+        "replay": [
+          {
+            "a": {
+              "r": 6,
+              "c": 2
+            },
+            "b": {
+              "r": 7,
+              "c": 2
+            }
+          },
+          {
+            "a": {
+              "r": 2,
+              "c": 4
+            },
+            "b": {
+              "r": 2,
+              "c": 5
+            }
+          },
+          {
+            "a": {
+              "r": 2,
+              "c": 3
+            },
+            "b": {
+              "r": 2,
+              "c": 4
+            }
+          },
+          {
+            "a": {
+              "r": 3,
+              "c": 4
+            },
+            "b": {
+              "r": 4,
+              "c": 4
+            }
+          }
+        ]
+      },
       "avgMovesLeft": 14.985,
       "avgScore": 5295.6,
       "avgMirrorsPerRun": 0.18,
@@ -164,6 +725,46 @@
       "runs": 200,
       "wins": 200,
       "winRate": 1,
+      "minimumMoves": 3,
+      "medianMoves": 6,
+      "minimumWinningRun": {
+        "runIndex": 9,
+        "seed": 90530225,
+        "movesSpent": 3,
+        "movesLeft": 23,
+        "replay": [
+          {
+            "a": {
+              "r": 5,
+              "c": 4
+            },
+            "b": {
+              "r": 5,
+              "c": 5
+            }
+          },
+          {
+            "a": {
+              "r": 6,
+              "c": 4
+            },
+            "b": {
+              "r": 7,
+              "c": 4
+            }
+          },
+          {
+            "a": {
+              "r": 5,
+              "c": 5
+            },
+            "b": {
+              "r": 6,
+              "c": 5
+            }
+          }
+        ]
+      },
       "avgMovesLeft": 20.57,
       "avgScore": 5059.5,
       "avgMirrorsPerRun": 0.03,
@@ -177,6 +778,36 @@
       "runs": 200,
       "wins": 200,
       "winRate": 1,
+      "minimumMoves": 2,
+      "medianMoves": 7,
+      "minimumWinningRun": {
+        "runIndex": 13,
+        "seed": 90957060,
+        "movesSpent": 2,
+        "movesLeft": 24,
+        "replay": [
+          {
+            "a": {
+              "r": 3,
+              "c": 2
+            },
+            "b": {
+              "r": 3,
+              "c": 3
+            }
+          },
+          {
+            "a": {
+              "r": 6,
+              "c": 5
+            },
+            "b": {
+              "r": 7,
+              "c": 5
+            }
+          }
+        ]
+      },
       "avgMovesLeft": 18.56,
       "avgScore": 5137.25,
       "avgMirrorsPerRun": 0.01,
@@ -190,6 +821,46 @@
       "runs": 200,
       "wins": 200,
       "winRate": 1,
+      "minimumMoves": 3,
+      "medianMoves": 4,
+      "minimumWinningRun": {
+        "runIndex": 17,
+        "seed": 91383895,
+        "movesSpent": 3,
+        "movesLeft": 23,
+        "replay": [
+          {
+            "a": {
+              "r": 6,
+              "c": 6
+            },
+            "b": {
+              "r": 7,
+              "c": 6
+            }
+          },
+          {
+            "a": {
+              "r": 3,
+              "c": 2
+            },
+            "b": {
+              "r": 3,
+              "c": 3
+            }
+          },
+          {
+            "a": {
+              "r": 3,
+              "c": 3
+            },
+            "b": {
+              "r": 3,
+              "c": 4
+            }
+          }
+        ]
+      },
       "avgMovesLeft": 21.32,
       "avgScore": 5232.15,
       "avgMirrorsPerRun": 0,
@@ -203,6 +874,56 @@
       "runs": 200,
       "wins": 200,
       "winRate": 1,
+      "minimumMoves": 4,
+      "medianMoves": 7,
+      "minimumWinningRun": {
+        "runIndex": 0,
+        "seed": 89611421,
+        "movesSpent": 4,
+        "movesLeft": 21,
+        "replay": [
+          {
+            "a": {
+              "r": 5,
+              "c": 1
+            },
+            "b": {
+              "r": 6,
+              "c": 1
+            }
+          },
+          {
+            "a": {
+              "r": 6,
+              "c": 1
+            },
+            "b": {
+              "r": 7,
+              "c": 1
+            }
+          },
+          {
+            "a": {
+              "r": 4,
+              "c": 5
+            },
+            "b": {
+              "r": 5,
+              "c": 5
+            }
+          },
+          {
+            "a": {
+              "r": 2,
+              "c": 4
+            },
+            "b": {
+              "r": 2,
+              "c": 5
+            }
+          }
+        ]
+      },
       "avgMovesLeft": 17.59,
       "avgScore": 5302.55,
       "avgMirrorsPerRun": 0.145,
@@ -216,6 +937,46 @@
       "runs": 200,
       "wins": 199,
       "winRate": 0.995,
+      "minimumMoves": 3,
+      "medianMoves": 6,
+      "minimumWinningRun": {
+        "runIndex": 156,
+        "seed": 105957064,
+        "movesSpent": 3,
+        "movesLeft": 22,
+        "replay": [
+          {
+            "a": {
+              "r": 2,
+              "c": 4
+            },
+            "b": {
+              "r": 3,
+              "c": 4
+            }
+          },
+          {
+            "a": {
+              "r": 5,
+              "c": 2
+            },
+            "b": {
+              "r": 5,
+              "c": 3
+            }
+          },
+          {
+            "a": {
+              "r": 3,
+              "c": 3
+            },
+            "b": {
+              "r": 3,
+              "c": 4
+            }
+          }
+        ]
+      },
       "avgMovesLeft": 18.12060301507538,
       "avgScore": 6355.1,
       "avgMirrorsPerRun": 0.03,
@@ -229,6 +990,46 @@
       "runs": 200,
       "wins": 198,
       "winRate": 0.99,
+      "minimumMoves": 3,
+      "medianMoves": 6,
+      "minimumWinningRun": {
+        "runIndex": 83,
+        "seed": 98319766,
+        "movesSpent": 3,
+        "movesLeft": 22,
+        "replay": [
+          {
+            "a": {
+              "r": 6,
+              "c": 4
+            },
+            "b": {
+              "r": 6,
+              "c": 5
+            }
+          },
+          {
+            "a": {
+              "r": 4,
+              "c": 6
+            },
+            "b": {
+              "r": 4,
+              "c": 7
+            }
+          },
+          {
+            "a": {
+              "r": 6,
+              "c": 3
+            },
+            "b": {
+              "r": 6,
+              "c": 4
+            }
+          }
+        ]
+      },
       "avgMovesLeft": 17.31313131313131,
       "avgScore": 5090.35,
       "avgMirrorsPerRun": 0.01,
@@ -242,6 +1043,46 @@
       "runs": 200,
       "wins": 191,
       "winRate": 0.955,
+      "minimumMoves": 3,
+      "medianMoves": 6,
+      "minimumWinningRun": {
+        "runIndex": 118,
+        "seed": 101993200,
+        "movesSpent": 3,
+        "movesLeft": 22,
+        "replay": [
+          {
+            "a": {
+              "r": 4,
+              "c": 2
+            },
+            "b": {
+              "r": 5,
+              "c": 2
+            }
+          },
+          {
+            "a": {
+              "r": 2,
+              "c": 5
+            },
+            "b": {
+              "r": 2,
+              "c": 6
+            }
+          },
+          {
+            "a": {
+              "r": 3,
+              "c": 6
+            },
+            "b": {
+              "r": 3,
+              "c": 7
+            }
+          }
+        ]
+      },
       "avgMovesLeft": 17.623036649214658,
       "avgScore": 4951.75,
       "avgMirrorsPerRun": 0.145,
@@ -255,6 +1096,66 @@
       "runs": 200,
       "wins": 200,
       "winRate": 1,
+      "minimumMoves": 5,
+      "medianMoves": 9,
+      "minimumWinningRun": {
+        "runIndex": 123,
+        "seed": 102524764,
+        "movesSpent": 5,
+        "movesLeft": 20,
+        "replay": [
+          {
+            "a": {
+              "r": 1,
+              "c": 4
+            },
+            "b": {
+              "r": 2,
+              "c": 4
+            }
+          },
+          {
+            "a": {
+              "r": 5,
+              "c": 4
+            },
+            "b": {
+              "r": 5,
+              "c": 5
+            }
+          },
+          {
+            "a": {
+              "r": 5,
+              "c": 5
+            },
+            "b": {
+              "r": 5,
+              "c": 6
+            }
+          },
+          {
+            "a": {
+              "r": 7,
+              "c": 5
+            },
+            "b": {
+              "r": 7,
+              "c": 6
+            }
+          },
+          {
+            "a": {
+              "r": 3,
+              "c": 4
+            },
+            "b": {
+              "r": 3,
+              "c": 5
+            }
+          }
+        ]
+      },
       "avgMovesLeft": 15.855,
       "avgScore": 5086.2,
       "avgMirrorsPerRun": 0.235,
@@ -268,6 +1169,66 @@
       "runs": 200,
       "wins": 197,
       "winRate": 0.985,
+      "minimumMoves": 5,
+      "medianMoves": 9,
+      "minimumWinningRun": {
+        "runIndex": 162,
+        "seed": 106617114,
+        "movesSpent": 5,
+        "movesLeft": 19,
+        "replay": [
+          {
+            "a": {
+              "r": 4,
+              "c": 2
+            },
+            "b": {
+              "r": 5,
+              "c": 2
+            }
+          },
+          {
+            "a": {
+              "r": 6,
+              "c": 2
+            },
+            "b": {
+              "r": 7,
+              "c": 2
+            }
+          },
+          {
+            "a": {
+              "r": 5,
+              "c": 4
+            },
+            "b": {
+              "r": 5,
+              "c": 5
+            }
+          },
+          {
+            "a": {
+              "r": 4,
+              "c": 7
+            },
+            "b": {
+              "r": 5,
+              "c": 7
+            }
+          },
+          {
+            "a": {
+              "r": 6,
+              "c": 5
+            },
+            "b": {
+              "r": 6,
+              "c": 6
+            }
+          }
+        ]
+      },
       "avgMovesLeft": 14.893401015228426,
       "avgScore": 5728,
       "avgMirrorsPerRun": 0.04,
@@ -281,6 +1242,76 @@
       "runs": 200,
       "wins": 198,
       "winRate": 0.99,
+      "minimumMoves": 6,
+      "medianMoves": 11,
+      "minimumWinningRun": {
+        "runIndex": 11,
+        "seed": 90810954,
+        "movesSpent": 6,
+        "movesLeft": 18,
+        "replay": [
+          {
+            "a": {
+              "r": 0,
+              "c": 5
+            },
+            "b": {
+              "r": 1,
+              "c": 5
+            }
+          },
+          {
+            "a": {
+              "r": 0,
+              "c": 3
+            },
+            "b": {
+              "r": 0,
+              "c": 4
+            }
+          },
+          {
+            "a": {
+              "r": 1,
+              "c": 3
+            },
+            "b": {
+              "r": 2,
+              "c": 3
+            }
+          },
+          {
+            "a": {
+              "r": 2,
+              "c": 3
+            },
+            "b": {
+              "r": 3,
+              "c": 3
+            }
+          },
+          {
+            "a": {
+              "r": 2,
+              "c": 3
+            },
+            "b": {
+              "r": 3,
+              "c": 3
+            }
+          },
+          {
+            "a": {
+              "r": 4,
+              "c": 2
+            },
+            "b": {
+              "r": 4,
+              "c": 3
+            }
+          }
+        ]
+      },
       "avgMovesLeft": 12.494949494949495,
       "avgScore": 5583.2,
       "avgMirrorsPerRun": 0.09,
@@ -294,6 +1325,66 @@
       "runs": 200,
       "wins": 198,
       "winRate": 0.99,
+      "minimumMoves": 5,
+      "medianMoves": 10,
+      "minimumWinningRun": {
+        "runIndex": 113,
+        "seed": 101501231,
+        "movesSpent": 5,
+        "movesLeft": 19,
+        "replay": [
+          {
+            "a": {
+              "r": 7,
+              "c": 2
+            },
+            "b": {
+              "r": 7,
+              "c": 3
+            }
+          },
+          {
+            "a": {
+              "r": 6,
+              "c": 3
+            },
+            "b": {
+              "r": 7,
+              "c": 3
+            }
+          },
+          {
+            "a": {
+              "r": 5,
+              "c": 3
+            },
+            "b": {
+              "r": 6,
+              "c": 3
+            }
+          },
+          {
+            "a": {
+              "r": 2,
+              "c": 0
+            },
+            "b": {
+              "r": 2,
+              "c": 1
+            }
+          },
+          {
+            "a": {
+              "r": 6,
+              "c": 2
+            },
+            "b": {
+              "r": 6,
+              "c": 3
+            }
+          }
+        ]
+      },
       "avgMovesLeft": 13.272727272727273,
       "avgScore": 5037.6,
       "avgMirrorsPerRun": 0.045,
@@ -307,6 +1398,66 @@
       "runs": 200,
       "wins": 199,
       "winRate": 0.995,
+      "minimumMoves": 5,
+      "medianMoves": 11,
+      "minimumWinningRun": {
+        "runIndex": 20,
+        "seed": 91769353,
+        "movesSpent": 5,
+        "movesLeft": 19,
+        "replay": [
+          {
+            "a": {
+              "r": 4,
+              "c": 5
+            },
+            "b": {
+              "r": 5,
+              "c": 5
+            }
+          },
+          {
+            "a": {
+              "r": 2,
+              "c": 4
+            },
+            "b": {
+              "r": 3,
+              "c": 4
+            }
+          },
+          {
+            "a": {
+              "r": 6,
+              "c": 5
+            },
+            "b": {
+              "r": 7,
+              "c": 5
+            }
+          },
+          {
+            "a": {
+              "r": 2,
+              "c": 4
+            },
+            "b": {
+              "r": 2,
+              "c": 5
+            }
+          },
+          {
+            "a": {
+              "r": 2,
+              "c": 4
+            },
+            "b": {
+              "r": 3,
+              "c": 4
+            }
+          }
+        ]
+      },
       "avgMovesLeft": 12.849246231155778,
       "avgScore": 4664.6,
       "avgMirrorsPerRun": 0.05,
@@ -320,6 +1471,46 @@
       "runs": 200,
       "wins": 200,
       "winRate": 1,
+      "minimumMoves": 3,
+      "medianMoves": 8,
+      "minimumWinningRun": {
+        "runIndex": 8,
+        "seed": 90520524,
+        "movesSpent": 3,
+        "movesLeft": 21,
+        "replay": [
+          {
+            "a": {
+              "r": 6,
+              "c": 0
+            },
+            "b": {
+              "r": 6,
+              "c": 1
+            }
+          },
+          {
+            "a": {
+              "r": 3,
+              "c": 3
+            },
+            "b": {
+              "r": 4,
+              "c": 3
+            }
+          },
+          {
+            "a": {
+              "r": 2,
+              "c": 3
+            },
+            "b": {
+              "r": 3,
+              "c": 3
+            }
+          }
+        ]
+      },
       "avgMovesLeft": 16.485,
       "avgScore": 5204.4,
       "avgMirrorsPerRun": 0.08,
@@ -333,6 +1524,76 @@
       "runs": 200,
       "wins": 191,
       "winRate": 0.955,
+      "minimumMoves": 6,
+      "medianMoves": 11,
+      "minimumWinningRun": {
+        "runIndex": 90,
+        "seed": 99116221,
+        "movesSpent": 6,
+        "movesLeft": 17,
+        "replay": [
+          {
+            "a": {
+              "r": 3,
+              "c": 1
+            },
+            "b": {
+              "r": 3,
+              "c": 2
+            }
+          },
+          {
+            "a": {
+              "r": 4,
+              "c": 1
+            },
+            "b": {
+              "r": 5,
+              "c": 1
+            }
+          },
+          {
+            "a": {
+              "r": 4,
+              "c": 7
+            },
+            "b": {
+              "r": 5,
+              "c": 7
+            }
+          },
+          {
+            "a": {
+              "r": 3,
+              "c": 1
+            },
+            "b": {
+              "r": 3,
+              "c": 2
+            }
+          },
+          {
+            "a": {
+              "r": 5,
+              "c": 3
+            },
+            "b": {
+              "r": 6,
+              "c": 3
+            }
+          },
+          {
+            "a": {
+              "r": 6,
+              "c": 2
+            },
+            "b": {
+              "r": 6,
+              "c": 3
+            }
+          }
+        ]
+      },
       "avgMovesLeft": 11.858638743455497,
       "avgScore": 6532.75,
       "avgMirrorsPerRun": 0.05,
@@ -346,6 +1607,66 @@
       "runs": 200,
       "wins": 200,
       "winRate": 1,
+      "minimumMoves": 5,
+      "medianMoves": 10,
+      "minimumWinningRun": {
+        "runIndex": 66,
+        "seed": 96610644,
+        "movesSpent": 5,
+        "movesLeft": 18,
+        "replay": [
+          {
+            "a": {
+              "r": 4,
+              "c": 3
+            },
+            "b": {
+              "r": 5,
+              "c": 3
+            }
+          },
+          {
+            "a": {
+              "r": 2,
+              "c": 7
+            },
+            "b": {
+              "r": 3,
+              "c": 7
+            }
+          },
+          {
+            "a": {
+              "r": 3,
+              "c": 5
+            },
+            "b": {
+              "r": 3,
+              "c": 6
+            }
+          },
+          {
+            "a": {
+              "r": 3,
+              "c": 6
+            },
+            "b": {
+              "r": 4,
+              "c": 6
+            }
+          },
+          {
+            "a": {
+              "r": 1,
+              "c": 3
+            },
+            "b": {
+              "r": 1,
+              "c": 4
+            }
+          }
+        ]
+      },
       "avgMovesLeft": 13.435,
       "avgScore": 4276.35,
       "avgMirrorsPerRun": 0.4,
@@ -359,6 +1680,76 @@
       "runs": 200,
       "wins": 200,
       "winRate": 1,
+      "minimumMoves": 6,
+      "medianMoves": 11,
+      "minimumWinningRun": {
+        "runIndex": 22,
+        "seed": 92010487,
+        "movesSpent": 6,
+        "movesLeft": 17,
+        "replay": [
+          {
+            "a": {
+              "r": 2,
+              "c": 2
+            },
+            "b": {
+              "r": 3,
+              "c": 2
+            }
+          },
+          {
+            "a": {
+              "r": 2,
+              "c": 2
+            },
+            "b": {
+              "r": 2,
+              "c": 3
+            }
+          },
+          {
+            "a": {
+              "r": 1,
+              "c": 3
+            },
+            "b": {
+              "r": 2,
+              "c": 3
+            }
+          },
+          {
+            "a": {
+              "r": 5,
+              "c": 7
+            },
+            "b": {
+              "r": 6,
+              "c": 7
+            }
+          },
+          {
+            "a": {
+              "r": 3,
+              "c": 5
+            },
+            "b": {
+              "r": 4,
+              "c": 5
+            }
+          },
+          {
+            "a": {
+              "r": 3,
+              "c": 4
+            },
+            "b": {
+              "r": 3,
+              "c": 5
+            }
+          }
+        ]
+      },
       "avgMovesLeft": 11.915,
       "avgScore": 6142.8,
       "avgMirrorsPerRun": 0.12,
@@ -372,6 +1763,66 @@
       "runs": 200,
       "wins": 172,
       "winRate": 0.86,
+      "minimumMoves": 5,
+      "medianMoves": 12,
+      "minimumWinningRun": {
+        "runIndex": 39,
+        "seed": 93798799,
+        "movesSpent": 5,
+        "movesLeft": 18,
+        "replay": [
+          {
+            "a": {
+              "r": 4,
+              "c": 2
+            },
+            "b": {
+              "r": 5,
+              "c": 2
+            }
+          },
+          {
+            "a": {
+              "r": 3,
+              "c": 2
+            },
+            "b": {
+              "r": 4,
+              "c": 2
+            }
+          },
+          {
+            "a": {
+              "r": 1,
+              "c": 6
+            },
+            "b": {
+              "r": 2,
+              "c": 6
+            }
+          },
+          {
+            "a": {
+              "r": 5,
+              "c": 3
+            },
+            "b": {
+              "r": 6,
+              "c": 3
+            }
+          },
+          {
+            "a": {
+              "r": 4,
+              "c": 6
+            },
+            "b": {
+              "r": 5,
+              "c": 6
+            }
+          }
+        ]
+      },
       "avgMovesLeft": 11.081395348837209,
       "avgScore": 8347.05,
       "avgMirrorsPerRun": 0.16,
@@ -385,6 +1836,76 @@
       "runs": 200,
       "wins": 129,
       "winRate": 0.645,
+      "minimumMoves": 6,
+      "medianMoves": 13,
+      "minimumWinningRun": {
+        "runIndex": 80,
+        "seed": 98100607,
+        "movesSpent": 6,
+        "movesLeft": 20,
+        "replay": [
+          {
+            "a": {
+              "r": 5,
+              "c": 3
+            },
+            "b": {
+              "r": 5,
+              "c": 4
+            }
+          },
+          {
+            "a": {
+              "r": 6,
+              "c": 3
+            },
+            "b": {
+              "r": 7,
+              "c": 3
+            }
+          },
+          {
+            "a": {
+              "r": 5,
+              "c": 4
+            },
+            "b": {
+              "r": 6,
+              "c": 4
+            }
+          },
+          {
+            "a": {
+              "r": 6,
+              "c": 0
+            },
+            "b": {
+              "r": 6,
+              "c": 1
+            }
+          },
+          {
+            "a": {
+              "r": 4,
+              "c": 5
+            },
+            "b": {
+              "r": 5,
+              "c": 5
+            }
+          },
+          {
+            "a": {
+              "r": 6,
+              "c": 3
+            },
+            "b": {
+              "r": 7,
+              "c": 3
+            }
+          }
+        ]
+      },
       "avgMovesLeft": 11.689922480620154,
       "avgScore": 7195.7,
       "avgMirrorsPerRun": 0.485,
