@@ -61,14 +61,18 @@ function buildingShape(index: number, x: number, y: number, scale: number, s: Is
   }
 }
 
-export function islandBuildingsSvg(islandId: number, buildings: BuildingDef[], restored: number, fresh = -1): string {
+export function islandBuildingsSvg(islandId: number, buildings: BuildingDef[], restored: number, fresh = -1, assets: Record<string, string> = {}): string {
   const s = safeStyle(islandId);
   const positions = [[74, 304, .72], [170, 274, .92], [278, 296, .8], [104, 188, .7], [224, 174, .82], [326, 202, .68]] as const;
   const items = buildings.slice(0, 6).map((building, index) => {
     const [x, y, scale] = positions[index]!;
     const built = index < restored;
     const freshClass = index === fresh ? ' building-fresh' : '';
-    return `<g class="island-building${built ? ' building-restored' : ' building-ruined'}${freshClass}" data-building="${index}" role="img" aria-label="${building.name}: ${built ? 'восстановлено' : 'разрушено'}">${buildingShape(index, x, y, scale, s, built)}<text x="${x}" y="${y + 20}" text-anchor="middle" fill="${s.detail}" opacity=".86" font-size="9" font-family="system-ui">${building.name}</text></g>`;
+    const asset = built ? assets[building.id] : undefined;
+    const visual = asset
+      ? `<image href="${asset}" x="${x - 62 * scale}" y="${y - 112 * scale}" width="${124 * scale}" height="${124 * scale}" preserveAspectRatio="xMidYMax meet"/>`
+      : buildingShape(index, x, y, scale, s, built);
+    return `<g class="island-building${built ? ' building-restored' : ' building-ruined'}${freshClass}" data-building="${index}" role="img" aria-label="${building.name}: ${built ? 'восстановлено' : 'разрушено'}">${visual}<text x="${x}" y="${y + 20}" text-anchor="middle" fill="${s.detail}" opacity=".86" font-size="9" font-family="system-ui">${building.name}</text></g>`;
   }).join('');
   return `<svg class="island-buildings-preview" viewBox="0 0 402 360" role="img" aria-label="Уникальные здания острова ${islandId}"><defs><linearGradient id="ibg-${islandId}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${s.ground}"/><stop offset="1" stop-color="#0b1020"/></linearGradient><radialGradient id="iglow-${islandId}"><stop offset="0" stop-color="${s.glow}" stop-opacity=".35"/><stop offset="1" stop-color="${s.glow}" stop-opacity="0"/></radialGradient></defs><rect width="402" height="360" rx="18" fill="url(#ibg-${islandId})"/><ellipse cx="201" cy="328" rx="174" ry="22" fill="#050812" opacity=".5"/><circle cx="78" cy="68" r="74" fill="url(#iglow-${islandId})"/><path d="M18 325Q92 278 164 304T388 302v58H18z" fill="${s.stone}" opacity=".28"/>${items}</svg>`;
 }

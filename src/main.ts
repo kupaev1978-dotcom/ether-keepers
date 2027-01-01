@@ -257,6 +257,11 @@ import island19Background from './assets/island/island19-wind-nests.jpg';
 import island20Background from './assets/island/island20-depth-veins.jpg';
 import island21Background from './assets/island/island21-crystal-mines.jpg';
 import island22Background from './assets/island/island22-ether-abyss.jpg';
+import island02Waterwheel from './assets/island/buildings/island02-waterwheel-restored.png';
+import island03SunTerrace from './assets/island/buildings/island03-sun-terrace-restored.png';
+import island04MoonObservatory from './assets/island/buildings/island04-moon-observatory-restored.png';
+import island05AmethystSpire from './assets/island/buildings/island05-amethyst-spire-restored.png';
+import island06WindTree from './assets/island/buildings/island06-wind-tree-restored.png';
 import ilaraPortrait from './assets/characters/ilara.jpg';
 import taroPortrait from './assets/characters/taro.jpg';
 import sevraPortrait from './assets/characters/sevra.jpg';
@@ -715,6 +720,14 @@ const RESIDENT_PORTRAIT_ASSETS: Record<number, string> = {
   22: sevraPortrait,
 };
 
+const REAL_BUILDING_ASSETS: Record<string, string> = {
+  'island2-building2': island02Waterwheel,
+  'island3-building5': island03SunTerrace,
+  'island4-building5': island04MoonObservatory,
+  'island5-building1': island05AmethystSpire,
+  'island6-building5': island06WindTree,
+};
+
 function islandHasLevels(islandId: number): boolean {
   return levelsOfIsland(islandId).length > 0;
 }
@@ -885,7 +898,7 @@ function renderRestoreModal(fresh = -1): void {
     previewWrap.classList.toggle('fresh', fresh >= 0);
     previewWrap.classList.toggle('focused', selected === restored || selected < restored);
     previewWrap.dataset.building = String(selected);
-    preview.innerHTML = islandBuildingsSvg(restoreIsland, buildings, restored, fresh);
+    preview.innerHTML = islandBuildingsSvg(restoreIsland, buildings, restored, fresh, REAL_BUILDING_ASSETS);
     preview.setAttribute('aria-label', `${island.name}: уникальные здания, восстановлено ${restored} из ${buildings.length}`);
   }
   const list = $('restore-list');
