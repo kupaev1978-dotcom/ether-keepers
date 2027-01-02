@@ -275,7 +275,12 @@ import island19Background from './assets/island/island19-wind-nests.jpg';
 import island20Background from './assets/island/island20-depth-veins.jpg';
 import island21Background from './assets/island/island21-crystal-mines.jpg';
 import island22Background from './assets/island/island22-ether-abyss.jpg';
+import island02Pier from './assets/island/buildings/island02-pier-restored.webp';
 import island02Waterwheel from './assets/island/buildings/island02-waterwheel-restored.webp';
+import island02Forge from './assets/island/buildings/island02-forge-restored.webp';
+import island02Watchtower from './assets/island/buildings/island02-watchtower-restored.webp';
+import island02Bathhouse from './assets/island/buildings/island02-bathhouse-restored.webp';
+import island02ThresholdHeart from './assets/island/buildings/island02-threshold-heart-restored.webp';
 import island03SunTerrace from './assets/island/buildings/island03-sun-terrace-restored.webp';
 import island04MoonObservatory from './assets/island/buildings/island04-moon-observatory-restored.webp';
 import island05AmethystSpire from './assets/island/buildings/island05-amethyst-spire-restored.webp';
@@ -815,7 +820,12 @@ function bossEmblemMarkup(
 }
 
 const ISLAND_BUILDING_ASSETS: Record<string, string> = {
+  'island2-building1': island02Pier,
   'island2-building2': island02Waterwheel,
+  'island2-building3': island02Forge,
+  'island2-building4': island02Watchtower,
+  'island2-building5': island02Bathhouse,
+  'island2-building6': island02ThresholdHeart,
   'island3-building5': island03SunTerrace,
   'island4-building5': island04MoonObservatory,
   'island5-building1': island05AmethystSpire,

@@ -31,7 +31,7 @@ function webpSize(path: string): { width: number; height: number } {
 describe('Island raster assets', () => {
   it('keeps the core WebP background, buildings and character sprites within the phone budget', () => {
     const buildings = readdirSync(buildingDir).filter((name) => name.endsWith('.webp'));
-    expect(buildings).toHaveLength(34);
+    expect(buildings).toHaveLength(39);
     for (const name of buildings) {
       expect(name).toMatch(/-(ruined|restored)\.webp$/);
       expect(statSync(join(buildingDir, name)).size).toBeLessThan(650 * 1024);
