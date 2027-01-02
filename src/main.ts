@@ -306,6 +306,15 @@ import island12Luma from './assets/characters/island12-luma.webp';
 import bossLumisPortrait from './assets/bosses/boss-lumis-12.webp';
 import bossLumisAvatar from './assets/bosses/boss-lumis-12-avatar.webp';
 import island2Nero from './assets/characters/island2-nero.webp';
+import island3Sola from './assets/characters/island3-sola.webp';
+import island4Lun from './assets/characters/island4-lun.webp';
+import island5Ellian from './assets/characters/island5-ellian.webp';
+import island6Veya from './assets/characters/island6-veya.webp';
+import island7Bram from './assets/characters/island7-bram.webp';
+import island8Iris from './assets/characters/island8-iris.webp';
+import island9Tarn from './assets/characters/island9-tarn.webp';
+import island10Echo from './assets/characters/island10-echo.webp';
+import island11Lira from './assets/characters/island11-lira.webp';
 import ilaraPortrait from './assets/characters/ilara.jpg';
 import taroPortrait from './assets/characters/taro.jpg';
 import sevraPortrait from './assets/characters/sevra.jpg';
@@ -788,6 +797,15 @@ const ISLAND_BACKGROUND_ASSETS: Record<number, string> = {
 
 const RESIDENT_PORTRAIT_ASSETS: Record<number, string> = {
   2: island2Nero,
+  3: island3Sola,
+  4: island4Lun,
+  5: island5Ellian,
+  6: island6Veya,
+  7: island7Bram,
+  8: island8Iris,
+  9: island9Tarn,
+  10: island10Echo,
+  11: island11Lira,
   12: island12Luma,
   20: ilaraPortrait,
   21: taroPortrait,

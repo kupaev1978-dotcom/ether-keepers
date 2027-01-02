@@ -75,7 +75,7 @@ describe('Save schema and migrations', () => {
     expect(() => importSaveText('{"version":9}')).toThrow(/сохранени/);
     expect(() => importSaveText('{"version":0}')).toThrow(/сохранени/);
     expect(() => importSaveText('{"version":1,"name":"чужой файл"}')).toThrow(/сохранени/);
-    expect(() => importSaveText('{"version":16,"progress":{"unlocked":1,"stars":{},"best":{}}}')).toThrow(/более новой/);
+    expect(() => importSaveText('{"version":17,"progress":{"unlocked":1,"stars":{},"best":{}}}')).toThrow(/более новой/);
     const current = defaultSave();
     expect(validateSaveFile(current)).toEqual([]);
     expect(validateSaveFile({ ...current, resume: undefined })).toContain('нет поля «resume»');
@@ -473,7 +473,7 @@ describe('Save schema and migrations', () => {
       collections: { artifacts: ['artifact-beacon'], crystals: [] },
     });
     expect(migrated.version).toBe(SCHEMA_VERSION);
-    expect(migrated.journal).toEqual({ keeper: 'lyra', openedKeepers: ['lyra'], readEpisodes: [], readEvents: [], readKeeperStories: [], keeperTrust: { lyra: 1 } });
+    expect(migrated.journal).toEqual({ keeper: 'lyra', openedKeepers: ['lyra'], readEpisodes: [], readEvents: [], readKeeperStories: [], readChapterScenes: [], keeperTrust: { lyra: 1 } });
   });
 
   it('sanitises world journal selections and episode ids', () => {
@@ -485,7 +485,7 @@ describe('Save schema and migrations', () => {
         readEpisodes: ['island-episode-1', 'island-episode-1', 'island-episode-11', 'bad'],
       },
     });
-    expect(migrated.journal).toEqual({ keeper: 'lyra', openedKeepers: ['lyra', 'kael'], readEpisodes: ['island-episode-1'], readEvents: [], readKeeperStories: [], keeperTrust: { lyra: 1 } });
+    expect(migrated.journal).toEqual({ keeper: 'lyra', openedKeepers: ['lyra', 'kael'], readEpisodes: ['island-episode-1'], readEvents: [], readKeeperStories: [], readChapterScenes: [], keeperTrust: { lyra: 1 } });
   });
 });
 

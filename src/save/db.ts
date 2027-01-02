@@ -26,10 +26,11 @@ import { emptyCosmetics, normalizeCosmetics, type CosmeticState } from '../core/
 import { KEEPER_IDS, normalizeKeeperId } from '../core/keepers';
 import { ISLAND_EVENT_IDS } from '../core/livingIslands';
 import { KEEPER_STORY_IDS } from '../core/keeperStories';
+import { CHAPTER_TWO_SCENE_IDS } from '../core/chapters';
 
 /** IndexedDB persistence with explicit schema versioning and pure migrations. */
 
-export const SCHEMA_VERSION = 15;
+export const SCHEMA_VERSION = 16;
 const DB_NAME = 'ether-keepers';
 const DB_VERSION = 1;
 const STORE = 'kv';
@@ -94,6 +95,7 @@ export interface SaveData {
     readEpisodes: string[];
     readEvents: string[];
     readKeeperStories: string[];
+    readChapterScenes: string[];
     keeperTrust: Record<string, number>;
   };
   /** Незавершённая партия для продолжения после сворачивания. */
@@ -132,7 +134,7 @@ export function defaultSave(): SaveData {
     story: { seen: [] },
     mastery: emptyMastery(),
     album: emptyAlbum(),
-    journal: { keeper: 'lyra', openedKeepers: ['lyra'], readEpisodes: [], readEvents: [], readKeeperStories: [], keeperTrust: { lyra: 1 } },
+    journal: { keeper: 'lyra', openedKeepers: ['lyra'], readEpisodes: [], readEvents: [], readKeeperStories: [], readChapterScenes: [], keeperTrust: { lyra: 1 } },
     resume: null,
   };
 }
@@ -232,6 +234,7 @@ export function migrateSave(raw: unknown): SaveData {
   // v12 -> v13: cosmetic resources and the cosmetic collection are added.
   // v13 -> v14: the world journal and keeper roster are added.
   // v14 -> v15: living island events, keeper stories and trust levels are added.
+  // v15 -> v16: the second story chapter is added to the world journal.
   const sourceVersion = version;
 
   const progressSrc = isRecord(data.progress) ? data.progress : {};
@@ -384,6 +387,7 @@ export function migrateSave(raw: unknown): SaveData {
         : [],
       readEvents: collectionIds(journalSrc.readEvents, ISLAND_EVENT_IDS),
       readKeeperStories: collectionIds(journalSrc.readKeeperStories, KEEPER_STORY_IDS),
+      readChapterScenes: collectionIds(journalSrc.readChapterScenes, CHAPTER_TWO_SCENE_IDS),
       keeperTrust,
     },
     resume: sourceVersion >= 11 ? normalizeResume(data.resume) : null,
