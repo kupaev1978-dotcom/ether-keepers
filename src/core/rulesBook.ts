@@ -3,6 +3,14 @@ import { abilitiesUnlockedAt, ABILITY_DEFS } from './resonance';
 import type { LevelDef } from './types';
 import { abilityIcon } from '../ui/abilityIcons';
 import { BONUS_UNLOCK_LEVEL, BOOK_FULL_UNLOCK_LEVEL, unlockHint } from './unlocks';
+import rulesBasics from '../assets/rules/rules-basics.webp';
+import rulesRocket from '../assets/rules/rules-rocket.webp';
+import rulesBomb from '../assets/rules/rules-bomb.webp';
+import rulesDragon from '../assets/rules/rules-dragon.webp';
+import rulesSphere from '../assets/rules/rules-sphere.webp';
+import rulesObstacleFog from '../assets/rules/rules-obstacle-fog.webp';
+import rulesObstacleDark from '../assets/rules/rules-obstacle-dark.webp';
+import rulesObstacleChain from '../assets/rules/rules-obstacle-chain.webp';
 
 /** Страница «Книги хранителя»: правило с локальной иллюстрацией. */
 export interface RulePage {
@@ -19,6 +27,22 @@ const STONE = '#9aa59c';
 const STONE_DARK = '#4f5f63';
 const GOLD = '#ffd36e';
 const TEAL = '#66d9d0';
+
+const RULE_RASTER_ART: Record<string, string> = {
+  basics: rulesBasics,
+  rocket: rulesRocket,
+  bomb: rulesBomb,
+  dragon: rulesDragon,
+  sphere: rulesSphere,
+  'obstacle-fog': rulesObstacleFog,
+  'obstacle-dark': rulesObstacleDark,
+  'obstacle-chain': rulesObstacleChain,
+};
+
+function ruleArt(id: string, fallback: string): string {
+  const src = RULE_RASTER_ART[id];
+  return src ? `<img class="rule-art-img" src="${src}" alt="" decoding="async" />` : fallback;
+}
 
 function frame(inner: string): string {
   return (
@@ -130,11 +154,11 @@ export function buildRulePages(unlockedLevel: number, levels: readonly LevelDef[
     }
     pages.push({ id, title, text, art });
   };
-  add('basics', 'Как играть', 'Меняй местами две соседние фишки свайпом или двумя касаниями. Три одинаковые фишки в ряд исчезают и приносят очки. Цели уровня показаны сверху, а ходы — справа. Оставшиеся ходы превращаются в бонусные очки.', boardArt());
-  add('rocket', 'Стрела рассвета', 'Собери четыре фишки в линию — на их месте вспыхнет стрела рассвета. Она очищает выбранный ряд или столбец. Свайп с любой соседней фишкой запускает стрелу.', bonusArt('rocket'), BONUS_UNLOCK_LEVEL.rocketH);
-  add('bomb', 'Ядро Эфира', 'Сложи фишки уголком или буквой Т — вспыхнет ядро Эфира. Вспышка задевает клетки вокруг и снимает печати.', bonusArt('bomb'), BONUS_UNLOCK_LEVEL.bomb);
-  add('dragon', 'Вестник Эфира', 'Квадрат 2×2 из одинаковых фишек пробуждает вестника Эфира. Он сам находит самую тяжёлую клетку и бьёт по области 3×3 вокруг неё.', bonusArt('dragon'), BONUS_UNLOCK_LEVEL.dragon);
-  add('sphere', 'Резонансная сфера', 'Пять фишек в ряд дают резонансную сферу. Она убирает все фишки выбранного цвета с поля. Сфера + сфера очищает всё поле.', bonusArt('sphere'), BONUS_UNLOCK_LEVEL.sphere);
+  add('basics', 'Как играть', 'Меняй местами две соседние фишки свайпом или двумя касаниями. Три одинаковые фишки в ряд исчезают и приносят очки. Цели уровня показаны сверху, а ходы — справа. Оставшиеся ходы превращаются в бонусные очки.', ruleArt('basics', boardArt()));
+  add('rocket', 'Стрела рассвета', 'Собери четыре фишки в линию — на их месте вспыхнет стрела рассвета. Она очищает выбранный ряд или столбец. Свайп с любой соседней фишкой запускает стрелу.', ruleArt('rocket', bonusArt('rocket')), BONUS_UNLOCK_LEVEL.rocketH);
+  add('bomb', 'Ядро Эфира', 'Сложи фишки уголком или буквой Т — вспыхнет ядро Эфира. Вспышка задевает клетки вокруг и снимает печати.', ruleArt('bomb', bonusArt('bomb')), BONUS_UNLOCK_LEVEL.bomb);
+  add('dragon', 'Вестник Эфира', 'Квадрат 2×2 из одинаковых фишек пробуждает вестника Эфира. Он сам находит самую тяжёлую клетку и бьёт по области 3×3 вокруг неё.', ruleArt('dragon', bonusArt('dragon')), BONUS_UNLOCK_LEVEL.dragon);
+  add('sphere', 'Резонансная сфера', 'Пять фишек в ряд дают резонансную сферу. Она убирает все фишки выбранного цвета с поля. Сфера + сфера очищает всё поле.', ruleArt('sphere', bonusArt('sphere')), BONUS_UNLOCK_LEVEL.sphere);
 
   const seen = new Set<string>();
   const unlockedLevels = levels.filter((level) => level.id <= unlockedLevel);
@@ -164,7 +188,7 @@ export function buildRulePages(unlockedLevel: number, levels: readonly LevelDef[
     ['mirror', 'Зеркальная печать', 'Зеркальная печать снимается только прямым совпадением в её клетку — вспышка отражается и не вредит ей.'],
   ];
   for (const [kind, title, text] of obstaclePages) {
-    if (seen.has(kind)) add(`obstacle-${kind}`, title, text, obstacleArt(kind), BOOK_FULL_UNLOCK_LEVEL);
+    if (seen.has(kind)) add(`obstacle-${kind}`, title, text, ruleArt(`obstacle-${kind}`, obstacleArt(kind)), BOOK_FULL_UNLOCK_LEVEL);
   }
   if (unlockedLevels.some((level) => level.reflection)) {
     add('reflection', 'Отражение Эфира', 'После нескольких ходов открывается вход в Отражение — второй слой поля. Зажигай руны совпадениями на них или на зеркальных клетках, освещай путь света и спасай существо. Ходы Отражения видны на панели.', reflectionArt());

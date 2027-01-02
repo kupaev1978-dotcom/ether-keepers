@@ -2,8 +2,13 @@ import { describe, expect, it } from 'vitest';
 import { LEVELS } from '../src/core/levels';
 import { buildRulePages } from '../src/core/rulesBook';
 
+const rasterRulePageIds = new Set([
+  'basics', 'rocket', 'bomb', 'dragon', 'sphere',
+  'obstacle-fog', 'obstacle-dark', 'obstacle-chain',
+]);
+
 describe('Keeper rules book', () => {
-  it('starts with basic and bonus rules with inline illustrations', () => {
+  it('starts with basic and bonus rules with local illustrations', () => {
     const pages = buildRulePages(1, LEVELS, false);
     const ids = pages.map((page) => page.id);
     expect(ids).toEqual(expect.arrayContaining(['basics', 'rocket', 'bomb', 'dragon', 'sphere']));
@@ -16,8 +21,13 @@ describe('Keeper rules book', () => {
     for (const page of pages) {
       expect(page.title.length).toBeGreaterThan(2);
       expect(page.text.length).toBeGreaterThan(20);
-      expect(page.art).toContain('<svg');
-      expect(page.art).toContain('rule-art-svg');
+      if (rasterRulePageIds.has(page.id)) {
+        expect(page.art).toContain('class="rule-art-img"');
+        expect(page.art).toContain('.webp');
+      } else {
+        expect(page.art).toContain('<svg');
+        expect(page.art).toContain('rule-art-svg');
+      }
     }
   });
 

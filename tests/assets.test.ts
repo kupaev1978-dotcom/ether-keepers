@@ -7,6 +7,7 @@ const buildingDir = join(root, 'src/assets/island/buildings');
 const backgroundPath = join(root, 'src/assets/island/background.webp');
 const characters = ['fox.webp', 'guardian.webp', 'spark.webp'].map((name) => join(root, 'src/assets/characters', name));
 const storyDir = join(root, 'src/assets/story');
+const rulesDir = join(root, 'src/assets/rules');
 const bossLumisPortrait = join(root, 'src/assets/bosses/boss-lumis-12.webp');
 const bossLumisAvatar = join(root, 'src/assets/bosses/boss-lumis-12-avatar.webp');
 
@@ -73,6 +74,27 @@ describe('Island raster assets', () => {
     const size = webpSize(bossLumisAvatar);
     expect(size.width).toBe(size.height);
     expect(size.width).toBeGreaterThanOrEqual(256);
+  });
+
+  it('keeps the accepted rules-book WebP set complete, 4:3 and phone-sized', () => {
+    const rules = readdirSync(rulesDir).filter((name) => name.endsWith('.webp')).sort();
+    expect(rules).toEqual([
+      'rules-basics.webp',
+      'rules-bomb.webp',
+      'rules-dragon.webp',
+      'rules-obstacle-chain.webp',
+      'rules-obstacle-dark.webp',
+      'rules-obstacle-fog.webp',
+      'rules-rocket.webp',
+      'rules-sphere.webp',
+    ]);
+    for (const name of rules) {
+      const path = join(rulesDir, name);
+      expect(statSync(path).size).toBeLessThan(600 * 1024);
+      const size = webpSize(path);
+      expect(Math.max(size.width, size.height)).toBeLessThanOrEqual(1200);
+      expect(size.width / size.height).toBeCloseTo(4 / 3, 3);
+    }
   });
 
   it('keeps all six story illustrations at 16:9 and within the mobile weight budget', () => {
