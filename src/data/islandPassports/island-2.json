@@ -52,10 +52,10 @@
       "id": "island2-building1",
       "name": "Причал лодок",
       "assetKey": "island2-pier",
-      "restoredAsset": null,
+      "restoredAsset": "src/assets/island/buildings/island02-pier-restored.webp",
       "ruinedAsset": null,
       "site": "empty-restoration-site-1",
-      "status": "pending-generation"
+      "status": "restored-art-ready"
     },
     {
       "id": "island2-building2",
@@ -70,37 +70,37 @@
       "id": "island2-building3",
       "name": "Шлюз прилива",
       "assetKey": "island2-tide-lock",
-      "restoredAsset": null,
+      "restoredAsset": "src/assets/island/buildings/island02-forge-restored.webp",
       "ruinedAsset": null,
       "site": "empty-restoration-site-3",
-      "status": "pending-generation"
+      "status": "restored-art-ready"
     },
     {
       "id": "island2-building4",
       "name": "Сторожевая башня порогов",
       "assetKey": "island2-watchtower",
-      "restoredAsset": null,
+      "restoredAsset": "src/assets/island/buildings/island02-watchtower-restored.webp",
       "ruinedAsset": null,
       "site": "empty-restoration-site-4",
-      "status": "pending-generation"
+      "status": "restored-art-ready"
     },
     {
       "id": "island2-building5",
       "name": "Подвесной мост",
       "assetKey": "island2-suspension-bridge",
-      "restoredAsset": null,
+      "restoredAsset": "src/assets/island/buildings/island02-bathhouse-restored.webp",
       "ruinedAsset": null,
       "site": "empty-restoration-site-5",
-      "status": "pending-generation"
+      "status": "restored-art-ready"
     },
     {
       "id": "island2-building6",
       "name": "Кристалл лазурного потока",
       "assetKey": "island2-azure-heart",
-      "restoredAsset": null,
+      "restoredAsset": "src/assets/island/buildings/island02-threshold-heart-restored.webp",
       "ruinedAsset": null,
       "site": "empty-restoration-site-6",
-      "status": "pending-generation"
+      "status": "restored-art-ready"
     }
   ],
   "boss": {
