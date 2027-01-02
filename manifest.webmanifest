@@ -1,0 +1,29 @@
+{
+  "name": "Хранители Эфира",
+  "short_name": "Хранители",
+  "description": "Сказочная match-3 игра: зажигай острова и расти дракончика Искру.",
+  "lang": "ru",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "display_override": ["fullscreen", "standalone"],
+  "orientation": "portrait",
+  "background_color": "#0b0a24",
+  "theme_color": "#120c33",
+  "categories": ["games"],
+  "icons": [
+    {
+      "src": "favicon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
